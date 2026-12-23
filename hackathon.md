@@ -150,3 +150,5 @@ Wording is blocked only for an opposite or a different thing, Gemini checks it w
 ### 2026-12-23 - 932d076
 Saved replies from 240 messages; 6 of the 12 wrongly blocked now pass and all 30 planted mistakes are caught. Files: `testdata/`, `scripts/replay.ts`.
 - 3b8e2b3: Words are compared on Hedra first; unchecked messages are held.
+- c5ae140: Replay on Hedra: 11 of 12 pass, 30 of 30 caught.
+- c5ae140: Fresh set: 4 of 20 blocked, 0 of 10 missed.
