@@ -288,6 +288,14 @@ export type Result = {
   notChecked?: boolean;
 };
 
+// Many languages have one word for "he" and "she", so "him" can only come back
+// as "him/her". That is the same person, not a changed word.
+const PRONOUNS = new Set(["he", "him", "his", "she", "her", "hers"]);
+function eitherPronoun(said: string, cameBack: string) {
+  const offered = cameBack.toLowerCase().split(/\s*(?:\/|\bor\b)\s*/);
+  return offered.length > 1 && offered.every((w) => PRONOUNS.has(w)) && offered.includes(said.toLowerCase());
+}
+
 export const failed = (r: Result) => !r.passed;
 
 // What each space cares about most. These only decide which failures are listed
@@ -475,6 +483,7 @@ function wording(context: Context): Result {
   const changes = context.wording.filter(
     (c) =>
       c.label !== "same" &&
+      !eitherPronoun(c.said, c.cameBack) &&
       plain(c.said) !== plain(c.cameBack) &&
       quoted(c.said, context.originalText) &&
       quoted(c.cameBack, context.backTranslation),

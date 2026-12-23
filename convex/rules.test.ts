@@ -128,6 +128,13 @@ describe("changed words", () => {
     expect(failed(result)).toBe(true);
     expect(heldReason(result)).toBe("the words could not be checked, so it was held. Please try again");
   });
+  test("a pronoun that comes back as either one is not a change", () => {
+    const either = { said: "him", cameBack: "him/her", label: "different" as const };
+    const texts = { originalText: "Wake him.", backTranslation: "Wake him/her." };
+    expect(wording({ ...texts, wording: [either] }).passed).toBe(true);
+    const swapped = { said: "him", cameBack: "her", label: "different" as const };
+    expect(wording({ originalText: "Wake him.", backTranslation: "Wake her.", wording: [swapped] }).passed).toBe(false);
+  });
   test("says which words changed", () => {
     expect(heldReason(wording({ wording: [change] }))).toBe("a word changed its meaning (you said: Lock; came back as: Open)");
   });
