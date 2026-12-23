@@ -30,7 +30,7 @@ export type Saved = {
   run: string | null;
 };
 
-// A reply to today's wording question about one pair of texts.
+// The word checker's reply to today's question about one pair of texts.
 export type Label = { original: string; back: string; model: string; reply: string };
 
 export const read = <T>(file: string): T => JSON.parse(readFileSync(new URL(`../testdata/${file}`, import.meta.url), "utf8"));
@@ -66,6 +66,10 @@ export function recheck(message: Saved, labels: Label[]) {
   return judge(message.secondReading ?? message.originalFacts, message.secondReading === null);
 }
 
+// Would the check let this through if the words raised nothing?
+export const needsWordCheck = (message: Saved) =>
+  !recheck(message, [{ original: message.text, back: message.attempts[0].backTranslation, model: "none", reply: '{"changes":[]}' }]).length;
+
 export function replay(messages: Saved[], labels: Label[]) {
   const run = messages.filter((m) => m.run !== null);
   const results = run.map((message) => ({ message, failures: recheck(message, labels) }));
@@ -84,6 +88,9 @@ export function replay(messages: Saved[], labels: Label[]) {
 if (process.argv[1]?.endsWith("replay.ts")) {
   const messages = read<Saved[]>("replies.json");
   const labels = read<Label[]>("wording-labels.json");
+  const pairs = messages.filter((m) => m.run !== null);
+  const asked = pairs.filter((m) => labels.some((l) => l.original === m.text && l.back === m.attempts[0].backTranslation));
+  console.log(`word checker asked about ${asked.length} of ${pairs.length} saved messages: ${[...new Set(labels.map((l) => l.model))].join(", ")}`);
   for (const [title, used] of [["with the saved wording answers only", []], ["with the new wording labels", labels]] as const) {
     const { blockedThen, passedThen, repairedThen, planted } = replay(messages, [...used]);
     console.log(`\n=== ${title} ===`);
@@ -91,8 +98,9 @@ if (process.argv[1]?.endsWith("replay.ts")) {
     console.log(`passed at once then, still pass: ${passedThen.filter((r) => !r.failures.length).length} of ${passedThen.length}`);
     console.log(`needed a second translation then, first one passes now: ${repairedThen.filter((r) => !r.failures.length).length} of ${repairedThen.length}`);
     console.log(`planted mistakes caught: ${planted.filter((r) => r.failures.length).length} of ${planted.length}`);
-    const byCode = planted.filter((r) => r.failures.some((f) => f.rule !== "wording"));
-    console.log(`  of those, caught even with no wording check: ${byCode.length}`);
+    const words = planted.filter((r) => needsWordCheck(r.message));
+    console.log(`  caught by code alone: ${planted.length - words.length} of ${planted.length - words.length}`);
+    console.log(`  need the word check: ${words.filter((r) => r.failures.length).length} of ${words.length} caught`);
     if (!used.length) continue;
     for (const [name, rows] of [["was blocked", blockedThen], ["planted", planted], ["passed then", passedThen.filter((r) => r.failures.length)]] as const) {
       for (const { message, failures } of rows) {
