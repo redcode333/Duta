@@ -12,12 +12,11 @@
 - **Convex features:** schema, indexes, queries, mutations, actions, HTTP
   actions, scheduled functions, workflow, file storage, crons, realtime queries
 - **Auth:** none (browser key for the demo)
-- **AI models:** `deepseek-v4.1-flash-1017` translates; `glm-5.3-flash` reads facts and
-  back-translates (both on Hedra); `openai/gpt-oss-120b` on Groq compares words and
-  re-reads facts, with two other Groq models as overflow; `gemini-helium` breaks ties
-  and is the fallback
+- **AI models:** on Hedra, `deepseek-v4.1-flash-1017` translates, `glm-5.3-flash` reads
+  facts and back-translates, `nemotron-3.5-super-vl-120b-a12b` compares words. Backups:
+  `openai/gpt-oss-120b` on Groq (also re-reads facts), then `gemini-helium`
 - **Started:** 2026-12-23T17:40:15+05:30
-- **Last updated:** 2026-12-23T21:49:17+05:30
+- **Last updated:** 2026-12-23T23:45:00+05:30
 
 ## Partner evidence
 - **convex:** `convex/convex.config.ts`, `convex/schema.ts`
@@ -61,94 +60,67 @@ same size was not tuned against. Both were written by the author. The planned
 - Smoke script: 3 of 3 passed. One original was first read with the days
   swapped; the second and third readings fixed it (text 10.2 s).
 
-### After the false-alarm fixes (saved replies, no new run)
-`npm run replay` checks run 1 and 2's saved replies again, calling no model.
-The table above is still the last live measurement.
+### After the false-alarm fixes, word check on Hedra
+Saved replies from runs 1 and 2, checked again (`npm run replay`; the word
+checker was asked about all 102 saved messages):
 
-- Wrongly blocked then, passing now: **6 of 12**. The other 6 are word pairs
-  (boots / shoes, visit / come to meet, 8pm / 8, adding "will", "proud of you" /
-  "proud"). Their saved answers predate the three wording labels, and Groq and
-  Gemini both refused (quota) after labelling 1 of 41 texts.
-- Planted mistakes: 30 of 30 caught, but with the old wording answers. 21 are
-  caught by code alone; 9 rest on the new wording prompt, not yet tried on them.
-- Passed at once then: 56 of 56 still pass.
-- A fresh set (20 correct, 10 planted) is written and has not been sent.
-- If neither Groq nor Gemini answers, wording is recorded as not checked and the
-  other rules decide.
+- Wrongly blocked then, passing now: **11 of 12**. Still blocked: "proud of you"
+  against "proud". With only the old Groq answers it is 5 of 12.
+- Planted mistakes: **30 of 30** caught: 21 by code alone, and all **9 of 9** that
+  only the word check can catch.
+- Passed at once then: 56 of 56 still pass. Needed a repair then: 4 of 4.
+
+One live run of a fresh set nothing was tuned against, Hedra only, Groq and
+Gemini switched off (`testdata/fresh-run.txt`):
+
+| fresh set | correct blocked | mistakes missed | text median / slowest | voice median / slowest |
+|---|---|---|---|---|
+| 1 run | **4 of 20** | 0 of 10 | 3.9 s / 5.1 s | 6.1 s / 7.2 s |
+
+- The 4 wrong blocks: "don't leave" read with another verb; "don't feed" came
+  back as "don't give food"; Yusuf came back as Youssef; "in March" read as 1
+  March on one side only.
+- Times are for delivered correct messages. Planted mistakes that were repaired
+  took 7.1 to 8.5 s. With Groq off, no original was read a second time.
+- Run cost: 17 cents of Hedra.
+- If no model can compare the words, the message is now held, not delivered.
 
 ## Log
-### 2026-12-23 - 9afbd19
-Set up one Vite, React and TypeScript app with a Convex backend, Vitest and four components. Files: `package.json`, `convex/convex.config.ts`.
-### 2026-12-23 - 7a2d5d8
-Started this log with the project facts and a line per partner.
-### 2026-12-23 - fe5df7f
-Added the Convex schema, with an index for every lookup. File: `convex/schema.ts`.
-### 2026-12-23 - 810433f
-Added readers for number words, clock times and dates; an unclear date is marked, not guessed. File: `convex/check.ts`.
-### 2026-12-23 - e63abbe
-Added the meaning check: plain rules that compare a message's facts with its back-translation's. File: `convex/check.ts`.
-### 2026-12-23 - 8283280
-Logged the meaning check and pushed the first commits.
-### 2026-12-23 - 81028f2
-Fixed false alarms from negation wording, politeness and joined sentences. File: `convex/check.ts`.
-### 2026-12-23 - e7ae7db
-Added the model calls on Hedra with strict JSON checking, one retry and a Gemini fallback. File: `convex/llm.ts`.
-### 2026-12-23 - ad9ed6c
-Added speech to text with AssemblyAI and a secret-checked webhook. File: `convex/assemblyai.ts`.
-### 2026-12-23 - b86b5ce
-Added spoken audio with signed Hedra webhooks, a daily cap and a rate limit. Files: `convex/hedra.ts`, `convex/limits.ts`.
-### 2026-12-23 - 4fbeab5
-Added one workflow per message with a time at each stage. File: `convex/pipeline.ts`.
-### 2026-12-23 - 502555d
-Added the public demo: send a text and see how it was checked. File: `convex/demo.ts`.
-### 2026-12-23 - 67d418f
-The first real run got dates wrong, so code now works them out. File: `convex/check.ts`.
-### 2026-12-23 - c99c00b
-Added a smoke script that sends real messages through the cloud. File: `scripts/smoke.ts`.
-### 2026-12-23 - 9d7a431
-Recorded the first real run and pushed.
-### 2026-12-23 - 573a85f
-Every fact now records whether it is denied, so "Saturday, not Friday" turned round is stopped. File: `convex/check.ts`.
-### 2026-12-23 - b28d6f0
-A back-translation in the wrong language is now named in the prompt and blocked in code. File: `convex/language.ts`.
-### 2026-12-23 - 52b1fce
-The translator only translates; voice starts early and stays locked until the check passes. Files: `convex/llm.ts`, `convex/voice.ts`.
-### 2026-12-23 - 05d0e75
-Facts replies without their outer wrapper are now read. File: `convex/replies.ts`.
-### 2026-12-23 - 53adfc0
-Added a run of correct and planted-mistake messages that counts blocks, misses and times. File: `scripts/falseAlarms.ts`.
-### 2026-12-23 - 07d8c19
-The model reports which "you" it sees and code decides politeness. File: `convex/replies.ts`.
-### 2026-12-23 - 96feba9
-Recorded the measured false alarms, misses and timings. File: `hackathon.md`.
-### 2026-12-23 - 8eeb06c
-Groq now lists changed words and re-reads the original before a repair; currencies, names and Arabic politeness no longer raise false alarms. Files: `convex/check.ts`, `convex/llm.ts`, `convex/readings.ts`.
-### 2026-12-23 - 8a5cf1c
-Added 20 new correct messages and 10 new mistakes that nothing was tuned against. Files: `scripts/cases.ts`, `scripts/falseAlarms.ts`.
-### 2026-12-23 - 50358c3
-The daily cap now gets back what a call did not spend, within the same day. A call that may have been charged keeps its hold. Files: `convex/limits.ts`, `convex/budget.test.ts`.
-### 2026-12-23 - e8ef143
-Brought the log up to date and shortened older entries. File: `hackathon.md`.
-### 2026-12-23 - 3f5c29a
-Refused Groq attempts were counted against the app's daily limit, so it stopped
-asking early. A question now counts once. File: `convex/llm.ts`.
-### 2026-12-23 - 767de76
-The measurement can run one set at a time and survives a dropped connection.
-File: `scripts/falseAlarms.ts`.
-### 2026-12-23 - 5d64802
-Recorded the measured blocks, misses and times for the checker. File: `hackathon.md`.
-### 2026-12-23 - 3f77d5c
-Added the pictures from the version 8 design. Files: `public/art/`.
-### 2026-12-23 - 9161e49
-Both screens say plainly that nothing is connected yet and show no made-up results. Files: `try.html`, `phone.html`, `src/send/`.
-### 2026-12-23 - 3e67db4
-Built the landing page from the design, with soft scrolling on desktop only. Lighthouse on a local build: performance 81 on phone and 98 on desktop. Files: `index.html`, `src/landing/`.
-### 2026-12-23 - b700adb
-Wording is blocked only for an opposite or a different thing, Gemini checks it when Groq cannot, and unclear dates and "not Sam" are read in code. Files: `convex/check.ts`, `convex/phrases.ts`, `convex/llm.ts`.
-### 2026-12-23 - bacaf9b
-20 correct messages and 10 planted mistakes, sent only when asked for by name. File: `scripts/cases.ts`.
-### 2026-12-23 - 932d076
-Saved replies from 240 messages; 6 of the 12 wrongly blocked now pass and all 30 planted mistakes are caught. Files: `testdata/`, `scripts/replay.ts`.
+- 9afbd19: Set up Vite, React, TypeScript, Convex, Vitest and four components.
+- 7a2d5d8: Started this log.
+- fe5df7f: Added the Convex schema with an index for every lookup.
+- 810433f: Code reads number words, times and dates.
+- e63abbe: Added the meaning check as plain rules.
+- 8283280: Logged the check and pushed.
+- 81028f2: Fixed false alarms from negation, politeness and joined sentences.
+- e7ae7db: Added Hedra model calls with strict JSON and a Gemini fallback.
+- ad9ed6c: Added AssemblyAI speech to text with a checked webhook.
+- b86b5ce: Added Hedra voice, a daily cap and a rate limit.
+- 4fbeab5: One workflow per message, with a time at each stage.
+- 502555d: Added the public demo functions.
+- 67d418f: The first real run got dates wrong; code now works them out.
+- c99c00b: Added a smoke script.
+- 9d7a431: Recorded the first real run.
+- 573a85f: Facts record what is denied, so swapped days are stopped.
+- b28d6f0: A back-translation in the wrong language is blocked.
+- 52b1fce: Voice starts early and stays locked until the check passes.
+- 05d0e75: Facts replies without a wrapper are read.
+- 53adfc0: Added the false-alarm and miss measurement.
+- 07d8c19: Code decides politeness from the reported form of 'you'.
+- 96feba9: Recorded the first measurement.
+- 8eeb06c: Groq compares words and re-reads originals; fewer currency, name and politeness false alarms.
+- 8a5cf1c: Added a second test set.
+- 50358c3: Unspent money returns to the daily cap.
+- e8ef143: Shortened the log.
+- 3f5c29a: Refused Groq attempts no longer count against the daily limit.
+- 767de76: The measurement survives a dropped connection.
+- 5d64802: Recorded blocks, misses and times.
+- 3f77d5c: Added the design's pictures.
+- 9161e49: Added the send and phone screens, not yet connected.
+- 3e67db4: Built the landing page; local Lighthouse 81 phone, 98 desktop.
+- b700adb: Blocks only real word changes; unclear dates and 'not Sam' read in code.
+- bacaf9b: Added a fresh test set.
+- 932d076: Saved model replies for replay.
 - 3b8e2b3: Words are compared on Hedra first; unchecked messages are held.
 - c5ae140: Replay on Hedra: 11 of 12 pass, 30 of 30 caught.
-- c5ae140: Fresh set: 4 of 20 blocked, 0 of 10 missed.
+- 1ce919f: Added the fresh run output and the measured results.

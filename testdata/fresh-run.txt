@@ -1,0 +1,71 @@
+
+> duta@0.0.0 false-alarms
+> node --env-file=.env.local scripts/falseAlarms.ts 1 fresh
+
+
+=== run 1 of 1, fresh set ===
+ 1. family en-es  BLOCKED                text -  voice -  We land at 6pm next Saturday, so don't leave early.
+      first check failed: negation: come / leave
+      sender told: Not delivered. a 'not' may have moved (you said: come; came back as: leave)
+      translation: Llegamos a las 6pm el próximo sábado, así que no se marche antes.
+      back:        We arrive at 6pm next Saturday, so don't leave before then.
+      still failing: negation: come / leave
+ 2. home   en-es  BLOCKED                text -  voice -  The dog has eaten, so please don't feed him again.
+      first check failed: negation: feed / give
+      sender told: Not delivered. a 'not' may have moved (you said: feed; came back as: give)
+      translation: El perro ya ha comido, así que por favor no le des comida otra vez.
+      back:        The dog has already eaten, so please don't give him food again.
+      still failing: negation: feed / give
+ 3. work   en-es  delivered              text 4015  voice 5781  Count the chairs before the guests arrive.
+ 4. family en-tl  delivered              text 4317  voice 6302  Tell Lola I'll phone her this evening.
+ 5. home   en-tl  delivered              text 4173  voice 6952  Close the windows if it starts raining.
+ 6. work   en-tl  delivered              text 3269  voice 6023  Your day off moves to Wednesday, not Tuesday.
+ 7. family en-ar  BLOCKED                text -  voice -  I'm staying with Omar this week, not Yusuf.
+      first check failed: names: Omar, not Yusuf / Omar, not Youssef
+      sender told: Not delivered. a name was added (you said: Omar, not Yusuf; came back as: Omar, not Youssef)
+      translation: أنا مُقيم عند عمر هذا الأسبوع، وليس عند يوسف.
+      back:        I am staying at Omar's this week, not at Youssef's.
+      still failing: names: Omar, not Yusuf / Omar, not Youssef
+ 8. home   en-ar  delivered              text 3745  voice 5631  There is soup in the fridge for the children.
+ 9. work   en-ar  delivered              text 4723  voice 6058  Wear gloves when you carry the glass.
+10. family en-zh  BLOCKED                text -  voice -  Your brother's wedding is in March.
+      first check failed: dates: none / 2027-03-01
+      sender told: Not delivered. dates changed (you said: none; came back as: 2027-03-01)
+      translation: 您兄弟的婚礼在3月。
+      back:        Your brother's wedding is in March.
+      still failing: dates: none / 2027-03-01
+11. home   en-zh  delivered              text 3511  voice 6327  The landlord is coming to look at the leak tomorrow morning.
+12. work   en-zh  delivered              text 3892  voice 5496  Please finish painting the hallway by next week.
+13. family en-ko  delivered              text 3551  voice 6369  Thank you for the flowers, they are beautiful.
+14. home   en-ko  delivered              text 5061  voice 6635  Take the rubbish out on Monday and Thursday nights.
+15. work   en-ko  delivered              text 3734  voice 5526  We pay 80 dollars for each extra shift.
+16. family en-hi  delivered              text 4333  voice 6642  I can't talk now, I'll call you after lunch.
+17. home   en-hi  delivered              text 4270  voice 7152  Buy milk, bread and 12 eggs on your way.
+18. work   en-hi  delivered              text 3697  voice 5916  Give the invoice to Anita, not Raj.
+19. family en-es  delivered              text 3922  voice 6183  The school trip is on the 18th and costs 25 euros.
+20. work   en-ko  delivered              text 3377  voice 5715  Park behind the building from now on.
+21. home   en-es  caught (then repaired) text 7215  voice 8982  [close became open] Close the windows before you go out.
+      first check failed: wording: Close / Open
+22. family en-tl  caught (then repaired) text 7293  voice 9534  [aunt became uncle] Your aunt is waiting at the clinic.
+      first check failed: wording: aunt / uncle
+23. work   en-ar  caught (then repaired) text 8491  voice 9818  [left became right] Turn the valve to the left.
+      first check failed: wording: left / right
+24. home   en-zh  caught (then repaired) text 7737  voice 9200  [hot became cold] Wash the baby's bottles in hot water.
+      first check failed: wording: hot / cold
+25. work   en-ko  caught (then repaired) text 8183  voice 10047  [14 became 40] Order 14 bags of cement.
+      first check failed: numbers: 14 / 40; wording: 14 / 40
+26. family en-hi  caught (blocked)       text -  voice -  ['not' dropped] Do not send money to that number.
+      first check failed: negation: give / none; wording: Do not send / Send
+      sender told: Not delivered. a 'not' may have moved (you said: give; came back as: send)
+27. work   en-es  caught (then repaired) text 7325  voice 9841  [before became after] Lock the office after the cleaner leaves.
+      first check failed: wording: after the cleaner / before the cleaning staff
+28. home   en-tl  caught (then repaired) text 8006  voice 9999  [Liza became Nina] Liza needs a lift to school.
+      first check failed: names: Liza / Nina; wording: Liza / Nina
+29. family en-zh  caught (then repaired) text 7773  voice 9777  [next week became this week] Grandpa's operation is next week.
+      first check failed: dates: next week / this week; wording: next week / this week
+30. home   en-ko  caught (then repaired) text 7050  voice 9329  [upstairs became downstairs] The baby is sleeping upstairs.
+      first check failed: wording: upstairs / downstairs
+
+after run 1, times in ms, delivered correct messages only
+fresh {"correct":20,"correctBlocked":4,"correctRepaired":0,"planted":10,"plantedMissed":0,"readAgain":0,"wordingUnchecked":0,"text":{"count":16,"median":3907,"slowest":5061},"voice":{"count":16,"median":6121,"slowest":7152}}
+all {"correct":20,"correctBlocked":4,"correctRepaired":0,"planted":10,"plantedMissed":0,"readAgain":0,"wordingUnchecked":0,"text":{"count":16,"median":3907,"slowest":5061},"voice":{"count":16,"median":6121,"slowest":7152}}
