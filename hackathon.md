@@ -28,3 +28,6 @@
 Set up one Vite, React and TypeScript app with a Convex backend and Vitest. The
 backend registers the workflow, rate limiter, action retrier and static hosting
 components. Files: `package.json`, `convex/convex.config.ts`, `src/`.
+### 2026-12-23 - 7a2d5d8
+Started this log with the project facts and a line per partner, so evidence can
+be added as each one lands. File: `hackathon.md`.

@@ -1,0 +1,179 @@
+import { defineSchema, defineTable } from "convex/server";
+import { v } from "convex/values";
+
+// Dūta's data, one table per thing. Every field we look rows up by has an index.
+
+export const spaceKind = v.union(
+  v.literal("family"),
+  v.literal("home"),
+  v.literal("work"),
+);
+
+export const memberRole = v.union(
+  v.literal("elder"),
+  v.literal("adult"),
+  v.literal("child"),
+  v.literal("helper"),
+  v.literal("lead"),
+  v.literal("worker"),
+);
+
+// The facts pulled out of a message. The meaning check in check.ts compares
+// the facts of the original with the facts of the back-translation.
+export const facts = v.object({
+  negations: v.array(v.object({ action: v.string(), negated: v.boolean() })),
+  numbers: v.array(v.number()),
+  money: v.array(v.object({ amount: v.number(), currency: v.string() })),
+  dates: v.array(v.string()), // YYYY-MM-DD
+  times: v.array(v.string()), // HH:MM, 24 hour
+  names: v.array(v.string()),
+  formalAddress: v.union(v.boolean(), v.null()),
+  sentenceCount: v.number(),
+});
+
+export default defineSchema({
+  // A group of people who talk to each other.
+  spaces: defineTable({
+    kind: spaceKind,
+    name: v.string(),
+    channel: v.string(),
+    dailyVideoBudget: v.number(), // cents
+  }),
+
+  // A person in a space.
+  members: defineTable({
+    spaceId: v.id("spaces"),
+    name: v.string(),
+    phone: v.optional(v.string()),
+    language: v.string(),
+    mixedLanguages: v.boolean(),
+    role: memberRole,
+    city: v.string(),
+    country: v.string(),
+    voiceId: v.optional(v.string()),
+    photoStorageId: v.optional(v.id("_storage")),
+    voiceConsent: v.boolean(),
+  })
+    .index("by_spaceId", ["spaceId"])
+    .index("by_phone", ["phone"]),
+
+  // Words a space wants carried over as they are, such as nicknames.
+  glossary: defineTable({
+    spaceId: v.id("spaces"),
+    term: v.string(),
+    keepAs: v.string(),
+  }).index("by_spaceId_and_term", ["spaceId", "term"]),
+
+  // One voice message, as it was spoken.
+  messages: defineTable({
+    spaceId: v.id("spaces"),
+    fromId: v.id("members"),
+    toIds: v.array(v.id("members")),
+    audioInStorageId: v.optional(v.id("_storage")),
+    transcript: v.string(),
+    sourceLang: v.string(),
+    stage: v.string(), // where the message is in the pipeline
+    verdict: v.union(v.literal("pending"), v.literal("pass"), v.literal("fail")),
+    wantsVideo: v.boolean(),
+  })
+    .index("by_spaceId", ["spaceId"])
+    .index("by_fromId", ["fromId"]),
+
+  // The version of a message made for one recipient.
+  renders: defineTable({
+    messageId: v.id("messages"),
+    toId: v.id("members"),
+    targetLang: v.string(),
+    translation: v.string(),
+    backTranslation: v.string(),
+    audioStorageId: v.optional(v.id("_storage")),
+    videoStorageId: v.optional(v.id("_storage")),
+    hedraJobId: v.optional(v.string()),
+    costCents: v.number(),
+  })
+    .index("by_messageId_and_toId", ["messageId", "toId"])
+    .index("by_toId", ["toId"])
+    .index("by_hedraJobId", ["hedraJobId"]),
+
+  // The result of one meaning rule on one render.
+  checks: defineTable({
+    renderId: v.id("renders"),
+    rule: v.string(),
+    expected: v.string(),
+    found: v.string(),
+    passed: v.boolean(),
+    note: v.string(),
+  }).index("by_renderId", ["renderId"]),
+
+  // Which models and voice to use for a pair of languages.
+  routes: defineTable({
+    sourceLang: v.string(),
+    targetLang: v.string(),
+    modelA: v.string(),
+    modelB: v.string(),
+    voiceModel: v.string(),
+  }).index("by_sourceLang_and_targetLang", ["sourceLang", "targetLang"]),
+
+  // Where a member is, with an optional picture of the place.
+  places: defineTable({
+    spaceId: v.id("spaces"),
+    memberId: v.id("members"),
+    city: v.string(),
+    country: v.string(),
+    sceneStorageId: v.optional(v.id("_storage")),
+  })
+    .index("by_spaceId", ["spaceId"])
+    .index("by_memberId", ["memberId"]),
+
+  // Words a member is picking up from the other language.
+  wordJar: defineTable({
+    spaceId: v.id("spaces"),
+    learnerId: v.id("members"),
+    word: v.string(),
+    lang: v.string(),
+    meaning: v.string(),
+    learnedAt: v.optional(v.number()),
+  })
+    .index("by_spaceId", ["spaceId"])
+    .index("by_learnerId_and_lang_and_word", ["learnerId", "lang", "word"]),
+
+  // A two-person demo, joined with a short code.
+  sessions: defineTable({
+    demoCode: v.string(),
+    sideA: v.id("members"),
+    sideB: v.id("members"),
+  }).index("by_demoCode", ["demoCode"]),
+
+  // A photo turned into a short video to go with a message.
+  postcards: defineTable({
+    messageId: v.id("messages"),
+    photoStorageId: v.id("_storage"),
+    videoStorageId: v.optional(v.id("_storage")),
+    hedraJobId: v.optional(v.string()),
+    costCents: v.number(),
+  })
+    .index("by_messageId", ["messageId"])
+    .index("by_hedraJobId", ["hedraJobId"]),
+
+  // Test messages with traps, used to compare Dūta with plain translation.
+  evalCases: defineTable({
+    caseId: v.string(),
+    lang: v.string(),
+    space: spaceKind,
+    original: v.string(),
+    traps: v.array(v.string()),
+    expectedFacts: facts,
+  }).index("by_caseId", ["caseId"]),
+
+  // How one system did on one test message in one run.
+  evalRuns: defineTable({
+    runAt: v.number(),
+    system: v.union(v.literal("plain"), v.literal("duta")),
+    caseId: v.string(),
+    meaningChanged: v.boolean(),
+    caught: v.boolean(),
+    falseAlarm: v.boolean(),
+  })
+    .index("by_runAt_and_system", ["runAt", "system"])
+    .index("by_caseId", ["caseId"]),
+});
