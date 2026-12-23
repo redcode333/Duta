@@ -125,6 +125,8 @@ export const judge = internalMutation({
       listenerRole: listener.role,
       targetLang: args.targetLang,
       glossary,
+      sourceLang: message.sourceLang,
+      backTranslation: args.backTranslation,
       translationFormal: args.translationFormal,
     });
     const failures = results.filter((r) => !r.passed);

@@ -14,6 +14,7 @@ import type * as demo from "../demo.js";
 import type * as glossary from "../glossary.js";
 import type * as hedra from "../hedra.js";
 import type * as http from "../http.js";
+import type * as language from "../language.js";
 import type * as limits from "../limits.js";
 import type * as llm from "../llm.js";
 import type * as models from "../models.js";
@@ -37,6 +38,7 @@ declare const fullApi: ApiFromModules<{
   glossary: typeof glossary;
   hedra: typeof hedra;
   http: typeof http;
+  language: typeof language;
   limits: typeof limits;
   llm: typeof llm;
   models: typeof models;

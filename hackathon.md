@@ -88,3 +88,7 @@ prints translations, checks, stage times and job ids. All three cases passed.
 File: `scripts/smoke.ts`.
 ### 2026-12-23 - 9d7a431
 Recorded the first real run and pushed Tasks 1 to 7 to GitHub.
+### 2026-12-23 - 573a85f
+Every date, time, number, amount and name now records whether it is denied, so
+"Saturday, not Friday" turned round is stopped. Files: `convex/check.ts`,
+`convex/schema.ts`, `convex/prompts.ts`.

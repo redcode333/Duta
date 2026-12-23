@@ -1,6 +1,8 @@
 // The meaning check. Plain functions: no network and no Convex imports, so the
 // same code runs in the backend and in tests.
 
+import { isWrittenIn } from "./language";
+
 // ---------------------------------------------------------------------------
 // Normalizers: turn the different ways of saying a thing into one written form.
 // ---------------------------------------------------------------------------
@@ -241,6 +243,9 @@ export type Context = {
   space: Space;
   listenerRole: Role;
   targetLang: string;
+  // The sender's language, and the back-translation that should be in it.
+  sourceLang: string;
+  backTranslation: string;
   glossary: { term: string; keepAs: string }[];
   // Whether the translation the listener gets uses the polite "you". It is read
   // from the target-language text: a back-translation into a language such as
@@ -256,7 +261,8 @@ export type Rule =
   | "times"
   | "names"
   | "respect"
-  | "coverage";
+  | "coverage"
+  | "language";
 
 export type Result = {
   rule: Rule;
@@ -413,6 +419,18 @@ function coverage(original: Facts, back: Facts): Result {
   );
 }
 
+// A back-translation in the wrong language proves nothing.
+function language(context: Context): Result {
+  const passed = isWrittenIn(context.backTranslation, context.sourceLang);
+  return result(
+    "language",
+    passed,
+    context.sourceLang,
+    passed ? context.sourceLang : "another language",
+    "the back-translation came back in the wrong language, so the meaning could not be proven",
+  );
+}
+
 // Every rule's outcome, passed or not, for the record kept with a message.
 export function runRules(original: Facts, back: Facts, context: Context): Result[] {
   return [
@@ -429,6 +447,7 @@ export function runRules(original: Facts, back: Facts, context: Context): Result
     names(original, back, context),
     respect(context),
     coverage(original, back),
+    language(context),
   ];
 }
 

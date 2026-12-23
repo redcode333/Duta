@@ -120,6 +120,8 @@ const family: Context = {
   space: "family",
   listenerRole: "adult",
   targetLang: "en",
+  sourceLang: "en",
+  backTranslation: "Okay.",
   glossary: [],
   translationFormal: null,
 };
@@ -245,10 +247,10 @@ describe("what a failure says", () => {
     }
   });
 
-  test("returns all eight rules when asked for the full record", () => {
+  test("returns all nine rules when asked for the full record", () => {
     const results = runRules(said({}), said({}), family);
     expect(results.map((r) => r.rule).sort()).toEqual(
-      ["coverage", "dates", "money", "names", "negation", "numbers", "respect", "times"],
+      ["coverage", "dates", "language", "money", "names", "negation", "numbers", "respect", "times"],
     );
     expect(results.every((r) => r.passed)).toBe(true);
   });

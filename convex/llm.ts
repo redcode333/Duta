@@ -7,7 +7,8 @@ import { v } from "convex/values";
 import { components, internal } from "./_generated/api";
 import { internalAction, type ActionCtx } from "./_generated/server";
 import { takeBudget } from "./limits";
-import { backTranslatorMessages, translatorMessages, type ChatMessage } from "./prompts";
+import { isWrittenIn } from "./language";
+import { backTranslatorMessages, languageName, translatorMessages, type ChatMessage } from "./prompts";
 import { parseBackTranslation, parseTranslation } from "./replies";
 import { memberRole } from "./schema";
 import { BACK_TRANSLATOR, GEMINI_MODEL, TRANSLATOR, priceCents, reasoningFor } from "./models";
@@ -134,6 +135,7 @@ const failures = v.array(
       v.literal("names"),
       v.literal("respect"),
       v.literal("coverage"),
+      v.literal("language"),
     ),
     passed: v.boolean(),
     expected: v.string(),
@@ -167,6 +169,17 @@ export const backTranslate = internalAction({
     // False when call A already used Gemini: one family must not check itself.
     allowGemini: v.boolean(),
   },
-  handler: async (ctx, { model, allowGemini, ...input }) =>
-    ask(ctx, model ?? BACK_TRANSLATOR, backTranslatorMessages(input), parseBackTranslation, allowGemini),
+  handler: async (ctx, { model, allowGemini, ...input }) => {
+    const messages = backTranslatorMessages(input);
+    const use = model ?? BACK_TRANSLATOR;
+    const first = await ask(ctx, use, messages, parseBackTranslation, allowGemini);
+    if (isWrittenIn(first.value.backTranslation, input.sourceLang)) return first;
+    // One reminder. If it is still wrong, the check blocks the message.
+    const reminder: ChatMessage = {
+      role: "system",
+      content: `Your "backTranslation" must be written in ${languageName(input.sourceLang)}.`,
+    };
+    const second = await ask(ctx, use, [...messages, reminder], parseBackTranslation, allowGemini);
+    return { ...second, costCents: first.costCents + second.costCents };
+  },
 });
