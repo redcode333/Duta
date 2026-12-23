@@ -217,16 +217,20 @@ function build(year: number | null, month: number, day: number): string {
 // of the back-translation. Any rule that fails stops the message.
 // ---------------------------------------------------------------------------
 
+// A date, time, number, amount or name, and whether the message denies it:
+// in "Saturday, not Friday" Friday is negated.
+export type Item<T> = { value: T; negated: boolean };
+
 export type Facts = {
   // action is a short lowercase base verb: "come", "pay", "give".
   negations: { action: string; negated: boolean }[];
   // Only numbers that are not already part of money, a date or a time. In
   // "$50 on the 24th at 8pm" this list is empty.
-  numbers: number[];
-  money: { amount: number; currency: string }[];
-  dates: string[]; // YYYY-MM-DD
-  times: string[]; // HH:MM, 24 hour
-  names: string[]; // people, places and other proper nouns
+  numbers: Item<number>[];
+  money: { amount: number; currency: string; negated: boolean }[];
+  dates: Item<string>[]; // YYYY-MM-DD
+  times: Item<string>[]; // HH:MM, 24 hour
+  names: Item<string>[]; // people, places and other proper nouns
   sentenceCount: number;
 };
 
@@ -288,6 +292,13 @@ const plain = (text: string) =>
 
 const show = (items: string[]) => items.join(", ") || "none";
 
+// The things meant first, then the things denied: "50, not 15".
+function listed(items: Item<string>[]): string {
+  const sorted = (negated: boolean) =>
+    items.filter((i) => i.negated === negated).map((i) => (negated ? `not ${i.value}` : i.value)).sort();
+  return show([...sorted(false), ...sorted(true)]);
+}
+
 function result(
   rule: Rule,
   passed: boolean,
@@ -298,16 +309,21 @@ function result(
   return { rule, passed, expected, found, note: passed ? "" : failNote };
 }
 
-// Both sides must hold the same items the same number of times, in any order.
-function sameItems(rule: Rule, a: string[], b: string[], failNote: string): Result {
-  const expected = show([...a].sort());
-  const found = show([...b].sort());
-  return result(rule, expected === found, expected, found, failNote);
+const SWAPPED = "what is meant and what is denied changed places";
+
+// Both sides must hold the same values, the same number of times, each meant or
+// denied as before. Order does not matter.
+function sameItems(rule: Rule, a: Item<string>[], b: Item<string>[], failNote: string): Result {
+  const expected = listed(a);
+  const found = listed(b);
+  const values = (items: Item<string>[]) => show(items.map((i) => i.value).sort());
+  return result(rule, expected === found, expected, found, values(a) === values(b) ? SWAPPED : failNote);
 }
 
 function negation(original: Facts, back: Facts): Result {
+  // Only the verbs that are negated, listed without a "not" of their own.
   const negated = (facts: Facts) =>
-    facts.negations.filter((n) => n.negated).map((n) => plain(n.action));
+    facts.negations.filter((n) => n.negated).map((n) => ({ value: plain(n.action), negated: false }));
   const a = negated(original);
   const b = negated(back);
   const note = a.length === b.length ? "a 'not' may have moved" : "a 'not' was lost or added";
@@ -316,45 +332,59 @@ function negation(original: Facts, back: Facts): Result {
 
 function money(original: Facts, back: Facts): Result {
   const written = (facts: Facts) =>
-    facts.money.map(({ amount, currency }) => {
+    facts.money.map(({ amount, currency, negated }) => {
       const code = currency.trim().toUpperCase();
-      return `${amount} ${CURRENCY_SYMBOLS[code] ?? code}`;
+      return { value: `${amount} ${CURRENCY_SYMBOLS[code] ?? code}`, negated };
     });
   return sameItems("money", written(original), written(back), "amount or currency changed");
 }
 
 function dates(original: Facts, back: Facts): Result {
-  const a = original.dates.map(normalizeDate);
-  const b = back.dates.map(normalizeDate);
-  if ([...a, ...b].includes("ambiguous")) {
-    return result("dates", false, show(original.dates), show(back.dates), "date format unclear");
+  const read = (facts: Facts) => facts.dates.map((d) => ({ ...d, value: normalizeDate(d.value) }));
+  const a = read(original);
+  const b = read(back);
+  if ([...a, ...b].some((d) => d.value === "ambiguous")) {
+    return result("dates", false, listed(original.dates), listed(back.dates), "date format unclear");
   }
   return sameItems("dates", a, b, "dates changed");
 }
 
 function times(original: Facts, back: Facts): Result {
-  const a = original.times.map(normalizeTime);
-  const b = back.times.map(normalizeTime);
-  if ([...a, ...b].includes(null)) {
-    return result("times", false, show(original.times), show(back.times), "time format unclear");
+  const read = (facts: Facts) =>
+    facts.times.map((t) => ({ ...t, value: normalizeTime(t.value) ?? "unclear" }));
+  const a = read(original);
+  const b = read(back);
+  if ([...a, ...b].some((t) => t.value === "unclear")) {
+    return result("times", false, listed(original.times), listed(back.times), "time format unclear");
   }
-  return sameItems("times", a as string[], b as string[], "times changed");
+  return sameItems("times", a, b, "times changed");
 }
 
-// Every name in the original, glossary words included, must still be there.
+// Every name in the original, glossary words included, must still be there, and
+// be meant or denied as before.
 function names(original: Facts, back: Facts, context: Context): Result {
-  const found = new Set(back.names.map(plain));
-  const allowed = (name: string) => {
-    const forms = [plain(name)];
+  const forms = (name: string) => {
+    const all = [plain(name)];
     for (const { term, keepAs } of context.glossary) {
-      if ([plain(term), plain(keepAs)].includes(forms[0])) {
-        forms.push(plain(term), plain(keepAs));
-      }
+      if ([plain(term), plain(keepAs)].includes(all[0])) all.push(plain(term), plain(keepAs));
     }
-    return forms;
+    return all;
   };
-  const passed = original.names.every((name) => allowed(name).some((f) => found.has(f)));
-  return result("names", passed, show(original.names), show(back.names), "a name is missing or changed");
+  const polarity = (facts: Facts, accepted: string[]) =>
+    [...new Set(facts.names.filter((n) => accepted.includes(plain(n.value))).map((n) => n.negated))]
+      .sort()
+      .join();
+  const changed = original.names.filter(
+    ({ value }) => polarity(original, forms(value)) !== polarity(back, forms(value)),
+  );
+  const gone = changed.some(({ value }) => polarity(back, forms(value)) === "");
+  return result(
+    "names",
+    changed.length === 0,
+    listed(original.names),
+    listed(back.names),
+    gone ? "a name is missing or changed" : SWAPPED,
+  );
 }
 
 function respect(context: Context): Result {
@@ -387,7 +417,12 @@ function coverage(original: Facts, back: Facts): Result {
 export function runRules(original: Facts, back: Facts, context: Context): Result[] {
   return [
     negation(original, back),
-    sameItems("numbers", original.numbers.map(String), back.numbers.map(String), "numbers changed"),
+    sameItems(
+      "numbers",
+      original.numbers.map((n) => ({ ...n, value: String(n.value) })),
+      back.numbers.map((n) => ({ ...n, value: String(n.value) })),
+      "numbers changed",
+    ),
     money(original, back),
     dates(original, back),
     times(original, back),

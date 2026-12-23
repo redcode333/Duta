@@ -22,11 +22,11 @@ export const memberRole = v.union(
 // the facts of the original with the facts of the back-translation.
 export const facts = v.object({
   negations: v.array(v.object({ action: v.string(), negated: v.boolean() })),
-  numbers: v.array(v.number()),
-  money: v.array(v.object({ amount: v.number(), currency: v.string() })),
-  dates: v.array(v.string()), // YYYY-MM-DD
-  times: v.array(v.string()), // HH:MM, 24 hour
-  names: v.array(v.string()),
+  numbers: v.array(v.object({ value: v.number(), negated: v.boolean() })),
+  money: v.array(v.object({ amount: v.number(), currency: v.string(), negated: v.boolean() })),
+  dates: v.array(v.object({ value: v.string(), negated: v.boolean() })), // YYYY-MM-DD
+  times: v.array(v.object({ value: v.string(), negated: v.boolean() })), // HH:MM, 24 hour
+  names: v.array(v.object({ value: v.string(), negated: v.boolean() })),
   sentenceCount: v.number(),
 });
 

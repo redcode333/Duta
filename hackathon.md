@@ -86,3 +86,5 @@ Files: `convex/check.ts`, `convex/prompts.ts`, `convex/pipeline.ts`.
 Added a smoke script that sends real messages through the cloud deployment and
 prints translations, checks, stage times and job ids. All three cases passed.
 File: `scripts/smoke.ts`.
+### 2026-12-23 - 9d7a431
+Recorded the first real run and pushed Tasks 1 to 7 to GitHub.

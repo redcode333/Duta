@@ -26,8 +26,8 @@ function verdict(originalText: string, translation: string, names: string[] = []
     originalText,
     translation,
     glossary: terms,
-    original: { ...facts, names },
-    back: { ...facts, names },
+    original: { ...facts, names: names.map((value) => ({ value, negated: false })) },
+    back: { ...facts, names: names.map((value) => ({ value, negated: false })) },
   });
   return check(both.original, both.back, { ...context, glossary: terms }).verdict;
 }

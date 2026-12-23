@@ -19,12 +19,13 @@ export const languageName = (code: string) =>
 
 function factRules(factsLanguage: string): string {
   return `A "facts" object has exactly these fields:
-"negations": [{"action": string, "negated": true}] - one entry for each negated verb, and nothing for verbs that are not negated. "action" is a short lowercase ENGLISH base verb, whatever language the text is in. Use "come" for both coming and going to a place or event, "pay" for paying, "give" for giving, sending or bringing, "take" for taking medicine or things, "call" for phoning. "On Saturday, not Friday" is one negation of the main verb.
-"numbers": [number] - only numbers that are NOT part of money, a date or a time. A day of the month is part of a date: never list it here. In "$50 on the 24th at 8pm" this list is empty. In "take 2 pills on the 5th" it is [2].
-"money": [{"amount": number, "currency": "ISO 4217 code"}]
-"dates": [string] - every day mentioned, including a day being denied, written as it was said. Do not work out which day it is. A weekday: its English name, "saturday" (or "last saturday" for a past one). A day of the month alone: "day 27". A day and month: "--MM-DD". With a year: "YYYY-MM-DD". Also "today", "tomorrow", "yesterday".
-"times": ["HH:MM"] - 24 hour clock.
-"names": [string] - proper names of people, places and organisations, spelled as they are written in ${factsLanguage}. Family words used to speak to someone (grandma, mum, abuela, lola) are not names.
+"negations": [{"action": string, "negated": true}] - one entry for each negated verb, and nothing for verbs that are not negated. "action" is a short lowercase ENGLISH base verb, whatever language the text is in. Use "come" for both coming and going to a place or event, "pay" for paying, "give" for giving, sending or bringing, "take" for taking medicine or things, "call" for phoning. Only a negated VERB goes here: in "on Saturday, not Friday" no verb is negated; Friday is, below.
+Every item in the five lists below has "negated": true when the message denies it or says it is not the one, false otherwise. In "Saturday, not Friday" Saturday is false and Friday is true. In "pay 50, not 15" 50 is false and 15 is true.
+"numbers": [{"value": number, "negated": boolean}] - only numbers that are NOT part of money, a date or a time. A day of the month is part of a date: never list it here. In "$50 on the 24th at 8pm" this list is empty. In "take 2 pills on the 5th" it holds only 2.
+"money": [{"amount": number, "currency": "ISO 4217 code", "negated": boolean}] - if no currency is said or implied, the value is a number, not money.
+"dates": [{"value": string, "negated": boolean}] - every day mentioned, including a day being denied, written as it was said. Do not work out which day it is. A weekday: its English name, "saturday" (or "last saturday" for a past one). A day of the month alone: "day 27". A day and month: "--MM-DD". With a year: "YYYY-MM-DD". Also "today", "tomorrow", "yesterday".
+"times": [{"value": "HH:MM", "negated": boolean}] - 24 hour clock.
+"names": [{"value": string, "negated": boolean}] - proper names of people, places and organisations, spelled as they are written in ${factsLanguage}. Family words used to speak to someone (grandma, mum, abuela, lola) are not names.
 "sentenceCount": number of sentences.`;
 }
 

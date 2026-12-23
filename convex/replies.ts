@@ -34,22 +34,33 @@ function number(value: unknown, what: string): number {
   return value;
 }
 
+function flag(value: unknown): boolean {
+  if (typeof value !== "boolean") throw new Error("negated must be true or false");
+  return value;
+}
+
+function items<T>(value: unknown, what: string, read: (value: unknown, what: string) => T) {
+  return list(value, what, (entry) => {
+    const raw = object(entry, what);
+    return { value: read(raw.value, what), negated: flag(raw.negated) };
+  });
+}
+
 function facts(value: unknown): Facts {
   const raw = object(value, "facts");
   return {
     negations: list(raw.negations, "negations", (entry) => {
       const { action, negated } = object(entry, "negation");
-      if (typeof negated !== "boolean") throw new Error("negated must be true or false");
-      return { action: text(action, "action"), negated };
+      return { action: text(action, "action"), negated: flag(negated) };
     }),
-    numbers: list(raw.numbers, "numbers", (n) => number(n, "number")),
+    numbers: items(raw.numbers, "numbers", number),
     money: list(raw.money, "money", (entry) => {
-      const { amount, currency } = object(entry, "money");
-      return { amount: number(amount, "amount"), currency: text(currency, "currency") };
+      const { amount, currency, negated } = object(entry, "money");
+      return { amount: number(amount, "amount"), currency: text(currency, "currency"), negated: flag(negated) };
     }),
-    dates: list(raw.dates, "dates", (d) => text(d, "date")),
-    times: list(raw.times, "times", (t) => text(t, "time")),
-    names: list(raw.names, "names", (n) => text(n, "name")),
+    dates: items(raw.dates, "dates", text),
+    times: items(raw.times, "times", text),
+    names: items(raw.names, "names", text),
     sentenceCount: number(raw.sentenceCount, "sentenceCount"),
   };
 }

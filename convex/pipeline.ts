@@ -116,7 +116,10 @@ export const judge = internalMutation({
     });
     // Both sides count from the day the message was sent.
     const today = new Date(message._creationTime).toISOString().slice(0, 10);
-    const dated = (facts: Facts) => ({ ...facts, dates: facts.dates.map((d) => resolveDate(d, today)) });
+    const dated = (facts: Facts) => ({
+      ...facts,
+      dates: facts.dates.map((d) => ({ ...d, value: resolveDate(d.value, today) })),
+    });
     const results = runRules(dated(both.original), dated(both.back), {
       space: space.kind,
       listenerRole: listener.role,

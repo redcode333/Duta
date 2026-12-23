@@ -83,16 +83,38 @@ describe("dates", () => {
   });
 });
 
-const nothing: Facts = {
-  negations: [],
-  numbers: [],
-  money: [],
-  dates: [],
-  times: [],
-  names: [],
-  sentenceCount: 1,
+// Tests write plain values for things that are meant, and no(...) for things
+// that are denied: "Saturday, not Friday" is ["saturday", no("friday")].
+type Denied<T> = { denied: T };
+const no = <T,>(value: T): Denied<T> => ({ denied: value });
+type Item<T> = T | Denied<T>;
+type Money = { amount: number; currency: string };
+type Said = Partial<{
+  negations: Facts["negations"];
+  numbers: Item<number>[];
+  money: Item<Money>[];
+  dates: Item<string>[];
+  times: Item<string>[];
+  names: Item<string>[];
+  sentenceCount: number;
+}>;
+
+const open = <T,>(item: Item<T>) => {
+  const negated = typeof item === "object" && item !== null && "denied" in item;
+  return { value: negated ? (item as Denied<T>).denied : (item as T), negated };
 };
-const said = (facts: Partial<Facts>): Facts => ({ ...nothing, ...facts });
+const said = (facts: Said): Facts => ({
+  negations: facts.negations ?? [],
+  numbers: (facts.numbers ?? []).map(open),
+  money: (facts.money ?? []).map((m) => {
+    const { value, negated } = open(m);
+    return { ...value, negated };
+  }),
+  dates: (facts.dates ?? []).map(open),
+  times: (facts.times ?? []).map(open),
+  names: (facts.names ?? []).map(open),
+  sentenceCount: facts.sentenceCount ?? 1,
+});
 
 const family: Context = {
   space: "family",
@@ -109,11 +131,11 @@ const not = (action: string) => ({ action, negated: true });
 const yes = (action: string) => ({ action, negated: false });
 const usd = (amount: number) => ({ amount, currency: "USD" });
 
-function failedRules(a: Partial<Facts>, b: Partial<Facts>, context = family) {
+function failedRules(a: Said, b: Said, context = family) {
   return check(said(a), said(b), context).failures.map((f) => f.rule);
 }
 
-type Case = [string, Partial<Facts>, Partial<Facts>, Rule, Context?];
+type Case = [string, Said, Said, Rule, Context?];
 
 const caught: Case[] = [
   ["a dropped 'not'", { negations: [not("take")] }, { negations: [yes("take")] }, "negation"],
@@ -152,7 +174,7 @@ describe("meaning changes are stopped", () => {
   });
 });
 
-type Passing = [string, Partial<Facts>, Partial<Facts>, Context?];
+type Passing = [string, Said, Said, Context?];
 
 const passing: Passing[] = [
   ["a message with no facts", {}, {}],
@@ -224,7 +246,7 @@ describe("what a failure says", () => {
   });
 
   test("returns all eight rules when asked for the full record", () => {
-    const results = runRules(nothing, nothing, family);
+    const results = runRules(said({}), said({}), family);
     expect(results.map((r) => r.rule).sort()).toEqual(
       ["coverage", "dates", "money", "names", "negation", "numbers", "respect", "times"],
     );
@@ -233,7 +255,7 @@ describe("what a failure says", () => {
 });
 
 describe("what a 'not' failure says", () => {
-  const note = (a: Partial<Facts>, b: Partial<Facts>) =>
+  const note = (a: Said, b: Said) =>
     check(said(a), said(b), family).failures[0].note;
 
   test("says it may have moved when the count matches but the verb does not", () => {
@@ -247,7 +269,7 @@ describe("what a 'not' failure says", () => {
 
 describe("numbers inside money, dates and times", () => {
   // "$50 on the 24th at 8pm": none of the three belongs in numbers.
-  const original: Partial<Facts> = {
+  const original: Said = {
     numbers: [],
     money: [usd(50)],
     dates: ["2026-12-24"],
@@ -334,5 +356,52 @@ describe("dates as they were said are worked out in code", () => {
 
   test("skips months that have no such day", () => {
     expect(resolveDate("day 31", "2027-02-10")).toBe("2027-03-31");
+  });
+});
+
+type Swap = [string, Said, Said, Rule];
+
+const swapped: Swap[] = [
+  ["'Saturday, not Friday' turned into 'Friday, not Saturday'",
+    { dates: ["2026-12-26", no("2026-12-25")] }, { dates: ["2026-12-25", no("2026-12-26")] }, "dates"],
+  ["'the 24th, not the 27th' swapped",
+    { dates: ["2026-12-24", no("2026-12-27")] }, { dates: [no("2026-12-24"), "2026-12-27"] }, "dates"],
+  ["'pay 50, not 15' swapped, as money",
+    { money: [usd(50), no(usd(15))] }, { money: [no(usd(50)), usd(15)] }, "money"],
+  ["'pay 50, not 15' swapped, as plain numbers",
+    { numbers: [50, no(15)] }, { numbers: [15, no(50)] }, "numbers"],
+  ["'at 8, not at 9' swapped",
+    { times: ["08:00", no("09:00")] }, { times: ["09:00", no("08:00")] }, "times"],
+  ["'ask Ana, not Ben' swapped",
+    { names: ["Ana", no("Ben")] }, { names: ["Ben", no("Ana")] }, "names"],
+  ["a denial that was dropped", { dates: [no("2026-12-25")] }, { dates: ["2026-12-25"] }, "dates"],
+  ["a name both meant and denied", { names: ["Ana"] }, { names: ["Ana", no("Ana")] }, "names"],
+];
+
+describe("what is meant and what is denied must not trade places", () => {
+  test.each(swapped)("stops %s", (_name, original, back, rule) => {
+    expect(failedRules(original, back)).toEqual([rule]);
+  });
+
+  test("says that meant and denied were swapped", () => {
+    const [failure] = check(said({ numbers: [50, no(15)] }), said({ numbers: [15, no(50)] }), family).failures;
+    expect(failure).toMatchObject({ expected: "50, not 15", found: "15, not 50", note: "what is meant and what is denied changed places" });
+  });
+});
+
+const rewordings: Passing[] = [
+  ["'Not Friday, Saturday' for 'Saturday, not Friday'",
+    { dates: ["2026-12-26", no("2026-12-25")] }, { dates: [no("2026-12-25"), "2026-12-26"] }],
+  ["'on the 27th rather than the 24th'",
+    { dates: [no("2026-12-24"), "2026-12-27"] }, { dates: ["2026-12-27", no("24/12/2026")] }],
+  ["'don't pay 15, pay 50'",
+    { money: [usd(50), no(usd(15))] }, { money: [no({ amount: 15, currency: "$" }), usd(50)] }],
+  ["'not 9pm, 8pm'", { times: ["20:00", no("21:00")] }, { times: [no("9pm"), "8pm"] }],
+  ["'not Ben, ask Ana'", { names: ["Ana", no("Ben")] }, { names: [no("ben"), "ana"] }],
+];
+
+describe("honest rewordings keep their polarity", () => {
+  test.each(rewordings)("passes %s", (_name, original, back) => {
+    expect(check(said(original), said(back), family)).toEqual({ verdict: "pass", failures: [] });
   });
 });
