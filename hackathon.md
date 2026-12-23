@@ -6,7 +6,7 @@
 - **Live app:** TBD
 - **Repo:** https://github.com/redcode333/Duta
 - **Frontend:** Convex static hosting (Vite + React)
-- **Convex deployment:** TBD (local development backend only so far)
+- **Convex deployment:** upbeat-starfish-388 (cloud development, US)
 - **Components:** workflow, rate-limiter, action-retrier, static-hosting
 - **Partner stack:** convex, hedra, assemblyai, photon, sentry
 - **Convex features:** schema, indexes, queries, mutations, actions, HTTP
@@ -15,12 +15,21 @@
 - **AI models:** `deepseek-v4.1-flash-1017` translates, `glm-5.3-flash` back-translates
   (both on Hedra); `gemini-helium` fallback (no key set yet)
 - **Started:** 2026-12-23T17:40:15+05:30
-- **Last updated:** 2026-12-23T17:42:48+05:30
+- **Last updated:** 2026-12-23T18:46:31+05:30
 
 ## Partner evidence
 - **convex:** `convex/convex.config.ts`, `convex/schema.ts`
-- **hedra:** `convex/llm.ts`, `convex/hedra.ts`
-- **assemblyai:** `convex/assemblyai.ts`
+- **hedra:** `convex/llm.ts`, `convex/hedra.ts`. Real run, en to es: models
+  `deepseek-v4.1-flash-1017`, `glm-5.3-flash`, `elevenlabs-v3`; voice job
+  `job_209e45e5-47c9-4344-8881-70b5729b83b0`; ms from received: translated 5097,
+  back-translated 8120, text delivered 9050, voice submitted 13490, audio ready
+  16834. en to ar: job `job_fe3b7eac-8cd7-4d02-9b4b-d0d705d950c8`, text 8955,
+  audio 16314.
+- **assemblyai:** `convex/assemblyai.ts`. Real run, es to en from stored audio,
+  `assemblyai-stt-3-7` with `universal-2` listed second, webhook: ms from
+  received: transcribed 6186, text delivered 15384, audio ready 23242; message
+  `js7em8spbpw8tkgvkzmnb2tvrd8mmmvf`, voice job
+  `job_dc646f77-77b5-4cc3-aef9-8286a547fada`.
 - **photon:** TBD
 - **sentry:** TBD
 
@@ -69,3 +78,7 @@ Files: `convex/pipeline.ts`, `convex/glossary.ts`, `convex/seed.ts`.
 ### 2026-12-23 - 502555d
 Added the public demo: send a text into a session, read how it was checked and
 see the inbox of delivered text. Files: `convex/demo.ts`, `convex/seed.ts`.
+### 2026-12-23 - 67d418f
+The first real run blocked two correct messages because the model got dates
+wrong. Dates are now reported as said and worked out in code.
+Files: `convex/check.ts`, `convex/prompts.ts`, `convex/pipeline.ts`.

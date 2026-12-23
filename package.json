@@ -9,7 +9,8 @@
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit && tsc --noEmit -p convex",
     "test": "vitest run",
-    "deploy": "static-hosting deploy"
+    "deploy": "static-hosting deploy",
+    "smoke": "node --env-file=.env.local scripts/smoke.ts"
   },
   "dependencies": {
     "@convex-dev/action-retrier": "^0.3.2",
