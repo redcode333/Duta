@@ -122,3 +122,5 @@ The measurement can run one set at a time and survives a dropped connection.
 File: `scripts/falseAlarms.ts`.
 ### 2026-12-23 - 5d64802
 Recorded the measured blocks, misses and times for the checker. File: `hackathon.md`.
+### 2026-12-23 - 3f77d5c
+Added the pictures from the version 8 design. Files: `public/art/`.
