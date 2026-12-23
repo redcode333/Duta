@@ -31,7 +31,11 @@ export const facts = v.object({
 });
 
 // A word the checking model says came back different.
-export const change = v.object({ said: v.string(), cameBack: v.string(), sameMeaning: v.boolean() });
+export const change = v.object({
+  said: v.string(),
+  cameBack: v.string(),
+  label: v.union(v.literal("opposite"), v.literal("different"), v.literal("same")),
+});
 
 export default defineSchema({
   // A group of people who talk to each other.

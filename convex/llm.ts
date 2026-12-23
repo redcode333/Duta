@@ -136,6 +136,25 @@ async function askGroq<T>(ctx: ActionCtx, messages: ChatMessage[], parse: (conte
   return null;
 }
 
+// Groq compares the words, and Gemini when Groq cannot. null means neither did,
+// which is recorded as not checked. Gemini never checks work it made itself.
+export async function compareWords(
+  ctx: ActionCtx,
+  texts: { original: string; back: string; sourceLang: string },
+  geminiAllowed: boolean,
+): Promise<Change[] | null> {
+  const messages = wordingMessages(texts);
+  const words = await askGroq(ctx, messages, parseWording);
+  if (words) return words.changes;
+  if (!geminiAllowed || !process.env.GEMINI_API_KEY) return null;
+  try {
+    return parseWording((await geminiWithRetries(ctx, messages)).content).changes;
+  } catch (error) {
+    console.warn(`Gemini could not compare the words: ${String(error)}`);
+    return null;
+  }
+}
+
 type Asked<T> = { value: T; provider: "hedra" | "gemini"; model: string; costCents: number };
 
 // Ask Hedra, once more if the reply is not the JSON we asked for, then Gemini.
@@ -299,10 +318,10 @@ export const translateAndBack = internalAction({
       costCents += b.costCents;
     }
     await ctx.runMutation(internal.pipeline.reached, { messageId, stage: "backTranslated" });
-    const words = await askGroq(
+    const wording = await compareWords(
       ctx,
-      wordingMessages({ original, back: b.value.backTranslation, sourceLang }),
-      parseWording,
+      { original, back: b.value.backTranslation, sourceLang },
+      a.provider === "hedra" && b.provider === "hedra",
     );
     await voice;
 
@@ -310,7 +329,7 @@ export const translateAndBack = internalAction({
       draftId,
       translation,
       ...b.value,
-      wording: words?.changes ?? null,
+      wording,
       provider: a.provider === "gemini" || b.provider === "gemini" ? "gemini" : "hedra",
       costCents,
     };

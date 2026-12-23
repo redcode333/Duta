@@ -2,15 +2,18 @@
 // check itself would find no difference between them.
 import { failed, resolveDate, runRules, type Context, type Facts, type Rule } from "./check";
 import { withSpokenCurrencies } from "./currency";
+import { withoutContrastNegations, withoutUnclearDates } from "./phrases";
 
 // The rules that depend on what was read in the original.
 export const FACT_RULES: Rule[] = ["negation", "numbers", "money", "dates", "times", "names", "coverage"];
 
 // The same treatment for every reading: currencies as named, dates counted
-// from the day the message was sent.
+// from the day the message was sent, unclear phrases and contrasting "not"s
+// read from the text.
 export function prepare(text: string, today: string, facts: Facts): Facts {
   const spoken = withSpokenCurrencies(text, facts);
-  return { ...spoken, dates: spoken.dates.map((d) => ({ ...d, value: resolveDate(d.value, today) })) };
+  const dates = spoken.dates.map((d) => ({ ...d, value: resolveDate(d.value, today) }));
+  return withoutContrastNegations(text, { ...spoken, dates: withoutUnclearDates(text, today, dates) });
 }
 
 export function agree(

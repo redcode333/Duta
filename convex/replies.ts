@@ -82,12 +82,15 @@ export function parseOriginalFacts(content: string): OriginalFacts {
   return { facts: facts("facts" in raw ? raw.facts : raw) };
 }
 
+const LABELS: Record<string, Change["label"]> = { opposite: "opposite", "different thing": "different", "same meaning": "same" };
+
 export function parseWording(content: string): { changes: Change[] } {
   return {
     changes: list(reply(content).changes, "changes", (entry) => {
-      const { said, cameBack, sameMeaning } = object(entry, "change");
-      if (typeof sameMeaning !== "boolean") throw new Error("sameMeaning must be true or false");
-      return { said: text(said, "said"), cameBack: text(cameBack, "cameBack"), sameMeaning };
+      const { said, cameBack, label } = object(entry, "change");
+      const known = LABELS[String(label)];
+      if (!known) throw new Error("label must be opposite, different thing or same meaning");
+      return { said: text(said, "said"), cameBack: text(cameBack, "cameBack"), label: known };
     }),
   };
 }

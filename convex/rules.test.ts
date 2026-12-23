@@ -99,14 +99,17 @@ describe("politeness to an elder", () => {
 
 describe("changed words", () => {
   const came = "Open the back door when you leave.";
-  const change = { said: "Lock", cameBack: "Open", sameMeaning: false };
+  const change = { said: "Lock", cameBack: "Open", label: "opposite" as const };
   const wording = (c: Partial<Context>) => rule("wording", { backTranslation: came, ...c });
 
   test("a real change blocks", () => {
     expect(wording({ wording: [change] })).toMatchObject({ passed: false, expected: "Lock", found: "Open" });
   });
-  test("a paraphrase passes", () => {
-    expect(wording({ wording: [{ ...change, sameMeaning: true }] }).passed).toBe(true);
+  test("a different thing blocks", () => {
+    expect(wording({ wording: [{ ...change, label: "different" }] }).passed).toBe(false);
+  });
+  test("the same meaning passes", () => {
+    expect(wording({ wording: [{ ...change, label: "same" }] }).passed).toBe(true);
   });
   test("a quote that is not in its text is ignored", () => {
     expect(wording({ wording: [{ ...change, said: "Close" }] }).passed).toBe(true);
@@ -121,7 +124,11 @@ describe("changed words", () => {
     expect(failed(wording({ wording: null, wordingRequired: true }))).toBe(true);
   });
   test("reads the reply and rejects a half one", () => {
-    expect(parseWording(JSON.stringify({ changes: [change] }))).toEqual({ changes: [change] });
+    const sent = (label: string) => JSON.stringify({ changes: [{ said: "Lock", cameBack: "Open", label }] });
+    expect(parseWording(sent("opposite")).changes[0].label).toBe("opposite");
+    expect(parseWording(sent("different thing")).changes[0].label).toBe("different");
+    expect(parseWording(sent("same meaning")).changes[0].label).toBe("same");
+    expect(() => parseWording(sent("similar"))).toThrow();
     expect(() => parseWording('{"changes":[{"said":"Lock","cameBack":"Open"}]}')).toThrow();
   });
 });

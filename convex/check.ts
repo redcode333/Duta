@@ -4,6 +4,7 @@
 import { mentions } from "./glossary";
 import { isWrittenIn } from "./language";
 import { sameName } from "./names";
+import { unclearPhrases } from "./phrases";
 
 // ---------------------------------------------------------------------------
 // Normalizers: turn the different ways of saying a thing into one written form.
@@ -263,7 +264,8 @@ export type Context = {
   repaired?: boolean;
 };
 
-export type Change = { said: string; cameBack: string; sameMeaning: boolean };
+// "different" is another thing: another colour, object, person or place.
+export type Change = { said: string; cameBack: string; label: "opposite" | "different" | "same" };
 
 export type Rule =
   | "negation"
@@ -345,10 +347,14 @@ function sameItems(rule: Rule, a: Item<string>[], b: Item<string>[], failNote: s
   return result(rule, expected === found, expected, found, values(a) === values(b) ? SWAPPED : failNote);
 }
 
+// Readers name these differently for one act of coming to someone.
+const SAME_ACTION: Record<string, string> = { visit: "come", go: "come", attend: "come" };
+
 function negation(original: Facts, back: Facts): Result {
+  const action = (verb: string) => SAME_ACTION[plain(verb)] ?? plain(verb);
   // Only the verbs that are negated, listed without a "not" of their own.
   const negated = (facts: Facts) =>
-    facts.negations.filter((n) => n.negated).map((n) => ({ value: plain(n.action), negated: false }));
+    facts.negations.filter((n) => n.negated).map((n) => ({ value: action(n.action), negated: false }));
   const a = negated(original);
   const b = negated(back);
   const note = a.length === b.length ? "a 'not' may have moved" : "a 'not' was lost or added";
@@ -364,7 +370,11 @@ function money(original: Facts, back: Facts): Result {
   return sameItems("money", written(original), written(back), "amount or currency changed");
 }
 
-function dates(original: Facts, back: Facts): Result {
+function dates(original: Facts, back: Facts, context: Context): Result {
+  // "This weekend" is no one day. It only has to come back as it was said.
+  const said = show(unclearPhrases(context.originalText));
+  const came = show(unclearPhrases(context.backTranslation));
+  if (said !== came) return result("dates", false, said, came, "an unclear date changed");
   const read = (facts: Facts) => facts.dates.map((d) => ({ ...d, value: normalizeDate(d.value) }));
   const a = read(original);
   const b = read(back);
@@ -467,7 +477,7 @@ function wording(context: Context): Result {
   const quoted = (quote: string, text: string) => plain(quote) !== "" && mentions(text, quote.trim());
   const changes = context.wording.filter(
     (c) =>
-      !c.sameMeaning &&
+      c.label !== "same" &&
       plain(c.said) !== plain(c.cameBack) &&
       quoted(c.said, context.originalText) &&
       quoted(c.cameBack, context.backTranslation),
@@ -492,7 +502,7 @@ export function runRules(original: Facts, back: Facts, context: Context): Result
       "numbers changed",
     ),
     money(original, back),
-    dates(original, back),
+    dates(original, back, context),
     times(original, back),
     names(original, back, context),
     respect(context),

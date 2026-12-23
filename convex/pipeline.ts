@@ -9,10 +9,10 @@ import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { internalMutation, internalQuery, type MutationCtx } from "./_generated/server";
 import { TRANSCRIPT_EVENT } from "./assemblyai";
-import { failed, runRules, type Result } from "./check";
-import { withGlossary } from "./glossary";
+import { failed, type Result } from "./check";
+import { judgeAttempt } from "./judge";
 import { BACK_TRANSLATOR, TRANSLATOR } from "./models";
-import { FACT_RULES, prepare } from "./readings";
+import { FACT_RULES } from "./readings";
 import { change, facts } from "./schema";
 import { stamp } from "./stages";
 import { discard, discardAll, release, voiceEvent } from "./voice";
@@ -110,39 +110,15 @@ export const judge = internalMutation({
       .withIndex("by_spaceId_and_term", (q) => q.eq("spaceId", message.spaceId))
       .take(100);
 
-    const both = withGlossary({
+    const results = judgeAttempt({
+      ...args,
       originalText: message.transcript,
-      translation: args.translation,
-      glossary,
-      original: args.originalFacts,
-      back: args.backFacts,
-    });
-    // Both sides count from the day the message was sent.
-    const today = new Date(message._creationTime).toISOString().slice(0, 10);
-    const original = prepare(message.transcript, today, both.original);
-    const back = prepare(args.backTranslation, today, both.back);
-    const results = runRules(original, back, {
+      sourceLang: message.sourceLang,
+      today: new Date(message._creationTime).toISOString().slice(0, 10),
       space: space.kind,
       listenerRole: listener.role,
-      targetLang: args.targetLang,
       glossary,
-      sourceLang: message.sourceLang,
-      backTranslation: args.backTranslation,
-      translationFormal: args.translationFormal,
-      originalText: message.transcript,
-      wording: args.wording,
-      wordingRequired: args.wordingRequired,
-      repaired: args.repaired,
     });
-    if (args.unreadable) {
-      results.push({
-        rule: "reading",
-        passed: false,
-        expected: "two readings that agree",
-        found: "three different readings",
-        note: "what the message says could not be agreed on",
-      });
-    }
     const failures = results.filter(failed);
     if (args.mayReread && failures.some((f) => FACT_RULES.includes(f.rule))) {
       return { reread: true, failures };
