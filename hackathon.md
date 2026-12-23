@@ -3,7 +3,7 @@
 - **Event:** Build Break
 - **What it does:** A voice messenger for any two people who don't share a
   language; nothing arrives until code proves the meaning survived.
-- **Live app:** TBD
+- **Live app:** https://upbeat-starfish-388.convex.site
 - **Repo:** https://github.com/redcode333/Duta
 - **Frontend:** Convex static hosting (Vite + React)
 - **Convex deployment:** upbeat-starfish-388 (cloud development, US)
@@ -16,7 +16,7 @@
   facts and back-translates, `nemotron-3.5-super-vl-120b-a12b` compares words. Backups:
   `openai/gpt-oss-120b` on Groq (also re-reads facts), then `gemini-helium`
 - **Started:** 2026-12-23T17:40:15+05:30
-- **Last updated:** 2026-12-23T23:45:00+05:30
+- **Last updated:** 2026-12-23T23:58:00+05:30
 
 ## Partner evidence
 - **convex:** `convex/convex.config.ts`, `convex/schema.ts`
@@ -31,7 +31,12 @@
   `js790sge643cyate9h7zqpfeds8mnk94`, voice job
   `job_107a2d44-4542-41c5-9b41-2ec5a6aaba00`.
 - **photon:** TBD
-- **sentry:** TBD
+- **sentry:** `src/sentry.ts` (browser errors), `convex/sentry.ts` (one transaction
+  per message with a span for each stage, and an event for each failure). Ingest
+  answered 200: transaction `61e8686efae32c86546c041f2f647b75`, and for a silent
+  recording transaction `8b38f818b72752235fb4c7a3a69fc695` with error event
+  `932d4af214c8492d18ce6bbd474ad94c`. A test browser error was also accepted.
+  No message text is sent.
 
 ## Measured
 `npm run false-alarms` on the cloud: en into es, tl, ar, zh, ko, hi. Old set
@@ -85,6 +90,24 @@ Gemini switched off (`testdata/fresh-run.txt`):
 - Run cost: 17 cents of Hedra.
 - If no model can compare the words, the message is now held, not delivered.
 
+### The live site, two browser windows (final build)
+Laptop `try.html` to a phone-sized window on `phone.html` and back, Spanish.
+Voice is real speech files played through Chrome's fake microphone. One run each.
+Seconds from pressing send, or letting go.
+
+| | checked | audio playable |
+|---|---|---|
+| text there / back | 4.4 / 5.4 | 6.3 / 7.2 |
+| voice there / back | 12.0 / 12.0 | 13.9 / 13.8 |
+
+- Phone ready 2.1 s after opening the link. AssemblyAI took 6.0 s of the voice time.
+- Held on the live site: "We land at 6pm next Saturday, so don't leave early"
+  (into Arabic, it came back as "I land... don't go out").
+- Found and fixed: the nanny letter was held because Tagalog gave "him" back as
+  "him/her".
+- Demo limits: 200 new sessions an hour, 30 messages a minute, Hedra 300 cents a
+  day; a recording holds 3 cents of that for AssemblyAI.
+
 ## Log
 - 9afbd19: Set up Vite, React, TypeScript, Convex, Vitest and four components.
 - 7a2d5d8: Started this log.
@@ -124,3 +147,8 @@ Gemini switched off (`testdata/fresh-run.txt`):
 - 3b8e2b3: Words are compared on Hedra first; unchecked messages are held.
 - c5ae140: Replay on Hedra: 11 of 12 pass, 30 of 30 caught.
 - 1ce919f: Added the fresh run output and the measured results.
+- 3edde8d: Stage times and failures go to Sentry.
+- 97560e7: Public demo sessions and voice upload, rate limited and capped.
+- e43b70a: A pronoun that comes back as either one is not a change.
+- 6c63d3b: Both screens use the real backend, with a QR code and voice.
+- 74d3b9d: Phone-sized hero picture, readable faded text, honest phone line.
