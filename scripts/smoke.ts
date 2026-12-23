@@ -39,7 +39,7 @@ function report(title: string, state: Awaited<ReturnType<typeof waitFor>>) {
     console.log(`back-translation: ${render.backTranslation}`);
     console.log("checks:");
     for (const c of checks.filter((c) => c.renderId === render._id)) {
-      console.log(`  ${c.passed ? "pass" : "FAIL"}  ${c.rule.padEnd(9)} expected: ${c.expected}  found: ${c.found}  ${c.note}`);
+      console.log(`  ${c.passed ? "pass" : c.notChecked ? "n/a " : "FAIL"}  ${c.rule.padEnd(9)} expected: ${c.expected}  found: ${c.found}  ${c.note}`);
     }
     console.log(`hedra job id:     ${render.hedraJobId ?? "none"}`);
     console.log(`audio:            ${render.audioUrl ? "saved in Convex storage" : (render.voiceError ?? "none")}`);

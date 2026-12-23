@@ -7,7 +7,7 @@ test("counts correct messages blocked and mistakes missed, with their times", ()
   const summary = summarize([
     outcome({ textMs: 3000, voiceMs: 6000 }),
     outcome({ textMs: 5000, voiceMs: 7000, firstCheckFailed: true }),
-    outcome({ textMs: 4000 }),
+    outcome({ textMs: 4000, readAgain: true, wordingUnchecked: true }),
     outcome({ delivered: false, firstCheckFailed: true }),
     outcome({ planted: true, textMs: 100 }), // passed the first check: missed
     outcome({ planted: true, firstCheckFailed: true, textMs: 100 }),
@@ -19,6 +19,8 @@ test("counts correct messages blocked and mistakes missed, with their times", ()
     correctRepaired: 1,
     planted: 3,
     plantedMissed: 1,
+    readAgain: 1,
+    wordingUnchecked: 1,
     text: { count: 3, median: 4000, slowest: 5000 },
     voice: { count: 2, median: 6500, slowest: 7000 },
   });

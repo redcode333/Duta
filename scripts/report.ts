@@ -5,6 +5,8 @@ export type Outcome = {
   firstCheckFailed: boolean;
   textMs?: number;
   voiceMs?: number;
+  readAgain?: boolean; // the original was read a second time
+  wordingUnchecked?: boolean; // Groq could not compare the words
 };
 
 function timings(values: (number | undefined)[]) {
@@ -27,6 +29,8 @@ export function summarize(outcomes: Outcome[]) {
     planted: planted.length,
     // The wrong translation passed the check and reached the listener.
     plantedMissed: planted.filter((o) => !o.firstCheckFailed && o.delivered).length,
+    readAgain: outcomes.filter((o) => o.readAgain).length,
+    wordingUnchecked: outcomes.filter((o) => o.wordingUnchecked).length,
     text: timings(arrived.map((o) => o.textMs)),
     voice: timings(arrived.map((o) => o.voiceMs)),
   };
