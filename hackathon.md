@@ -15,23 +15,38 @@
 - **AI models:** `deepseek-v4.1-flash-1017` translates only; `glm-5.3-flash` reads facts and back-translates
   (both on Hedra); `gemini-helium` fallback (no key set yet)
 - **Started:** 2026-12-23T17:40:15+05:30
-- **Last updated:** 2026-12-23T18:46:31+05:30
+- **Last updated:** 2026-12-23T19:49:29+05:30
 
 ## Partner evidence
 - **convex:** `convex/convex.config.ts`, `convex/schema.ts`
-- **hedra:** `convex/llm.ts`, `convex/hedra.ts`. Real run, en to es: models
+- **hedra:** `convex/llm.ts`, `convex/hedra.ts`. Smoke run, en to es: models
   `deepseek-v4.1-flash-1017`, `glm-5.3-flash`, `elevenlabs-v3`; voice job
-  `job_209e45e5-47c9-4344-8881-70b5729b83b0`; ms from received: translated 5097,
-  back-translated 8120, text delivered 9050, voice submitted 13490, audio ready
-  16834. en to ar: job `job_fe3b7eac-8cd7-4d02-9b4b-d0d705d950c8`, text 8955,
-  audio 16314.
-- **assemblyai:** `convex/assemblyai.ts`. Real run, es to en from stored audio,
+  `job_ba349e84-b14e-49c9-99e4-82c3380b285f`; ms from received: translated 1225,
+  original read 1903, back-translated 2447, voice submitted 2914, text
+  delivered 3485, audio ready 6214.
+- **assemblyai:** `convex/assemblyai.ts`. Smoke run, es to en from stored audio,
   `assemblyai-stt-3-7` with `universal-2` listed second, webhook: ms from
-  received: transcribed 6186, text delivered 15384, audio ready 23242; message
-  `js7em8spbpw8tkgvkzmnb2tvrd8mmmvf`, voice job
-  `job_dc646f77-77b5-4cc3-aef9-8286a547fada`.
+  received: transcribed 6821, text delivered 10890, audio ready 13333; message
+  `js78gfq7tsgn0jpa0hnta885as8mmnz8`, voice job
+  `job_3a8aa4a6-4a15-4d31-9c30-132ce1d5b87e`.
 - **photon:** TBD
 - **sentry:** TBD
+
+## Measured
+`npm run false-alarms` on the cloud deployment: 20 correct messages from English
+into es, tl, ar, zh, ko, hi, and 10 with one mistake planted in the
+translation. One run of the final code:
+- Correct messages blocked: **2 of 20** (Arabic to an elder judged informal;
+  "Ana" came back as "Anna"). 1 more passed only after a repair.
+- Mistakes missed: **2 of 10** ("lock" became "open", "blue" became "green";
+  the check does not extract verbs or colours).
+- Text: median 3.7 s, slowest 6.9 s. Voice: median 6.6 s, slowest 10.1 s
+  (delivered correct messages, from received).
+- Earlier runs blocked 4 of 20 and missed 1 of 10, so results vary.
+- Smoke script, same code: 2 of 3 passed. "Wages paid Saturday, not Friday" was
+  blocked because the original was read with the days swapped.
+- Known hole: a repair added "Moroccan" to "dirhams", which the sender never
+  said, to match a currency the facts reader guessed, and it was delivered.
 
 ## Log
 ### 2026-12-23 - 9afbd19
@@ -108,3 +123,7 @@ File: `convex/replies.ts`.
 Added a run of 20 correct messages and 10 with a planted mistake that counts
 wrong blocks, misses and times. Files: `scripts/falseAlarms.ts`,
 `scripts/report.ts`.
+### 2026-12-23 - 07d8c19
+A correct message was blocked as impolite although it never said "you". The
+model now reports which kind of "you" it sees and code decides.
+Files: `convex/prompts.ts`, `convex/replies.ts`.
