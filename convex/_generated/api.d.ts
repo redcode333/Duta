@@ -27,6 +27,7 @@ import type * as prompts from "../prompts.js";
 import type * as readings from "../readings.js";
 import type * as replies from "../replies.js";
 import type * as seed from "../seed.js";
+import type * as sentry from "../sentry.js";
 import type * as stages from "../stages.js";
 import type * as voice from "../voice.js";
 import type * as workflow from "../workflow.js";
@@ -57,6 +58,7 @@ declare const fullApi: ApiFromModules<{
   readings: typeof readings;
   replies: typeof replies;
   seed: typeof seed;
+  sentry: typeof sentry;
   stages: typeof stages;
   voice: typeof voice;
   workflow: typeof workflow;

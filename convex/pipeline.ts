@@ -292,13 +292,19 @@ export const ended = internalMutation({
     context: v.object({ messageId: v.id("messages") }),
   },
   handler: async (ctx, { result, context }) => {
-    if (result.kind === "success") return;
+    const error = result.kind === "success" ? undefined : result.kind === "failed" ? result.error : "canceled";
+    // Stage times, and what broke, go to Sentry whatever happened.
+    await ctx.scheduler.runAfter(0, internal.sentry.report, { messageId: context.messageId, error });
+    if (error === undefined) return;
     const message = await ctx.db.get("messages", context.messageId);
     if (message?.verdict !== "pending") return;
-    console.error(`delivery failed: ${result.kind === "failed" ? result.error : "canceled"}`);
+    console.error(`delivery failed: ${error}`);
     await ctx.db.patch("messages", context.messageId, {
       verdict: "fail",
-      senderNote: "Not delivered: the message could not be checked. Please try again.",
+      senderNote:
+        message.audioInStorageId && !message.transcript
+          ? "Not delivered: no words could be heard in the recording. Please try again."
+          : "Not delivered: the message could not be checked. Please try again.",
     });
     await discardAll(ctx, context.messageId);
     await stamp(ctx, context.messageId, "failed");
