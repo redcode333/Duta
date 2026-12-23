@@ -31,3 +31,7 @@ components. Files: `package.json`, `convex/convex.config.ts`, `src/`.
 ### 2026-12-23 - 7a2d5d8
 Started this log with the project facts and a line per partner, so evidence can
 be added as each one lands. File: `hackathon.md`.
+### 2026-12-23 - fe5df7f
+Added the Convex schema as the first file to read: fourteen tables, with an
+index for every lookup. It holds spaces, members, messages, checks and the
+evaluation tables. File: `convex/schema.ts`.
