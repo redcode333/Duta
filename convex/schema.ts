@@ -27,7 +27,6 @@ export const facts = v.object({
   dates: v.array(v.string()), // YYYY-MM-DD
   times: v.array(v.string()), // HH:MM, 24 hour
   names: v.array(v.string()),
-  formalAddress: v.union(v.boolean(), v.null()),
   sentenceCount: v.number(),
 });
 

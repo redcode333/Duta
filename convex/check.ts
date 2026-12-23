@@ -179,13 +179,15 @@ function build(year: number | null, month: number, day: number): string {
 // ---------------------------------------------------------------------------
 
 export type Facts = {
+  // action is a short lowercase base verb: "come", "pay", "give".
   negations: { action: string; negated: boolean }[];
+  // Only numbers that are not already part of money, a date or a time. In
+  // "$50 on the 24th at 8pm" this list is empty.
   numbers: number[];
   money: { amount: number; currency: string }[];
   dates: string[]; // YYYY-MM-DD
   times: string[]; // HH:MM, 24 hour
   names: string[]; // people, places and other proper nouns
-  formalAddress: boolean | null;
   sentenceCount: number;
 };
 
@@ -197,6 +199,10 @@ export type Context = {
   listenerRole: Role;
   targetLang: string;
   glossary: { term: string; keepAs: string }[];
+  // Whether the translation the listener gets uses the polite "you". It is read
+  // from the target-language text: a back-translation into a language such as
+  // English cannot show it. null means it could not be told.
+  translationFormal: boolean | null;
 };
 
 export type Rule =
@@ -263,7 +269,10 @@ function sameItems(rule: Rule, a: string[], b: string[], failNote: string): Resu
 function negation(original: Facts, back: Facts): Result {
   const negated = (facts: Facts) =>
     facts.negations.filter((n) => n.negated).map((n) => plain(n.action));
-  return sameItems("negation", negated(original), negated(back), "a 'not' was lost or added");
+  const a = negated(original);
+  const b = negated(back);
+  const note = a.length === b.length ? "a 'not' may have moved" : "a 'not' was lost or added";
+  return sameItems("negation", a, b, note);
 }
 
 function money(original: Facts, back: Facts): Result {
@@ -309,25 +318,26 @@ function names(original: Facts, back: Facts, context: Context): Result {
   return result("names", passed, show(original.names), show(back.names), "a name is missing or changed");
 }
 
-// The back-translation may be in a language with no polite "you", so
-// back.formalAddress has to be judged from the translation the listener gets.
-function respect(back: Facts, context: Context): Result {
+function respect(context: Context): Result {
+  const formal = context.translationFormal;
   const language = context.targetLang.toLowerCase().split("-")[0];
   const needed = context.listenerRole === "elder" && FORMAL_LANGUAGES.includes(language);
-  const passed = !needed || back.formalAddress === true;
+  const passed = !needed || formal === true;
   return result(
     "respect",
     passed,
     needed ? "formal" : "any",
-    back.formalAddress === null ? "unknown" : back.formalAddress ? "formal" : "informal",
+    formal === null ? "unknown" : formal ? "formal" : "informal",
     "an elder must be addressed formally",
   );
 }
 
+// One sentence of slack, because translators often join two sentences. A
+// one-sentence message always passes.
 function coverage(original: Facts, back: Facts): Result {
   return result(
     "coverage",
-    back.sentenceCount >= original.sentenceCount,
+    original.sentenceCount <= 1 || back.sentenceCount >= original.sentenceCount - 1,
     String(original.sentenceCount),
     String(back.sentenceCount),
     "part of the message is missing",
@@ -343,7 +353,7 @@ export function runRules(original: Facts, back: Facts, context: Context): Result
     dates(original, back),
     times(original, back),
     names(original, back, context),
-    respect(back, context),
+    respect(context),
     coverage(original, back),
   ];
 }

@@ -89,7 +89,6 @@ const nothing: Facts = {
   dates: [],
   times: [],
   names: [],
-  formalAddress: null,
   sentenceCount: 1,
 };
 const said = (facts: Partial<Facts>): Facts => ({ ...nothing, ...facts });
@@ -99,8 +98,11 @@ const family: Context = {
   listenerRole: "adult",
   targetLang: "en",
   glossary: [],
+  translationFormal: null,
 };
 const elder: Context = { ...family, listenerRole: "elder", targetLang: "es" };
+const formal: Context = { ...elder, translationFormal: true };
+const casual: Context = { ...elder, translationFormal: false };
 
 const not = (action: string) => ({ action, negated: true });
 const yes = (action: string) => ({ action, negated: false });
@@ -113,9 +115,9 @@ function failedRules(a: Partial<Facts>, b: Partial<Facts>, context = family) {
 type Case = [string, Partial<Facts>, Partial<Facts>, Rule, Context?];
 
 const caught: Case[] = [
-  ["a dropped 'not'", { negations: [not("take pill")] }, { negations: [yes("take pill")] }, "negation"],
-  ["a dropped 'not' whose action vanished", { negations: [not("take pill")] }, {}, "negation"],
-  ["an added 'not'", { negations: [yes("call doctor")] }, { negations: [not("call doctor")] }, "negation"],
+  ["a dropped 'not'", { negations: [not("take")] }, { negations: [yes("take")] }, "negation"],
+  ["a dropped 'not' whose action vanished", { negations: [not("take")] }, {}, "negation"],
+  ["an added 'not'", { negations: [yes("call")] }, { negations: [not("call")] }, "negation"],
   ["a 'not' that moved to another action", { negations: [not("eat"), yes("drink")] }, { negations: [yes("eat"), not("drink")] }, "negation"],
   ["one of two 'not's lost", { negations: [not("eat"), not("eat")] }, { negations: [not("eat")] }, "negation"],
   ["one pill becoming two", { numbers: [1] }, { numbers: [2] }, "numbers"],
@@ -134,10 +136,11 @@ const caught: Case[] = [
   ["a translated nickname", { names: ["Bunso"] }, { names: ["youngest"] }, "names"],
   ["a swapped name", { names: ["Maria"] }, { names: ["Ana"] }, "names"],
   ["a missing place name", { names: ["Makati"] }, {}, "names"],
-  ["tú used for an elder", { formalAddress: true }, { formalAddress: false }, "respect", elder],
-  ["unknown formality for an elder", {}, { formalAddress: null }, "respect", elder],
-  ["casual Hindi to an elder", {}, { formalAddress: false }, "respect", { ...elder, targetLang: "hi-IN" }],
-  ["a dropped sentence", { sentenceCount: 3 }, { sentenceCount: 2 }, "coverage"],
+  ["tú used for an elder", {}, {}, "respect", casual],
+  ["unknown formality for an elder", {}, {}, "respect", elder],
+  ["casual Hindi to an elder", {}, {}, "respect", { ...casual, targetLang: "hi-IN" }],
+  ["two dropped sentences", { sentenceCount: 4 }, { sentenceCount: 2 }, "coverage"],
+  ["everything after the first sentence dropped", { sentenceCount: 3 }, { sentenceCount: 1 }, "coverage"],
 ];
 
 describe("meaning changes are stopped", () => {
@@ -152,7 +155,7 @@ type Passing = [string, Partial<Facts>, Partial<Facts>, Context?];
 
 const passing: Passing[] = [
   ["a message with no facts", {}, {}],
-  ["a kept 'not', whatever its capitals", { negations: [not("Take pill")] }, { negations: [not("take  pill")] }],
+  ["a kept 'not', whatever its capitals", { negations: [not("Take")] }, { negations: [not("take ")] }],
   ["an extra plain action", { negations: [] }, { negations: [yes("call")] }],
   ["the same numbers in another order", { numbers: [2, 5] }, { numbers: [5, 2] }],
   ["a currency written as a symbol", { money: [usd(50)] }, { money: [{ amount: 50, currency: "$" }] }],
@@ -161,14 +164,16 @@ const passing: Passing[] = [
   ["a kept name", { names: ["Bunso"] }, { names: ["bunso"] }],
   ["a glossary word in its kept form", { names: ["Grandma Rosa"] }, { names: ["Lola Rosa"] }, { ...family, glossary: [{ term: "Grandma Rosa", keepAs: "Lola Rosa" }] }],
   ["a glossary word that was never said", {}, {}, { ...family, glossary: [{ term: "Bunso", keepAs: "Bunso" }] }],
-  ["usted for an elder", {}, { formalAddress: true }, elder],
-  ["casual speech to an adult", {}, { formalAddress: false }, { ...elder, listenerRole: "adult" }],
-  ["an elder hearing English, which has no formal you", {}, { formalAddress: false }, { ...elder, targetLang: "en" }],
+  ["usted for an elder", {}, {}, formal],
+  ["casual speech to an adult", {}, {}, { ...casual, listenerRole: "adult" }],
+  ["an elder hearing English, which has no formal you", {}, {}, { ...casual, targetLang: "en" }],
+  ["two sentences joined into one", { sentenceCount: 2 }, { sentenceCount: 1 }],
+  ["a one-sentence message whatever the count says", { sentenceCount: 1 }, { sentenceCount: 0 }],
   ["one sentence split into two", { sentenceCount: 1 }, { sentenceCount: 2 }],
   [
     "a full message carried over intact",
-    { negations: [not("be late")], numbers: [2], money: [usd(500)], dates: ["2026-12-24"], times: ["08:00"], names: ["Ana"], sentenceCount: 3 },
-    { negations: [not("be late")], numbers: [2], money: [usd(500)], dates: ["2026-12-24"], times: ["8am"], names: ["Ana"], sentenceCount: 3 },
+    { negations: [not("come")], numbers: [2], money: [usd(500)], dates: ["2026-12-24"], times: ["08:00"], names: ["Ana"], sentenceCount: 3 },
+    { negations: [not("come")], numbers: [2], money: [usd(500)], dates: ["2026-12-24"], times: ["8am"], names: ["Ana"], sentenceCount: 3 },
   ],
 ];
 
@@ -199,7 +204,7 @@ describe("what a failure says", () => {
   });
 
   test("reports every broken rule", () => {
-    expect(failedRules({ numbers: [1], sentenceCount: 2 }, { numbers: [2] })).toEqual([
+    expect(failedRules({ numbers: [1], sentenceCount: 3 }, { numbers: [2] })).toEqual([
       "numbers",
       "coverage",
     ]);
@@ -223,5 +228,80 @@ describe("what a failure says", () => {
       ["coverage", "dates", "money", "names", "negation", "numbers", "respect", "times"],
     );
     expect(results.every((r) => r.passed)).toBe(true);
+  });
+});
+
+describe("what a 'not' failure says", () => {
+  const note = (a: Partial<Facts>, b: Partial<Facts>) =>
+    check(said(a), said(b), family).failures[0].note;
+
+  test("says it may have moved when the count matches but the verb does not", () => {
+    expect(note({ negations: [not("come")] }, { negations: [not("pay")] })).toBe("a 'not' may have moved");
+  });
+
+  test("says it was lost or added when the count differs", () => {
+    expect(note({ negations: [not("come")] }, {})).toBe("a 'not' was lost or added");
+  });
+});
+
+describe("numbers inside money, dates and times", () => {
+  // "$50 on the 24th at 8pm": none of the three belongs in numbers.
+  const original: Partial<Facts> = {
+    numbers: [],
+    money: [usd(50)],
+    dates: ["2026-12-24"],
+    times: ["20:00"],
+  };
+
+  test("passes when neither side lists them as numbers", () => {
+    expect(check(said(original), said({ ...original, times: ["8pm"] }), family).verdict).toBe("pass");
+  });
+
+  test("still catches a changed amount with numbers empty", () => {
+    expect(failedRules(original, { ...original, money: [usd(5)] })).toEqual(["money"]);
+  });
+
+  test("stops a side that repeats them as numbers", () => {
+    expect(failedRules(original, { ...original, numbers: [50, 24, 8] })).toEqual(["numbers"]);
+  });
+});
+
+// Honest translations that reword a message. Each failure here is a false alarm.
+const paraphrases: Passing[] = [
+  [
+    "'I'm not coming on the 24th, it's the 27th' said as one sentence",
+    { negations: [not("come")], dates: ["2026-12-24", "2026-12-27"], sentenceCount: 2 },
+    { negations: [not("come")], dates: ["2026-12-27", "2026-12-24"], sentenceCount: 1 },
+  ],
+  [
+    "'Please don't forget the two pills at 8' reworded",
+    { negations: [not("forget")], numbers: [2], times: ["08:00"] },
+    { negations: [yes("remember"), not("Forget")], numbers: [2], times: ["8am"] },
+  ],
+  [
+    "'Wages are paid Saturday, not Friday' with the days swapped round",
+    { negations: [not("pay")], dates: ["2026-12-26", "2026-12-25"] },
+    { negations: [not("pay")], dates: ["2026-12-25", "2026-12-26"] },
+  ],
+  [
+    "'$50 for the taxi' with the currency spelled as a symbol",
+    { money: [usd(50)], sentenceCount: 2 },
+    { money: [{ amount: 50, currency: "$" }], sentenceCount: 3 },
+  ],
+  [
+    "'Ana and Ben will meet you in Makati' with the names reordered",
+    { names: ["Ana", "Ben", "Makati"] },
+    { names: ["Makati", "ben", "Ana", "Ana"] },
+  ],
+  [
+    "a long message tightened by one sentence",
+    { numbers: [3], sentenceCount: 4 },
+    { numbers: [3], sentenceCount: 3 },
+  ],
+];
+
+describe("paraphrases are let through", () => {
+  test.each(paraphrases)("passes %s", (_name, original, back) => {
+    expect(check(said(original), said(back), family)).toEqual({ verdict: "pass", failures: [] });
   });
 });
