@@ -36,3 +36,13 @@ h1{margin:0;font-family:'Rozha One',serif;font-weight:400;font-size:clamp(36px,5
 .side{background:#f2c792;color:#2e2428;text-decoration:none;padding:18px 28px}.side:hover{color:#2e2428}
 @media (max-width:860px){.sky{height:200px}}
 @media (prefers-reduced-motion:reduce){.page,.pigeon::before{animation:none}.carry,.pill,.pick{transition:none}}
+.letter textarea{display:block;width:100%;box-sizing:border-box;margin-top:14px;padding:0 0 6px;border:0;border-bottom:1px dashed #8a6a5c;background:transparent;color:#33262a;font-family:Forum,'Cormorant Garamond',serif;font-size:30px;line-height:1.16;resize:vertical}
+.own{cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}.own[data-recording="true"]{background:#b8431f;border-color:#b8431f;color:#fff6e6}
+.problem{margin:16px 0 0;color:#8f2f10;font-size:16px}
+.broke{margin:14px 0 0;font-size:19px;line-height:1.5;color:#ffc2a6}
+.stages,.checks{margin:20px 0;padding:0;list-style:none;font-size:15px;line-height:1.5;color:#e6cdb6}
+.stages li{display:flex;justify-content:space-between;gap:20px;padding:5px 0;border-bottom:1px solid rgba(242,199,146,.2);font-variant-numeric:tabular-nums}
+.checks li{padding:4px 0}.checks li[data-passed="false"]{color:#ffc2a6}.checks small{display:block;margin-left:20px;font-size:14px}
+.result .label{margin-top:22px}.result audio,.replies audio{display:block;width:100%;max-width:420px;margin-top:12px}
+.replies{margin-top:44px}.replies h2{margin:0;font-family:'Rozha One',serif;font-weight:400;font-size:clamp(30px,2.8vw,40px)}.replies article{margin-top:20px}
+img.qr{padding:10px;background:#fff6e6;image-rendering:pixelated}

@@ -1,0 +1,93 @@
+// Hold to talk, and sending the recording: used by the laptop and the phone.
+import { useMutation } from "convex/react";
+import { ConvexError } from "convex/values";
+import { useCallback, useRef, useState } from "react";
+import { api } from "../convex/_generated/api";
+import type { Id } from "../convex/_generated/dataModel";
+import { reportError } from "./sentry";
+
+const LONGEST_MS = 30_000;
+const SHORTEST_MS = 400;
+
+// A refusal from the backend is written for people. Anything else is reported.
+export function plainError(error: unknown) {
+  if (error instanceof ConvexError) return String(error.data);
+  reportError(error);
+  return "Something went wrong. Please try again.";
+}
+
+export function useSender(demoCode: string | undefined, side: "a" | "b") {
+  const sendText = useMutation(api.demo.sendText);
+  const sendAudio = useMutation(api.demo.sendAudio);
+  const uploadUrl = useMutation(api.demo.uploadUrl);
+
+  return {
+    text: (text: string) => sendText({ demoCode: demoCode!, side, text }),
+    audio: async (blob: Blob) => {
+      const url = await uploadUrl({ demoCode: demoCode! });
+      const response = await fetch(url, { method: "POST", headers: { "Content-Type": blob.type }, body: blob });
+      if (!response.ok) throw new Error(`upload failed: ${response.status}`);
+      const { storageId } = (await response.json()) as { storageId: Id<"_storage"> };
+      return sendAudio({ demoCode: demoCode!, side, storageId });
+    },
+  };
+}
+
+// Returns handlers for a button that records for as long as it is held.
+export function useHold(done: (blob: Blob) => void, failed: (why: "microphone" | "short") => void) {
+  const [recording, setRecording] = useState(false);
+  const held = useRef(false);
+  const recorder = useRef<MediaRecorder>(null);
+
+  const stop = useCallback(() => {
+    held.current = false;
+    if (recorder.current?.state === "recording") recorder.current.stop();
+  }, []);
+
+  const start = useCallback(async () => {
+    if (held.current) return;
+    held.current = true;
+    let stream: MediaStream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch {
+      held.current = false;
+      failed("microphone");
+      return;
+    }
+    // Let go while the browser was still asking for the microphone.
+    if (!held.current) return stream.getTracks().forEach((t) => t.stop());
+    const made = new MediaRecorder(stream, { audioBitsPerSecond: 32_000 });
+    const parts: Blob[] = [];
+    const began = Date.now();
+    const limit = setTimeout(stop, LONGEST_MS);
+    made.ondataavailable = (e) => parts.push(e.data);
+    made.onstop = () => {
+      clearTimeout(limit);
+      stream.getTracks().forEach((t) => t.stop());
+      setRecording(false);
+      if (Date.now() - began < SHORTEST_MS) failed("short");
+      else done(new Blob(parts, { type: made.mimeType.split(";")[0] || "audio/webm" }));
+    };
+    recorder.current = made;
+    made.start();
+    setRecording(true);
+  }, [done, failed, stop]);
+
+  const button = {
+    onPointerDown: (e: React.PointerEvent) => {
+      e.currentTarget.setPointerCapture(e.pointerId);
+      void start();
+    },
+    onPointerUp: stop,
+    onPointerCancel: stop,
+    onKeyDown: (e: React.KeyboardEvent) => {
+      if ((e.key === " " || e.key === "Enter") && !e.repeat) void start();
+    },
+    onKeyUp: (e: React.KeyboardEvent) => {
+      if (e.key === " " || e.key === "Enter") stop();
+    },
+    onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
+  };
+  return { recording, button };
+}
