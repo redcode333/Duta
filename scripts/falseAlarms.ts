@@ -1,7 +1,8 @@
 // How often is a correct message blocked, and how often does a mistake get
 // through? Run with `npm run false-alarms` against the cloud deployment. It
 // sends both sets in scripts/cases.ts three times, one message at a time: 180
-// messages, spending a little over a dollar. `-- 1` runs them once.
+// messages, spending a little over a dollar. `-- 1` runs them once, and
+// `-- 1 new` runs one set once.
 import { execFileSync } from "node:child_process";
 import { ConvexHttpClient } from "convex/browser";
 import { api } from "../convex/_generated/api.js";
@@ -25,7 +26,15 @@ type Id = Parameters<typeof client.query<typeof api.demo.getMessage>>[1]["messag
 async function waitFor(demoCode: string, messageId: Id) {
   const deadline = Date.now() + 4 * 60_000;
   for (;;) {
-    const state = await client.query(api.demo.getMessage, { demoCode, messageId });
+    // A dropped connection must not end a half-hour run.
+    const state = await client.query(api.demo.getMessage, { demoCode, messageId }).catch((error) => {
+      if (Date.now() > deadline) throw error;
+      return undefined;
+    });
+    if (state === undefined) {
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+      continue;
+    }
     if (!state) throw new Error("message not found");
     const { verdict, stage } = state.message;
     const voiceOver = state.renders.some((r) => r.audioUrl || r.voiceError);
@@ -36,9 +45,10 @@ async function waitFor(demoCode: string, messageId: Id) {
 }
 
 const runs = Number(process.argv[2] ?? 3);
+const only = process.argv[3]; // "old" or "new"
 const all: { set: string; outcome: Outcome }[] = [];
 for (let round = 1; round <= runs; round++) {
-for (const [set, cases] of Object.entries({ old: OLD, new: NEW })) {
+for (const [set, cases] of Object.entries({ old: OLD, new: NEW }).filter(([name]) => !only || name === only)) {
 console.log(`\n=== run ${round} of ${runs}, ${set} set ===`);
 for (const [index, c] of cases.entries()) {
   const demoCode = `eval-${c.space}-${c.lang}`;
