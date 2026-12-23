@@ -31,6 +31,12 @@ function text(value: unknown, what: string): string {
   return value;
 }
 
+// Empty when a word was added or dropped: there is nothing to quote there.
+function quote(value: unknown, what: string): string {
+  if (typeof value !== "string") throw new Error(`${what} must be text`);
+  return value;
+}
+
 function number(value: unknown, what: string): number {
   if (typeof value !== "number" || !Number.isFinite(value)) throw new Error(`${what} must be a number`);
   return value;
@@ -90,7 +96,7 @@ export function parseWording(content: string): { changes: Change[] } {
       const { said, cameBack, label } = object(entry, "change");
       const known = LABELS[String(label)];
       if (!known) throw new Error("label must be opposite, different thing or same meaning");
-      return { said: text(said, "said"), cameBack: text(cameBack, "cameBack"), label: known };
+      return { said: quote(said, "said"), cameBack: quote(cameBack, "cameBack"), label: known };
     }),
   };
 }

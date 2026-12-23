@@ -20,9 +20,11 @@ const PROVIDER_CALLS = {
   groq: { env: "GROQ_DAILY_CAP_CALLS", calls: 300 },
 };
 
-// false when today's calls to that provider are used up.
+// false when today's calls to that provider are used up. A cap of 0 turns the
+// provider off.
 export async function takeCall(ctx: ActionCtx, provider: keyof typeof PROVIDER_CALLS): Promise<boolean> {
   const { env, calls } = PROVIDER_CALLS[provider];
+  if (process.env[env] === "0") return false;
   const { ok } = await limiter.limit(ctx, `${provider}DailyCalls`, {
     config: { kind: "fixed window", rate: Number(process.env[env]) || calls, period: DAY },
   });

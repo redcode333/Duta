@@ -258,8 +258,6 @@ export type Context = {
   originalText: string;
   // Words that changed, as listed by a checking model. null: not checked.
   wording: Change[] | null;
-  // Set once the wording has failed, so a repair must be checked for it too.
-  wordingRequired?: boolean;
   // This is a repaired translation, which may not bring in anything new.
   repaired?: boolean;
 };
@@ -286,11 +284,11 @@ export type Result = {
   expected: string;
   found: string;
   note: string;
-  // The rule could not be run. It is neither passed nor a failure.
+  // The rule could not be run. That is never a pass: the message is held.
   notChecked?: boolean;
 };
 
-export const failed = (r: Result) => !r.passed && !r.notChecked;
+export const failed = (r: Result) => !r.passed;
 
 // What each space cares about most. These only decide which failures are listed
 // first: every failed rule stops the message, in every space. Places are proper
@@ -470,9 +468,8 @@ function language(context: Context): Result {
 // lists them; code only counts a change whose two quotes are really there.
 function wording(context: Context): Result {
   if (context.wording === null) {
-    return context.wordingRequired
-      ? result("wording", false, "checked again", "not checked", "the changed words could not be checked again")
-      : { rule: "wording", passed: false, notChecked: true, expected: "", found: "not checked", note: "" };
+    const note = "the words could not be checked, so it was held. Please try again";
+    return { rule: "wording", passed: false, notChecked: true, expected: "checked words", found: "not checked", note };
   }
   const quoted = (quote: string, text: string) => plain(quote) !== "" && mentions(text, quote.trim());
   const changes = context.wording.filter(

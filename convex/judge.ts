@@ -19,11 +19,14 @@ export type Attempt = {
   backTranslation: string;
   backFacts: Facts;
   wording: Change[] | null;
-  wordingRequired?: boolean;
   repaired: boolean;
   // No two readers agreed on what the original says.
   unreadable?: boolean;
 };
+
+// What the sender is told about one rule that held the message.
+export const heldReason = (r: Result) =>
+  r.notChecked ? r.note : `${r.note} (you said: ${r.expected}; came back as: ${r.found})`;
 
 export function judgeAttempt(a: Attempt): Result[] {
   const both = withGlossary({

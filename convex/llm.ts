@@ -28,7 +28,7 @@ import {
   type OriginalFacts,
 } from "./replies";
 import { facts, memberRole } from "./schema";
-import { chatCeilingCents, GEMINI_MODEL, GROQ_MODELS, priceCents, reasoningFor } from "./models";
+import { chatCeilingCents, GEMINI_MODEL, GROQ_MODELS, priceCents, reasoningFor, WORD_CHECKER } from "./models";
 
 const retrier = new ActionRetrier(components.actionRetrier, {
   initialBackoffMs: 500,
@@ -60,7 +60,7 @@ async function complete(url: string, authorization: string, body: object, timeou
   };
 }
 
-function hedraChat(model: string, messages: ChatMessage[]): Promise<Reply> {
+function hedraChat(model: string, messages: ChatMessage[], timeoutMs?: number): Promise<Reply> {
   const key = process.env.HEDRA_API_KEY;
   if (!key) throw new Error("HEDRA_API_KEY is not set");
   return complete("https://api.hedra.com/v3/chat/completions", `Key ${key}`, {
@@ -70,7 +70,7 @@ function hedraChat(model: string, messages: ChatMessage[]): Promise<Reply> {
     temperature: 0,
     response_format: { type: "json_object" },
     reasoning_effort: reasoningFor(model),
-  });
+  }, timeoutMs);
 }
 
 export const geminiChat = internalAction({
@@ -136,25 +136,6 @@ async function askGroq<T>(ctx: ActionCtx, messages: ChatMessage[], parse: (conte
   return null;
 }
 
-// Groq compares the words, and Gemini when Groq cannot. null means neither did,
-// which is recorded as not checked. Gemini never checks work it made itself.
-export async function compareWords(
-  ctx: ActionCtx,
-  texts: { original: string; back: string; sourceLang: string },
-  geminiAllowed: boolean,
-): Promise<Change[] | null> {
-  const messages = wordingMessages(texts);
-  const words = await askGroq(ctx, messages, parseWording);
-  if (words) return words.changes;
-  if (!geminiAllowed || !process.env.GEMINI_API_KEY) return null;
-  try {
-    return parseWording((await geminiWithRetries(ctx, messages)).content).changes;
-  } catch (error) {
-    console.warn(`Gemini could not compare the words: ${String(error)}`);
-    return null;
-  }
-}
-
 type Asked<T> = { value: T; provider: "hedra" | "gemini"; model: string; costCents: number };
 
 // Ask Hedra, once more if the reply is not the JSON we asked for, then Gemini.
@@ -164,6 +145,7 @@ async function ask<T>(
   messages: ChatMessage[],
   parse: (content: string) => T,
   allowGemini: boolean,
+  timeoutMs?: number,
 ): Promise<Asked<T>> {
   let costCents = 0;
   let problem: unknown;
@@ -172,7 +154,7 @@ async function ask<T>(
     // Outside the try: a used-up cap stops the message, it does not fall back.
     const held = await takeBudget(ctx, chatCeilingCents(model, messages, MAX_TOKENS));
     try {
-      reply = await hedraChat(model, messages);
+      reply = await hedraChat(model, messages, timeoutMs);
     } catch (error) {
       if (notCharged(error)) await ctx.runMutation(internal.limits.settle, { held, actualCents: 0 });
       problem = error;
@@ -193,6 +175,47 @@ async function ask<T>(
   }
   const reply = await geminiWithRetries(ctx, messages);
   return { value: parse(reply.content), provider: "gemini", model: GEMINI_MODEL, costCents };
+}
+
+type Texts = { original: string; back: string; sourceLang: string };
+
+// The word question put to the third model, with the raw reply.
+const askWordChecker = (ctx: ActionCtx, texts: Texts) =>
+  ask(ctx, WORD_CHECKER, wordingMessages(texts), (content) => (parseWording(content), content), false, 20_000);
+
+// For scripts/label.ts only.
+export const wordReply = internalAction({
+  args: { original: v.string(), back: v.string(), sourceLang: v.string() },
+  handler: async (ctx, texts): Promise<{ reply: string; model: string; costCents: number }> => {
+    const { value, model, costCents } = await askWordChecker(ctx, texts);
+    return { reply: value, model, costCents };
+  },
+});
+
+// The third model compares the words. Groq stands in, then Gemini. null means
+// none could, and the message is held. Gemini never checks work it made itself.
+export async function compareWords(
+  ctx: ActionCtx,
+  texts: Texts,
+  geminiAllowed: boolean,
+): Promise<{ changes: Change[] | null; costCents: number }> {
+  try {
+    const { value, costCents } = await askWordChecker(ctx, texts);
+    return { changes: parseWording(value).changes, costCents };
+  } catch (error) {
+    console.warn(`Hedra could not compare the words: ${String(error)}`);
+  }
+  const messages = wordingMessages(texts);
+  const words = await askGroq(ctx, messages, parseWording);
+  if (words) return { changes: words.changes, costCents: 0 };
+  if (geminiAllowed && process.env.GEMINI_API_KEY) {
+    try {
+      return { changes: parseWording((await geminiWithRetries(ctx, messages)).content).changes, costCents: 0 };
+    } catch (error) {
+      console.warn(`Gemini could not compare the words: ${String(error)}`);
+    }
+  }
+  return { changes: null, costCents: 0 };
 }
 
 const glossary = v.array(v.object({ term: v.string(), keepAs: v.string() }));
@@ -318,18 +341,19 @@ export const translateAndBack = internalAction({
       costCents += b.costCents;
     }
     await ctx.runMutation(internal.pipeline.reached, { messageId, stage: "backTranslated" });
-    const wording = await compareWords(
+    const words = await compareWords(
       ctx,
       { original, back: b.value.backTranslation, sourceLang },
       a.provider === "hedra" && b.provider === "hedra",
     );
+    costCents += words.costCents;
     await voice;
 
     return {
       draftId,
       translation,
       ...b.value,
-      wording,
+      wording: words.changes,
       provider: a.provider === "gemini" || b.provider === "gemini" ? "gemini" : "hedra",
       costCents,
     };

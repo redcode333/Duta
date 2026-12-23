@@ -159,11 +159,12 @@ describe("audio is locked until the check passes", () => {
     expect(await stored(await audioArrives(draftId))).toBeNull();
   });
 
-  test("unchecked wording is recorded as not checked, not as passed", async () => {
+  test("a message whose words could not be checked is held", async () => {
     const { draft, judge, seen } = await setUp();
-    expect((await judge(await draft(), undefined, { wording: null })).failures).toEqual([]);
+    const { failures } = await judge(await draft(), undefined, { wording: null });
+    expect(failures.map((f) => f.rule)).toEqual(["wording"]);
     const { state, inbox } = await seen();
-    expect(inbox).toHaveLength(1);
+    expect(inbox).toEqual([]);
     expect(state.checks.find((c) => c.rule === "wording")).toMatchObject({ passed: false, notChecked: true });
   });
 

@@ -10,7 +10,7 @@ import type { Id } from "./_generated/dataModel";
 import { internalMutation, internalQuery, type MutationCtx } from "./_generated/server";
 import { TRANSCRIPT_EVENT } from "./assemblyai";
 import { failed, type Result } from "./check";
-import { judgeAttempt } from "./judge";
+import { heldReason, judgeAttempt } from "./judge";
 import { BACK_TRANSLATOR, TRANSLATOR } from "./models";
 import { FACT_RULES } from "./readings";
 import { change, facts } from "./schema";
@@ -88,7 +88,6 @@ const attempt = {
   backFacts: facts,
   wording: v.union(v.array(change), v.null()),
   repaired: v.boolean(),
-  wordingRequired: v.optional(v.boolean()),
   // Ask for the original to be read again instead of failing on its facts.
   mayReread: v.boolean(),
   // No two readers agreed on what the original says.
@@ -216,7 +215,7 @@ export const deliver = workflow
       // pass by rewriting what the sender said.
       const judge = async (
         attempt: typeof made,
-        extra: { costCents: number; repaired: boolean; mayReread: boolean; wordingRequired?: boolean },
+        extra: { costCents: number; repaired: boolean; mayReread: boolean },
       ) => {
         if (attempt.provider === "gemini" && original.provider === "gemini") {
           throw new Error("one model family would be checking itself");
@@ -254,21 +253,20 @@ export const deliver = workflow
         else unreadable = true;
         outcome = await judge(attempt, { costCents: 0, repaired: false, mayReread: false });
       }
-      // Retranslating cannot fix a back-translation in the wrong language, or
-      // an original that no two readers agree on.
-      const fixable = unreadable ? [] : outcome.failures.filter((f) => f.rule !== "language");
+      // Retranslating cannot fix a back-translation in the wrong language, words
+      // nobody could check, or an original that no two readers agree on.
+      const fixable = unreadable ? [] : outcome.failures.filter((f) => f.rule !== "language" && !f.notChecked);
       if (fixable.length) {
         await step.runMutation(internal.pipeline.reached, { messageId, stage: "repaired" }, inline);
-        const wordingRequired = fixable.some((f) => f.rule === "wording");
         attempt = await step.runAction(internal.llm.translateAndBack, {
           ...request,
           original: text,
           repair: { translation: attempt.translation, failures: fixable },
         });
-        outcome = await judge(attempt, { costCents: 0, repaired: true, mayReread: false, wordingRequired });
+        outcome = await judge(attempt, { costCents: 0, repaired: true, mayReread: false });
       }
       if (outcome.failures.length) {
-        broken.push(...outcome.failures.map((f) => `${f.note} (you said: ${f.expected}; came back as: ${f.found})`));
+        broken.push(...outcome.failures.map(heldReason));
       } else {
         passed.push(attempt.draftId);
       }

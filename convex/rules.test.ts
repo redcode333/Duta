@@ -2,6 +2,8 @@ import { describe, expect, test } from "vitest";
 import { check, failed, runRules, type Context, type Facts, type Rule } from "./check";
 import { withSpokenCurrencies } from "./currency";
 import { agree, pickReading } from "./readings";
+import { heldReason } from "./judge";
+import { WORD_CHECKER, BACK_TRANSLATOR, TRANSLATOR } from "./models";
 import { parseWording } from "./replies";
 
 const facts: Facts = {
@@ -97,6 +99,11 @@ describe("politeness to an elder", () => {
   test("the familiar Spanish you still is", () => expect(elder("es")).toBe(false));
 });
 
+test("the word checker is a third model family", () => {
+  const family = (model: string) => model.split("-")[0];
+  expect(new Set([TRANSLATOR, BACK_TRANSLATOR, WORD_CHECKER].map(family)).size).toBe(3);
+});
+
 describe("changed words", () => {
   const came = "Open the back door when you leave.";
   const change = { said: "Lock", cameBack: "Open", label: "opposite" as const };
@@ -115,13 +122,18 @@ describe("changed words", () => {
     expect(wording({ wording: [{ ...change, said: "Close" }] }).passed).toBe(true);
     expect(wording({ wording: [{ ...change, cameBack: "Break" }] }).passed).toBe(true);
   });
-  test("is recorded as not checked, never as passed, when nothing could check it", () => {
+  test("holds the message when nothing could check the words", () => {
     const result = wording({ wording: null });
     expect(result).toMatchObject({ passed: false, notChecked: true });
-    expect(failed(result)).toBe(false);
+    expect(failed(result)).toBe(true);
+    expect(heldReason(result)).toBe("the words could not be checked, so it was held. Please try again");
   });
-  test("must be checked again once it has failed", () => {
-    expect(failed(wording({ wording: null, wordingRequired: true }))).toBe(true);
+  test("says which words changed", () => {
+    expect(heldReason(wording({ wording: [change] }))).toBe("a word changed its meaning (you said: Lock; came back as: Open)");
+  });
+  test("reads a dropped or added word, which quotes nothing on one side", () => {
+    const dropped = { said: "not", cameBack: "", label: "opposite" };
+    expect(parseWording(JSON.stringify({ changes: [dropped] })).changes[0].cameBack).toBe("");
   });
   test("reads the reply and rejects a half one", () => {
     const sent = (label: string) => JSON.stringify({ changes: [{ said: "Lock", cameBack: "Open", label }] });

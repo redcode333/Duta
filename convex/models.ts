@@ -2,8 +2,11 @@
 // model list. The translator and back-translator are different model families.
 export const TRANSLATOR = "deepseek-v4.1-flash-1017";
 export const BACK_TRANSLATOR = "glm-5.3-flash";
+// A third family compares the words of the original and the back-translation.
+// Groq, then Gemini, stand in when it cannot.
+export const WORD_CHECKER = "nemotron-3.5-super-vl-120b-a12b";
 export const GEMINI_MODEL = "gemini-helium";
-// Groq reads the original a second time and compares the wording. Its free tier
+// Groq reads the original a second time. Its free tier
 // allows 100 requests a day for each model, so the next one takes over when one
 // is used up. From GET https://api.groq.com/openai/v1/models.
 export const GROQ_MODELS = ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"];
@@ -19,6 +22,7 @@ export const voiceCeilingCents = (text: string) => (text.length / 1000) * 35;
 const PRICES: Record<string, [number, number]> = {
   "deepseek-v4.1-flash-1017": [0.3, 1.2],
   "glm-5.3-flash": [0.15, 0.5],
+  [WORD_CHECKER]: [0.2, 0.5],
 };
 
 export function priceCents(model: string, inputTokens: number, outputTokens: number): number {
