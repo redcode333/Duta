@@ -3,10 +3,57 @@
 import { ConvexError, v } from "convex/values";
 import type { Id } from "./_generated/dataModel";
 import { internalMutation, mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
-import { takeMessageSlot } from "./limits";
+import { requireBudget, spend, takeMessageSlot, takeSessionSlot, takeUploadSlot } from "./limits";
 import { startDelivery } from "./pipeline";
 
 const MAX_CHARACTERS = 1000;
+// Half a minute of speech is far below this. AssemblyAI does not say what a
+// transcript cost, so each recording is charged this much against the cap.
+const MAX_AUDIO_BYTES = 1_000_000;
+const TRANSCRIPTION_CENTS = 3;
+
+const side = v.union(v.literal("a"), v.literal("b"));
+
+// The three letters on the send screen.
+const LETTERS = {
+  client: { kind: "work", name: "Lucía", language: "es", role: "adult", city: "Mexico City", country: "MX" },
+  nanny: { kind: "home", name: "Rosa", language: "tl", role: "helper", city: "Manila", country: "PH" },
+  crew: { kind: "work", name: "Omar", language: "ar", role: "worker", city: "Dubai", country: "AE" },
+} as const;
+
+// A new pair of people for one visitor. The code is the only way in.
+export const createSession = mutation({
+  args: { letter: v.union(v.literal("client"), v.literal("nanny"), v.literal("crew")) },
+  handler: async (ctx, { letter }) => {
+    await takeSessionSlot(ctx);
+    const { kind, ...them } = LETTERS[letter];
+    const demoCode = crypto.randomUUID().replaceAll("-", "").slice(0, 20);
+    const spaceId = await ctx.db.insert("spaces", { kind, name: "Demo", channel: "web", dailyVideoBudget: 0 });
+    const person = { spaceId, mixedLanguages: false, voiceConsent: false };
+    const sideA = await ctx.db.insert("members", {
+      ...person, name: "You", language: "en", role: kind === "work" ? "lead" : "adult", city: "Austin", country: "US",
+    });
+    const sideB = await ctx.db.insert("members", { ...person, ...them });
+    await ctx.db.insert("sessions", { demoCode, sideA, sideB });
+    return { demoCode };
+  },
+});
+
+export const getSession = query({
+  args: { demoCode: v.string() },
+  handler: async (ctx, { demoCode }) => {
+    const session = await ctx.db
+      .query("sessions")
+      .withIndex("by_demoCode", (q) => q.eq("demoCode", demoCode))
+      .unique();
+    if (!session) return null;
+    const person = async (id: Id<"members">) => {
+      const member = await ctx.db.get("members", id);
+      return member && { name: member.name, language: member.language };
+    };
+    return { a: await person(session.sideA), b: await person(session.sideB) };
+  },
+});
 
 async function findSession(ctx: QueryCtx, demoCode: string) {
   const session = await ctx.db
@@ -29,6 +76,7 @@ async function send(
   const [fromId, toId] = from === "a" ? [session.sideA, session.sideB] : [session.sideB, session.sideA];
   const sender = await ctx.db.get("members", fromId);
   if (!sender) throw new ConvexError("This demo session is incomplete.");
+  await requireBudget(ctx);
   await takeMessageSlot(ctx, demoCode);
   const messageId = await ctx.db.insert("messages", {
     ...content,
@@ -46,13 +94,35 @@ async function send(
 }
 
 export const sendText = mutation({
-  args: { demoCode: v.string(), text: v.string() },
-  handler: async (ctx, { demoCode, text }): Promise<Id<"messages">> => {
+  args: { demoCode: v.string(), side: v.optional(side), text: v.string() },
+  handler: async (ctx, args): Promise<Id<"messages">> => {
+    const { demoCode, text } = args;
     const transcript = text.trim();
     if (!transcript || transcript.length > MAX_CHARACTERS) {
       throw new ConvexError(`A message needs 1 to ${MAX_CHARACTERS} characters.`);
     }
-    return send(ctx, demoCode, "a", { transcript });
+    return send(ctx, demoCode, args.side ?? "a", { transcript });
+  },
+});
+
+export const uploadUrl = mutation({
+  args: { demoCode: v.string() },
+  handler: async (ctx, { demoCode }) => {
+    await findSession(ctx, demoCode);
+    await takeUploadSlot(ctx, demoCode);
+    await requireBudget(ctx);
+    return ctx.storage.generateUploadUrl();
+  },
+});
+
+export const sendAudio = mutation({
+  args: { demoCode: v.string(), side, storageId: v.id("_storage") },
+  handler: async (ctx, args): Promise<Id<"messages">> => {
+    const file = await ctx.db.system.get("_storage", args.storageId);
+    if (!file) throw new ConvexError("The recording did not arrive. Please try again.");
+    if (file.size > MAX_AUDIO_BYTES) throw new ConvexError("That recording is too long. Keep it under 30 seconds.");
+    await spend(ctx, TRANSCRIPTION_CENTS);
+    return send(ctx, args.demoCode, args.side, { transcript: "", audioInStorageId: args.storageId });
   },
 });
 
@@ -104,7 +174,7 @@ export const getMessage = query({
 
 // What one side has received: only text that passed the check.
 export const getInbox = query({
-  args: { demoCode: v.string(), side: v.union(v.literal("a"), v.literal("b")) },
+  args: { demoCode: v.string(), side },
   handler: async (ctx, { demoCode, side }) => {
     const session = await findSession(ctx, demoCode);
     const listener = side === "a" ? session.sideA : session.sideB;

@@ -1,17 +1,46 @@
 // Spending limits, checked before anything that costs money.
-import { calculateRateLimit, DAY, MINUTE, RateLimiter } from "@convex-dev/rate-limiter";
+import { calculateRateLimit, DAY, HOUR, MINUTE, RateLimiter } from "@convex-dev/rate-limiter";
 import { ConvexError, v, type Infer } from "convex/values";
 import { components, internal } from "./_generated/api";
 import { internalMutation, internalQuery, type ActionCtx, type MutationCtx, type QueryCtx } from "./_generated/server";
 
 const limiter = new RateLimiter(components.rateLimiter, {
   sessionMessages: { kind: "fixed window", rate: 10, period: MINUTE },
+  // The demo has no accounts, so these hold for everyone together.
+  allMessages: { kind: "fixed window", rate: 30, period: MINUTE },
+  newSessions: { kind: "fixed window", rate: 200, period: HOUR },
+  sessionUploads: { kind: "fixed window", rate: 20, period: MINUTE },
 });
 
 // At most 10 new messages a minute for one demo session.
 export async function takeMessageSlot(ctx: MutationCtx, sessionKey: string) {
   const { ok } = await limiter.limit(ctx, "sessionMessages", { key: sessionKey });
-  if (!ok) throw new ConvexError("Too many messages. Please wait a minute.");
+  const all = ok && (await limiter.limit(ctx, "allMessages")).ok;
+  if (!all) throw new ConvexError("Too many messages. Please wait a minute.");
+}
+
+export async function takeSessionSlot(ctx: MutationCtx) {
+  if (!(await limiter.limit(ctx, "newSessions")).ok) {
+    throw new ConvexError("The demo is busy. Please try again in a while.");
+  }
+}
+
+export async function takeUploadSlot(ctx: MutationCtx, sessionKey: string) {
+  const { ok } = await limiter.limit(ctx, "sessionUploads", { key: sessionKey });
+  if (!ok) throw new ConvexError("Too many recordings. Please wait a minute.");
+}
+
+const SPENT = "Today's demo budget is used up. Please come back tomorrow.";
+
+// A message is not started if the cap has too little left to check and voice it.
+export async function requireBudget(ctx: MutationCtx, cents = 5) {
+  if ((await today(ctx)).value < cents) throw new ConvexError(SPENT);
+}
+
+// For a cost the provider never reports, such as transcription: a fixed charge.
+export async function spend(ctx: MutationCtx, cents: number) {
+  const { ok } = await limiter.limit(ctx, HEDRA, { count: cents, config: dailyCents() });
+  if (!ok) throw new ConvexError(SPENT);
 }
 
 // Gemini and Groq are counted in calls a day, each with its own limit.
