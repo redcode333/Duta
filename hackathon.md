@@ -147,3 +147,5 @@ Built the landing page from the design, with soft scrolling on desktop only. Lig
 Wording is blocked only for an opposite or a different thing, Gemini checks it when Groq cannot, and unclear dates and "not Sam" are read in code. Files: `convex/check.ts`, `convex/phrases.ts`, `convex/llm.ts`.
 ### 2026-12-23 - bacaf9b
 20 correct messages and 10 planted mistakes, sent only when asked for by name. File: `scripts/cases.ts`.
+### 2026-12-23 - 932d076
+Saved replies from 240 messages; 6 of the 12 wrongly blocked now pass and all 30 planted mistakes are caught. Files: `testdata/`, `scripts/replay.ts`.
