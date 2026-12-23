@@ -82,3 +82,7 @@ see the inbox of delivered text. Files: `convex/demo.ts`, `convex/seed.ts`.
 The first real run blocked two correct messages because the model got dates
 wrong. Dates are now reported as said and worked out in code.
 Files: `convex/check.ts`, `convex/prompts.ts`, `convex/pipeline.ts`.
+### 2026-12-23 - c99c00b
+Added a smoke script that sends real messages through the cloud deployment and
+prints translations, checks, stage times and job ids. All three cases passed.
+File: `scripts/smoke.ts`.
