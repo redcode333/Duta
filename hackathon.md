@@ -62,3 +62,7 @@ Files: `convex/assemblyai.ts`, `convex/http.ts`.
 Added spoken audio with Hedra, confirmed by signed webhooks and copied into
 Convex storage, with a daily spend cap and a per-session rate limit.
 Files: `convex/hedra.ts`, `convex/voice.ts`, `convex/limits.ts`.
+### 2026-12-23 - 4fbeab5
+Added one workflow per message with a time recorded at each stage. Text is saved
+and delivered in the same step as a passing check, before any voice work.
+Files: `convex/pipeline.ts`, `convex/glossary.ts`, `convex/seed.ts`.

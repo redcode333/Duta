@@ -85,7 +85,8 @@ export default defineSchema({
     transcribeToken: v.optional(v.string()),
   })
     .index("by_spaceId", ["spaceId"])
-    .index("by_fromId", ["fromId"]),
+    .index("by_fromId", ["fromId"])
+    .index("by_demoCode", ["demoCode"]),
 
   // The version of a message made for one recipient.
   renders: defineTable({

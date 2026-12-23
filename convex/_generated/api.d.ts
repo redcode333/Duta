@@ -10,6 +10,7 @@
 
 import type * as assemblyai from "../assemblyai.js";
 import type * as check from "../check.js";
+import type * as demo from "../demo.js";
 import type * as glossary from "../glossary.js";
 import type * as hedra from "../hedra.js";
 import type * as http from "../http.js";
@@ -32,6 +33,7 @@ import type {
 declare const fullApi: ApiFromModules<{
   assemblyai: typeof assemblyai;
   check: typeof check;
+  demo: typeof demo;
   glossary: typeof glossary;
   hedra: typeof hedra;
   http: typeof http;
