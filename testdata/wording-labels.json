@@ -1,0 +1,8 @@
+[
+ {
+  "original": "We need 12 boxes by Thursday.",
+  "back": "We need to get 12 boxes before Thursday.",
+  "model": "gemini-helium",
+  "reply": "{\"changes\": [{\"said\": \"need\", \"cameBack\": \"need to get\", \"label\": \"same meaning\"}, {\"said\": \"by Thursday\", \"cameBack\": \"before Thursday\", \"label\": \"same meaning\"}]}"
+ }
+]

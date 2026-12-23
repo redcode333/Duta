@@ -145,3 +145,5 @@ Both screens say plainly that nothing is connected yet and show no made-up resul
 Built the landing page from the design, with soft scrolling on desktop only. Lighthouse on a local build: performance 81 on phone and 98 on desktop. Files: `index.html`, `src/landing/`.
 ### 2026-12-23 - b700adb
 Wording is blocked only for an opposite or a different thing, Gemini checks it when Groq cannot, and unclear dates and "not Sam" are read in code. Files: `convex/check.ts`, `convex/phrases.ts`, `convex/llm.ts`.
+### 2026-12-23 - bacaf9b
+20 correct messages and 10 planted mistakes, sent only when asked for by name. File: `scripts/cases.ts`.
