@@ -14,10 +14,10 @@
 - **Auth:** none (browser key for the demo)
 - **AI models:** TBD
 - **Started:** 2026-12-23T17:40:15+05:30
-- **Last updated:** 2026-12-23T17:40:15+05:30
+- **Last updated:** 2026-12-23T17:42:48+05:30
 
 ## Partner evidence
-- **convex:** `convex/convex.config.ts`
+- **convex:** `convex/convex.config.ts`, `convex/schema.ts`
 - **hedra:** TBD
 - **assemblyai:** TBD
 - **photon:** TBD
@@ -35,3 +35,11 @@ be added as each one lands. File: `hackathon.md`.
 Added the Convex schema as the first file to read: fourteen tables, with an
 index for every lookup. It holds spaces, members, messages, checks and the
 evaluation tables. File: `convex/schema.ts`.
+### 2026-12-23 - 810433f
+Added readers for number words in four languages, 12 and 24 hour times and
+dates, so the same fact is written one way. A date such as 03/04 is marked
+ambiguous instead of guessed. Files: `convex/check.ts`, `convex/check.test.ts`.
+### 2026-12-23 - e63abbe
+Added the meaning check: eight rules in plain TypeScript that compare the facts
+of a message with those of its back-translation. Any failed rule stops the
+message. Files: `convex/check.ts`, `convex/check.test.ts`.
