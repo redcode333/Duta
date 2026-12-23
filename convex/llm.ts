@@ -9,7 +9,7 @@ import type { Id } from "./_generated/dataModel";
 import { internalAction, type ActionCtx } from "./_generated/server";
 import type { Change, Facts } from "./check";
 import { startVoice } from "./hedra";
-import { takeBudget, takeCall } from "./limits";
+import { HttpError, notCharged, takeBudget, takeCall } from "./limits";
 import { isWrittenIn } from "./language";
 import {
   backTranslatorMessages,
@@ -28,7 +28,7 @@ import {
   type OriginalFacts,
 } from "./replies";
 import { facts, memberRole } from "./schema";
-import { GEMINI_MODEL, GROQ_MODELS, priceCents, reasoningFor } from "./models";
+import { chatCeilingCents, GEMINI_MODEL, GROQ_MODELS, priceCents, reasoningFor } from "./models";
 
 const retrier = new ActionRetrier(components.actionRetrier, {
   initialBackoffMs: 500,
@@ -38,7 +38,8 @@ const retrier = new ActionRetrier(components.actionRetrier, {
 
 const MAX_TOKENS = 3000;
 
-type Reply = { content: string; inputTokens: number; outputTokens: number };
+// metered: the reply said how many tokens it used, so its price is known.
+type Reply = { content: string; inputTokens: number; outputTokens: number; metered: boolean };
 
 async function complete(url: string, authorization: string, body: object, timeoutMs = 60_000): Promise<Reply> {
   const response = await fetch(url, {
@@ -48,13 +49,14 @@ async function complete(url: string, authorization: string, body: object, timeou
     signal: AbortSignal.timeout(timeoutMs),
   });
   if (!response.ok) {
-    throw new Error(`model call failed: ${response.status} ${(await response.text()).slice(0, 300)}`);
+    throw new HttpError(response.status, `model call failed: ${response.status} ${(await response.text()).slice(0, 300)}`);
   }
   const data = await response.json();
   return {
     content: data.choices?.[0]?.message?.content ?? "",
     inputTokens: data.usage?.prompt_tokens ?? 0,
     outputTokens: data.usage?.completion_tokens ?? 0,
+    metered: data.usage?.prompt_tokens !== undefined && data.usage?.completion_tokens !== undefined,
   };
 }
 
@@ -148,16 +150,18 @@ async function ask<T>(
   let problem: unknown;
   for (let attempt = 0; attempt < 2; attempt++) {
     let reply: Reply;
-    const characters = messages.reduce((total, m) => total + m.content.length, 0);
     // Outside the try: a used-up cap stops the message, it does not fall back.
-    await takeBudget(ctx, priceCents(model, characters, MAX_TOKENS));
+    const held = await takeBudget(ctx, chatCeilingCents(model, messages, MAX_TOKENS));
     try {
       reply = await hedraChat(model, messages);
     } catch (error) {
+      if (notCharged(error)) await ctx.runMutation(internal.limits.settle, { held, actualCents: 0 });
       problem = error;
       break;
     }
-    costCents += priceCents(model, reply.inputTokens, reply.outputTokens);
+    const actualCents = priceCents(model, reply.inputTokens, reply.outputTokens);
+    if (reply.metered) await ctx.runMutation(internal.limits.settle, { held, actualCents });
+    costCents += actualCents;
     try {
       return { value: parse(reply.content), provider: "hedra", model, costCents };
     } catch (error) {

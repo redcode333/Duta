@@ -7,6 +7,7 @@ import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { internalMutation, internalQuery, type MutationCtx } from "./_generated/server";
+import { held, settleBudget } from "./limits";
 import { DEFAULT_VOICE_ID } from "./models";
 import { stamp } from "./stages";
 import { workflow, type WorkflowId } from "./workflow";
@@ -113,11 +114,11 @@ export const draftForJob = internalQuery({
 });
 
 export const started = internalMutation({
-  args: { draftId: v.id("voiceDrafts"), hedraJobId: v.string() },
-  handler: async (ctx, { draftId, hedraJobId }) => {
+  args: { draftId: v.id("voiceDrafts"), hedraJobId: v.string(), held },
+  handler: async (ctx, { draftId, hedraJobId, held }) => {
     const found = await ctx.db.get("voiceDrafts", draftId);
     if (!found) return;
-    await ctx.db.patch("voiceDrafts", draftId, { hedraJobId });
+    await ctx.db.patch("voiceDrafts", draftId, { hedraJobId, held });
     await stamp(ctx, found.messageId, "voiceSubmitted");
   },
 });
@@ -129,9 +130,16 @@ export const finished = internalMutation({
     audioStorageId: v.optional(v.id("_storage")),
     costCents: v.number(),
     error: v.optional(v.string()),
+    // The job's final charge, once that is known.
+    chargedCents: v.optional(v.number()),
   },
-  handler: async (ctx, { draftId, audioStorageId, costCents, error }) => {
+  handler: async (ctx, { draftId, audioStorageId, costCents, error, chargedCents }) => {
     const found = await ctx.db.get("voiceDrafts", draftId);
+    // Cleared as it is settled, so a second report returns nothing more.
+    if (found?.held && chargedCents !== undefined) {
+      await settleBudget(ctx, found.held, chargedCents);
+      await ctx.db.patch("voiceDrafts", draftId, { held: undefined });
+    }
     const late = !found || found.state === "discarded" || found.audioStorageId || found.error;
     if (late) {
       if (audioStorageId) await ctx.storage.delete(audioStorageId);

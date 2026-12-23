@@ -26,6 +26,14 @@ export function priceCents(model: string, inputTokens: number, outputTokens: num
   return ((inputTokens * input + outputTokens * output) / 1_000_000) * 100;
 }
 
+// The most a text call can cost. A token is never shorter than a byte, the
+// extra 500 covers what the provider adds around a message, and output is
+// bounded by maxTokens.
+export function chatCeilingCents(model: string, messages: { content: string }[], maxTokens: number): number {
+  const bytes = messages.reduce((total, m) => total + new TextEncoder().encode(m.content).length, 0);
+  return priceCents(model, bytes + 500, maxTokens);
+}
+
 // GLM cannot turn reasoning off; DeepSeek can, which keeps a message quick.
 export function reasoningFor(model: string): "none" | "low" {
   return model.startsWith("glm") ? "low" : "none";

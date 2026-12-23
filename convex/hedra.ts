@@ -6,7 +6,7 @@ import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { internalAction, type ActionCtx } from "./_generated/server";
-import { takeBudget } from "./limits";
+import { finalCharge, HttpError, notCharged, takeBudget } from "./limits";
 import { VOICE_MODEL, voiceCeilingCents } from "./models";
 
 const API = "https://api.hedra.com/v3";
@@ -26,7 +26,7 @@ async function hedra(path: string, init?: RequestInit) {
     signal: AbortSignal.timeout(30_000),
   });
   if (!response.ok) {
-    throw new Error(`Hedra ${path} failed: ${response.status} ${(await response.text()).slice(0, 300)}`);
+    throw new HttpError(response.status, `Hedra ${path} failed: ${response.status} ${(await response.text()).slice(0, 300)}`);
   }
   return response.json();
 }
@@ -37,7 +37,7 @@ export async function startVoice(ctx: ActionCtx, draftId: Id<"voiceDrafts">) {
   try {
     const job = await ctx.runQuery(internal.voice.job, { draftId });
     if (job.discarded || job.settled || job.hedraJobId) return;
-    await takeBudget(ctx, voiceCeilingCents(job.text));
+    const held = await takeBudget(ctx, voiceCeilingCents(job.text));
     const { job_id: hedraJobId } = await hedra(`/models/${VOICE_MODEL}`, {
       method: "POST",
       body: JSON.stringify({
@@ -50,8 +50,11 @@ export async function startVoice(ctx: ActionCtx, draftId: Id<"voiceDrafts">) {
         idempotency_key: `duta-voice-${draftId}`,
         webhook: `${process.env.CONVEX_SITE_URL}/api/hedra`,
       }),
+    }).catch(async (error) => {
+      if (notCharged(error)) await ctx.runMutation(internal.limits.settle, { held, actualCents: 0 });
+      throw error;
     });
-    await ctx.runMutation(internal.voice.started, { draftId, hedraJobId });
+    await ctx.runMutation(internal.voice.started, { draftId, hedraJobId, held });
     await ctx.scheduler.runAfter(BACKSTOP_MS, internal.hedra.collectVoice, { draftId, tries: 1 });
   } catch (error) {
     await ctx.runMutation(internal.voice.finished, { draftId, costCents: 0, error: String(error) });
@@ -67,6 +70,7 @@ export const collectVoice = internalAction({
     if (settled || !hedraJobId) return;
     const result = await hedra(`/jobs/${hedraJobId}`);
     const costCents = (result.cost ?? 0) * 100;
+    const chargedCents = finalCharge(result);
     const output = result.outputs?.[0];
 
     // Audio nobody may hear is not even downloaded.
@@ -74,7 +78,7 @@ export const collectVoice = internalAction({
       const file = await fetch(output.url, { signal: AbortSignal.timeout(60_000) });
       if (!file.ok) throw new Error(`could not download the audio: ${file.status}`);
       const audioStorageId = await ctx.storage.store(await file.blob());
-      await ctx.runMutation(internal.voice.finished, { draftId, audioStorageId, costCents });
+      await ctx.runMutation(internal.voice.finished, { draftId, audioStorageId, costCents, chargedCents });
       return;
     }
     const over = ["COMPLETED", "FAILED", "CANCELLED"].includes(result.status);
@@ -82,6 +86,7 @@ export const collectVoice = internalAction({
       await ctx.runMutation(internal.voice.finished, {
         draftId,
         costCents,
+        chargedCents,
         error: result.error?.message ?? `voice job ${result.status}`,
       });
     } else if (tries !== undefined) {

@@ -125,6 +125,8 @@ export default defineSchema({
     audioStorageId: v.optional(v.id("_storage")),
     error: v.optional(v.string()),
     costCents: v.number(),
+    // What this job still holds of the daily cap, until its real cost is known.
+    held: v.optional(v.object({ cents: v.number(), window: v.number() })),
   })
     .index("by_messageId_and_toId", ["messageId", "toId"])
     .index("by_hedraJobId", ["hedraJobId"]),
