@@ -9,6 +9,10 @@
  */
 
 import type * as check from "../check.js";
+import type * as llm from "../llm.js";
+import type * as models from "../models.js";
+import type * as prompts from "../prompts.js";
+import type * as replies from "../replies.js";
 
 import type {
   ApiFromModules,
@@ -18,6 +22,10 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   check: typeof check;
+  llm: typeof llm;
+  models: typeof models;
+  prompts: typeof prompts;
+  replies: typeof replies;
 }>;
 
 /**

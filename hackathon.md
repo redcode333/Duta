@@ -12,7 +12,8 @@
 - **Convex features:** schema, indexes, queries, mutations, actions, HTTP
   actions, scheduled functions, workflow, file storage, crons, realtime queries
 - **Auth:** none (browser key for the demo)
-- **AI models:** TBD
+- **AI models:** `deepseek-v4.1-flash-1017` translates, `glm-5.3-flash` back-translates
+  (both on Hedra); `gemini-helium` fallback (no key set yet)
 - **Started:** 2026-12-23T17:40:15+05:30
 - **Last updated:** 2026-12-23T17:42:48+05:30
 
@@ -45,3 +46,7 @@ of a message with those of its back-translation. Any failed rule stops the
 message. Files: `convex/check.ts`, `convex/check.test.ts`.
 ### 2026-12-23 - 8283280
 Logged the meaning check and pushed the first six commits to GitHub.
+### 2026-12-23 - 81028f2
+Fixed false alarms in the meaning check: negations are base verbs, politeness is
+read from the translation and one joined sentence is allowed. Added paraphrase
+tests that must pass. Files: `convex/check.ts`, `convex/check.test.ts`.
