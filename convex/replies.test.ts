@@ -45,6 +45,10 @@ describe("replies from the models", () => {
     expect(() => parseOriginalFacts(reply)).toThrow();
   });
 
+  test("reads facts sent without the wrapper, as the model sometimes does", () => {
+    expect(parseOriginalFacts(JSON.stringify(facts))).toEqual(original);
+  });
+
   test("drops extra fields the model added", () => {
     const reply = { facts: { ...facts, mood: "happy" }, comment: "ok" };
     expect(parseOriginalFacts(JSON.stringify(reply))).toEqual(original);

@@ -96,3 +96,7 @@ Every date, time, number, amount and name now records whether it is denied, so
 The back-translation had come back in English because its language was named
 only once. It is now named on the field and checked in code, which blocks a
 wrong one. Files: `convex/language.ts`, `convex/prompts.ts`.
+### 2026-12-23 - 52b1fce
+The translator now only translates; a second model reads the facts and
+translates back. Voice starts early and stays locked until the check passes.
+Files: `convex/llm.ts`, `convex/voice.ts`, `convex/pipeline.ts`.

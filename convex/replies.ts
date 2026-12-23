@@ -77,7 +77,9 @@ export function parseTranslation(content: string): Translation {
 }
 
 export function parseOriginalFacts(content: string): OriginalFacts {
-  return { facts: facts(reply(content).facts) };
+  const raw = reply(content);
+  // The model sometimes sends the facts themselves, without the wrapper.
+  return { facts: facts("facts" in raw ? raw.facts : raw) };
 }
 
 export function parseBackTranslation(content: string): BackTranslation {
