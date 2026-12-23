@@ -8,7 +8,7 @@ import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { internalMutation, internalQuery, type MutationCtx } from "./_generated/server";
 import { TRANSCRIPT_EVENT } from "./assemblyai";
-import { runRules, type Result } from "./check";
+import { resolveDate, runRules, type Facts, type Result } from "./check";
 import { withGlossary } from "./glossary";
 import { BACK_TRANSLATOR, TRANSLATOR } from "./models";
 import { facts } from "./schema";
@@ -26,12 +26,14 @@ export async function startDelivery(ctx: MutationCtx, messageId: Id<"messages">)
   await ctx.db.patch("messages", messageId, { workflowId });
 }
 
+// A stage reached twice (after a repair) keeps both times, so latency is honest.
 async function stamp(ctx: MutationCtx, messageId: Id<"messages">, stage: string) {
   const message = await ctx.db.get("messages", messageId);
   if (!message) return;
+  const key = message.stageTimes?.[stage] ? `${stage}Again` : stage;
   await ctx.db.patch("messages", messageId, {
     stage,
-    stageTimes: { ...message.stageTimes, [stage]: Date.now() },
+    stageTimes: { ...message.stageTimes, [key]: Date.now() },
   });
 }
 
@@ -73,8 +75,6 @@ export const plan = internalQuery({
     return {
       text: message.transcript,
       sourceLang: message.sourceLang,
-      // The day the message was sent, so "Saturday" means the same to both models.
-      today: new Date(message._creationTime).toISOString().slice(0, 10),
       glossary: glossary.map(({ term, keepAs }) => ({ term, keepAs })),
       recipients,
     };
@@ -114,7 +114,10 @@ export const judge = internalMutation({
       original: args.originalFacts,
       back: args.backFacts,
     });
-    const results = runRules(both.original, both.back, {
+    // Both sides count from the day the message was sent.
+    const today = new Date(message._creationTime).toISOString().slice(0, 10);
+    const dated = (facts: Facts) => ({ ...facts, dates: facts.dates.map((d) => resolveDate(d, today)) });
+    const results = runRules(dated(both.original), dated(both.back), {
       space: space.kind,
       listenerRole: listener.role,
       targetLang: args.targetLang,
@@ -177,14 +180,14 @@ export const deliver = workflow
       await step.awaitEvent({ name: TRANSCRIPT_EVENT });
       await step.runMutation(internal.pipeline.reached, { messageId, stage: "transcribed" });
     }
-    const { text, sourceLang, today, glossary, recipients } = await step.runQuery(internal.pipeline.plan, {
+    const { text, sourceLang, glossary, recipients } = await step.runQuery(internal.pipeline.plan, {
       messageId,
     });
 
     const passed: Id<"renders">[] = [];
     const broken: string[] = [];
     for (const { toId, targetLang, listenerRole, modelA, modelB } of recipients) {
-      const common = { sourceLang, targetLang, today };
+      const common = { sourceLang, targetLang };
       const translateArgs = { ...common, text, listenerRole, glossary, model: modelA };
 
       const a = await step.runAction(internal.llm.translate, translateArgs);

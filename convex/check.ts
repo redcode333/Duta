@@ -163,6 +163,45 @@ export function normalizeDate(text: string): string {
   return "ambiguous";
 }
 
+const WEEKDAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+const NEARBY: Record<string, number> = { yesterday: -1, today: 0, tomorrow: 1 };
+
+// Turns a date as it was said ("saturday", "day 27", "--01-02") into a full
+// date, counting from the day the message was sent. Code does the counting so
+// that a model never has to.
+export function resolveDate(said: string, today: string): string {
+  const clean = said.trim().toLowerCase();
+  const now = Date.parse(`${today}T00:00:00Z`);
+  const from = new Date(now);
+  const shift = (days: number) => new Date(now + days * 86_400_000).toISOString().slice(0, 10);
+
+  if (clean in NEARBY) return shift(NEARBY[clean]);
+
+  const past = clean.startsWith("last ");
+  const weekday = WEEKDAYS.indexOf(past ? clean.slice(5) : clean);
+  if (weekday >= 0) {
+    const ahead = (weekday - from.getUTCDay() + 7) % 7;
+    return shift(past ? ahead - 7 : ahead);
+  }
+
+  // The next time that day of the month comes round.
+  const bare = /^day (\d{1,2})$/.exec(clean);
+  if (bare) {
+    for (let months = 0; months < 3; months++) {
+      const first = new Date(Date.UTC(from.getUTCFullYear(), from.getUTCMonth() + months, 1));
+      const date = build(first.getUTCFullYear(), first.getUTCMonth() + 1, Number(bare[1]));
+      if (date !== "ambiguous" && date >= today) return date;
+    }
+    return "ambiguous";
+  }
+
+  const date = normalizeDate(clean);
+  if (!date.startsWith("--")) return date;
+  const [month, day] = date.slice(2).split("-").map(Number);
+  const thisYear = build(from.getUTCFullYear(), month, day);
+  return thisYear !== "ambiguous" && thisYear >= today ? thisYear : build(from.getUTCFullYear() + 1, month, day);
+}
+
 function build(year: number | null, month: number, day: number): string {
   // With no year, test against a leap year so 29 February stays possible.
   const date = new Date(Date.UTC(year ?? 2000, month - 1, day));

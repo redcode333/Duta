@@ -4,6 +4,7 @@ import {
   normalizeDate,
   normalizeTime,
   parseNumberWords,
+  resolveDate,
   runRules,
   type Context,
   type Facts,
@@ -303,5 +304,35 @@ const paraphrases: Passing[] = [
 describe("paraphrases are let through", () => {
   test.each(paraphrases)("passes %s", (_name, original, back) => {
     expect(check(said(original), said(back), family)).toEqual({ verdict: "pass", failures: [] });
+  });
+});
+
+// 2026-12-23 is a Wednesday.
+describe("dates as they were said are worked out in code", () => {
+  test.each([
+    ["saturday", "2026-12-26"],
+    ["Friday", "2026-12-25"],
+    ["wednesday", "2026-12-23"],
+    ["last friday", "2026-12-18"],
+    ["today", "2026-12-23"],
+    ["tomorrow", "2026-12-24"],
+    ["yesterday", "2026-12-22"],
+    ["day 27", "2026-12-27"],
+    ["day 5", "2027-01-05"],
+    ["--01-02", "2027-01-02"],
+    ["24/12", "2026-12-24"],
+    ["2026-03-01", "2026-03-01"],
+  ])("reads %s as %s", (said, date) => {
+    expect(resolveDate(said, "2026-12-23")).toBe(date);
+  });
+
+  test("keeps unclear dates unclear", () => {
+    expect(resolveDate("03/04", "2026-12-23")).toBe("ambiguous");
+    expect(resolveDate("day 32", "2026-12-23")).toBe("ambiguous");
+    expect(resolveDate("soon", "2026-12-23")).toBe("ambiguous");
+  });
+
+  test("skips months that have no such day", () => {
+    expect(resolveDate("day 31", "2027-02-10")).toBe("2027-03-31");
   });
 });

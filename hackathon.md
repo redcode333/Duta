@@ -66,3 +66,6 @@ Files: `convex/hedra.ts`, `convex/voice.ts`, `convex/limits.ts`.
 Added one workflow per message with a time recorded at each stage. Text is saved
 and delivered in the same step as a passing check, before any voice work.
 Files: `convex/pipeline.ts`, `convex/glossary.ts`, `convex/seed.ts`.
+### 2026-12-23 - 502555d
+Added the public demo: send a text into a session, read how it was checked and
+see the inbox of delivered text. Files: `convex/demo.ts`, `convex/seed.ts`.

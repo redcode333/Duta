@@ -150,7 +150,6 @@ export const translate = internalAction({
     targetLang: v.string(),
     listenerRole: memberRole,
     glossary,
-    today: v.string(),
     model: v.optional(v.string()),
     repair: v.optional(v.object({ translation: v.string(), failures })),
   },
@@ -164,7 +163,6 @@ export const backTranslate = internalAction({
     translation: v.string(),
     sourceLang: v.string(),
     targetLang: v.string(),
-    today: v.string(),
     model: v.optional(v.string()),
     // False when call A already used Gemini: one family must not check itself.
     allowGemini: v.boolean(),
