@@ -124,3 +124,5 @@ File: `scripts/falseAlarms.ts`.
 Recorded the measured blocks, misses and times for the checker. File: `hackathon.md`.
 ### 2026-12-23 - 3f77d5c
 Added the pictures from the version 8 design. Files: `public/art/`.
+### 2026-12-23 - 9161e49
+Both screens say plainly that nothing is connected yet and show no made-up results. Files: `try.html`, `phone.html`, `src/send/`.
