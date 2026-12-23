@@ -288,7 +288,7 @@ void main(){
         s0: 'Tú hablas', s1: 'Se escucha', s2: 'Se traduce', s3: 'Se comprueba', s4: 'Toma voz', s5: 'Lo reciben',
         c0: 'Abre la página y habla. Sin cuenta, sin instalar nada.', c1: 'AssemblyAI convierte tu voz en palabras.', c2: 'Un modelo en Hedra lo pasa a su idioma.', c3: 'Otro modelo lo trae de vuelta y el código compara los hechos.', c4: 'Hedra lo lee en voz alta, en su idioma.', c5: 'Llega a su teléfono, listo para escuchar.', cb: 'Falta el no. Se detiene aquí y solo tú te enteras.',
         base: 'Convex mueve cada paso y mantiene las dos pantallas en directo. Sentry vigila el tiempo.', go: 'Enviarlo', lose: 'Perder el «no»',
-        e1: 'Abre', e1b: 'Una página en el portátil. Empiezas a hablar.', e2: 'Escanea', e2b: 'Su teléfono queda listo al instante.', e3: 'Sigue en tus chats', e3b: 'iMessage y WhatsApp son lo siguiente.',
+        e1: 'Abre', e1b: 'Una página en el portátil. Empiezas a hablar.', e2: 'Escanea', e2b: 'Su teléfono lo abre con el código. Sin app ni cuenta.', e3: 'Sigue en tus chats', e3b: 'iMessage y WhatsApp son lo siguiente.',
        
         m1: 'El', m2: 'mensajero', m3: 'El nombre', m4: 'Dūta es la antigua palabra sánscrita para mensajero: alguien de confianza que recorría un largo camino, se paraba ante una puerta lejana y decía exactamente lo que dijiste.', m5: 'Conoce al tuyo', m6: 'La promesa', m7: 'Antes de entregar tus palabras, Dūta las trae de vuelta a tu idioma y pone las dos versiones lado a lado. Los no, los días, el dinero, los nombres. Si algo cambió por el camino, la carta se queda contigo.', m8: 'En algún lugar sobre el río, ya cerca.',
         o1: 'Solo', o2: 'lo cierto', o3: 'vuela.',
@@ -305,7 +305,7 @@ void main(){
         s0: 'Vous parlez', s1: 'Écouté', s2: 'Traduit', s3: 'Vérifié', s4: 'Mis en voix', s5: 'Reçu',
         c0: 'Ouvrez la page et parlez. Sans compte, sans rien installer.', c1: 'AssemblyAI transforme votre voix en mots.', c2: 'Un modèle sur Hedra le met dans leur langue.', c3: 'Un autre modèle le ramène, puis le code compare les faits.', c4: 'Hedra le lit à voix haute, dans leur langue.', c5: 'Il arrive sur leur téléphone, prêt à écouter.', cb: 'Le pas a disparu. Tout s\'arrête ici, et vous seul êtes prévenu.',
         base: 'Convex enchaîne chaque étape et garde les deux écrans en direct. Sentry surveille le chrono.', go: 'L\'envoyer', lose: 'Perdre le « pas »',
-        e1: 'Ouvrez', e1b: 'Une page sur votre ordinateur. Vous parlez.', e2: 'Scannez', e2b: 'Leur téléphone est prêt aussitôt.', e3: 'Bientôt dans vos chats', e3b: 'iMessage et WhatsApp arrivent ensuite.',
+        e1: 'Ouvrez', e1b: 'Une page sur votre ordinateur. Vous parlez.', e2: 'Scannez', e2b: 'Leur téléphone l\'ouvre avec le code. Sans appli ni compte.', e3: 'Bientôt dans vos chats', e3b: 'iMessage et WhatsApp arrivent ensuite.',
        
         m1: 'Le', m2: 'messager', m3: 'Le nom', m4: 'Dūta est le vieux mot sanskrit pour messager : une personne de confiance qui faisait une longue route, se tenait devant une porte lointaine et disait exactement ce que vous aviez dit.', m5: 'Rencontrez le vôtre', m6: 'La promesse', m7: 'Avant de livrer vos mots, Dūta les ramène dans votre langue et place les deux versions côte à côte. Les négations, les jours, l\'argent, les noms. Si quelque chose a changé en route, la lettre reste avec vous.', m8: 'Quelque part au-dessus du fleuve, plus très loin.',
         o1: 'Seuls', o2: 'les mots vrais', o3: 'volent.',
@@ -322,7 +322,7 @@ void main(){
         s0: 'आप बोलें', s1: 'सुना गया', s2: 'अनुवाद', s3: 'जाँच', s4: 'आवाज़', s5: 'उन्हें मिला',
         c0: 'पेज खोलिए और बोलिए। न खाता, न कोई ऐप।', c1: 'AssemblyAI आपकी आवाज़ को शब्दों में बदलता है।', c2: 'Hedra पर एक मॉडल इसे उनकी भाषा में लाता है।', c3: 'दूसरा मॉडल इसे वापस लाता है, फिर कोड तथ्य मिलाता है।', c4: 'Hedra इसे उनकी भाषा में बोलता है।', c5: 'उनके फ़ोन पर पहुँचा, सुनने के लिए तैयार।', cb: '‘नहीं’ ग़ायब है। संदेश यहीं रुक गया, और सिर्फ़ आपको बताया गया।',
         base: 'Convex हर क़दम चलाता है और दोनों स्क्रीन लाइव रखता है। Sentry समय पर नज़र रखता है।', go: 'भेजिए', lose: '‘नहीं’ गिरा दें',
-        e1: 'खोलिए', e1b: 'लैपटॉप पर एक पेज। बस बोलना शुरू।', e2: 'स्कैन कीजिए', e2b: 'उनका फ़ोन उसी पल तैयार।', e3: 'आगे, आपकी चैट में', e3b: 'iMessage और WhatsApp अगला क़दम हैं।',
+        e1: 'खोलिए', e1b: 'लैपटॉप पर एक पेज। बस बोलना शुरू।', e2: 'स्कैन कीजिए', e2b: 'उनका फ़ोन कोड से इसे खोल लेता है। न ऐप, न खाता।', e3: 'आगे, आपकी चैट में', e3b: 'iMessage और WhatsApp अगला क़दम हैं।',
        
         m1: 'यह है', m2: 'दूत', m3: 'नाम', m4: 'दूत संस्कृत का पुराना शब्द है: वह भरोसेमंद इंसान जो लंबा रास्ता तय करके किसी दूर के दरवाज़े पर खड़ा होता और ठीक वही कहता जो आपने कहा था।', m5: 'अपने दूत से मिलिए', m6: 'वादा', m7: 'आपके शब्द पहुँचाने से पहले Dūta उन्हें आपकी भाषा में वापस लाता है और दोनों को साथ रखता है। ‘नहीं’, दिन, पैसे, नाम। रास्ते में कुछ भी बदला, तो चिट्ठी आपके पास ही रहती है।', m8: 'नदी के ऊपर कहीं, अब ज़्यादा दूर नहीं।',
         o1: 'सिर्फ़', o2: 'सच्चे शब्द', o3: 'उड़ते हैं।',
@@ -339,7 +339,7 @@ void main(){
         s0: '話す', s1: '聞きとる', s2: '訳す', s3: '確かめる', s4: '声にする', s5: '届く',
         c0: 'ページを開いて話すだけ。登録もインストールもいりません。', c1: 'AssemblyAI が声を文字にします。', c2: 'Hedra 上のモデルが相手の言葉に訳します。', c3: '別のモデルが元の言葉に戻し、コードが事実を照らし合わせます。', c4: 'Hedra が相手の言葉で読み上げます。', c5: '相手のスマホに届き、すぐ聞けます。', cb: '「ない」が消えています。ここで止まり、あなただけに知らせます。',
         base: 'Convex がすべての段階を動かし、二つの画面をつなぎ続けます。Sentry が時間を見守ります。', go: '送る', lose: '「ない」を落とす',
-        e1: '開く', e1b: 'パソコンで一ページ。あとは話すだけ。', e2: '読みとる', e2b: '相手のスマホがすぐに準備完了。', e3: '次はいつものチャットへ', e3b: 'iMessage と WhatsApp はこれから対応します。',
+        e1: '開く', e1b: 'パソコンで一ページ。あとは話すだけ。', e2: '読みとる', e2b: '相手の電話はコードから開きます。アプリもアカウントも不要です。', e3: '次はいつものチャットへ', e3b: 'iMessage と WhatsApp はこれから対応します。',
        
         m1: '言葉の', m2: '使者', m3: '名前', m4: 'Dūta は「使者」を意味する古いサンスクリット語。長い道を歩き、あなたの行けない扉の前に立ち、あなたの言葉をそのまま伝える、信頼された人のことです。', m5: '会ってみる', m6: '約束', m7: '届ける前に、Dūta はあなたの言葉を元の言語に戻し、二つを並べて比べます。「ない」、日付、お金、名前。途中でひとつでも変わっていたら、手紙はあなたの手元に残ります。', m8: '川の上のどこか。もうすぐです。',
         o1: '本当の', o2: '言葉だけが', o3: '飛ぶ。',
