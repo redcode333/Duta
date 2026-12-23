@@ -2,11 +2,12 @@
 // through? Run with `npm run false-alarms` against the cloud deployment. It
 // sends both sets in scripts/cases.ts three times, one message at a time: 180
 // messages, spending a little over a dollar. `-- 1` runs them once, and
-// `-- 1 new` runs one set once.
+// `-- 1 new` runs one set once. The fresh set runs only when named:
+// `-- 1 fresh`.
 import { execFileSync } from "node:child_process";
 import { ConvexHttpClient } from "convex/browser";
 import { api } from "../convex/_generated/api.js";
-import { NEW, OLD } from "./cases.ts";
+import { FRESH, NEW, OLD } from "./cases.ts";
 import { summarize, type Outcome } from "./report.ts";
 
 const url = process.env.VITE_CONVEX_URL;
@@ -45,10 +46,10 @@ async function waitFor(demoCode: string, messageId: Id) {
 }
 
 const runs = Number(process.argv[2] ?? 3);
-const only = process.argv[3]; // "old" or "new"
+const only = process.argv[3]; // "old", "new" or "fresh"
 const all: { set: string; outcome: Outcome }[] = [];
 for (let round = 1; round <= runs; round++) {
-for (const [set, cases] of Object.entries({ old: OLD, new: NEW }).filter(([name]) => !only || name === only)) {
+for (const [set, cases] of Object.entries({ old: OLD, new: NEW, fresh: FRESH }).filter(([name]) => (only ? name === only : name !== "fresh"))) {
 console.log(`\n=== run ${round} of ${runs}, ${set} set ===`);
 for (const [index, c] of cases.entries()) {
   const demoCode = `eval-${c.space}-${c.lang}`;
@@ -94,8 +95,8 @@ for (const [index, c] of cases.entries()) {
 
 }
 console.log(`\nafter run ${round}, times in ms, delivered correct messages only`);
-for (const set of ["old", "new"]) {
+for (const set of new Set(all.map((o) => o.set))) {
   console.log(set, JSON.stringify(summarize(all.filter((o) => o.set === set).map((o) => o.outcome))));
 }
-console.log("both", JSON.stringify(summarize(all.map((o) => o.outcome))));
+console.log("all", JSON.stringify(summarize(all.map((o) => o.outcome))));
 }

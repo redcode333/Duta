@@ -61,6 +61,21 @@ same size was not tuned against. Both were written by the author. The planned
 - Smoke script: 3 of 3 passed. One original was first read with the days
   swapped; the second and third readings fixed it (text 10.2 s).
 
+### After the false-alarm fixes (saved replies, no new run)
+`npm run replay` checks run 1 and 2's saved replies again, calling no model.
+The table above is still the last live measurement.
+
+- Wrongly blocked then, passing now: **6 of 12**. The other 6 are word pairs
+  (boots / shoes, visit / come to meet, 8pm / 8, adding "will", "proud of you" /
+  "proud"). Their saved answers predate the three wording labels, and Groq and
+  Gemini both refused (quota) after labelling 1 of 41 texts.
+- Planted mistakes: 30 of 30 caught, but with the old wording answers. 21 are
+  caught by code alone; 9 rest on the new wording prompt, not yet tried on them.
+- Passed at once then: 56 of 56 still pass.
+- A fresh set (20 correct, 10 planted) is written and has not been sent.
+- If neither Groq nor Gemini answers, wording is recorded as not checked and the
+  other rules decide.
+
 ## Log
 ### 2026-12-23 - 9afbd19
 Set up one Vite, React and TypeScript app with a Convex backend, Vitest and four components. Files: `package.json`, `convex/convex.config.ts`.
@@ -128,3 +143,5 @@ Added the pictures from the version 8 design. Files: `public/art/`.
 Both screens say plainly that nothing is connected yet and show no made-up results. Files: `try.html`, `phone.html`, `src/send/`.
 ### 2026-12-23 - 3e67db4
 Built the landing page from the design, with soft scrolling on desktop only. Lighthouse on a local build: performance 81 on phone and 98 on desktop. Files: `index.html`, `src/landing/`.
+### 2026-12-23 - b700adb
+Wording is blocked only for an opposite or a different thing, Gemini checks it when Groq cannot, and unclear dates and "not Sam" are read in code. Files: `convex/check.ts`, `convex/phrases.ts`, `convex/llm.ts`.
