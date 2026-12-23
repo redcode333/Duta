@@ -126,3 +126,5 @@ Recorded the measured blocks, misses and times for the checker. File: `hackathon
 Added the pictures from the version 8 design. Files: `public/art/`.
 ### 2026-12-23 - 9161e49
 Both screens say plainly that nothing is connected yet and show no made-up results. Files: `try.html`, `phone.html`, `src/send/`.
+### 2026-12-23 - 3e67db4
+Built the landing page from the design, with soft scrolling on desktop only. Lighthouse on a local build: performance 81 on phone and 98 on desktop. Files: `index.html`, `src/landing/`.
