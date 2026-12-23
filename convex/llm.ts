@@ -1,17 +1,26 @@
 "use node";
-// The only two language model calls: translate (call A) and translate back
-// (call B), made by two different model families on Hedra. Gemini stands in when
-// Hedra fails.
+// The language model calls. Model A only translates. Model B, from a different
+// family, reads the facts of the original and translates A's work back. Gemini
+// stands in when Hedra fails.
 import { ActionRetrier, type RunId } from "@convex-dev/action-retrier";
 import { v } from "convex/values";
 import { components, internal } from "./_generated/api";
+import type { Id } from "./_generated/dataModel";
 import { internalAction, type ActionCtx } from "./_generated/server";
+import type { Facts } from "./check";
+import { startVoice } from "./hedra";
 import { takeBudget } from "./limits";
 import { isWrittenIn } from "./language";
-import { backTranslatorMessages, languageName, translatorMessages, type ChatMessage } from "./prompts";
-import { parseBackTranslation, parseTranslation } from "./replies";
+import {
+  backTranslatorMessages,
+  languageName,
+  originalFactsMessages,
+  translatorMessages,
+  type ChatMessage,
+} from "./prompts";
+import { parseBackTranslation, parseOriginalFacts, parseTranslation, type OriginalFacts } from "./replies";
 import { memberRole } from "./schema";
-import { BACK_TRANSLATOR, GEMINI_MODEL, TRANSLATOR, priceCents, reasoningFor } from "./models";
+import { GEMINI_MODEL, priceCents, reasoningFor } from "./models";
 
 const retrier = new ActionRetrier(components.actionRetrier, {
   initialBackoffMs: 500,
@@ -144,42 +153,79 @@ const failures = v.array(
   }),
 );
 
-// Call A.
-export const translate = internalAction({
+// Model B reads the facts of the original. Runs beside the translation.
+export const originalFacts = internalAction({
+  args: { messageId: v.id("messages"), text: v.string(), sourceLang: v.string(), model: v.string() },
+  handler: async (ctx, { messageId, model, ...input }): Promise<Asked<OriginalFacts>> => {
+    const read = await ask(ctx, model, originalFactsMessages(input), parseOriginalFacts, true);
+    await ctx.runMutation(internal.pipeline.reached, { messageId, stage: "originalRead" });
+    return read;
+  },
+});
+
+type Made = {
+  draftId: Id<"voiceDrafts">;
+  translation: string;
+  translationFormal: boolean | null;
+  backTranslation: string;
+  backFacts: Facts;
+  provider: "hedra" | "gemini";
+  costCents: number;
+};
+
+// Model A translates, the voice job starts at once (locked), then model B
+// translates back. Model B is given the translation only.
+export const translateAndBack = internalAction({
   args: {
+    messageId: v.id("messages"),
+    toId: v.id("members"),
     text: v.string(),
     sourceLang: v.string(),
     targetLang: v.string(),
     listenerRole: memberRole,
     glossary,
-    model: v.optional(v.string()),
+    modelA: v.string(),
+    modelB: v.string(),
     repair: v.optional(v.object({ translation: v.string(), failures })),
   },
-  handler: async (ctx, { model, ...input }) =>
-    ask(ctx, model ?? TRANSLATOR, translatorMessages(input), parseTranslation, true),
-});
+  handler: async (ctx, args): Promise<Made> => {
+    const { messageId, toId, modelA, modelB, ...input } = args;
+    const { sourceLang, targetLang } = input;
+    const a = await ask(ctx, modelA, translatorMessages(input), parseTranslation, true);
+    const { translation } = a.value;
+    const draftId: Id<"voiceDrafts"> = await ctx.runMutation(internal.voice.draft, {
+      messageId,
+      toId,
+      targetLang,
+      translation,
+    });
 
-// Call B. It is given the translation only, never the original message.
-export const backTranslate = internalAction({
-  args: {
-    translation: v.string(),
-    sourceLang: v.string(),
-    targetLang: v.string(),
-    model: v.optional(v.string()),
-    // False when call A already used Gemini: one family must not check itself.
-    allowGemini: v.boolean(),
-  },
-  handler: async (ctx, { model, allowGemini, ...input }) => {
-    const messages = backTranslatorMessages(input);
-    const use = model ?? BACK_TRANSLATOR;
-    const first = await ask(ctx, use, messages, parseBackTranslation, allowGemini);
-    if (isWrittenIn(first.value.backTranslation, input.sourceLang)) return first;
-    // One reminder. If it is still wrong, the check blocks the message.
-    const reminder: ChatMessage = {
-      role: "system",
-      content: `Your "backTranslation" must be written in ${languageName(input.sourceLang)}.`,
+    // Voice is submitted while model B works. It stays locked until the check.
+    const voice = startVoice(ctx, draftId);
+
+    // False when model A already used Gemini: one family must not check itself.
+    const allowGemini = a.provider === "hedra";
+    const messages = backTranslatorMessages({ translation, sourceLang, targetLang });
+    let b = await ask(ctx, modelB, messages, parseBackTranslation, allowGemini);
+    let costCents = a.costCents + b.costCents;
+    if (!isWrittenIn(b.value.backTranslation, sourceLang)) {
+      // One reminder. If it is still wrong, the check blocks the message.
+      const reminder: ChatMessage = {
+        role: "system",
+        content: `Your "backTranslation" must be written in ${languageName(sourceLang)}.`,
+      };
+      b = await ask(ctx, modelB, [...messages, reminder], parseBackTranslation, allowGemini);
+      costCents += b.costCents;
+    }
+    await ctx.runMutation(internal.pipeline.reached, { messageId, stage: "backTranslated" });
+    await voice;
+
+    return {
+      draftId,
+      translation,
+      ...b.value,
+      provider: a.provider === "gemini" || b.provider === "gemini" ? "gemini" : "hedra",
+      costCents,
     };
-    const second = await ask(ctx, use, [...messages, reminder], parseBackTranslation, allowGemini);
-    return { ...second, costCents: first.costCents + second.costCents };
   },
 });

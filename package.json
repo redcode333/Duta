@@ -22,10 +22,12 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@edge-runtime/vm": "^5.0.0",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
+    "convex-test": "^0.0.76",
     "typescript": "~5.9",
     "vite": "^8.4.5",
     "vitest": "^5.1.2"

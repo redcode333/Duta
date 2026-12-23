@@ -107,6 +107,23 @@ export default defineSchema({
     .index("by_toId", ["toId"])
     .index("by_hedraJobId", ["hedraJobId"]),
 
+  // Audio being made before the verdict is in. No query reads this table: audio
+  // moves to the render only when the check passes, and is deleted otherwise.
+  voiceDrafts: defineTable({
+    messageId: v.id("messages"),
+    toId: v.id("members"),
+    targetLang: v.string(),
+    translation: v.string(),
+    state: v.union(v.literal("locked"), v.literal("released"), v.literal("discarded")),
+    renderId: v.optional(v.id("renders")),
+    hedraJobId: v.optional(v.string()),
+    audioStorageId: v.optional(v.id("_storage")),
+    error: v.optional(v.string()),
+    costCents: v.number(),
+  })
+    .index("by_messageId_and_toId", ["messageId", "toId"])
+    .index("by_hedraJobId", ["hedraJobId"]),
+
   // The result of one meaning rule on one render.
   checks: defineTable({
     renderId: v.id("renders"),

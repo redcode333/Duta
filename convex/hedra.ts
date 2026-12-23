@@ -4,7 +4,8 @@
 import { createHash, createPublicKey, verify } from "node:crypto";
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
-import { internalAction } from "./_generated/server";
+import type { Id } from "./_generated/dataModel";
+import { internalAction, type ActionCtx } from "./_generated/server";
 import { takeBudget } from "./limits";
 import { VOICE_MODEL, voiceCeilingCents } from "./models";
 
@@ -30,11 +31,12 @@ async function hedra(path: string, init?: RequestInit) {
   return response.json();
 }
 
-export const submitVoice = internalAction({
-  args: { renderId: v.id("renders") },
-  handler: async (ctx, { renderId }) => {
-    const job = await ctx.runQuery(internal.voice.job, { renderId });
-    if (job.hedraJobId || job.done) return;
+// Called by the translation step itself, so no second action has to start up.
+// It records its own failure and never throws: voice must not stop the text.
+export async function startVoice(ctx: ActionCtx, draftId: Id<"voiceDrafts">) {
+  try {
+    const job = await ctx.runQuery(internal.voice.job, { draftId });
+    if (job.discarded || job.settled || job.hedraJobId) return;
     await takeBudget(ctx, voiceCeilingCents(job.text));
     const { job_id: hedraJobId } = await hedra(`/models/${VOICE_MODEL}`, {
       method: "POST",
@@ -44,43 +46,46 @@ export const submitVoice = internalAction({
           voice_id: job.voiceId,
           language: job.language === "tl" ? "fil" : job.language,
         },
-        // A repeated submit for this render is the same job, not a second charge.
-        idempotency_key: `duta-voice-${renderId}`,
+        // A repeated submit for this draft is the same job, not a second charge.
+        idempotency_key: `duta-voice-${draftId}`,
         webhook: `${process.env.CONVEX_SITE_URL}/api/hedra`,
       }),
     });
-    await ctx.runMutation(internal.voice.started, { renderId, hedraJobId });
-    await ctx.scheduler.runAfter(BACKSTOP_MS, internal.hedra.collectVoice, { renderId, tries: 1 });
-  },
-});
+    await ctx.runMutation(internal.voice.started, { draftId, hedraJobId });
+    await ctx.scheduler.runAfter(BACKSTOP_MS, internal.hedra.collectVoice, { draftId, tries: 1 });
+  } catch (error) {
+    await ctx.runMutation(internal.voice.finished, { draftId, costCents: 0, error: String(error) });
+  }
+}
 
 // Read the job and, if it is over, keep its audio. The webhook calls this at
 // once; a scheduled backstop calls it in case the webhook never arrives.
 export const collectVoice = internalAction({
-  args: { renderId: v.id("renders"), tries: v.optional(v.number()) },
-  handler: async (ctx, { renderId, tries }) => {
-    const { hedraJobId, done } = await ctx.runQuery(internal.voice.job, { renderId });
-    if (done || !hedraJobId) return;
+  args: { draftId: v.id("voiceDrafts"), tries: v.optional(v.number()) },
+  handler: async (ctx, { draftId, tries }) => {
+    const { hedraJobId, settled, discarded } = await ctx.runQuery(internal.voice.job, { draftId });
+    if (settled || !hedraJobId) return;
     const result = await hedra(`/jobs/${hedraJobId}`);
     const costCents = (result.cost ?? 0) * 100;
     const output = result.outputs?.[0];
 
-    if (result.status === "COMPLETED" && output?.url) {
+    // Audio nobody may hear is not even downloaded.
+    if (result.status === "COMPLETED" && output?.url && !discarded) {
       const file = await fetch(output.url, { signal: AbortSignal.timeout(60_000) });
       if (!file.ok) throw new Error(`could not download the audio: ${file.status}`);
       const audioStorageId = await ctx.storage.store(await file.blob());
-      await ctx.runMutation(internal.voice.finished, { renderId, audioStorageId, costCents });
+      await ctx.runMutation(internal.voice.finished, { draftId, audioStorageId, costCents });
       return;
     }
     const over = ["COMPLETED", "FAILED", "CANCELLED"].includes(result.status);
     if (over || (tries !== undefined && tries >= BACKSTOP_TRIES)) {
       await ctx.runMutation(internal.voice.finished, {
-        renderId,
+        draftId,
         costCents,
         error: result.error?.message ?? `voice job ${result.status}`,
       });
     } else if (tries !== undefined) {
-      await ctx.scheduler.runAfter(BACKSTOP_MS, internal.hedra.collectVoice, { renderId, tries: tries + 1 });
+      await ctx.scheduler.runAfter(BACKSTOP_MS, internal.hedra.collectVoice, { draftId, tries: tries + 1 });
     }
   },
 });
@@ -122,10 +127,10 @@ export const receiveWebhook = internalAction({
     if (!genuine) return 401;
 
     const { job_id: hedraJobId } = JSON.parse(body.toString("utf8"));
-    const renderId = await ctx.runQuery(internal.voice.renderForJob, { hedraJobId: String(hedraJobId) });
+    const draftId = await ctx.runQuery(internal.voice.draftForJob, { hedraJobId: String(hedraJobId) });
     // Not saved yet: a non-2xx answer makes Hedra try again shortly.
-    if (!renderId) return 404;
-    await ctx.scheduler.runAfter(0, internal.hedra.collectVoice, { renderId });
+    if (!draftId) return 404;
+    await ctx.scheduler.runAfter(0, internal.hedra.collectVoice, { draftId });
     return 200;
   },
 });

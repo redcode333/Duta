@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { parseBackTranslation, parseTranslation } from "./replies";
+import { parseBackTranslation, parseOriginalFacts, parseTranslation } from "./replies";
 
 const facts = {
   negations: [{ action: "Come", negated: true }],
@@ -10,11 +10,12 @@ const facts = {
   names: [],
   sentenceCount: 1,
 };
-const translation = { translation: "No voy el 24.", originalFacts: facts, translationFormal: true };
-const back = { backTranslation: "I am not coming on the 24th.", backFacts: facts };
+const translation = { translation: "No voy el 24." };
+const original = { facts };
+const back = { backTranslation: "I am not coming on the 24th.", backFacts: facts, translationFormal: true };
 
-describe("replies from the translator", () => {
-  test("reads a good reply", () => {
+describe("replies from the models", () => {
+  test("reads a good translation", () => {
     expect(parseTranslation(JSON.stringify(translation))).toEqual(translation);
   });
 
@@ -25,22 +26,28 @@ describe("replies from the translator", () => {
 
   test.each([
     ["not JSON", "Sure! Here you go."],
-    ["no translation", JSON.stringify({ ...translation, translation: "  " })],
-    ["no facts", JSON.stringify({ translation: "hola", translationFormal: null })],
-    ["formality that is not a yes or no", JSON.stringify({ ...translation, translationFormal: "yes" })],
-    ["a number written as text", JSON.stringify({ ...translation, originalFacts: { ...facts, numbers: [{ value: "2", negated: false }] } })],
-    ["a missing list", JSON.stringify({ ...translation, originalFacts: { ...facts, names: undefined } })],
-    ["a date that does not say if it is denied", JSON.stringify({ ...translation, originalFacts: { ...facts, dates: [{ value: "friday" }] } })],
-    ["a negation without a verb", JSON.stringify({ ...translation, originalFacts: { ...facts, negations: [{ negated: true }] } })],
-    ["money without a currency", JSON.stringify({ ...translation, originalFacts: { ...facts, money: [{ amount: 5 }] } })],
-    ["no sentence count", JSON.stringify({ ...translation, originalFacts: { ...facts, sentenceCount: null } })],
-  ])("rejects %s", (_name, reply) => {
+    ["no translation", JSON.stringify({ translation: "  " })],
+  ])("rejects a translation that is %s", (_name, reply) => {
     expect(() => parseTranslation(reply)).toThrow();
   });
 
+  const wrong = (changed: object) => JSON.stringify({ facts: { ...facts, ...changed } });
+
+  test.each([
+    ["no facts", JSON.stringify({})],
+    ["a number written as text", wrong({ numbers: [{ value: "2", negated: false }] })],
+    ["a missing list", wrong({ names: undefined })],
+    ["a date that does not say if it is denied", wrong({ dates: [{ value: "friday" }] })],
+    ["a negation without a verb", wrong({ negations: [{ negated: true }] })],
+    ["money without a currency", wrong({ money: [{ amount: 5, negated: false }] })],
+    ["no sentence count", wrong({ sentenceCount: null })],
+  ])("rejects %s", (_name, reply) => {
+    expect(() => parseOriginalFacts(reply)).toThrow();
+  });
+
   test("drops extra fields the model added", () => {
-    const reply = { ...translation, originalFacts: { ...facts, mood: "happy" }, comment: "ok" };
-    expect(parseTranslation(JSON.stringify(reply))).toEqual(translation);
+    const reply = { facts: { ...facts, mood: "happy" }, comment: "ok" };
+    expect(parseOriginalFacts(JSON.stringify(reply))).toEqual(original);
   });
 });
 

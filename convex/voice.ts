@@ -1,78 +1,147 @@
 // Database side of the voice job. The calls to Hedra are in hedra.ts.
+//
+// Audio is started as soon as there is a translation, to save time, and kept in
+// voiceDrafts where nobody can read it. A passing check releases it; a failing
+// check or a repaired translation deletes it.
 import { v } from "convex/values";
-import { internalMutation, internalQuery } from "./_generated/server";
+import { internal } from "./_generated/api";
+import type { Doc, Id } from "./_generated/dataModel";
+import { internalMutation, internalQuery, type MutationCtx } from "./_generated/server";
 import { DEFAULT_VOICE_ID } from "./models";
+import { stamp } from "./stages";
 import { workflow, type WorkflowId } from "./workflow";
 
-export const voiceEvent = (renderId: string) => `voice:${renderId}`;
+export const voiceEvent = (draftId: string) => `voice:${draftId}`;
+
+export async function discard(ctx: MutationCtx, draft: Doc<"voiceDrafts">) {
+  if (draft.state === "discarded") return;
+  if (draft.audioStorageId) await ctx.storage.delete(draft.audioStorageId);
+  await ctx.db.patch("voiceDrafts", draft._id, { state: "discarded", audioStorageId: undefined });
+}
+
+export async function discardAll(ctx: MutationCtx, messageId: Id<"messages">, toId?: Id<"members">) {
+  const drafts = await ctx.db
+    .query("voiceDrafts")
+    .withIndex("by_messageId_and_toId", (q) =>
+      toId ? q.eq("messageId", messageId).eq("toId", toId) : q.eq("messageId", messageId),
+    )
+    .take(20);
+  for (const draft of drafts) {
+    if (draft.state === "locked") await discard(ctx, draft);
+  }
+}
+
+// Move a released draft's outcome onto the render, once there is one.
+async function attach(ctx: MutationCtx, draftId: Id<"voiceDrafts">) {
+  const draft = await ctx.db.get("voiceDrafts", draftId);
+  if (draft?.state !== "released" || !draft.renderId) return;
+  if (!draft.audioStorageId && !draft.error) return;
+  const render = await ctx.db.get("renders", draft.renderId);
+  if (!render || render.audioStorageId || render.voiceError) return;
+  await ctx.db.patch("renders", render._id, {
+    ...(draft.audioStorageId ? { audioStorageId: draft.audioStorageId } : { voiceError: draft.error }),
+    hedraJobId: draft.hedraJobId,
+    costCents: render.costCents + draft.costCents,
+  });
+  await stamp(ctx, draft.messageId, draft.audioStorageId ? "audioReady" : "voiceFailed");
+  const message = await ctx.db.get("messages", draft.messageId);
+  if (!message?.workflowId) return;
+  await workflow.sendEvent(ctx, {
+    name: voiceEvent(draftId),
+    workflowId: message.workflowId as WorkflowId,
+    ...(draft.audioStorageId ? { value: null } : { error: draft.error ?? "voice failed" }),
+  });
+}
+
+// The check passed: the listener may now have the audio.
+export async function release(ctx: MutationCtx, draftId: Id<"voiceDrafts">, renderId: Id<"renders">) {
+  await ctx.db.patch("voiceDrafts", draftId, { state: "released", renderId });
+  await attach(ctx, draftId);
+}
+
+export const draft = internalMutation({
+  args: {
+    messageId: v.id("messages"),
+    toId: v.id("members"),
+    targetLang: v.string(),
+    translation: v.string(),
+  },
+  handler: async (ctx, args): Promise<Id<"voiceDrafts">> => {
+    // A new translation makes any earlier audio wrong.
+    await discardAll(ctx, args.messageId, args.toId);
+    const draftId = await ctx.db.insert("voiceDrafts", { ...args, state: "locked", costCents: 0 });
+    await stamp(ctx, args.messageId, "translated");
+    return draftId;
+  },
+});
 
 export const job = internalQuery({
-  args: { renderId: v.id("renders") },
-  handler: async (ctx, { renderId }) => {
-    const render = await ctx.db.get("renders", renderId);
-    if (!render) throw new Error("no such render");
-    const message = await ctx.db.get("messages", render.messageId);
+  args: { draftId: v.id("voiceDrafts") },
+  handler: async (ctx, { draftId }) => {
+    const draft = await ctx.db.get("voiceDrafts", draftId);
+    if (!draft) throw new Error("no such draft");
+    const message = await ctx.db.get("messages", draft.messageId);
     const sender = message && (await ctx.db.get("members", message.fromId));
-    if (!message || !sender) throw new Error("render has no message or sender");
+    if (!message || !sender) throw new Error("draft has no message or sender");
     const route = await ctx.db
       .query("routes")
       .withIndex("by_sourceLang_and_targetLang", (q) =>
-        q.eq("sourceLang", message.sourceLang).eq("targetLang", render.targetLang),
+        q.eq("sourceLang", message.sourceLang).eq("targetLang", draft.targetLang),
       )
       .unique();
     return {
-      text: render.translation,
-      language: render.targetLang.split("-")[0],
+      text: draft.translation,
+      language: draft.targetLang.split("-")[0],
       // A person's own voice is used only if they agreed to it.
       voiceId: (sender.voiceConsent && sender.voiceId) || route?.voiceId || DEFAULT_VOICE_ID,
-      hedraJobId: render.hedraJobId,
-      done: render.audioStorageId !== undefined,
+      hedraJobId: draft.hedraJobId,
+      discarded: draft.state === "discarded",
+      settled: draft.audioStorageId !== undefined || draft.error !== undefined,
     };
   },
 });
 
-export const renderForJob = internalQuery({
+export const draftForJob = internalQuery({
   args: { hedraJobId: v.string() },
   handler: async (ctx, { hedraJobId }) => {
-    const render = await ctx.db
-      .query("renders")
+    const found = await ctx.db
+      .query("voiceDrafts")
       .withIndex("by_hedraJobId", (q) => q.eq("hedraJobId", hedraJobId))
       .unique();
-    return render?._id ?? null;
+    return found?._id ?? null;
   },
 });
 
 export const started = internalMutation({
-  args: { renderId: v.id("renders"), hedraJobId: v.string() },
-  handler: async (ctx, { renderId, hedraJobId }) => {
-    await ctx.db.patch("renders", renderId, { hedraJobId });
+  args: { draftId: v.id("voiceDrafts"), hedraJobId: v.string() },
+  handler: async (ctx, { draftId, hedraJobId }) => {
+    const found = await ctx.db.get("voiceDrafts", draftId);
+    if (!found) return;
+    await ctx.db.patch("voiceDrafts", draftId, { hedraJobId });
+    await stamp(ctx, found.messageId, "voiceSubmitted");
   },
 });
 
-// Save the outcome once and wake the workflow. Repeated calls do nothing.
+// Save the outcome of a job once. Audio for a discarded draft is deleted.
 export const finished = internalMutation({
   args: {
-    renderId: v.id("renders"),
+    draftId: v.id("voiceDrafts"),
     audioStorageId: v.optional(v.id("_storage")),
     costCents: v.number(),
     error: v.optional(v.string()),
   },
-  handler: async (ctx, { renderId, audioStorageId, costCents, error }) => {
-    const render = await ctx.db.get("renders", renderId);
-    if (!render || render.audioStorageId || render.voiceError) {
+  handler: async (ctx, { draftId, audioStorageId, costCents, error }) => {
+    const found = await ctx.db.get("voiceDrafts", draftId);
+    const late = !found || found.state === "discarded" || found.audioStorageId || found.error;
+    if (late) {
       if (audioStorageId) await ctx.storage.delete(audioStorageId);
+      if (found?.state === "discarded") await ctx.db.patch("voiceDrafts", draftId, { costCents });
       return;
     }
-    await ctx.db.patch("renders", renderId, {
-      ...(audioStorageId ? { audioStorageId } : { voiceError: error ?? "voice failed" }),
-      costCents: render.costCents + costCents,
+    await ctx.db.patch("voiceDrafts", draftId, {
+      ...(audioStorageId ? { audioStorageId } : { error: error ?? "voice failed" }),
+      costCents,
     });
-    const message = await ctx.db.get("messages", render.messageId);
-    if (!message?.workflowId) return;
-    await workflow.sendEvent(ctx, {
-      name: voiceEvent(renderId),
-      workflowId: message.workflowId as WorkflowId,
-      ...(audioStorageId ? { value: null } : { error: error ?? "voice failed" }),
-    });
+    await attach(ctx, draftId);
   },
 });

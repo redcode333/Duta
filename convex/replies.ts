@@ -2,13 +2,15 @@
 // shape we asked for is rejected, so a half-answer can never reach the check.
 import type { Facts } from "./check";
 
-export type Translation = {
-  translation: string;
-  originalFacts: Facts;
+export type Translation = { translation: string };
+
+export type OriginalFacts = { facts: Facts };
+
+export type BackTranslation = {
+  backTranslation: string;
+  backFacts: Facts;
   translationFormal: boolean | null;
 };
-
-export type BackTranslation = { backTranslation: string; backFacts: Facts };
 
 type Json = Record<string, unknown>;
 
@@ -71,22 +73,22 @@ function reply(content: string): Json {
 }
 
 export function parseTranslation(content: string): Translation {
+  return { translation: text(reply(content).translation, "translation") };
+}
+
+export function parseOriginalFacts(content: string): OriginalFacts {
+  return { facts: facts(reply(content).facts) };
+}
+
+export function parseBackTranslation(content: string): BackTranslation {
   const raw = reply(content);
   const formal = raw.translationFormal;
   if (formal !== null && typeof formal !== "boolean") {
     throw new Error("translationFormal must be true, false or null");
   }
   return {
-    translation: text(raw.translation, "translation"),
-    originalFacts: facts(raw.originalFacts),
-    translationFormal: formal,
-  };
-}
-
-export function parseBackTranslation(content: string): BackTranslation {
-  const raw = reply(content);
-  return {
     backTranslation: text(raw.backTranslation, "backTranslation"),
     backFacts: facts(raw.backFacts),
+    translationFormal: formal,
   };
 }

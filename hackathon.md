@@ -12,7 +12,7 @@
 - **Convex features:** schema, indexes, queries, mutations, actions, HTTP
   actions, scheduled functions, workflow, file storage, crons, realtime queries
 - **Auth:** none (browser key for the demo)
-- **AI models:** `deepseek-v4.1-flash-1017` translates, `glm-5.3-flash` back-translates
+- **AI models:** `deepseek-v4.1-flash-1017` translates only; `glm-5.3-flash` reads facts and back-translates
   (both on Hedra); `gemini-helium` fallback (no key set yet)
 - **Started:** 2026-12-23T17:40:15+05:30
 - **Last updated:** 2026-12-23T18:46:31+05:30
@@ -92,3 +92,7 @@ Recorded the first real run and pushed Tasks 1 to 7 to GitHub.
 Every date, time, number, amount and name now records whether it is denied, so
 "Saturday, not Friday" turned round is stopped. Files: `convex/check.ts`,
 `convex/schema.ts`, `convex/prompts.ts`.
+### 2026-12-23 - b28d6f0
+The back-translation had come back in English because its language was named
+only once. It is now named on the field and checked in code, which blocks a
+wrong one. Files: `convex/language.ts`, `convex/prompts.ts`.

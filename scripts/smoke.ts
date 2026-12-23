@@ -18,7 +18,8 @@ async function waitFor(demoCode: string, messageId: Id) {
     const state = await client.query(api.demo.getMessage, { demoCode, messageId });
     if (!state) throw new Error("message not found");
     const { verdict, stage } = state.message;
-    if (stage === "failed" || (verdict !== "pending" && (verdict === "fail" || stage === "audioReady" || stage === "voiceFailed"))) {
+    const voiceOver = state.renders.some((r) => r.audioUrl || r.voiceError);
+    if (stage === "failed" || verdict === "fail" || (verdict === "pass" && voiceOver)) {
       return state;
     }
     await new Promise((resolve) => setTimeout(resolve, 1000));

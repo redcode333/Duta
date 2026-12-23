@@ -22,6 +22,7 @@ import type * as pipeline from "../pipeline.js";
 import type * as prompts from "../prompts.js";
 import type * as replies from "../replies.js";
 import type * as seed from "../seed.js";
+import type * as stages from "../stages.js";
 import type * as voice from "../voice.js";
 import type * as workflow from "../workflow.js";
 
@@ -46,6 +47,7 @@ declare const fullApi: ApiFromModules<{
   prompts: typeof prompts;
   replies: typeof replies;
   seed: typeof seed;
+  stages: typeof stages;
   voice: typeof voice;
   workflow: typeof workflow;
 }>;

@@ -1,6 +1,7 @@
 // One workflow per message:
-// transcribe -> translate -> translate back -> check -> (repair once) ->
-// save checks -> deliver text -> voice -> audio ready.
+// transcribe -> (read the original's facts, beside: translate, start locked
+// voice, translate back) -> check -> (repair once) -> deliver text and release
+// voice -> audio ready.
 import { vResultValidator } from "@convex-dev/workpool";
 import { vWorkflowId } from "@convex-dev/workflow";
 import { v } from "convex/values";
@@ -12,7 +13,8 @@ import { resolveDate, runRules, type Facts, type Result } from "./check";
 import { withGlossary } from "./glossary";
 import { BACK_TRANSLATOR, TRANSLATOR } from "./models";
 import { facts } from "./schema";
-import { voiceEvent } from "./voice";
+import { stamp } from "./stages";
+import { discard, discardAll, release, voiceEvent } from "./voice";
 import { workflow } from "./workflow";
 
 export async function startDelivery(ctx: MutationCtx, messageId: Id<"messages">) {
@@ -24,17 +26,6 @@ export async function startDelivery(ctx: MutationCtx, messageId: Id<"messages">)
     { onComplete: internal.pipeline.ended, context: { messageId } },
   );
   await ctx.db.patch("messages", messageId, { workflowId });
-}
-
-// A stage reached twice (after a repair) keeps both times, so latency is honest.
-async function stamp(ctx: MutationCtx, messageId: Id<"messages">, stage: string) {
-  const message = await ctx.db.get("messages", messageId);
-  if (!message) return;
-  const key = message.stageTimes?.[stage] ? `${stage}Again` : stage;
-  await ctx.db.patch("messages", messageId, {
-    stage,
-    stageTimes: { ...message.stageTimes, [key]: Date.now() },
-  });
 }
 
 export const reached = internalMutation({
@@ -85,6 +76,7 @@ const attempt = {
   messageId: v.id("messages"),
   toId: v.id("members"),
   targetLang: v.string(),
+  draftId: v.id("voiceDrafts"),
   translation: v.string(),
   translationFormal: v.union(v.boolean(), v.null()),
   originalFacts: facts,
@@ -161,6 +153,11 @@ export const judge = internalMutation({
     for (const r of results) await ctx.db.insert("checks", { renderId, ...r });
 
     await stamp(ctx, args.messageId, failures.length === 0 ? "textDelivered" : "checkFailed");
+    // In the same transaction: the audio is released with the text, or deleted.
+    const draft = await ctx.db.get("voiceDrafts", args.draftId);
+    if (!draft) throw new Error("no voice draft");
+    if (failures.length === 0) await release(ctx, draft._id, renderId);
+    else await discard(ctx, draft);
     return { renderId, failures };
   },
 });
@@ -179,76 +176,77 @@ export const textDone = internalMutation({
 export const deliver = workflow
   .define({ args: { messageId: v.id("messages") }, returns: v.null() })
   .handler(async (step, { messageId }): Promise<null> => {
-    const first: { text: string } = await step.runQuery(internal.pipeline.plan, { messageId });
+    const inline = { inline: true } as const;
+    const first: { text: string } = await step.runQuery(internal.pipeline.plan, { messageId }, inline);
     if (!first.text) {
       await step.runAction(internal.assemblyai.submit, { messageId });
       await step.awaitEvent({ name: TRANSCRIPT_EVENT });
-      await step.runMutation(internal.pipeline.reached, { messageId, stage: "transcribed" });
+      await step.runMutation(internal.pipeline.reached, { messageId, stage: "transcribed" }, inline);
     }
-    const { text, sourceLang, glossary, recipients } = await step.runQuery(internal.pipeline.plan, {
-      messageId,
-    });
+    const { text, sourceLang, glossary, recipients } = await step.runQuery(
+      internal.pipeline.plan,
+      { messageId },
+      inline,
+    );
 
-    const passed: Id<"renders">[] = [];
+    const passed: Id<"voiceDrafts">[] = [];
     const broken: string[] = [];
     for (const { toId, targetLang, listenerRole, modelA, modelB } of recipients) {
-      const common = { sourceLang, targetLang };
-      const translateArgs = { ...common, text, listenerRole, glossary, model: modelA };
+      const request = { messageId, toId, text, sourceLang, targetLang, listenerRole, glossary, modelA, modelB };
 
-      const a = await step.runAction(internal.llm.translate, translateArgs);
-      await step.runMutation(internal.pipeline.reached, { messageId, stage: "translated" });
+      // Side by side: neither call sees the other's work.
+      const [original, made] = await Promise.all([
+        step.runAction(internal.llm.originalFacts, { messageId, text, sourceLang, model: modelB }),
+        step.runAction(internal.llm.translateAndBack, request),
+      ]);
 
-      // The original facts come from the first reading and never change, so a
-      // repair cannot pass by rewriting what the sender said.
-      const originalFacts = a.value.originalFacts;
-      const backAndJudge = async (made: typeof a) => {
-        const b = await step.runAction(internal.llm.backTranslate, {
-          ...common,
-          translation: made.value.translation,
-          model: modelB,
-          allowGemini: made.provider === "hedra",
-        });
-        await step.runMutation(internal.pipeline.reached, { messageId, stage: "backTranslated" });
-        return await step.runMutation(internal.pipeline.judge, {
-          messageId,
-          toId,
-          targetLang,
-          translation: made.value.translation,
-          translationFormal: made.value.translationFormal,
-          originalFacts,
-          backTranslation: b.value.backTranslation,
-          backFacts: b.value.backFacts,
-          costCents: made.costCents + b.costCents,
-        });
+      // The original facts are read once and never change, so a repair cannot
+      // pass by rewriting what the sender said.
+      const judge = async (attempt: typeof made, extraCents: number) => {
+        if (attempt.provider === "gemini" && original.provider === "gemini") {
+          throw new Error("one model family would be checking itself");
+        }
+        const { provider: _provider, costCents, ...result } = attempt;
+        return await step.runMutation(
+          internal.pipeline.judge,
+          {
+            messageId,
+            toId,
+            targetLang,
+            originalFacts: original.value.facts,
+            ...result,
+            costCents: costCents + extraCents,
+          },
+          inline,
+        );
       };
 
-      let outcome = await backAndJudge(a);
-      if (outcome.failures.length) {
-        const repaired = await step.runAction(internal.llm.translate, {
-          ...translateArgs,
-          repair: { translation: a.value.translation, failures: outcome.failures },
+      let attempt = made;
+      let outcome = await judge(attempt, original.costCents);
+      // Retranslating cannot fix a back-translation in the wrong language.
+      const fixable = outcome.failures.filter((f) => f.rule !== "language");
+      if (fixable.length) {
+        await step.runMutation(internal.pipeline.reached, { messageId, stage: "repaired" }, inline);
+        attempt = await step.runAction(internal.llm.translateAndBack, {
+          ...request,
+          repair: { translation: attempt.translation, failures: fixable },
         });
-        await step.runMutation(internal.pipeline.reached, { messageId, stage: "repaired" });
-        outcome = await backAndJudge(repaired);
+        outcome = await judge(attempt, 0);
       }
       if (outcome.failures.length) {
         broken.push(...outcome.failures.map((f) => `${f.note} (you said: ${f.expected}; came back as: ${f.found})`));
       } else {
-        passed.push(outcome.renderId);
+        passed.push(attempt.draftId);
       }
     }
-    await step.runMutation(internal.pipeline.textDone, { messageId, failures: broken });
+    await step.runMutation(internal.pipeline.textDone, { messageId, failures: broken }, inline);
 
     // Text is already visible. Voice follows, and its failure changes nothing.
-    for (const renderId of passed) {
+    for (const draftId of passed) {
       try {
-        await step.runAction(internal.hedra.submitVoice, { renderId });
-        await step.runMutation(internal.pipeline.reached, { messageId, stage: "voiceSubmitted" });
-        await step.awaitEvent({ name: voiceEvent(renderId) });
-        await step.runMutation(internal.pipeline.reached, { messageId, stage: "audioReady" });
+        await step.awaitEvent({ name: voiceEvent(draftId) });
       } catch (error) {
         console.warn(`voice failed: ${String(error)}`);
-        await step.runMutation(internal.pipeline.reached, { messageId, stage: "voiceFailed" });
       }
     }
     return null;
@@ -270,6 +268,7 @@ export const ended = internalMutation({
       verdict: "fail",
       senderNote: "Not delivered: the message could not be checked. Please try again.",
     });
+    await discardAll(ctx, context.messageId);
     await stamp(ctx, context.messageId, "failed");
   },
 });
