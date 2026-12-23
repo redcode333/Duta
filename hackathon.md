@@ -120,3 +120,5 @@ asking early. A question now counts once. File: `convex/llm.ts`.
 ### 2026-12-23 - 767de76
 The measurement can run one set at a time and survives a dropped connection.
 File: `scripts/falseAlarms.ts`.
+### 2026-12-23 - 5d64802
+Recorded the measured blocks, misses and times for the checker. File: `hackathon.md`.
