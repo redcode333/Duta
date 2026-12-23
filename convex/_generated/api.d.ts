@@ -8,13 +8,17 @@
  * @module
  */
 
+import type * as check from "../check.js";
+
 import type {
   ApiFromModules,
   FilterApi,
   FunctionReference,
 } from "convex/server";
 
-declare const fullApi: ApiFromModules<{}>;
+declare const fullApi: ApiFromModules<{
+  check: typeof check;
+}>;
 
 /**
  * A utility for referencing Convex functions in your app's public API.

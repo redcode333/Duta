@@ -171,3 +171,192 @@ function build(year: number | null, month: number, day: number): string {
   }
   return `${year ?? "-"}-${two(month)}-${two(day)}`;
 }
+
+
+// ---------------------------------------------------------------------------
+// The meaning check: compare the facts of the original message with the facts
+// of the back-translation. Any rule that fails stops the message.
+// ---------------------------------------------------------------------------
+
+export type Facts = {
+  negations: { action: string; negated: boolean }[];
+  numbers: number[];
+  money: { amount: number; currency: string }[];
+  dates: string[]; // YYYY-MM-DD
+  times: string[]; // HH:MM, 24 hour
+  names: string[]; // people, places and other proper nouns
+  formalAddress: boolean | null;
+  sentenceCount: number;
+};
+
+export type Space = "family" | "home" | "work";
+export type Role = "elder" | "adult" | "child" | "helper" | "lead" | "worker";
+
+export type Context = {
+  space: Space;
+  listenerRole: Role;
+  targetLang: string;
+  glossary: { term: string; keepAs: string }[];
+};
+
+export type Rule =
+  | "negation"
+  | "numbers"
+  | "money"
+  | "dates"
+  | "times"
+  | "names"
+  | "respect"
+  | "coverage";
+
+export type Result = {
+  rule: Rule;
+  passed: boolean;
+  expected: string;
+  found: string;
+  note: string;
+};
+
+// What each space cares about most. These only decide which failures are listed
+// first: every failed rule stops the message, in every space. Places are proper
+// nouns, so the "names" rule covers them.
+export const STRICT_RULES: Record<Space, Rule[]> = {
+  family: ["respect", "names"],
+  home: ["money", "times", "numbers", "negation"],
+  work: ["dates", "money", "names"],
+};
+
+// Languages with a polite "you" that an elder should be given.
+const FORMAL_LANGUAGES = ["es", "fr", "de", "ko", "ja", "hi", "ar", "tl", "zh", "ta"];
+
+const CURRENCY_SYMBOLS: Record<string, string> = {
+  $: "USD",
+  "€": "EUR",
+  "£": "GBP",
+  "¥": "JPY",
+  "₹": "INR",
+  "₱": "PHP",
+};
+
+const plain = (text: string) =>
+  text.normalize("NFC").trim().replace(/\s+/g, " ").toLowerCase();
+
+const show = (items: string[]) => items.join(", ") || "none";
+
+function result(
+  rule: Rule,
+  passed: boolean,
+  expected: string,
+  found: string,
+  failNote: string,
+): Result {
+  return { rule, passed, expected, found, note: passed ? "" : failNote };
+}
+
+// Both sides must hold the same items the same number of times, in any order.
+function sameItems(rule: Rule, a: string[], b: string[], failNote: string): Result {
+  const expected = show([...a].sort());
+  const found = show([...b].sort());
+  return result(rule, expected === found, expected, found, failNote);
+}
+
+function negation(original: Facts, back: Facts): Result {
+  const negated = (facts: Facts) =>
+    facts.negations.filter((n) => n.negated).map((n) => plain(n.action));
+  return sameItems("negation", negated(original), negated(back), "a 'not' was lost or added");
+}
+
+function money(original: Facts, back: Facts): Result {
+  const written = (facts: Facts) =>
+    facts.money.map(({ amount, currency }) => {
+      const code = currency.trim().toUpperCase();
+      return `${amount} ${CURRENCY_SYMBOLS[code] ?? code}`;
+    });
+  return sameItems("money", written(original), written(back), "amount or currency changed");
+}
+
+function dates(original: Facts, back: Facts): Result {
+  const a = original.dates.map(normalizeDate);
+  const b = back.dates.map(normalizeDate);
+  if ([...a, ...b].includes("ambiguous")) {
+    return result("dates", false, show(original.dates), show(back.dates), "date format unclear");
+  }
+  return sameItems("dates", a, b, "dates changed");
+}
+
+function times(original: Facts, back: Facts): Result {
+  const a = original.times.map(normalizeTime);
+  const b = back.times.map(normalizeTime);
+  if ([...a, ...b].includes(null)) {
+    return result("times", false, show(original.times), show(back.times), "time format unclear");
+  }
+  return sameItems("times", a as string[], b as string[], "times changed");
+}
+
+// Every name in the original, glossary words included, must still be there.
+function names(original: Facts, back: Facts, context: Context): Result {
+  const found = new Set(back.names.map(plain));
+  const allowed = (name: string) => {
+    const forms = [plain(name)];
+    for (const { term, keepAs } of context.glossary) {
+      if ([plain(term), plain(keepAs)].includes(forms[0])) {
+        forms.push(plain(term), plain(keepAs));
+      }
+    }
+    return forms;
+  };
+  const passed = original.names.every((name) => allowed(name).some((f) => found.has(f)));
+  return result("names", passed, show(original.names), show(back.names), "a name is missing or changed");
+}
+
+// The back-translation may be in a language with no polite "you", so
+// back.formalAddress has to be judged from the translation the listener gets.
+function respect(back: Facts, context: Context): Result {
+  const language = context.targetLang.toLowerCase().split("-")[0];
+  const needed = context.listenerRole === "elder" && FORMAL_LANGUAGES.includes(language);
+  const passed = !needed || back.formalAddress === true;
+  return result(
+    "respect",
+    passed,
+    needed ? "formal" : "any",
+    back.formalAddress === null ? "unknown" : back.formalAddress ? "formal" : "informal",
+    "an elder must be addressed formally",
+  );
+}
+
+function coverage(original: Facts, back: Facts): Result {
+  return result(
+    "coverage",
+    back.sentenceCount >= original.sentenceCount,
+    String(original.sentenceCount),
+    String(back.sentenceCount),
+    "part of the message is missing",
+  );
+}
+
+// Every rule's outcome, passed or not, for the record kept with a message.
+export function runRules(original: Facts, back: Facts, context: Context): Result[] {
+  return [
+    negation(original, back),
+    sameItems("numbers", original.numbers.map(String), back.numbers.map(String), "numbers changed"),
+    money(original, back),
+    dates(original, back),
+    times(original, back),
+    names(original, back, context),
+    respect(back, context),
+    coverage(original, back),
+  ];
+}
+
+export function check(
+  original: Facts,
+  back: Facts,
+  context: Context,
+): { verdict: "pass" | "fail"; failures: Result[] } {
+  const strict = STRICT_RULES[context.space];
+  const rank = (r: Result) => (strict.includes(r.rule) ? 0 : 1);
+  const failures = runRules(original, back, context)
+    .filter((r) => !r.passed)
+    .sort((a, b) => rank(a) - rank(b));
+  return { verdict: failures.length === 0 ? "pass" : "fail", failures };
+}
