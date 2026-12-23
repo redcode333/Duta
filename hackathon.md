@@ -58,3 +58,7 @@ Files: `convex/llm.ts`, `convex/prompts.ts`, `convex/replies.ts`.
 Added speech to text with AssemblyAI. The sender's language is pinned and a
 webhook with a one-time secret returns the result, with no polling.
 Files: `convex/assemblyai.ts`, `convex/http.ts`.
+### 2026-12-23 - b86b5ce
+Added spoken audio with Hedra, confirmed by signed webhooks and copied into
+Convex storage, with a daily spend cap and a per-session rate limit.
+Files: `convex/hedra.ts`, `convex/voice.ts`, `convex/limits.ts`.

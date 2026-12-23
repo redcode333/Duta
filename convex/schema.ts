@@ -75,6 +75,12 @@ export default defineSchema({
     verdict: v.union(v.literal("pending"), v.literal("pass"), v.literal("fail")),
     wantsVideo: v.boolean(),
     workflowId: v.optional(v.string()),
+    // When each stage was reached, in milliseconds since 1970.
+    stageTimes: v.optional(v.record(v.string(), v.number())),
+    // For the sender only: which fact broke, when a message is not delivered.
+    senderNote: v.optional(v.string()),
+    // The demo session it came from, if any.
+    demoCode: v.optional(v.string()),
     // Set while a transcript is awaited; the webhook must present it.
     transcribeToken: v.optional(v.string()),
   })
@@ -92,6 +98,8 @@ export default defineSchema({
     videoStorageId: v.optional(v.id("_storage")),
     hedraJobId: v.optional(v.string()),
     voiceError: v.optional(v.string()),
+    // Set the moment the check passes. Listeners see only delivered renders.
+    deliveredAt: v.optional(v.number()),
     costCents: v.number(),
   })
     .index("by_messageId_and_toId", ["messageId", "toId"])
