@@ -22,6 +22,8 @@ function failed(sourceLang: string, targetLang: string, backTranslation: string)
     backTranslation,
     glossary: [],
     translationFormal: true,
+    originalText: backTranslation,
+    wording: [],
   };
   return check(facts, facts, context).failures.map((f) => f.rule);
 }

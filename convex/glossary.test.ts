@@ -21,6 +21,8 @@ const context: Context = {
   backTranslation: "Okay.",
   glossary,
   translationFormal: true,
+  originalText: "Okay.",
+  wording: [],
 };
 
 function verdict(originalText: string, translation: string, names: string[] = [], terms = glossary) {

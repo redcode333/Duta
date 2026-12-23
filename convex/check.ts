@@ -1,7 +1,9 @@
 // The meaning check. Plain functions: no network and no Convex imports, so the
 // same code runs in the backend and in tests.
 
+import { mentions } from "./glossary";
 import { isWrittenIn } from "./language";
+import { sameName } from "./names";
 
 // ---------------------------------------------------------------------------
 // Normalizers: turn the different ways of saying a thing into one written form.
@@ -251,7 +253,17 @@ export type Context = {
   // from the target-language text: a back-translation into a language such as
   // English cannot show it. null means it could not be told.
   translationFormal: boolean | null;
+  // What the sender really said, to confirm quotes and names against.
+  originalText: string;
+  // Words that changed, as listed by a checking model. null: not checked.
+  wording: Change[] | null;
+  // Set once the wording has failed, so a repair must be checked for it too.
+  wordingRequired?: boolean;
+  // This is a repaired translation, which may not bring in anything new.
+  repaired?: boolean;
 };
+
+export type Change = { said: string; cameBack: string; sameMeaning: boolean };
 
 export type Rule =
   | "negation"
@@ -262,7 +274,9 @@ export type Rule =
   | "names"
   | "respect"
   | "coverage"
-  | "language";
+  | "language"
+  | "wording"
+  | "reading";
 
 export type Result = {
   rule: Rule;
@@ -270,7 +284,11 @@ export type Result = {
   expected: string;
   found: string;
   note: string;
+  // The rule could not be run. It is neither passed nor a failure.
+  notChecked?: boolean;
 };
+
+export const failed = (r: Result) => !r.passed && !r.notChecked;
 
 // What each space cares about most. These only decide which failures are listed
 // first: every failed rule stops the message, in every space. Places are proper
@@ -281,8 +299,9 @@ export const STRICT_RULES: Record<Space, Rule[]> = {
   work: ["dates", "money", "names"],
 };
 
-// Languages with a polite "you" that an elder should be given.
-const FORMAL_LANGUAGES = ["es", "fr", "de", "ko", "ja", "hi", "ar", "tl", "zh", "ta"];
+// Languages with a polite "you" that an elder should be given. Arabic is not
+// one: the ordinary singular "you" is how elders are normally addressed.
+const FORMAL_LANGUAGES = ["es", "fr", "de", "ko", "ja", "hi", "tl", "zh", "ta"];
 
 const CURRENCY_SYMBOLS: Record<string, string> = {
   $: "USD",
@@ -376,20 +395,26 @@ function names(original: Facts, back: Facts, context: Context): Result {
     }
     return all;
   };
+  const alike = (accepted: string[], name: string) =>
+    accepted.some((a) => sameName(a, plain(name), context.sourceLang, context.targetLang));
   const polarity = (facts: Facts, accepted: string[]) =>
-    [...new Set(facts.names.filter((n) => accepted.includes(plain(n.value))).map((n) => n.negated))]
-      .sort()
-      .join();
+    [...new Set(facts.names.filter((n) => alike(accepted, n.value)).map((n) => n.negated))].sort().join();
   const changed = original.names.filter(
     ({ value }) => polarity(original, forms(value)) !== polarity(back, forms(value)),
   );
   const gone = changed.some(({ value }) => polarity(back, forms(value)) === "");
+  const added = context.repaired
+    ? back.names.filter(
+        ({ value }) =>
+          !original.names.some((n) => alike(forms(n.value), value)) && !mentions(context.originalText, value),
+      )
+    : [];
   return result(
     "names",
-    changed.length === 0,
+    changed.length === 0 && added.length === 0,
     listed(original.names),
     listed(back.names),
-    gone ? "a name is missing or changed" : SWAPPED,
+    added.length ? "a name was added" : gone ? "a name is missing or changed" : SWAPPED,
   );
 }
 
@@ -431,6 +456,31 @@ function language(context: Context): Result {
   );
 }
 
+// Words the other rules do not cover: lock and open, blue and green. A model
+// lists them; code only counts a change whose two quotes are really there.
+function wording(context: Context): Result {
+  if (context.wording === null) {
+    return context.wordingRequired
+      ? result("wording", false, "checked again", "not checked", "the changed words could not be checked again")
+      : { rule: "wording", passed: false, notChecked: true, expected: "", found: "not checked", note: "" };
+  }
+  const quoted = (quote: string, text: string) => plain(quote) !== "" && mentions(text, quote.trim());
+  const changes = context.wording.filter(
+    (c) =>
+      !c.sameMeaning &&
+      plain(c.said) !== plain(c.cameBack) &&
+      quoted(c.said, context.originalText) &&
+      quoted(c.cameBack, context.backTranslation),
+  );
+  return result(
+    "wording",
+    changes.length === 0,
+    show(changes.map((c) => c.said)),
+    show(changes.map((c) => c.cameBack)),
+    "a word changed its meaning",
+  );
+}
+
 // Every rule's outcome, passed or not, for the record kept with a message.
 export function runRules(original: Facts, back: Facts, context: Context): Result[] {
   return [
@@ -448,6 +498,7 @@ export function runRules(original: Facts, back: Facts, context: Context): Result
     respect(context),
     coverage(original, back),
     language(context),
+    wording(context),
   ];
 }
 
@@ -459,7 +510,7 @@ export function check(
   const strict = STRICT_RULES[context.space];
   const rank = (r: Result) => (strict.includes(r.rule) ? 0 : 1);
   const failures = runRules(original, back, context)
-    .filter((r) => !r.passed)
+    .filter(failed)
     .sort((a, b) => rank(a) - rank(b));
   return { verdict: failures.length === 0 ? "pass" : "fail", failures };
 }

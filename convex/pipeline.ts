@@ -9,10 +9,11 @@ import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { internalMutation, internalQuery, type MutationCtx } from "./_generated/server";
 import { TRANSCRIPT_EVENT } from "./assemblyai";
-import { resolveDate, runRules, type Facts, type Result } from "./check";
+import { failed, runRules, type Result } from "./check";
 import { withGlossary } from "./glossary";
 import { BACK_TRANSLATOR, TRANSLATOR } from "./models";
-import { facts } from "./schema";
+import { FACT_RULES, prepare } from "./readings";
+import { change, facts } from "./schema";
 import { stamp } from "./stages";
 import { discard, discardAll, release, voiceEvent } from "./voice";
 import { workflow } from "./workflow";
@@ -66,6 +67,7 @@ export const plan = internalQuery({
       });
     }
     return {
+      sentOn: new Date(message._creationTime).toISOString().slice(0, 10),
       text: message.transcript,
       sourceLang: message.sourceLang,
       glossary: glossary.map(({ term, keepAs }) => ({ term, keepAs })),
@@ -84,6 +86,13 @@ const attempt = {
   originalFacts: facts,
   backTranslation: v.string(),
   backFacts: facts,
+  wording: v.union(v.array(change), v.null()),
+  repaired: v.boolean(),
+  wordingRequired: v.optional(v.boolean()),
+  // Ask for the original to be read again instead of failing on its facts.
+  mayReread: v.boolean(),
+  // No two readers agreed on what the original says.
+  unreadable: v.optional(v.boolean()),
   costCents: v.number(),
 };
 
@@ -91,7 +100,7 @@ const attempt = {
 // one transaction, so the listener never sees text that has not passed.
 export const judge = internalMutation({
   args: attempt,
-  handler: async (ctx, args): Promise<{ renderId: Id<"renders">; failures: Result[] }> => {
+  handler: async (ctx, args): Promise<{ reread: boolean; failures: Result[] }> => {
     const message = await ctx.db.get("messages", args.messageId);
     const space = message && (await ctx.db.get("spaces", message.spaceId));
     const listener = await ctx.db.get("members", args.toId);
@@ -110,11 +119,9 @@ export const judge = internalMutation({
     });
     // Both sides count from the day the message was sent.
     const today = new Date(message._creationTime).toISOString().slice(0, 10);
-    const dated = (facts: Facts) => ({
-      ...facts,
-      dates: facts.dates.map((d) => ({ ...d, value: resolveDate(d.value, today) })),
-    });
-    const results = runRules(dated(both.original), dated(both.back), {
+    const original = prepare(message.transcript, today, both.original);
+    const back = prepare(args.backTranslation, today, both.back);
+    const results = runRules(original, back, {
       space: space.kind,
       listenerRole: listener.role,
       targetLang: args.targetLang,
@@ -122,8 +129,24 @@ export const judge = internalMutation({
       sourceLang: message.sourceLang,
       backTranslation: args.backTranslation,
       translationFormal: args.translationFormal,
+      originalText: message.transcript,
+      wording: args.wording,
+      wordingRequired: args.wordingRequired,
+      repaired: args.repaired,
     });
-    const failures = results.filter((r) => !r.passed);
+    if (args.unreadable) {
+      results.push({
+        rule: "reading",
+        passed: false,
+        expected: "two readings that agree",
+        found: "three different readings",
+        note: "what the message says could not be agreed on",
+      });
+    }
+    const failures = results.filter(failed);
+    if (args.mayReread && failures.some((f) => FACT_RULES.includes(f.rule))) {
+      return { reread: true, failures };
+    }
 
     const fields = {
       translation: args.translation,
@@ -165,7 +188,7 @@ export const judge = internalMutation({
     if (!draft) throw new Error("no voice draft");
     if (failures.length === 0) await release(ctx, draft._id, renderId);
     else await discard(ctx, draft);
-    return { renderId, failures };
+    return { reread: false, failures };
   },
 });
 
@@ -193,7 +216,7 @@ export const deliver = workflow
       await step.awaitEvent({ name: TRANSCRIPT_EVENT });
       await step.runMutation(internal.pipeline.reached, { messageId, stage: "transcribed" }, inline);
     }
-    const { text, sourceLang, glossary, recipients } = await step.runQuery(
+    const { text, sourceLang, glossary, recipients, sentOn } = await step.runQuery(
       internal.pipeline.plan,
       { messageId },
       inline,
@@ -207,12 +230,18 @@ export const deliver = workflow
       // Side by side: neither call sees the other's work.
       const [original, made] = await Promise.all([
         step.runAction(internal.llm.originalFacts, { messageId, text, sourceLang, model: modelB }),
-        step.runAction(internal.llm.translateAndBack, { ...request, text: plantedSource ?? text }),
+        step.runAction(internal.llm.translateAndBack, { ...request, text: plantedSource ?? text, original: text }),
       ]);
+      // The reading of the original that the check is made against.
+      let reading = original.value.facts;
+      let unreadable = false;
 
       // The original facts are read once and never change, so a repair cannot
       // pass by rewriting what the sender said.
-      const judge = async (attempt: typeof made, extraCents: number) => {
+      const judge = async (
+        attempt: typeof made,
+        extra: { costCents: number; repaired: boolean; mayReread: boolean; wordingRequired?: boolean },
+      ) => {
         if (attempt.provider === "gemini" && original.provider === "gemini") {
           throw new Error("one model family would be checking itself");
         }
@@ -223,25 +252,44 @@ export const deliver = workflow
             messageId,
             toId,
             targetLang,
-            originalFacts: original.value.facts,
+            originalFacts: reading,
+            unreadable,
             ...result,
-            costCents: costCents + extraCents,
+            ...extra,
+            costCents: costCents + extra.costCents,
           },
           inline,
         );
       };
 
       let attempt = made;
-      let outcome = await judge(attempt, original.costCents);
-      // Retranslating cannot fix a back-translation in the wrong language.
-      const fixable = outcome.failures.filter((f) => f.rule !== "language");
+      let outcome = await judge(attempt, { costCents: original.costCents, repaired: false, mayReread: true });
+      // Before any repair, make sure the original itself was read correctly.
+      if (outcome.reread) {
+        const again = await step.runAction(internal.llm.secondReading, {
+          messageId,
+          text,
+          sourceLang,
+          glossary,
+          today: sentOn,
+          first: reading,
+        });
+        if (again) reading = again;
+        else unreadable = true;
+        outcome = await judge(attempt, { costCents: 0, repaired: false, mayReread: false });
+      }
+      // Retranslating cannot fix a back-translation in the wrong language, or
+      // an original that no two readers agree on.
+      const fixable = unreadable ? [] : outcome.failures.filter((f) => f.rule !== "language");
       if (fixable.length) {
         await step.runMutation(internal.pipeline.reached, { messageId, stage: "repaired" }, inline);
+        const wordingRequired = fixable.some((f) => f.rule === "wording");
         attempt = await step.runAction(internal.llm.translateAndBack, {
           ...request,
+          original: text,
           repair: { translation: attempt.translation, failures: fixable },
         });
-        outcome = await judge(attempt, 0);
+        outcome = await judge(attempt, { costCents: 0, repaired: true, mayReread: false, wordingRequired });
       }
       if (outcome.failures.length) {
         broken.push(...outcome.failures.map((f) => `${f.note} (you said: ${f.expected}; came back as: ${f.found})`));

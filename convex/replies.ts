@@ -1,6 +1,6 @@
 // Reading what the language models send back. A reply that is not exactly the
 // shape we asked for is rejected, so a half-answer can never reach the check.
-import type { Facts } from "./check";
+import type { Change, Facts } from "./check";
 
 export type Translation = { translation: string };
 
@@ -80,6 +80,16 @@ export function parseOriginalFacts(content: string): OriginalFacts {
   const raw = reply(content);
   // The model sometimes sends the facts themselves, without the wrapper.
   return { facts: facts("facts" in raw ? raw.facts : raw) };
+}
+
+export function parseWording(content: string): { changes: Change[] } {
+  return {
+    changes: list(reply(content).changes, "changes", (entry) => {
+      const { said, cameBack, sameMeaning } = object(entry, "change");
+      if (typeof sameMeaning !== "boolean") throw new Error("sameMeaning must be true or false");
+      return { said: text(said, "said"), cameBack: text(cameBack, "cameBack"), sameMeaning };
+    }),
+  };
 }
 
 // Never speaking to the listener is not disrespect. "unsure" fails for an elder.

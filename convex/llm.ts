@@ -7,20 +7,28 @@ import { v } from "convex/values";
 import { components, internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { internalAction, type ActionCtx } from "./_generated/server";
-import type { Facts } from "./check";
+import type { Change, Facts } from "./check";
 import { startVoice } from "./hedra";
-import { takeBudget } from "./limits";
+import { takeBudget, takeCall } from "./limits";
 import { isWrittenIn } from "./language";
 import {
   backTranslatorMessages,
   languageName,
   originalFactsMessages,
   translatorMessages,
+  wordingMessages,
   type ChatMessage,
 } from "./prompts";
-import { parseBackTranslation, parseOriginalFacts, parseTranslation, type OriginalFacts } from "./replies";
-import { memberRole } from "./schema";
-import { GEMINI_MODEL, priceCents, reasoningFor } from "./models";
+import { agree, pickReading } from "./readings";
+import {
+  parseBackTranslation,
+  parseOriginalFacts,
+  parseTranslation,
+  parseWording,
+  type OriginalFacts,
+} from "./replies";
+import { facts, memberRole } from "./schema";
+import { GEMINI_MODEL, GROQ_MODELS, priceCents, reasoningFor } from "./models";
 
 const retrier = new ActionRetrier(components.actionRetrier, {
   initialBackoffMs: 500,
@@ -32,12 +40,12 @@ const MAX_TOKENS = 3000;
 
 type Reply = { content: string; inputTokens: number; outputTokens: number };
 
-async function complete(url: string, authorization: string, body: object): Promise<Reply> {
+async function complete(url: string, authorization: string, body: object, timeoutMs = 60_000): Promise<Reply> {
   const response = await fetch(url, {
     method: "POST",
     headers: { Authorization: authorization, "Content-Type": "application/json" },
     body: JSON.stringify(body),
-    signal: AbortSignal.timeout(60_000),
+    signal: AbortSignal.timeout(timeoutMs),
   });
   if (!response.ok) {
     throw new Error(`model call failed: ${response.status} ${(await response.text()).slice(0, 300)}`);
@@ -69,13 +77,15 @@ export const geminiChat = internalAction({
       v.object({ role: v.union(v.literal("system"), v.literal("user")), content: v.string() }),
     ),
   },
-  handler: async (_ctx, { messages }): Promise<Reply> => {
+  handler: async (ctx, { messages }): Promise<Reply> => {
     const key = process.env.GEMINI_API_KEY;
     if (!key) throw new Error("GEMINI_API_KEY is not set");
+    if (!(await takeCall(ctx, "gemini"))) throw new Error("today's Gemini calls are used up");
     return complete(
       "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
       `Bearer ${key}`,
       { model: GEMINI_MODEL, messages, response_format: { type: "json_object" } },
+      20_000,
     );
   },
 });
@@ -92,6 +102,36 @@ async function geminiWithRetries(ctx: ActionCtx, messages: ChatMessage[]): Promi
     await new Promise((resolve) => setTimeout(resolve, 500));
   }
   throw new Error("Gemini fallback timed out");
+}
+
+// Groq only ever adds a check, so when it cannot answer the caller gets null and
+// carries on without it.
+async function askGroq<T>(ctx: ActionCtx, messages: ChatMessage[], parse: (content: string) => T): Promise<T | null> {
+  const key = process.env.GROQ_API_KEY;
+  if (!key) return null;
+  for (const model of GROQ_MODELS) {
+    if (!(await takeCall(ctx, "groq"))) break;
+    try {
+      const reply = await complete(
+        "https://api.groq.com/openai/v1/chat/completions",
+        `Bearer ${key}`,
+        {
+          model,
+          messages,
+          temperature: 0,
+          response_format: { type: "json_object" },
+          ...(model.startsWith("openai/") ? { reasoning_effort: "low" } : {}),
+        },
+        8_000,
+      );
+      const value = parse(reply.content);
+      console.log(`Groq answered with ${model}`);
+      return value;
+    } catch (error) {
+      console.warn(`Groq ${model} failed: ${String(error)}`);
+    }
+  }
+  return null;
 }
 
 type Asked<T> = { value: T; provider: "hedra" | "gemini"; model: string; costCents: number };
@@ -145,11 +185,14 @@ const failures = v.array(
       v.literal("respect"),
       v.literal("coverage"),
       v.literal("language"),
+      v.literal("wording"),
+      v.literal("reading"),
     ),
     passed: v.boolean(),
     expected: v.string(),
     found: v.string(),
     note: v.string(),
+    notChecked: v.optional(v.boolean()),
   }),
 );
 
@@ -163,12 +206,43 @@ export const originalFacts = internalAction({
   },
 });
 
+// A check failed, so the original is read again: by Groq, and by Gemini too if
+// Groq disagrees with the first reading. Returns the reading two of them share,
+// or null when none agree. If Groq cannot be reached the first reading stands.
+export const secondReading = internalAction({
+  args: {
+    messageId: v.id("messages"),
+    text: v.string(),
+    sourceLang: v.string(),
+    glossary,
+    today: v.string(),
+    first: facts,
+  },
+  handler: async (ctx, { messageId, text, sourceLang, glossary, today, first }): Promise<Facts | null> => {
+    const messages = originalFactsMessages({ text, sourceLang });
+    const second = await askGroq(ctx, messages, parseOriginalFacts);
+    if (!second) return first;
+    const same = (a: Facts, b: Facts) => agree(a, b, { originalText: text, today, glossary });
+    let third: Facts | null = null;
+    if (!same(first, second.facts)) {
+      try {
+        third = parseOriginalFacts((await geminiWithRetries(ctx, messages)).content).facts;
+      } catch (error) {
+        console.warn(`Gemini could not give a third reading: ${String(error)}`);
+      }
+    }
+    await ctx.runMutation(internal.pipeline.reached, { messageId, stage: "readAgain" });
+    return pickReading(first, second.facts, third, same);
+  },
+});
+
 type Made = {
   draftId: Id<"voiceDrafts">;
   translation: string;
   translationFormal: boolean | null;
   backTranslation: string;
   backFacts: Facts;
+  wording: Change[] | null;
   provider: "hedra" | "gemini";
   costCents: number;
 };
@@ -180,6 +254,9 @@ export const translateAndBack = internalAction({
     messageId: v.id("messages"),
     toId: v.id("members"),
     text: v.string(),
+    // What the sender really said, for comparing words. Differs from text only
+    // when a mistake has been planted to test the check.
+    original: v.string(),
     sourceLang: v.string(),
     targetLang: v.string(),
     listenerRole: memberRole,
@@ -189,7 +266,7 @@ export const translateAndBack = internalAction({
     repair: v.optional(v.object({ translation: v.string(), failures })),
   },
   handler: async (ctx, args): Promise<Made> => {
-    const { messageId, toId, modelA, modelB, ...input } = args;
+    const { messageId, toId, modelA, modelB, original, ...input } = args;
     const { sourceLang, targetLang } = input;
     const a = await ask(ctx, modelA, translatorMessages(input), parseTranslation, true);
     const { translation } = a.value;
@@ -218,12 +295,18 @@ export const translateAndBack = internalAction({
       costCents += b.costCents;
     }
     await ctx.runMutation(internal.pipeline.reached, { messageId, stage: "backTranslated" });
+    const words = await askGroq(
+      ctx,
+      wordingMessages({ original, back: b.value.backTranslation, sourceLang }),
+      parseWording,
+    );
     await voice;
 
     return {
       draftId,
       translation,
       ...b.value,
+      wording: words?.changes ?? null,
       provider: a.provider === "gemini" || b.provider === "gemini" ? "gemini" : "hedra",
       costCents,
     };

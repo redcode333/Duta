@@ -124,6 +124,8 @@ const family: Context = {
   backTranslation: "Okay.",
   glossary: [],
   translationFormal: null,
+  originalText: "Okay.",
+  wording: [],
 };
 const elder: Context = { ...family, listenerRole: "elder", targetLang: "es" };
 const formal: Context = { ...elder, translationFormal: true };
@@ -247,10 +249,10 @@ describe("what a failure says", () => {
     }
   });
 
-  test("returns all nine rules when asked for the full record", () => {
+  test("returns all ten rules when asked for the full record", () => {
     const results = runRules(said({}), said({}), family);
     expect(results.map((r) => r.rule).sort()).toEqual(
-      ["coverage", "dates", "language", "money", "names", "negation", "numbers", "respect", "times"],
+      ["coverage", "dates", "language", "money", "names", "negation", "numbers", "respect", "times", "wording"],
     );
     expect(results.every((r) => r.passed)).toBe(true);
   });

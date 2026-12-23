@@ -14,6 +14,21 @@ export async function takeMessageSlot(ctx: MutationCtx, sessionKey: string) {
   if (!ok) throw new ConvexError("Too many messages. Please wait a minute.");
 }
 
+// Gemini and Groq are counted in calls a day, each with its own limit.
+const PROVIDER_CALLS = {
+  gemini: { env: "GEMINI_DAILY_CAP_CALLS", calls: 100 },
+  groq: { env: "GROQ_DAILY_CAP_CALLS", calls: 300 },
+};
+
+// false when today's calls to that provider are used up.
+export async function takeCall(ctx: ActionCtx, provider: keyof typeof PROVIDER_CALLS): Promise<boolean> {
+  const { env, calls } = PROVIDER_CALLS[provider];
+  const { ok } = await limiter.limit(ctx, `${provider}DailyCalls`, {
+    config: { kind: "fixed window", rate: Number(process.env[env]) || calls, period: DAY },
+  });
+  return ok;
+}
+
 // Reserve the most a paid call can cost against one daily cap for everyone.
 export async function takeBudget(ctx: ActionCtx, cents: number) {
   const cap = Number(process.env.HEDRA_DAILY_CAP_CENTS);

@@ -5,7 +5,7 @@ import type { Facts } from "./check";
 type Term = { term: string; keepAs: string };
 
 // Is the word in the text, not merely part of a longer Latin-script word?
-function mentions(text: string, word: string): boolean {
+export function mentions(text: string, word: string): boolean {
   const escaped = word.normalize("NFC").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   return new RegExp(`(?<!\\p{Script=Latin})${escaped}(?!\\p{Script=Latin})`, "iu").test(text.normalize("NFC"));
 }

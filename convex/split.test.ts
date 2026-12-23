@@ -84,7 +84,7 @@ async function setUp() {
     await t.mutation(internal.voice.finished, { draftId, audioStorageId, costCents: 1 });
     return audioStorageId;
   };
-  const judge = (draftId: Id<"voiceDrafts">, backTranslation = "Dinner is ready.") =>
+  const judge = (draftId: Id<"voiceDrafts">, backTranslation = "Dinner is ready.", more: object = {}) =>
     t.mutation(internal.pipeline.judge, {
       ...ids,
       draftId,
@@ -94,7 +94,11 @@ async function setUp() {
       originalFacts: facts,
       backTranslation,
       backFacts: facts,
+      wording: [],
+      repaired: false,
+      mayReread: false,
       costCents: 0,
+      ...more,
     });
   const stored = (id: Id<"_storage">) => t.run((ctx) => ctx.storage.getUrl(id));
   const seen = async () => {
@@ -153,6 +157,38 @@ describe("audio is locked until the check passes", () => {
     const draftId = await draft();
     await judge(draftId, "La cena está lista.");
     expect(await stored(await audioArrives(draftId))).toBeNull();
+  });
+
+  test("unchecked wording is recorded as not checked, not as passed", async () => {
+    const { draft, judge, seen } = await setUp();
+    expect((await judge(await draft(), undefined, { wording: null })).failures).toEqual([]);
+    const { state, inbox } = await seen();
+    expect(inbox).toHaveLength(1);
+    expect(state.checks.find((c) => c.rule === "wording")).toMatchObject({ passed: false, notChecked: true });
+  });
+
+  test("a fact failure is read again before anything is saved or deleted", async () => {
+    const { draft, audioArrives, judge, stored, seen } = await setUp();
+    const draftId = await draft();
+    const audio = await audioArrives(draftId);
+    const backFacts = { ...facts, numbers: [{ value: 5, negated: false }] };
+    expect(await judge(draftId, undefined, { backFacts, mayReread: true })).toMatchObject({ reread: true });
+    expect((await seen()).state.renders).toEqual([]);
+    expect(await stored(audio)).toBeTruthy();
+  });
+
+  test("a failure that a second reading cannot change is judged at once", async () => {
+    const { draft, judge } = await setUp();
+    const outcome = await judge(await draft(), "La cena está lista.", { mayReread: true });
+    expect(outcome).toMatchObject({ reread: false });
+    expect(outcome.failures.map((f) => f.rule)).toEqual(["language"]);
+  });
+
+  test("an original that no two readers agree on is blocked", async () => {
+    const { draft, judge, seen } = await setUp();
+    const outcome = await judge(await draft(), undefined, { unreadable: true });
+    expect(outcome.failures.map((f) => f.rule)).toEqual(["reading"]);
+    expect((await seen()).inbox).toEqual([]);
   });
 
   test("a repaired translation throws away the earlier audio", async () => {

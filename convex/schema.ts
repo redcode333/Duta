@@ -30,6 +30,9 @@ export const facts = v.object({
   sentenceCount: v.number(),
 });
 
+// A word the checking model says came back different.
+export const change = v.object({ said: v.string(), cameBack: v.string(), sameMeaning: v.boolean() });
+
 export default defineSchema({
   // A group of people who talk to each other.
   spaces: defineTable({
@@ -134,6 +137,7 @@ export default defineSchema({
     found: v.string(),
     passed: v.boolean(),
     note: v.string(),
+    notChecked: v.optional(v.boolean()),
   }).index("by_renderId", ["renderId"]),
 
   // Which models and voice to use for a pair of languages.

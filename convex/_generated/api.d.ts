@@ -10,6 +10,7 @@
 
 import type * as assemblyai from "../assemblyai.js";
 import type * as check from "../check.js";
+import type * as currency from "../currency.js";
 import type * as demo from "../demo.js";
 import type * as glossary from "../glossary.js";
 import type * as hedra from "../hedra.js";
@@ -18,8 +19,10 @@ import type * as language from "../language.js";
 import type * as limits from "../limits.js";
 import type * as llm from "../llm.js";
 import type * as models from "../models.js";
+import type * as names from "../names.js";
 import type * as pipeline from "../pipeline.js";
 import type * as prompts from "../prompts.js";
+import type * as readings from "../readings.js";
 import type * as replies from "../replies.js";
 import type * as seed from "../seed.js";
 import type * as stages from "../stages.js";
@@ -35,6 +38,7 @@ import type {
 declare const fullApi: ApiFromModules<{
   assemblyai: typeof assemblyai;
   check: typeof check;
+  currency: typeof currency;
   demo: typeof demo;
   glossary: typeof glossary;
   hedra: typeof hedra;
@@ -43,8 +47,10 @@ declare const fullApi: ApiFromModules<{
   limits: typeof limits;
   llm: typeof llm;
   models: typeof models;
+  names: typeof names;
   pipeline: typeof pipeline;
   prompts: typeof prompts;
+  readings: typeof readings;
   replies: typeof replies;
   seed: typeof seed;
   stages: typeof stages;

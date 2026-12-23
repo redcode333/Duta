@@ -3,6 +3,10 @@
 export const TRANSLATOR = "deepseek-v4.1-flash-1017";
 export const BACK_TRANSLATOR = "glm-5.3-flash";
 export const GEMINI_MODEL = "gemini-helium";
+// Groq reads the original a second time and compares the wording. Its free tier
+// allows 100 requests a day for each model, so the next one takes over when one
+// is used up. From GET https://api.groq.com/openai/v1/models.
+export const GROQ_MODELS = ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"];
 export const VOICE_MODEL = "elevenlabs-v3";
 // "Sarah", a stock voice listed by GET /v3/models/elevenlabs-v3/voices.
 export const DEFAULT_VOICE_ID = "voice_01df7902-ef79-4ac0-8f5a-93beb81e04ca";
