@@ -12,7 +12,7 @@ const facts = {
 };
 const translation = { translation: "No voy el 24." };
 const original = { facts };
-const back = { backTranslation: "I am not coming on the 24th.", backFacts: facts, translationFormal: true };
+const back = { backTranslation: "I am not coming on the 24th.", backFacts: facts, youForm: "polite" };
 
 describe("replies from the models", () => {
   test("reads a good translation", () => {
@@ -56,8 +56,23 @@ describe("replies from the models", () => {
 });
 
 describe("replies from the back-translator", () => {
+  // The model reports which "you" it sees; code decides whether that is polite.
+  test.each([
+    ["polite", true],
+    ["none", true],
+    ["familiar", false],
+    ["unsure", null],
+  ])("reads a %s form as formal: %s", (youForm, formal) => {
+    expect(parseBackTranslation(JSON.stringify({ ...back, youForm })).translationFormal).toBe(formal);
+  });
+
+  test("rejects a form it does not know", () => {
+    expect(() => parseBackTranslation(JSON.stringify({ ...back, youForm: "casual-ish" }))).toThrow();
+  });
+
   test("reads a good reply", () => {
-    expect(parseBackTranslation(JSON.stringify(back))).toEqual(back);
+    const { youForm: _form, ...rest } = back;
+    expect(parseBackTranslation(JSON.stringify(back))).toEqual({ ...rest, translationFormal: true });
   });
 
   test("rejects a reply with no back-translation", () => {

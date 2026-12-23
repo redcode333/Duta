@@ -47,11 +47,11 @@ describe("three separate calls", () => {
 
   test("the back-translator judges politeness and never sees the original", () => {
     const messages = backTranslatorMessages({ translation: "La cena está lista.", sourceLang: "en", targetLang: "es" });
-    expect(messages[0].content).toContain('"translationFormal"');
+    expect(messages[0].content).toContain('"youForm"');
     expect(JSON.stringify(messages)).not.toContain("Dinner is ready");
-    const reply = { backTranslation: "Dinner is ready.", backFacts: facts, translationFormal: null };
-    expect(parseBackTranslation(JSON.stringify(reply))).toEqual(reply);
-    expect(() => parseBackTranslation(JSON.stringify({ ...reply, translationFormal: "yes" }))).toThrow();
+    const reply = { backTranslation: "Dinner is ready.", backFacts: facts, youForm: "none" };
+    expect(parseBackTranslation(JSON.stringify(reply)).translationFormal).toBe(true);
+    expect(() => parseBackTranslation(JSON.stringify({ ...reply, youForm: "yes" }))).toThrow();
   });
 });
 

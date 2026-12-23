@@ -82,15 +82,16 @@ export function parseOriginalFacts(content: string): OriginalFacts {
   return { facts: facts("facts" in raw ? raw.facts : raw) };
 }
 
+// Never speaking to the listener is not disrespect. "unsure" fails for an elder.
+const FORMAL: Record<string, boolean | null> = { polite: true, none: true, familiar: false, unsure: null };
+
 export function parseBackTranslation(content: string): BackTranslation {
   const raw = reply(content);
-  const formal = raw.translationFormal;
-  if (formal !== null && typeof formal !== "boolean") {
-    throw new Error("translationFormal must be true, false or null");
-  }
+  const form = String(raw.youForm);
+  if (!(form in FORMAL)) throw new Error("youForm must be polite, familiar, none or unsure");
   return {
     backTranslation: text(raw.backTranslation, "backTranslation"),
     backFacts: facts(raw.backFacts),
-    translationFormal: formal,
+    translationFormal: FORMAL[form],
   };
 }

@@ -104,3 +104,7 @@ Files: `convex/llm.ts`, `convex/voice.ts`, `convex/pipeline.ts`.
 The measurement run showed two messages failing because the facts reader
 dropped the outer wrapper in its reply. Both shapes are now read.
 File: `convex/replies.ts`.
+### 2026-12-23 - 53adfc0
+Added a run of 20 correct messages and 10 with a planted mistake that counts
+wrong blocks, misses and times. Files: `scripts/falseAlarms.ts`,
+`scripts/report.ts`.
