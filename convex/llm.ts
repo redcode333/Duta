@@ -110,9 +110,9 @@ async function geminiWithRetries(ctx: ActionCtx, messages: ChatMessage[]): Promi
 // carries on without it.
 async function askGroq<T>(ctx: ActionCtx, messages: ChatMessage[], parse: (content: string) => T): Promise<T | null> {
   const key = process.env.GROQ_API_KEY;
-  if (!key) return null;
+  // One question is one call of our daily limit, whichever model answers it.
+  if (!key || !(await takeCall(ctx, "groq"))) return null;
   for (const model of GROQ_MODELS) {
-    if (!(await takeCall(ctx, "groq"))) break;
     try {
       const reply = await complete(
         "https://api.groq.com/openai/v1/chat/completions",
