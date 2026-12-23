@@ -74,6 +74,9 @@ export default defineSchema({
     stage: v.string(), // where the message is in the pipeline
     verdict: v.union(v.literal("pending"), v.literal("pass"), v.literal("fail")),
     wantsVideo: v.boolean(),
+    workflowId: v.optional(v.string()),
+    // Set while a transcript is awaited; the webhook must present it.
+    transcribeToken: v.optional(v.string()),
   })
     .index("by_spaceId", ["spaceId"])
     .index("by_fromId", ["fromId"]),

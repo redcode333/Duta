@@ -50,3 +50,7 @@ Logged the meaning check and pushed the first six commits to GitHub.
 Fixed false alarms in the meaning check: negations are base verbs, politeness is
 read from the translation and one joined sentence is allowed. Added paraphrase
 tests that must pass. Files: `convex/check.ts`, `convex/check.test.ts`.
+### 2026-12-23 - e7ae7db
+Added the two model calls on Hedra with strict JSON checking, one retry and a
+Gemini fallback through the action retrier. Call B never sees the original.
+Files: `convex/llm.ts`, `convex/prompts.ts`, `convex/replies.ts`.
