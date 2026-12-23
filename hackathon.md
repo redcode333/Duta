@@ -19,8 +19,8 @@
 
 ## Partner evidence
 - **convex:** `convex/convex.config.ts`, `convex/schema.ts`
-- **hedra:** TBD
-- **assemblyai:** TBD
+- **hedra:** `convex/llm.ts`, `convex/hedra.ts`
+- **assemblyai:** `convex/assemblyai.ts`
 - **photon:** TBD
 - **sentry:** TBD
 
@@ -54,3 +54,7 @@ tests that must pass. Files: `convex/check.ts`, `convex/check.test.ts`.
 Added the two model calls on Hedra with strict JSON checking, one retry and a
 Gemini fallback through the action retrier. Call B never sees the original.
 Files: `convex/llm.ts`, `convex/prompts.ts`, `convex/replies.ts`.
+### 2026-12-23 - ad9ed6c
+Added speech to text with AssemblyAI. The sender's language is pinned and a
+webhook with a one-time secret returns the result, with no polling.
+Files: `convex/assemblyai.ts`, `convex/http.ts`.

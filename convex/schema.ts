@@ -91,6 +91,7 @@ export default defineSchema({
     audioStorageId: v.optional(v.id("_storage")),
     videoStorageId: v.optional(v.id("_storage")),
     hedraJobId: v.optional(v.string()),
+    voiceError: v.optional(v.string()),
     costCents: v.number(),
   })
     .index("by_messageId_and_toId", ["messageId", "toId"])
@@ -114,6 +115,7 @@ export default defineSchema({
     modelA: v.string(),
     modelB: v.string(),
     voiceModel: v.string(),
+    voiceId: v.optional(v.string()),
   }).index("by_sourceLang_and_targetLang", ["sourceLang", "targetLang"]),
 
   // Where a member is, with an optional picture of the place.

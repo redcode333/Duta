@@ -4,6 +4,12 @@ export const TRANSLATOR = "deepseek-v4.1-flash-1017";
 export const BACK_TRANSLATOR = "glm-5.3-flash";
 export const GEMINI_MODEL = "gemini-helium";
 export const VOICE_MODEL = "elevenlabs-v3";
+// "Sarah", a stock voice listed by GET /v3/models/elevenlabs-v3/voices.
+export const DEFAULT_VOICE_ID = "voice_01df7902-ef79-4ac0-8f5a-93beb81e04ca";
+
+// The most a voice job can cost: 10 cents per 1,000 characters, plus up to 25
+// for a voice from the library.
+export const voiceCeilingCents = (text: string) => (text.length / 1000) * 35;
 
 // US dollars per million tokens: [input, output].
 const PRICES: Record<string, [number, number]> = {

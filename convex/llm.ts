@@ -6,6 +6,7 @@ import { ActionRetrier, type RunId } from "@convex-dev/action-retrier";
 import { v } from "convex/values";
 import { components, internal } from "./_generated/api";
 import { internalAction, type ActionCtx } from "./_generated/server";
+import { takeBudget } from "./limits";
 import { backTranslatorMessages, translatorMessages, type ChatMessage } from "./prompts";
 import { parseBackTranslation, parseTranslation } from "./replies";
 import { memberRole } from "./schema";
@@ -97,6 +98,9 @@ async function ask<T>(
   let problem: unknown;
   for (let attempt = 0; attempt < 2; attempt++) {
     let reply: Reply;
+    const characters = messages.reduce((total, m) => total + m.content.length, 0);
+    // Outside the try: a used-up cap stops the message, it does not fall back.
+    await takeBudget(ctx, priceCents(model, characters, MAX_TOKENS));
     try {
       reply = await hedraChat(model, messages);
     } catch (error) {

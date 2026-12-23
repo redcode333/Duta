@@ -10,11 +10,14 @@
 
 import type * as assemblyai from "../assemblyai.js";
 import type * as check from "../check.js";
+import type * as hedra from "../hedra.js";
 import type * as http from "../http.js";
+import type * as limits from "../limits.js";
 import type * as llm from "../llm.js";
 import type * as models from "../models.js";
 import type * as prompts from "../prompts.js";
 import type * as replies from "../replies.js";
+import type * as voice from "../voice.js";
 import type * as workflow from "../workflow.js";
 
 import type {
@@ -26,11 +29,14 @@ import type {
 declare const fullApi: ApiFromModules<{
   assemblyai: typeof assemblyai;
   check: typeof check;
+  hedra: typeof hedra;
   http: typeof http;
+  limits: typeof limits;
   llm: typeof llm;
   models: typeof models;
   prompts: typeof prompts;
   replies: typeof replies;
+  voice: typeof voice;
   workflow: typeof workflow;
 }>;
 
