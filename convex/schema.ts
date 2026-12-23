@@ -79,6 +79,8 @@ export default defineSchema({
     stageTimes: v.optional(v.record(v.string(), v.number())),
     // For the sender only: which fact broke, when a message is not delivered.
     senderNote: v.optional(v.string()),
+    // What the first check found, kept even if a repair then passed.
+    firstFailures: v.optional(v.array(v.string())),
     // The demo session it came from, if any.
     demoCode: v.optional(v.string()),
     // Set while a transcript is awaited; the webhook must present it.

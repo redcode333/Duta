@@ -73,3 +73,28 @@ export const demo = internalMutation({
     );
   },
 });
+
+// Sessions for scripts/falseAlarms.ts: one per space and language.
+export const evaluation = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const people = {
+      family: { sender: "adult", listener: "elder" },
+      home: { sender: "adult", listener: "helper" },
+      work: { sender: "lead", listener: "worker" },
+    } as const;
+    for (const kind of ["family", "home", "work"] as const) {
+      for (const language of ["es", "tl", "ar", "zh", "ko", "hi"]) {
+        const place = { city: "Testville", country: "US" };
+        await session(
+          ctx,
+          `eval-${kind}-${language}`,
+          { kind, name: "Evaluation" },
+          { ...place, name: "Sender", language: "en", role: people[kind].sender },
+          { ...place, name: "Listener", language, role: people[kind].listener },
+          [],
+        );
+      }
+    }
+  },
+});

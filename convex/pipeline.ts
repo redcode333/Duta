@@ -17,12 +17,14 @@ import { stamp } from "./stages";
 import { discard, discardAll, release, voiceEvent } from "./voice";
 import { workflow } from "./workflow";
 
-export async function startDelivery(ctx: MutationCtx, messageId: Id<"messages">) {
+// plantedSource, used only to measure the check, is translated in place of the
+// real message. Everything is still checked against the real one.
+export async function startDelivery(ctx: MutationCtx, messageId: Id<"messages">, plantedSource?: string) {
   await stamp(ctx, messageId, "received");
   const workflowId = await workflow.start(
     ctx,
     internal.pipeline.deliver,
-    { messageId },
+    { messageId, plantedSource },
     { onComplete: internal.pipeline.ended, context: { messageId } },
   );
   await ctx.db.patch("messages", messageId, { workflowId });
@@ -153,6 +155,11 @@ export const judge = internalMutation({
     for (const r of results) await ctx.db.insert("checks", { renderId, ...r });
 
     await stamp(ctx, args.messageId, failures.length === 0 ? "textDelivered" : "checkFailed");
+    if (failures.length && !message.firstFailures) {
+      await ctx.db.patch("messages", args.messageId, {
+        firstFailures: failures.map((f) => `${f.rule}: ${f.expected} / ${f.found}`),
+      });
+    }
     // In the same transaction: the audio is released with the text, or deleted.
     const draft = await ctx.db.get("voiceDrafts", args.draftId);
     if (!draft) throw new Error("no voice draft");
@@ -174,8 +181,11 @@ export const textDone = internalMutation({
 });
 
 export const deliver = workflow
-  .define({ args: { messageId: v.id("messages") }, returns: v.null() })
-  .handler(async (step, { messageId }): Promise<null> => {
+  .define({
+    args: { messageId: v.id("messages"), plantedSource: v.optional(v.string()) },
+    returns: v.null(),
+  })
+  .handler(async (step, { messageId, plantedSource }): Promise<null> => {
     const inline = { inline: true } as const;
     const first: { text: string } = await step.runQuery(internal.pipeline.plan, { messageId }, inline);
     if (!first.text) {
@@ -197,7 +207,7 @@ export const deliver = workflow
       // Side by side: neither call sees the other's work.
       const [original, made] = await Promise.all([
         step.runAction(internal.llm.originalFacts, { messageId, text, sourceLang, model: modelB }),
-        step.runAction(internal.llm.translateAndBack, request),
+        step.runAction(internal.llm.translateAndBack, { ...request, text: plantedSource ?? text }),
       ]);
 
       // The original facts are read once and never change, so a repair cannot

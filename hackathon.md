@@ -100,3 +100,7 @@ wrong one. Files: `convex/language.ts`, `convex/prompts.ts`.
 The translator now only translates; a second model reads the facts and
 translates back. Voice starts early and stays locked until the check passes.
 Files: `convex/llm.ts`, `convex/voice.ts`, `convex/pipeline.ts`.
+### 2026-12-23 - 05d0e75
+The measurement run showed two messages failing because the facts reader
+dropped the outer wrapper in its reply. Both shapes are now read.
+File: `convex/replies.ts`.

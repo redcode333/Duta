@@ -23,6 +23,7 @@ async function send(
   demoCode: string,
   from: "a" | "b",
   content: { transcript: string; audioInStorageId?: Id<"_storage"> },
+  plantedSource?: string,
 ) {
   const session = await findSession(ctx, demoCode);
   const [fromId, toId] = from === "a" ? [session.sideA, session.sideB] : [session.sideB, session.sideA];
@@ -40,7 +41,7 @@ async function send(
     wantsVideo: false,
     demoCode,
   });
-  await startDelivery(ctx, messageId);
+  await startDelivery(ctx, messageId, plantedSource);
   return messageId;
 }
 
@@ -53,6 +54,14 @@ export const sendText = mutation({
     }
     return send(ctx, demoCode, "a", { transcript });
   },
+});
+
+// Used by scripts/falseAlarms.ts only. It is internal: the public cannot plant
+// a mistake in anyone's message.
+export const sendForEvaluation = internalMutation({
+  args: { demoCode: v.string(), text: v.string(), plantedSource: v.optional(v.string()) },
+  handler: async (ctx, { demoCode, text, plantedSource }): Promise<Id<"messages">> =>
+    send(ctx, demoCode, "a", { transcript: text }, plantedSource),
 });
 
 // Side B answering with audio already in storage, used by the smoke script.
