@@ -1,8 +1,9 @@
-// The landing page's motion, taken from design/Main.dc.html. Positions are
+// The landing page's motion. Positions are
 // measured once in measure(); while scrolling only window.scrollY is read.
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import "./landing.css";
+import { Top } from "./top.js";
 
 const cell = (i) => "translate(" + -(i % 8) * 12.5 + "%," + -Math.floor(i / 8) * (100 / 3) + "%)";
 
@@ -24,12 +25,13 @@ class Duta {
     this.sizer = new ResizeObserver(() => { cancelAnimationFrame(this.sizing); this.sizing = requestAnimationFrame(() => { this.measure(); if (this.mq.matches) { this.rest(); this.drawWorld(0); this.flowTick(0, 0, true); } }); });
     this.sizer.observe(this.el);
     this.onMq();
+    this.setupTop();
     this.onView = () => { if (window.innerHeight !== this.vh) this.measure(); if (this.mq.matches) this.drawWorld(0); };
     window.addEventListener('scroll', this.onView, { passive: true, capture: true });
     window.addEventListener('resize', this.onView);
   }
   componentWillUnmount() {
-    cancelAnimationFrame(this.raf);
+    cancelAnimationFrame(this.raf); if (this.top) this.top.unmount(); if (this.rain) cancelAnimationFrame(this.rain.sim); if (this.rainSee) this.rainSee.disconnect();
     window.removeEventListener('scroll', this.onView, { capture: true });
     window.removeEventListener('resize', this.onView);
     window.removeEventListener('click', this.onTap, true); if (this.watch) this.watch.disconnect(); if (this.arrival) this.arrival.disconnect(); if (this.sizer) this.sizer.disconnect();
@@ -58,26 +60,17 @@ class Duta {
     if (this.w) { this.sizeWorld(); this.w.y = y(this.w.sec); this.w.W = this.w.pin.clientWidth; this.w.cw = this.w.courier.offsetWidth; }
     this.words = all('.w').map((e) => ({ e, y: y(e.parentElement), dx: Number(e.dataset.dx), dy: Number(e.dataset.dy), rot: Number(e.dataset.rot || 0), k: -1 }));
     this.pars = all('[data-par],[data-parx]').map((e) => { const s = e.closest('section') || e; return { e, y: y(s), h: s.offsetHeight, x: Number(e.dataset.parx || 0), v: Number(e.dataset.par || 0), at: null }; });
-    if (this.page) { this.page.spots = this.page.links.map((a) => { const s = root.querySelector(a.getAttribute('href')); return { a, y: s ? y(s) : 0, h: s ? s.offsetHeight : 0, l: a.offsetLeft, w: a.offsetWidth }; }); this.page.waits.forEach((e) => { e._y = y(e); }); }
+    if (this.page) this.page.waits.forEach((e) => { e._y = y(e); });
     if (this.flow) { const F = this.flow; F.y = y(F.line); F.W = F.line.offsetWidth; F.H = F.line.offsetHeight; F.bw = F.bird.offsetWidth; F.sig = null; }
     this.words.forEach((w) => { w.e.dataset.g = w.e.textContent; });
     this.slats = all('.bars').map((e) => ({ e, i: [...e.children], y: y(e.parentElement), h: e.parentElement.offsetHeight, up: e.classList.contains('up'), at: null }));
-    this.view = { img: root.querySelector('.far-view'), title: root.querySelector('.title'), lead: root.querySelector('.lead'), intro: root.querySelector('.intro'), track: root.querySelector('.hero').offsetHeight - this.vh, at: null };
-    this.last = null;
+    this.last = null; this.sizeShots();
   }
   // Scrolling pulls the camera back out of the valley, then the picture falls into strips.
   pull(top) {
-    const v = this.view, vh = this.vh, vw = this.vw, one = (x) => Math.max(0, Math.min(1, x));
-    const p = one(-top / v.track), k = Math.round(p * 1000) / 1000;
-    if (k !== v.at) {
-      v.at = k; const s = p * p * (3 - 2 * p);
-      v.img.style.transform = 'scale(' + (1.24 - 0.24 * s).toFixed(4) + ')';
-      v.title.style.transform = 'translateY(' + (-0.03 * vh * s).toFixed(1) + 'px) scale(' + (1 - 0.44 * s).toFixed(4) + ')';
-      v.lead.style.transform = 'translate(' + (0.26 * vw * s).toFixed(1) + 'px,' + (-0.16 * vh * s).toFixed(1) + 'px) scale(' + (1 - 0.45 * s).toFixed(3) + ')';
-      v.intro.style.transform = 'translateY(' + (-0.12 * vh * s).toFixed(1) + 'px)'; v.intro.style.opacity = one(1.25 - p * 3).toFixed(2); v.intro.style.visibility = p > 0.42 ? 'hidden' : '';
-    }
+    const vh = this.vh, one = (x) => Math.max(0, Math.min(1, x));
     for (const b of this.slats) {
-      const q = b.up ? one((p - 0.40) / 0.58) : one((b.y + top - vh * 0.12) / (vh * 0.86)), z = Math.round(q * 400) / 400;
+      const q = one((b.y + top - vh * 0.12) / (vh * 0.86)), z = Math.round(q * 400) / 400;
       if (z === b.at) continue; b.at = z;
       b.i.forEach((e, n) => { const lag = ((n * 37) % 23) / 23 * 0.45 + ((n * 11) % 7) / 7 * 0.1, t = one((z - lag * (b.up ? 1 : 0.9)) / 0.45); e.style.transform = 'scaleY(' + (t * t * (3 - 2 * t)).toFixed(3) + ')'; });
     }
@@ -93,7 +86,7 @@ class Duta {
     if (this.tall) { if (!this.still) { this.rest(); this.still = true; } return; }
     this.still = false;
     if (!moved) return;
-    this.pull(top);
+    this.pull(top); this.shotTick(top);
     for (const w of this.words) {
       const t = Math.max(0, Math.min(1, (vh * 1.04 - w.y - top) / (vh * 0.52))), k = Math.round(Math.pow(1 - t, 2.2) * 1000) / 1000;
       if (k === w.k) continue;
@@ -277,7 +270,8 @@ void main(){
   }
   static words() {
     return {
-      es: { nWhen: 'Para quién', h3: 'Dūta es un mensajero de voz para dos personas que no comparten idioma. Tú hablas en el tuyo. Te oyen en el suyo, pero solo después de comprobar el sentido.', k0: '¿Con quién no puedes hablar aún?', kq: 'Elige a alguien.', ky: 'Tú dices', kh: 'Oyen', kr: 'Sin comprobar, podría llegar como', kc: 'Enviar uno así', z1: 'Hasta el', z2: 'no', z3: 'llega.', zz: 'Habla en tu idioma. Te oyen en el suyo, cuando cada sí, cada no, cada día y cada número se ha comprobado.', k1: 'Un proveedor en Shenzhen', k1l: 'mandarín', k1s: 'Envíe quince cajas, no cincuenta.', k1r: 'Envíe cincuenta cajas.', k2: 'El fontanero en tu puerta', k2l: 'inglés', k2s: 'No abra el agua antes de las seis.', k2r: 'Abra el agua antes de las seis.', k3: 'La niñera, en casa', k3l: 'tagalo', k3s: 'No le des cacahuetes.', k3r: 'Dale cacahuetes.', k4: 'La cuadrilla en la obra', k4l: 'árabe', k4s: 'Se paga el sábado, no el viernes.', k4r: 'Se paga el viernes.', k5: 'El huésped de esta noche', k5l: 'coreano', k5s: 'La entrada es a las tres, no a las dos.', k5r: 'La entrada es a las dos.', k6: 'Un conductor al otro lado de la ciudad', k6l: 'hindi', k6s: 'Venga a las seis, no a las siete.', k6r: 'Venga a las siete.', 
+      es: { xl: "Listo para probar en español, tagalo y árabe.", xl2: "También probado con hindi, chino y coreano.", xt: "Unos 4 segundos para un mensaje escrito.", xt2: "Unos 12 para uno hablado, con la comprobación incluida.", nFeat: "Qué hace", n0: "Hablar", n1: "Oír", n2: "Comprobar", n4: "Responder", x0: "Habla o escribe", x0d: "Mantén pulsado el botón y habla en tu idioma. Nada más.", x1: "Lo oyen en el suyo", x1d: "Suena en voz alta en su teléfono. Escanean un código una vez. Sin app, sin cuenta.", x2: "Comprobado antes de salir", x2d: "Compara cada nombre, número, día y «no». Si algo cambió, se queda contigo.", x4: "Responden y los entiendes", x4d: "Contestan en su idioma. Lo oyes en el tuyo.",
+        nWhen: 'Para quién', h3: 'Dūta es un mensajero de voz para dos personas que no comparten idioma. Tú hablas en el tuyo. Te oyen en el suyo, pero solo después de comprobar el sentido.', k0: '¿Con quién no puedes hablar aún?', kq: 'Elige a alguien.', ky: 'Tú dices', kh: 'Oyen', kr: 'Sin comprobar, podría llegar como', kc: 'Enviar uno así', z1: 'Hasta el', z2: 'no', z3: 'llega.', zz: 'Habla en tu idioma. Te oyen en el suyo, cuando cada sí, cada no, cada día y cada número se ha comprobado.', k1: 'Un proveedor en Shenzhen', k1l: 'mandarín', k1s: 'Envíe quince cajas, no cincuenta.', k1r: 'Envíe cincuenta cajas.', k2: 'El fontanero en tu puerta', k2l: 'inglés', k2s: 'No abra el agua antes de las seis.', k2r: 'Abra el agua antes de las seis.', k3: 'La niñera, en casa', k3l: 'tagalo', k3s: 'No le des cacahuetes.', k3r: 'Dale cacahuetes.', k4: 'La cuadrilla en la obra', k4l: 'árabe', k4s: 'Se paga el sábado, no el viernes.', k4r: 'Se paga el viernes.', k5: 'El huésped de esta noche', k5l: 'coreano', k5s: 'La entrada es a las tres, no a las dos.', k5r: 'La entrada es a las dos.', k6: 'Un conductor al otro lado de la ciudad', k6l: 'hindi', k6s: 'Venga a las seis, no a las siete.', k6r: 'Venga a las siete.', 
         nHow: 'Cómo funciona', nWorld: 'El viaje', send: 'Enviar un mensaje', langs: 'Leer esta página en',
         h1: 'Dilo una vez.', h2: 'Oirán lo que quisiste decir.', 
         p1: 'Un precio.', p2: 'Una fecha.', p3: 'Una promesa.', p4: 'Dicho en un idioma,', p5: 'oído en otro.', p6: 'Por el camino,', p7: 'una palabra', p8: 'se cae.',
@@ -294,7 +288,8 @@ void main(){
         o1: 'Solo', o2: 'lo cierto', o3: 'vuela.',
         
         y1: 'Lo que un pájaro de papel no puede', y2: 'Dūta nota cuando falta un hecho. Todavía no oye un chiste que no hizo gracia ni un tono que sonó más frío de lo que querías.', y3: 'En WhatsApp llevará cartas entre dos personas, no a grupos enteros. Y cuando no está segura, vuelve a ti antes de llamar a su puerta.', },
-      fr: { nWhen: 'Pour qui', h3: 'Dūta est une messagerie vocale pour deux personnes qui ne partagent aucune langue. Vous parlez la vôtre. L\'autre vous entend dans la sienne, mais seulement une fois le sens vérifié.', k0: 'À qui ne pouvez-vous pas encore parler ?', kq: 'Choisissez quelqu\'un.', ky: 'Vous dites', kh: 'On entend', kr: 'Sans vérification, cela pourrait donner', kc: 'En envoyer un', z1: 'Même le', z2: 'pas', z3: 'arrive.', zz: 'Parlez votre langue. On vous entend dans la sienne, une fois chaque oui, non, jour et nombre vérifié.', k1: 'Un fournisseur à Shenzhen', k1l: 'mandarin', k1s: 'Envoyez quinze cartons, pas cinquante.', k1r: 'Envoyez cinquante cartons.', k2: 'Le plombier à votre porte', k2l: 'espagnol', k2s: 'N\'ouvrez pas l\'eau avant six heures.', k2r: 'Ouvrez l\'eau avant six heures.', k3: 'La nounou, à la maison', k3l: 'tagalog', k3s: 'Ne lui donnez pas de cacahuètes.', k3r: 'Donnez-lui des cacahuètes.', k4: 'L\'équipe sur le chantier', k4l: 'arabe', k4s: 'La paie tombe samedi, pas vendredi.', k4r: 'La paie tombe vendredi.', k5: 'L\'invité de ce soir', k5l: 'coréen', k5s: 'L\'arrivée est à trois heures, pas à deux.', k5r: 'L\'arrivée est à deux heures.', k6: 'Un chauffeur à l\'autre bout de la ville', k6l: 'hindi', k6s: 'Venez à six heures, pas à sept.', k6r: 'Venez à sept heures.', 
+      fr: { xl: "Prêt à essayer en espagnol, tagalog et arabe.", xl2: "Testé aussi avec le hindi, le chinois et le coréen.", xt: "Environ 4 secondes pour un message écrit.", xt2: "Environ 12 pour un message parlé, vérification comprise.", nFeat: "Ce que ça fait", n0: "Parler", n1: "Entendre", n2: "Vérifier", n4: "Répondre", x0: "Parlez ou écrivez", x0d: "Maintenez le bouton et parlez votre langue. Rien de plus.", x1: "On l'entend dans la sienne", x1d: "Lu à voix haute sur son téléphone. Un code à scanner, sans appli ni compte.", x2: "Vérifié avant de partir", x2d: "Chaque nom, nombre, jour et « pas » est comparé. Si un seul a changé, il reste chez vous.", x4: "On répond, vous comprenez", x4d: "L'autre répond dans sa langue. Vous l'entendez dans la vôtre.",
+        nWhen: 'Pour qui', h3: 'Dūta est une messagerie vocale pour deux personnes qui ne partagent aucune langue. Vous parlez la vôtre. L\'autre vous entend dans la sienne, mais seulement une fois le sens vérifié.', k0: 'À qui ne pouvez-vous pas encore parler ?', kq: 'Choisissez quelqu\'un.', ky: 'Vous dites', kh: 'On entend', kr: 'Sans vérification, cela pourrait donner', kc: 'En envoyer un', z1: 'Même le', z2: 'pas', z3: 'arrive.', zz: 'Parlez votre langue. On vous entend dans la sienne, une fois chaque oui, non, jour et nombre vérifié.', k1: 'Un fournisseur à Shenzhen', k1l: 'mandarin', k1s: 'Envoyez quinze cartons, pas cinquante.', k1r: 'Envoyez cinquante cartons.', k2: 'Le plombier à votre porte', k2l: 'espagnol', k2s: 'N\'ouvrez pas l\'eau avant six heures.', k2r: 'Ouvrez l\'eau avant six heures.', k3: 'La nounou, à la maison', k3l: 'tagalog', k3s: 'Ne lui donnez pas de cacahuètes.', k3r: 'Donnez-lui des cacahuètes.', k4: 'L\'équipe sur le chantier', k4l: 'arabe', k4s: 'La paie tombe samedi, pas vendredi.', k4r: 'La paie tombe vendredi.', k5: 'L\'invité de ce soir', k5l: 'coréen', k5s: 'L\'arrivée est à trois heures, pas à deux.', k5r: 'L\'arrivée est à deux heures.', k6: 'Un chauffeur à l\'autre bout de la ville', k6l: 'hindi', k6s: 'Venez à six heures, pas à sept.', k6r: 'Venez à sept heures.', 
         nHow: 'Comment ça marche', nWorld: 'Le voyage', send: 'Envoyer un message', langs: 'Lire cette page en',
         h1: 'Dites-le une fois.', h2: 'Ils entendent ce que vous vouliez dire.', 
         p1: 'Un prix.', p2: 'Une date.', p3: 'Une promesse.', p4: 'Dit dans une langue,', p5: 'entendu dans une autre.', p6: 'En chemin,', p7: 'un mot', p8: 'tombe.',
@@ -311,7 +306,8 @@ void main(){
         o1: 'Seuls', o2: 'les mots vrais', o3: 'volent.',
         
         y1: 'Ce qu\'un oiseau de papier ne sait pas faire', y2: 'Dūta remarque quand un fait disparaît. Elle n\'entend pas encore une blague qui tombe à plat, ni un ton plus froid que voulu.', y3: 'Sur WhatsApp, elle portera des lettres entre deux personnes, pas à des groupes entiers. Et quand elle doute, elle revient vers vous avant de frapper à leur porte.', },
-      hi: { nWhen: 'किसके लिए', h3: 'Dūta उन दो लोगों के लिए आवाज़ का संदेशवाहक है जिनकी भाषा एक नहीं। आप अपनी भाषा में बोलते हैं। वे अपनी भाषा में सुनते हैं, पर मतलब की जाँच के बाद ही।', k0: 'आप किससे बात नहीं कर पाते?', kq: 'किसी को चुनिए।', ky: 'आप कहते हैं', kh: 'वे सुनते हैं', kr: 'बिना जाँच के यह पहुँच सकता था', kc: 'ऐसा ही संदेश भेजें', z1: '', z2: 'नहीं', z3: 'भी पहुँचता है।', zz: 'अपनी भाषा में बोलिए। हर हाँ, हर नहीं, हर दिन और हर संख्या की जाँच के बाद वे अपनी भाषा में सुनते हैं।', k1: 'शेनझेन का सप्लायर', k1l: 'मंदारिन', k1s: 'पंद्रह डिब्बे भेजिए, पचास नहीं।', k1r: 'पचास डिब्बे भेजिए।', k2: 'दरवाज़े पर आया प्लंबर', k2l: 'स्पैनिश', k2s: 'छह बजे से पहले पानी मत खोलिए।', k2r: 'छह बजे से पहले पानी खोल दीजिए।', k3: 'घर पर बच्चे की नैनी', k3l: 'टैगालोग', k3s: 'उसे मूँगफली मत देना।', k3r: 'उसे मूँगफली दे देना।', k4: 'साइट पर काम करती टीम', k4l: 'अरबी', k4s: 'मज़दूरी शनिवार को मिलेगी, शुक्रवार को नहीं।', k4r: 'मज़दूरी शुक्रवार को मिलेगी।', k5: 'आज रात का मेहमान', k5l: 'कोरियाई', k5s: 'चेक-इन तीन बजे है, दो बजे नहीं।', k5r: 'चेक-इन दो बजे है।', k6: 'शहर के उस पार ड्राइवर', k6l: 'अंग्रेज़ी', k6s: 'कृपया छह बजे आइए, सात बजे नहीं।', k6r: 'कृपया सात बजे आइए।', 
+      hi: { xl: "स्पैनिश, टागालोग और अरबी में अभी आज़माइए।", xl2: "हिन्दी, चीनी और कोरियाई में भी परखा गया।", xt: "लिखे संदेश में लगभग 4 सेकंड।", xt2: "बोले संदेश में लगभग 12, जाँच समेत।", nFeat: "यह क्या करता है", n0: "बोलना", n1: "सुनना", n2: "जाँच", n4: "जवाब", x0: "बोलिए या लिखिए", x0d: "बटन दबाकर अपनी भाषा में बोलिए। बस इतना ही।", x1: "वे अपनी भाषा में सुनते हैं", x1d: "संदेश उनके फ़ोन पर बोलकर सुनाया जाता है। बस एक बार कोड स्कैन। न ऐप, न अकाउंट।", x2: "जाने से पहले जाँच", x2d: "हर नाम, संख्या, दिन और “नहीं” मिलाया जाता है। कुछ बदला तो संदेश आपके पास रहता है।", x4: "वे जवाब दें, आप समझें", x4d: "वे अपनी भाषा में जवाब देते हैं। आप अपनी में सुनते हैं।",
+        nWhen: 'किसके लिए', h3: 'Dūta उन दो लोगों के लिए आवाज़ का संदेशवाहक है जिनकी भाषा एक नहीं। आप अपनी भाषा में बोलते हैं। वे अपनी भाषा में सुनते हैं, पर मतलब की जाँच के बाद ही।', k0: 'आप किससे बात नहीं कर पाते?', kq: 'किसी को चुनिए।', ky: 'आप कहते हैं', kh: 'वे सुनते हैं', kr: 'बिना जाँच के यह पहुँच सकता था', kc: 'ऐसा ही संदेश भेजें', z1: '', z2: 'नहीं', z3: 'भी पहुँचता है।', zz: 'अपनी भाषा में बोलिए। हर हाँ, हर नहीं, हर दिन और हर संख्या की जाँच के बाद वे अपनी भाषा में सुनते हैं।', k1: 'शेनझेन का सप्लायर', k1l: 'मंदारिन', k1s: 'पंद्रह डिब्बे भेजिए, पचास नहीं।', k1r: 'पचास डिब्बे भेजिए।', k2: 'दरवाज़े पर आया प्लंबर', k2l: 'स्पैनिश', k2s: 'छह बजे से पहले पानी मत खोलिए।', k2r: 'छह बजे से पहले पानी खोल दीजिए।', k3: 'घर पर बच्चे की नैनी', k3l: 'टैगालोग', k3s: 'उसे मूँगफली मत देना।', k3r: 'उसे मूँगफली दे देना।', k4: 'साइट पर काम करती टीम', k4l: 'अरबी', k4s: 'मज़दूरी शनिवार को मिलेगी, शुक्रवार को नहीं।', k4r: 'मज़दूरी शुक्रवार को मिलेगी।', k5: 'आज रात का मेहमान', k5l: 'कोरियाई', k5s: 'चेक-इन तीन बजे है, दो बजे नहीं।', k5r: 'चेक-इन दो बजे है।', k6: 'शहर के उस पार ड्राइवर', k6l: 'अंग्रेज़ी', k6s: 'कृपया छह बजे आइए, सात बजे नहीं।', k6r: 'कृपया सात बजे आइए।', 
         nHow: 'कैसे काम करता है', nWorld: 'सफ़र', send: 'संदेश भेजें', langs: 'यह पेज पढ़ें',
         h1: 'एक बार कहिए।', h2: 'वे वही सुनेंगे जो आपका मतलब था।', 
         p1: 'एक दाम।', p2: 'एक तारीख़।', p3: 'एक वादा।', p4: 'एक भाषा में कहा,', p5: 'दूसरी में सुना।', p6: 'रास्ते में', p7: 'एक शब्द', p8: 'गिर जाता है।',
@@ -328,7 +324,8 @@ void main(){
         o1: 'सिर्फ़', o2: 'सच्चे शब्द', o3: 'उड़ते हैं।',
         
         y1: 'काग़ज़ की चिड़िया क्या नहीं कर सकती', y2: 'कोई तथ्य छूटे तो Dūta पहचान लेता है। पर जो मज़ाक़ जमा नहीं, या जो लहजा ज़्यादा ठंडा लगा, वह अभी नहीं सुन पाता।', y3: 'WhatsApp पर यह दो लोगों के बीच चिट्ठी ले जाएगा, पूरे ग्रुप में नहीं। और जब पक्का न हो, तो उनके दरवाज़े से पहले आपके पास लौटता है।', },
-      ja: { nWhen: 'だれのため', h3: 'Dūta は、同じ言葉を話さない二人のための音声メッセンジャーです。あなたは自分の言葉で話し、相手は自分の言葉で聞きます。届くのは、意味を確かめたあとだけです。', k0: 'まだ話せない相手は、だれですか？', kq: '一人えらんでください。', ky: 'あなたの言葉', kh: '相手に聞こえる言葉', kr: '確かめなければ、こう届くかも', kc: '似たものを送る', z1: '', z2: 'ない', z3: 'も、ちゃんと届く。', zz: '自分の言葉で話してください。はい、いいえ、日付、数字をすべて確かめてから、相手の言葉で届きます。', k1: '深圳の取引先', k1l: '中国語', k1s: '五十箱ではなく、十五箱送ってください。', k1r: '五十箱送ってください。', k2: '玄関に来た配管工', k2l: 'スペイン語', k2s: '六時までは水を出さないでください。', k2r: '六時までに水を出してください。', k3: '家にいるベビーシッター', k3l: 'タガログ語', k3s: 'ピーナッツはあげないでください。', k3r: 'ピーナッツをあげてください。', k4: '現場のみんな', k4l: 'アラビア語', k4s: '給料日は金曜ではなく、土曜です。', k4r: '給料日は金曜です。', k5: '今夜のお客さま', k5l: '韓国語', k5s: 'チェックインは二時ではなく、三時です。', k5r: 'チェックインは二時です。', k6: '町の向こうの運転手', k6l: 'ヒンディー語', k6s: '七時ではなく、六時に来てください。', k6r: '七時に来てください。', 
+      ja: { xl: "スペイン語、タガログ語、アラビア語ですぐ試せます。", xl2: "ヒンディー語、中国語、韓国語でも試験済み。", xt: "文字のメッセージは約4秒。", xt2: "声のメッセージは確認こみで約12秒。", nFeat: "できること", n0: "話す", n1: "聞く", n2: "確認", n4: "返事", x0: "話しても、打っても", x0d: "ボタンを押して、自分の言葉で話すだけ。", x1: "相手は自分の言葉で聞く", x1d: "相手の電話で読み上げます。コードを一度読みとるだけ。アプリも登録も不要。", x2: "送る前に確認", x2d: "名前、数字、曜日、「ない」をすべて比べます。一つでも違えば手元に残します。", x4: "返事もわかる", x4d: "相手は自分の言葉で返事。あなたは自分の言葉で聞けます。",
+        nWhen: 'だれのため', h3: 'Dūta は、同じ言葉を話さない二人のための音声メッセンジャーです。あなたは自分の言葉で話し、相手は自分の言葉で聞きます。届くのは、意味を確かめたあとだけです。', k0: 'まだ話せない相手は、だれですか？', kq: '一人えらんでください。', ky: 'あなたの言葉', kh: '相手に聞こえる言葉', kr: '確かめなければ、こう届くかも', kc: '似たものを送る', z1: '', z2: 'ない', z3: 'も、ちゃんと届く。', zz: '自分の言葉で話してください。はい、いいえ、日付、数字をすべて確かめてから、相手の言葉で届きます。', k1: '深圳の取引先', k1l: '中国語', k1s: '五十箱ではなく、十五箱送ってください。', k1r: '五十箱送ってください。', k2: '玄関に来た配管工', k2l: 'スペイン語', k2s: '六時までは水を出さないでください。', k2r: '六時までに水を出してください。', k3: '家にいるベビーシッター', k3l: 'タガログ語', k3s: 'ピーナッツはあげないでください。', k3r: 'ピーナッツをあげてください。', k4: '現場のみんな', k4l: 'アラビア語', k4s: '給料日は金曜ではなく、土曜です。', k4r: '給料日は金曜です。', k5: '今夜のお客さま', k5l: '韓国語', k5s: 'チェックインは二時ではなく、三時です。', k5r: 'チェックインは二時です。', k6: '町の向こうの運転手', k6l: 'ヒンディー語', k6s: '七時ではなく、六時に来てください。', k6r: '七時に来てください。', 
         nHow: 'しくみ', nWorld: '旅', send: 'メッセージを送る', langs: 'このページを読む',
         h1: '一度、話すだけ。', h2: '伝えたかったことが、そのまま届く。', 
         p1: '値段。', p2: '日付。', p3: '約束。', p4: 'ある言葉で話し、', p5: '別の言葉で聞く。', p6: 'その途中で', p7: 'ひとつの言葉が', p8: '落ちる。',
@@ -353,57 +350,26 @@ void main(){
     this.en = { k1s: 'Send fifteen boxes, not fifty.', k1r: 'Send fifty boxes.', k2s: 'Don\'t turn the water on before six.', k2r: 'Turn the water on before six.', k3s: 'Don\'t give him peanuts.', k3r: 'Give him peanuts.', k4s: 'Wages are paid on Saturday, not Friday.', k4r: 'Wages are paid on Friday.', k5s: 'Check-in is at three, not two.', k5r: 'Check-in is at two.', k6s: 'Please come at six, not seven.', k6r: 'Please come at seven.', 
       c0: 'Open the page and talk. No account, nothing to install.', c1: 'AssemblyAI turns your voice into words.', c2: 'One model on Hedra puts it in their language.', c3: 'A different model carries it back, then code compares the facts.', c4: 'Hedra reads it aloud, in their language.', c5: 'It lands on their phone, ready to play.', cb: 'The not is missing. It stops here, and only you are told.' };
     all('[data-t]').forEach((e) => { this.en[e.dataset.t] = e.textContent; });
-    this.page = { bar: q('.bar'), glide: q('.glide'), links: all('.links a'), sheet: q('.sheet'), btn: q('.tongue'), list: q('.list'), mark: q('.mark'), rows: all('.list [data-tongue]'), name: q('[data-tname]'), scenes: all('.scn'), greet: q('[data-greet]'), place: q('[data-place]'), line: q('[data-line2]'), shown: 'en', waits: [] };
+    this.page = { waits: [] };
     if (!this.mq.matches && window.innerHeight < 2200) all('[data-rise]').forEach((e) => { if (e.getBoundingClientRect().top > window.innerHeight) { e.classList.add('wait'); this.page.waits.push(e); } });
     const F = this.flow = { sec: q('[data-flow]'), line: q('[data-line]'), st: all('.st'), proof: q('[data-proof]'), note: q('[data-note]'), lap: q('[data-laptop]'), cap: q('[data-cap]'), bird: q('[data-fbird]'), wing: q('[data-fbird] .pigeon'), leaf: q('[data-fbird] .leaf'), mode: 'ok', phase: 'fly', p: 0, dir: 1, face: 1, seek: null, wait: 0, last: 0 };
     F.svgs = all('.path.drawn'); F.paths = [];
     this.onTap = (e) => {
       const go = e.target.closest && e.target.closest('a[href="/try.html"]');
       if (go && root.contains(go) && !this.mq.matches && !this.tall && !this.gone && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); e.stopPropagation(); root.classList.add('leaving'); setTimeout(() => { this.gone = true; go.click(); this.gone = false; }, 520); setTimeout(() => root.classList.remove('leaving'), 1500); return; }
-      const t = e.target.closest ? e.target.closest('[data-tongue],.tongue,[data-flowgo],[data-case],.carrier,.st,.links a') : null;
-      if (!t || !root.contains(t)) { this.sheet(false); return; }
-      if (t.classList.contains('tongue')) this.sheet(!this.page.list.classList.contains('open'));
-      else if (t.dataset.tongue) { this.show(t.dataset.tongue); this.speak(t.dataset.tongue); clearTimeout(this.fold1); clearTimeout(this.fold2); this.fold1 = setTimeout(() => this.roll(false), 620); this.fold2 = setTimeout(() => this.sheet(false), 4200); }
+      const t = e.target.closest ? e.target.closest('[data-tongue],[data-flowgo],[data-case],[data-goshot],.carrier,.st') : null;
+      if (!t || !root.contains(t)) return;
+      if (t.dataset.tongue) this.top.pick(t.dataset.tongue);
+      else if (t.dataset.goshot) this.goShot(Number(t.dataset.goshot));
       else if (t.dataset.case) this.pick(Number(t.dataset.case));
       else if (t.classList.contains('carrier')) this.bring();
       else if (t.dataset.flowgo) { F.mode = t.dataset.flowgo; F.phase = 'fly'; F.p = 0; F.dir = 1; F.face = 1; F.seek = null; }
       else if (t.classList.contains('st')) { F.mode = 'ok'; F.seek = Number(t.dataset.step); }
-      else { const id = (t.getAttribute('href') || '').slice(1), to = id && root.querySelector('#' + id); if (to) { e.preventDefault(); if (this.lenis) this.lenis.scrollTo(to); else to.scrollIntoView({ behavior: this.mq.matches ? 'auto' : 'smooth' }); } }
     };
-    this.onPeek = (e) => {
-      const p = this.page, t = e.target.closest && e.target.closest('.list [data-tongue]'); clearTimeout(this.peek);
-      if (p.list.classList.contains('open')) { const code = t ? t.dataset.tongue : this.lang; if (code !== p.shown) this.peek = setTimeout(() => this.show(code), t ? 90 : 420); }
-      if (e.target.closest && e.target.closest('.bar')) this.pictures();
-      this.over = (e.target.closest && e.target.closest('.links a')) || null;
-    };
-    this.onKey = (e) => { if (e.key === 'Escape') { this.sheet(false); this.page.btn.focus(); } };
-    window.addEventListener('click', this.onTap, true); root.addEventListener('pointerover', this.onPeek); root.addEventListener('focusin', this.onPeek); this.page.bar.addEventListener('keydown', this.onKey);
-    this.show('en');
+    window.addEventListener('click', this.onTap, true);
     this.watch = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('off', !e.isIntersecting)), { rootMargin: '80px' }); all('section,footer').forEach((s) => this.watch.observe(s));
     const last = q('[data-last]'); this.last7 = { sec: last, bird: q('.carrier'), slot: q('.slot') }; this.case = 1;
     if (!this.mq.matches && window.innerHeight < 2200) { last.classList.add('empty'); this.arrival = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { this.arrival.disconnect(); this.bring(); } }, { threshold: 0.9 }); this.arrival.observe(q('.finale h2')); }
-  }
-  // The places are only fetched once someone reaches for the menu.
-  pictures() { if (this.page.got) return; this.page.got = true; this.page.sheet.querySelectorAll('[data-src]').forEach((i) => { i.decoding = 'async'; i.src = i.dataset.src; }); }
-  // The header opens out into a place; the pill opens out into a list.
-  sheet(open) {
-    const p = this.page, was = p.sheet.classList.contains('open'); clearTimeout(this.fold1); clearTimeout(this.fold2);
-    if (!open && !was) return;
-    if (open) { this.pictures(); const narrow = p.deep ? Math.max(0, p.bar.offsetWidth - Math.min(960, window.innerWidth - 28)) : 0; p.sheet.style.setProperty('--cx', Math.max(0, (p.sheet.offsetWidth - p.bar.offsetWidth + narrow) / 2) + 'px'); if (!was) { p.scenes.forEach((s) => s.classList.remove('up')); p.shown = null; } p.sheet.offsetWidth; p.from = this.last; }
-    p.sheet.classList.toggle('open', open); p.bar.classList.toggle('out', open); this.roll(open);
-    if (open) requestAnimationFrame(() => this.show(this.lang)); else p.scenes.forEach((s) => s.classList.remove('up'));
-  }
-  roll(open) {
-    const p = this.page, i = p.rows.findIndex((b) => b.dataset.tongue === this.lang); p.list.style.setProperty('--i', i); if (open) p.list.offsetWidth;
-    p.list.classList.toggle('open', open); p.bar.classList.toggle('listing', open); p.btn.setAttribute('aria-expanded', String(open)); if (!open) this.show(this.lang);
-  }
-  show(code) {
-    const p = this.page, i = p.rows.findIndex((b) => b.dataset.tongue === code);
-    p.mark.style.transform = 'translateY(' + i * 46 + 'px)'; p.rows.forEach((b) => b.classList.toggle('lit', b.dataset.tongue === code));
-    if (p.shown === code) return; p.shown = code;
-    if (p.sheet.classList.contains('open')) p.scenes.forEach((s) => s.classList.toggle('up', s.dataset.scene === code));
-    const W = { en: ['Hello', 'New York, United States', 'Saturday, not Friday.'], es: ['Hola', 'Chichén Itzá, México', 'El sábado, no el viernes.'], fr: ['Bonjour', 'Paris, France', 'Samedi, pas vendredi.'], hi: ['नमस्ते', 'आगरा, भारत', 'शनिवार को, शुक्रवार को नहीं।'], ja: ['こんにちは', '京都、日本', '土曜日。金曜日ではない。'] }[code];
-    p.greet.parentElement.lang = code; [p.greet, p.place, p.line].forEach((e, n) => this.morph(e, W[n], n * 70));
   }
   // Choosing someone: this letter folds, flies off, and theirs opens in its place.
   pick(n) {
@@ -424,7 +390,7 @@ void main(){
   write() {
     const q = (s) => this.el.querySelector(s), n = this.case, H = [['zh', '请发十五箱，不是五十箱。'], ['es', 'No abra el agua antes de las seis.'], ['tl', 'Huwag mo siyang bigyan ng mani.'], ['ar', 'تُدفع الأجور يوم السبت، وليس يوم الجمعة.'], ['ko', '체크인은 2시가 아니라 3시입니다.'], ['hi', 'कृपया छह बजे आइए, सात बजे नहीं।']];
     [['[data-say]', 's'], ['[data-risk]', 'r']].forEach(([s, k]) => { const e = q(s); e.dataset.t = 'k' + n + k; e._say = null; e._turn = (e._turn || 0) + 1; e.textContent = this.say('k' + n + k); });
-    this.hear(); q('.stamp').src = ['/art/st1.webp','/art/st2.webp','/art/st3.webp'][(n - 1) % 3];
+    this.hear(); q('.stamp').src = ["/art/face-chen.webp", "/art/face-luis.webp", "/art/face-rosa.webp", "/art/face-crew.webp", "/art/face-minjun.webp", "/art/face-verma.webp"][n - 1];
   }
   // Nobody needs a message carried into the language they already speak.
   hear() {
@@ -449,9 +415,6 @@ void main(){
   speak(code) {
     if (code === this.lang) return;
     this.lang = code; this.el.dataset.lang = code; this.el.lang = code;
-    const names = { en: 'English', es: 'Español', fr: 'Français', hi: 'हिन्दी', ja: '日本語' };
-    this.page.name.textContent = names[code];
-    this.el.querySelectorAll('.list [data-tongue]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tongue === code)));
     this.hear();
     const vh = window.innerHeight;
     const jobs = [...this.el.querySelectorAll('[data-t]')].map((e) => ({ e, r: e.getBoundingClientRect() }));
@@ -510,16 +473,33 @@ void main(){
     if (F.cap.dataset.t !== key) { F.cap.dataset.t = key; if (fixed) F.cap.textContent = this.say(key); else this.morph(F.cap, this.say(key), 0); }
   }
   pageTick(now, top, moved) {
-    const p = this.page; if (!p) return; const vh = this.vh, tall = this.tall;
-    if (moved && p.from != null && Math.abs(top - p.from) > 260 && p.sheet.classList.contains('open')) this.sheet(false);
-    if (moved || this.over !== p.was) {
-      p.was = this.over;
-      const deep = !tall && top < -260; if (deep !== p.deep) { p.deep = deep; p.bar.classList.toggle('deep', deep); }
-      let on = this.over ? p.spots.find((s) => s.a === this.over) : null; if (!on && !tall) on = p.spots.find((s) => s.y + top < vh * 0.5 && s.y + s.h + top > vh * 0.5);
-      if (on !== p.on) { p.on = on; p.spots.forEach((s) => s.a.classList.toggle('on', s === on)); p.glide.style.opacity = on ? 1 : 0; if (on) { p.glide.style.clipPath = 'inset(0 calc(100% - ' + (on.l + on.w) + 'px) 0 ' + on.l + 'px round 999px)'; } }
-      if (p.waits.length) p.waits = p.waits.filter((e) => { if (!tall && e._y + top > vh * 0.86) return true; e.classList.remove('wait'); return false; });
-    }
+    const p = this.page; if (!p) return;
+    if (moved && p.waits.length) p.waits = p.waits.filter((e) => { if (!this.tall && e._y + top > this.vh * 0.86) return true; e.classList.remove('wait'); return false; });
     this.flowTick(now, top);
+  }
+  // Six places, one at a time. The picture fills the screen and the app is pinned to the phone in it.
+  sizeShots() {
+    const sec = this.el.querySelector('[data-shots]'); if (!sec) return; const pin = sec.firstElementChild, all = [...sec.querySelectorAll('[data-shot]')], W = pin.offsetWidth, H = all[0].offsetHeight, up = window.matchMedia('(max-aspect-ratio: 9/10) and (max-width: 1000px)').matches;
+    const iw = up ? 900 : 1760, ih = up ? 1560 : 1100, s = Math.max(W / iw, H / ih), sx = up ? (W - iw * s) / 2 : Math.max(W - iw * s, Math.min(0, W * (W < 1100 ? 0.74 : 0.7065) - 0.7065 * iw * s));
+    [['--iw', iw + 'px'], ['--ih', ih + 'px'], ['--ss', s.toFixed(4)], ['--sx', sx.toFixed(1) + 'px'], ['--sy', (up ? H - ih * s : (H - ih * s) / 2).toFixed(1) + 'px']].forEach(([k, v]) => sec.style.setProperty(k, v));
+    let y = 0, e = sec; while (e && e !== this.el) { y += e.offsetTop; e = e.offsetParent; }
+    this.shots = { sec, all, nav: [...sec.querySelectorAll('[data-goshot]')], y, track: sec.offsetHeight - H, at: -1 };
+  }
+  shotTick(top) {
+    const S = this.shots; if (!S || !this.el.classList.contains('live') || S.track <= 0) return;
+    const p = (-top - S.y) / S.track; if (p < -0.4 || p > 1.3) return;
+    const f = Math.max(0, Math.min(S.all.length - 0.001, p * S.all.length)), i = Math.floor(f);
+    S.nav.forEach((b, n) => b.style.setProperty('--f', n < i ? 1 : n > i ? 0 : (f - i).toFixed(3)));
+    if (i !== S.at) { S.at = i; S.all.forEach((e, n) => e.classList.toggle('on', n === i)); S.nav.forEach((b, n) => b.classList.toggle('on', n === i)); }
+  }
+  // Lenis owns the scroll on a desktop; elsewhere the browser does.
+  glide(to) { if (this.lenis) this.lenis.scrollTo(to); else window.scrollTo({ top: to, behavior: this.mq.matches ? 'auto' : 'smooth' }); }
+  goShot(i) { const S = this.shots; this.glide(S.y + S.track * (i + 0.45) / S.all.length + this.rootY); }
+  // The letter, the header, the hero and the falling marks.
+  setupTop() {
+    const T = this.top = new Top(); T.el = this.el; T.go = (e) => { let y = this.rootY; while (e && e !== this.el) { y += e.offsetTop; e = e.offsetParent; } this.glide(y); }; T.top = () => { if (this.lenis) this.lenis.scrollTo(0, { immediate: true, force: true }); else window.scrollTo(0, 0); }; T.mount(); T.onPick = (code) => this.speak(code);
+    const box = this.el.querySelector('#honest'), rain = this.rain = T.foot(this.el.querySelector('[data-footrain]'), box, ['#ee7f5c', '#fdf0dc', '#fdf0dc', '#ee7f5c', '#2c5687']);
+    this.rainSee = new IntersectionObserver((es) => { rain.seen = es[0].isIntersecting; if (rain.seen) rain.fit(); rain.run(); }); this.rainSee.observe(box);
   }
 }
 

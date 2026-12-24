@@ -178,3 +178,6 @@ it deprecated for `hedra-avatar`.
 - d540ce7: Send screen takes a photo; the phone plays it with timed subtitles.
 - e25c381: Tagalog subtitle timing uses the right language code.
 - 2237bcd: Added the website clip and its script.
+- Rebuilt the landing page: a letter opens it, then four real uses with the app on
+  a phone. Scenes were rendered in Blender (CC0 lighting); the faces are
+  AI-generated (CC0, faker-js/assets-person-portrait). No real person is shown.
