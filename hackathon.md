@@ -16,7 +16,7 @@
   facts and back-translates, `nemotron-3.5-super-vl-120b-a12b` compares words. Backups:
   `openai/gpt-oss-120b` on Groq (also re-reads facts), then `gemini-helium`
 - **Started:** 2026-12-23T17:40:15+05:30
-- **Last updated:** 2026-12-24T13:15:00+05:30
+- **Last updated:** 2026-12-24T13:22:00+05:30
 
 ## Partner evidence
 - **convex:** `convex/convex.config.ts`, `convex/schema.ts`
@@ -109,12 +109,10 @@ Seconds from pressing send, or letting go.
 - Demo limits: 200 new sessions an hour, 30 messages a minute, Hedra 300 cents a
   day; a recording holds 3 cents of that for AssemblyAI.
 
-## Talking photos (built and run on a test deployment, not yet live)
-A sender adds a photo and ticks that it is theirs or used with permission. Only
-after the check passes and the audio exists does Hedra make a video; text and
-voice never wait. 3 videos per session, held against the same daily cap.
-AssemblyAI times the words of the generated audio; if they don't match the
-translation, the line is shown whole.
+## Talking photos (live since 2026-12-24)
+With the sender's tick, a video is made after the check passes; text and voice
+never wait. 3 per session, under the daily cap. If AssemblyAI's words don't match
+the translation, the subtitle is shown whole.
 
 One message through both screens in Chrome, en to es, 540p: message
 `js72x98c32ywsyq2w271c9s61h8mqead`, voice job
@@ -124,10 +122,13 @@ after sending (16.5 s to make), 480x832, 7.1 cents. 8 of 8 words timed and lit.
 Also run once each: Tagalog (10.7 cents, 20.9 s) and Arabic (8.6 cents, 18.1 s),
 both with word timings.
 
+On the live site, same message once: video job `job_3032b118-4ab1-472a-bc35-eba144b2e6fe`,
+voice 10.4 s and video 33.7 s after sending (23.4 s to make), 7.1 cents.
+
 Website clip `public/media/photo.mp4` (CC0 AI-made face): video job
 `job_8d63df8c-515a-490d-8106-a76f30f6f97f`, 720x1280, 23.9 s, 11.4 cents, 705 KB.
-The model takes the photo's shape and ignores `aspect_ratio`, so photos are cut
-to 9:16 first. Hedra marks it deprecated for `hedra-avatar` (same input).
+The model ignores `aspect_ratio`, so photos are cut to 9:16 first. Hedra marks
+it deprecated for `hedra-avatar`.
 
 ## Log
 - 9afbd19: Set up Vite, React, TypeScript, Convex, Vitest and four components.
