@@ -582,13 +582,25 @@ export const report = internalQuery({
       verdict: message.verdict,
       planted: message.plantedLanguage ?? null,
       note: message.senderNote ?? null,
-      languages: renders.map((r) => ({
-        language: r.targetLang,
-        textMs: r.deliveredAt === undefined ? null : r.deliveredAt - received,
-        audio: r.audioStorageId !== undefined,
-        cents: r.costCents,
-        job: r.hedraJobId ?? null,
-      })),
+      languages: await Promise.all(
+        renders.map(async (r) => {
+          // The audio file is stored the moment the voice is ready.
+          const file = r.audioStorageId ? await ctx.db.system.get("_storage", r.audioStorageId) : null;
+          const checks = await ctx.db.query("checks").withIndex("by_renderId", (q) => q.eq("renderId", r._id)).take(20);
+          return {
+            language: r.targetLang,
+            textMs: r.deliveredAt === undefined ? null : r.deliveredAt - received,
+            voiceMs: file ? Math.round(file._creationTime - received) : null,
+            audio: r.audioStorageId !== undefined,
+            voiceError: r.voiceError ?? null,
+            failed: checks.filter((c) => !c.passed).map((c) => ({ rule: c.rule, expected: c.expected, found: c.found, note: c.note })),
+            translation: r.translation,
+            back: r.backTranslation,
+            cents: r.costCents,
+            job: r.hedraJobId ?? null,
+          };
+        }),
+      ),
       audioMs: message.stageTimes?.audioReady ? message.stageTimes.audioReady - received : null,
       cents: renders.reduce((all, r) => all + r.costCents, 0),
     };
