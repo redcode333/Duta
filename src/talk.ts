@@ -4,6 +4,7 @@ import { ConvexError } from "convex/values";
 import { useCallback, useRef, useState } from "react";
 import { api } from "../convex/_generated/api";
 import type { Id } from "../convex/_generated/dataModel";
+import { toPortrait } from "./portrait";
 import { reportError } from "./sentry";
 
 const LONGEST_MS = 30_000;
@@ -16,19 +17,31 @@ export function plainError(error: unknown) {
   return "Something went wrong. Please try again.";
 }
 
+export const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
+export const MAX_PHOTO_BYTES = 8 * 1024 * 1024;
+
 export function useSender(demoCode: string | undefined, side: "a" | "b") {
   const sendText = useMutation(api.demo.sendText);
   const sendAudio = useMutation(api.demo.sendAudio);
   const uploadUrl = useMutation(api.demo.uploadUrl);
 
+  const upload = async (blob: Blob) => {
+    const url = await uploadUrl({ demoCode: demoCode! });
+    const response = await fetch(url, { method: "POST", headers: { "Content-Type": blob.type }, body: blob });
+    if (!response.ok) throw new Error(`upload failed: ${response.status}`);
+    const { storageId } = (await response.json()) as { storageId: Id<"_storage"> };
+    return storageId;
+  };
+  // A photo is passed in only once its box is ticked.
+  const withPhoto = async (file?: File) =>
+    file ? { storageId: await upload(await toPortrait(file)), consent: true } : undefined;
+
   return {
-    text: (text: string) => sendText({ demoCode: demoCode!, side, text }),
-    audio: async (blob: Blob) => {
-      const url = await uploadUrl({ demoCode: demoCode! });
-      const response = await fetch(url, { method: "POST", headers: { "Content-Type": blob.type }, body: blob });
-      if (!response.ok) throw new Error(`upload failed: ${response.status}`);
-      const { storageId } = (await response.json()) as { storageId: Id<"_storage"> };
-      return sendAudio({ demoCode: demoCode!, side, storageId });
+    text: async (text: string, photo?: File) =>
+      sendText({ demoCode: demoCode!, side, text, photo: await withPhoto(photo) }),
+    audio: async (blob: Blob, photo?: File) => {
+      const storageId = await upload(blob);
+      return sendAudio({ demoCode: demoCode!, side, storageId, photo: await withPhoto(photo) });
     },
   };
 }

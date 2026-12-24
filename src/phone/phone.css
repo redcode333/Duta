@@ -24,3 +24,6 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff1
 form{display:flex;gap:10px;width:100%;margin-top:22px}input{flex:1;min-width:0;border:0;border-radius:999px;padding:12px 18px;background:#43363a;color:#fff1dc;font-size:16px}input::placeholder{color:#e6cdb6}
 form button{background:#f2c792;color:#2e2428}form button:disabled{opacity:.5}
 @media (prefers-reduced-motion:reduce){.page,.pigeon::before{animation:none}}
+.card video{display:block;width:100%;max-height:54dvh;background:#2e2428}
+.card .line{margin-top:14px}.line span[data-now]{background:#b8431f;color:#fff6e6}
+.card .original{margin-top:8px;font:16px/1.4 Archivo,sans-serif;color:#6b4f55}.card .making{margin-top:10px;font:14px Archivo,sans-serif;color:#6b4f55}

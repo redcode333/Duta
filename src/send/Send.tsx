@@ -5,7 +5,7 @@ import qrcode from "qrcode-generator";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
-import { plainError, useHold, useSender } from "../talk";
+import { MAX_PHOTO_BYTES, PHOTO_TYPES, plainError, useHold, useSender } from "../talk";
 import { heldBecause, RULES, timeline } from "../view";
 
 const LETTERS = [
@@ -82,6 +82,7 @@ function Sent({ demoCode, messageId }: { demoCode: string; messageId: Id<"messag
           <p className="label">{held ? "The translation that was held" : "They received"}</p>
           <p className="duta" dir="auto">{render.translation}</p>
           {render.audioUrl && <audio controls src={render.audioUrl} />}
+          {!held && message.wantsVideo && <VideoDetails render={render} />}
           <p className="label">It came back as</p>
           <p className="means">{render.backTranslation}</p>
           <ul className="checks" aria-label="Checks">
@@ -96,6 +97,33 @@ function Sent({ demoCode, messageId }: { demoCode: string; messageId: Id<"messag
       )}
     </>
   );
+}
+
+// What the video cost and how long it took, as the backend recorded it.
+function VideoDetails({ render }: { render: { videoUrl: string | null; videoError?: string; voiceError?: string; videoCents?: number; videoMs?: number } }) {
+  const figures =
+    render.videoMs !== undefined && render.videoCents !== undefined
+      ? `${(render.videoMs / 1000).toFixed(1)} s, ${render.videoCents.toFixed(1)}¢`
+      : undefined;
+  if (render.videoUrl) {
+    return (
+      <>
+        <video controls playsInline src={render.videoUrl} />
+        <p className="means">Video made in {figures}.</p>
+      </>
+    );
+  }
+  if (render.videoError) {
+    const limit = render.videoError.startsWith("This demo makes");
+    return (
+      <p className="means">
+        {limit ? render.videoError : "No video this time."} The voice and text still arrived.
+        {figures && ` Spent ${figures}.`}
+      </p>
+    );
+  }
+  if (render.voiceError) return null;
+  return <p className="means">Making the video. The text and voice do not wait for it.</p>;
 }
 
 function Replies({ demoCode }: { demoCode: string }) {
@@ -132,7 +160,11 @@ export default function Send() {
   const [sent, setSent] = useState<Partial<Record<Letter, Id<"messages">>>>({});
   const [error, setError] = useState<string>();
   const [sending, setSending] = useState(false);
+  const [photo, setPhoto] = useState<File>();
+  const [consent, setConsent] = useState(false);
   const send = useSender(code, "a");
+  // No tick, no video: an unticked photo never leaves this device.
+  const ticked = consent ? photo : undefined;
   const messageId = sent[active.id];
   const latest = useQuery(api.demo.getMessage, code && messageId ? { demoCode: code, messageId } : "skip");
   const delivered = latest?.message.verdict === "pass";
@@ -152,7 +184,14 @@ export default function Send() {
   const failed = useCallback((why: "microphone" | "short") => {
     setError(why === "short" ? "Hold the button while you speak." : "The microphone is not allowed. You can type instead.");
   }, []);
-  const talk = useHold((blob) => void post(() => send.audio(blob)), failed);
+  const talk = useHold((blob) => void post(() => send.audio(blob, ticked)), failed);
+
+  function choose(file: File | undefined) {
+    setConsent(false);
+    const fits = !file || (PHOTO_TYPES.includes(file.type) && file.size <= MAX_PHOTO_BYTES);
+    setError(fits ? undefined : "The photo must be a jpg, png or webp, 8 MB or smaller.");
+    setPhoto(fits ? file : undefined);
+  }
 
   const phone = code ? `${location.origin}/phone.html?code=${code}` : undefined;
 
@@ -188,8 +227,17 @@ export default function Send() {
           <section className="letter">
             <h2><label htmlFor="letter">Your letter, in English</label></h2>
             <textarea id="letter" value={text} maxLength={1000} rows={4} onChange={(e) => setText(e.target.value)} />
+            <div className="photo">
+              <label htmlFor="photo">Add one photo and it will speak your letter</label>
+              <input id="photo" type="file" accept={PHOTO_TYPES.join(",")} onChange={(e) => choose(e.target.files?.[0])} />
+              <label className="tick">
+                <input type="checkbox" checked={consent} disabled={!photo} onChange={(e) => setConsent(e.target.checked)} />
+                This is me, or I have their permission
+              </label>
+              {photo && !consent && <p>Not ticked, so no video. Your letter still goes as voice.</p>}
+            </div>
             <div className="actions">
-              <button className="pill go" onClick={() => void post(() => send.text(text))} disabled={!code || sending || !text.trim()}>
+              <button className="pill go" onClick={() => void post(() => send.text(text, ticked))} disabled={!code || sending || !text.trim()}>
                 {sending ? "On its way" : "Let it go"}
               </button>
               <button className="own" data-recording={talk.recording} disabled={!code || sending} {...talk.button}>

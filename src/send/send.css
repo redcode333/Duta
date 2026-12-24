@@ -46,3 +46,6 @@ h1{margin:0;font-family:'Rozha One',serif;font-weight:400;font-size:clamp(36px,5
 .result .label{margin-top:22px}.result audio,.replies audio{display:block;width:100%;max-width:420px;margin-top:12px}
 .replies{margin-top:44px}.replies h2{margin:0;font-family:'Rozha One',serif;font-weight:400;font-size:clamp(30px,2.8vw,40px)}.replies article{margin-top:20px}
 img.qr{padding:10px;background:#fff6e6;image-rendering:pixelated}
+.photo{margin-top:18px;display:flex;flex-direction:column;gap:8px;font-size:15px}.photo input[type="file"]{font:inherit;max-width:100%}
+.photo .tick{display:flex;gap:8px;align-items:flex-start}.letter .photo p{margin:0;min-height:0;font:14px/1.4 Archivo,sans-serif;color:#8f2f10}
+.result video{display:block;width:100%;max-width:270px;margin-top:12px}

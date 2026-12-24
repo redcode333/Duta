@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
 import { plainError, useHold, useSender } from "../talk";
+import { VideoLetter } from "./VideoLetter";
 import { WORDS, type Language } from "./words";
 
 function Mine({ demoCode, messageId, language }: { demoCode: string; messageId: Id<"messages">; language: Language }) {
@@ -75,8 +76,21 @@ function Talking({ demoCode, language }: { demoCode: string; language: Language 
         {inbox && !inbox.length && <p className="card">{words.empty}</p>}
         {inbox?.map((letter) => (
           <article key={letter.messageId} className="card">
-            <p dir="auto">{letter.text}</p>
-            {letter.audioUrl && <button onClick={() => play(letter.audioUrl!)}>▶ {words.play}</button>}
+            {letter.videoUrl ? (
+              <VideoLetter
+                src={letter.videoUrl}
+                line={letter.text}
+                original={letter.original}
+                words={letter.words}
+                onPlay={() => player.current.pause()}
+              />
+            ) : (
+              <>
+                <p dir="auto">{letter.text}</p>
+                {letter.audioUrl && <button onClick={() => play(letter.audioUrl!)}>▶ {words.play}</button>}
+                {letter.makingVideo && <p className="making">{words.video}</p>}
+              </>
+            )}
           </article>
         ))}
       </div>

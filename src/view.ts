@@ -13,6 +13,9 @@ const STAGES: Record<string, string> = {
   repaired: "Trying a second translation",
   audioReady: "Voice ready",
   voiceFailed: "No voice this time",
+  videoSubmitted: "Video started",
+  videoReady: "Video ready",
+  videoFailed: "No video this time",
   failed: "Stopped",
 };
 
