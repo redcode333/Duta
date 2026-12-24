@@ -10,6 +10,8 @@
 
 import type * as assemblyai from "../assemblyai.js";
 import type * as check from "../check.js";
+import type * as cleanup from "../cleanup.js";
+import type * as crons from "../crons.js";
 import type * as currency from "../currency.js";
 import type * as demo from "../demo.js";
 import type * as glossary from "../glossary.js";
@@ -42,6 +44,8 @@ import type {
 declare const fullApi: ApiFromModules<{
   assemblyai: typeof assemblyai;
   check: typeof check;
+  cleanup: typeof cleanup;
+  crons: typeof crons;
   currency: typeof currency;
   demo: typeof demo;
   glossary: typeof glossary;

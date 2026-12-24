@@ -1,6 +1,7 @@
 // The public demo: type a message into a session and watch it travel. There are
 // no accounts; knowing the demo code is what lets you in.
 import { ConvexError, v } from "convex/values";
+import { KEEP_MS } from "./cleanup";
 import type { Id } from "./_generated/dataModel";
 import { internalMutation, mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { requireBudget, spend, takeMessageSlot, takeSessionSlot, takeUploadSlot } from "./limits";
@@ -105,9 +106,12 @@ async function send(
     stage: "received",
     verdict: "pending",
     wantsVideo,
+    photoStorageId: wantsVideo ? given?.storageId : undefined,
     videoResolution,
     demoCode,
   });
+  // Every message gives the session's files another day.
+  await ctx.db.patch("sessions", session._id, { expiresAt: Date.now() + KEEP_MS });
   await startDelivery(ctx, messageId, plantedSource);
   return messageId;
 }

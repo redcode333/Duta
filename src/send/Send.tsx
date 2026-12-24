@@ -114,11 +114,12 @@ function VideoDetails({ render }: { render: { videoUrl: string | null; videoErro
     );
   }
   if (render.videoError) {
-    const limit = render.videoError.startsWith("This demo makes");
+    // The two limits are told as they are; other failures are not for reading.
+    const limit = /^(This demo makes|No more videos today)/.test(render.videoError);
     return (
       <p className="means">
         {limit ? render.videoError : "No video this time."} The voice and text still arrived.
-        {figures && ` Spent ${figures}.`}
+        {figures && Boolean(render.videoCents) && ` Spent ${figures}.`}
       </p>
     );
   }
@@ -235,6 +236,7 @@ export default function Send() {
                 <input type="checkbox" checked={consent} disabled={!photo} onChange={(e) => setConsent(e.target.checked)} />
                 This is me, or I have their permission
               </label>
+              <small>Your photo is deleted after a day.</small>
               {photo && !consent && <p>Not ticked, so no video. Your letter still goes as voice.</p>}
             </div>
             <div className="actions">
