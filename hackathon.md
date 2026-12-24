@@ -30,7 +30,9 @@
   received: transcribed 5296, text delivered 9038, audio ready 12203; message
   `js790sge643cyate9h7zqpfeds8mnk94`, voice job
   `job_107a2d44-4542-41c5-9b41-2ec5a6aaba00`.
-- **photon:** TBD
+- **photon:** Photon 2.0, WhatsApp: `convex/photon.ts`, `convex/photonWebhook.ts`.
+  The held mistake in its phone test is planted on purpose (`chat:plantNext`),
+  with repair off for that message.
 - **sentry:** `src/sentry.ts` (browser errors), `convex/sentry.ts` (one transaction
   per message, a span per stage, an event per failure). Ingest answered 200 for
   transaction `61e8686efae32c86546c041f2f647b75`, error event
@@ -89,9 +91,8 @@ Gemini switched off (`testdata/fresh-run.txt`):
 - If no model can compare the words, the message is now held, not delivered.
 
 ### The live site, two browser windows (final build)
-Laptop `try.html` to a phone-sized window on `phone.html` and back, Spanish.
-Voice is real speech files played through Chrome's fake microphone. One run each.
-Seconds from pressing send, or letting go.
+Spanish, `try.html` to `phone.html` and back, real speech files through Chrome's
+fake microphone, one run each. Seconds from send, or letting go.
 
 | | checked | audio playable |
 |---|---|---|
@@ -173,8 +174,8 @@ console errors; to Spanish, voice on the phone in 8.0 s; the reply came back in
 - d540ce7: Send screen takes a photo; the phone plays it with timed subtitles.
 - e25c381: Tagalog subtitle timing uses the right language code.
 - 2237bcd: Website clip and its script.
-- 021c243, 7b438c7, 25c872f: New landing page: a letter, then five uses with the
-  real talking photo. Blender scenes, AI-made faces, all CC0.
+- 021c243, 7b438c7, 25c872f: New landing page, CC0 art.
 - 5c2207c: A reply shows its original words.
 - 0a49470: Videos get their own cap; money Hedra did not charge is returned.
 - 62bce82: A cron deletes demo files after a day.
+- 3dd2572, baab023: Dūta in WhatsApp through Photon.
