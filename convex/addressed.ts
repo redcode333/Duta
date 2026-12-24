@@ -15,7 +15,7 @@ const PLEASE = "(?:please\\s+|por favor[,\\s]+|paki[- ]?|من فضلك\\s+|请|�
 
 // What comes before the name, one per way of saying it.
 const BEFORE = [
-  "tell", "ask", "message", "say to", "only for", "only to", "just for",
+  "tell", "ask", "message", "say to", "only for", "only to", "just for", "for only", "to only",
   "dile a", "diles a", "dígale a", "dile al?", "avisa a", "avísale a", "pregunta a", "pregúntale a", "solo para",
   "sabihin mo kay", "sabihin kay", "sabihin mo sa", "sabihan mo si", "sabihan si", "sabi kay", "tanungin mo si", "para lang kay",
   "قل لـ?", "قولي? لـ?", "أخبر", "اخبر", "فقط لـ?",
@@ -27,6 +27,27 @@ const AFTER = [
   /^(.{1,24}?)(?:에게|한테|께)(?=\s|,|$)/,
   /^(.{1,24}?)\s+को\s+(?:बताओ|बताएं|बताइए|बता दो|बता देना|कहो|कहिए|बोलो|बोल दो|पूछो)/,
 ];
+
+// A greeting, or a way of leading up to it, before the part that names someone.
+const LEAD = new RegExp(
+  "^(?:(?:hey|hi|hello|ok|okay|so|and|please|oye|hola|bueno|uy|hoy|oy|يا|مرحبا|嘿|喂|你好|अरे|सुनो|नमस्ते|야|저기|안녕)(?![\\p{L}\\p{M}])[\\s,،，]*" +
+    "|(?:can|could|would|will) you (?:please )?|i (?:want|need) (?:you )?to |(?:just|only|solo|to|for) |this (?:message |one )?is |send (?:this|it) |puedes |podrías |esto es |este mensaje es )",
+  "iu",
+);
+const LET_KNOW = /^let\s+(.{1,60}?)\s+know\b/i;
+
+// Words that say a message is not for the whole group.
+const PRIVATE = new RegExp(
+  [
+    "between (?:us|you and me)", "keep (?:it|this) (?:quiet|private|secret)", "(?:don['’]?t|do not) (?:tell|let|show)", "confidential", "in private", "privately", "a secret",
+    "entre nosotros", "no (?:le|les|se lo) (?:digas|cuentes)", "en secreto", "confidencial", "en privado",
+    "sa atin lang", "h?uwag mong sabihin", "sikreto", "lihim", "kompidensyal",
+    "بيننا", "لا تخبر", "سري", "سرًا", "保密", "别告诉", "不要告诉", "私下", "비밀", "말하지 마", "우리끼리", "हमारे बीच", "मत बताना", "किसी को मत", "गुप्त",
+  ].join("|"),
+  "iu",
+);
+// "Omar is at the gate" is about Omar. "Omar the gate is open" may be to him.
+const ABOUT = /^['’]s\b|^\s+(?:is|was|will|has|had|can|could|does|did|needs?|wants?|says?|said|went|left|está|estaba|va|tiene|dijo|ay)\b/i;
 
 const EVERYONE = /^(?:everyone|everybody|all|the (?:whole )?(?:team|crew|group)|todos|a todos|lahat|sa lahat|الجميع|للجميع|大家|所有人|모두|다들|सब|सभी)/i;
 const SOMEONE = /^(?:him|her|them|me|us|someone|somebody|él|ella|ellos|siya|sila|他|她|他们|उसे|उन्हें|그|그녀)(?![\p{L}])/iu;
@@ -58,8 +79,27 @@ function starting(text: string, people: Named[]) {
   return { found, length };
 }
 
+// Everyone is only the answer when nothing in the words suggests otherwise.
 export function addressed(said: string, people: Named[]): Addressed {
   const text = said.normalize("NFC").trim();
+  const result = readAddress(text, people);
+  if (result.kind !== "everyone" || result.said) return result.kind === "everyone" ? { kind: "everyone" } : result;
+  const start = withoutLead(text);
+  const { found, length } = starting(start, people);
+  const toThem = found.length > 0 && !ABOUT.test(start.slice(length));
+  if (!toThem && !PRIVATE.test(text)) return { kind: "everyone" };
+  return { kind: "ask", why: "unclear", heard: start.slice(0, length), choices: toThem ? found : [] };
+}
+
+function withoutLead(text: string) {
+  let rest = text;
+  for (let i = 0; i < 4 && LEAD.test(rest); i++) rest = rest.replace(LEAD, "").trimStart();
+  return rest || text;
+}
+
+// said: the words themselves say "everyone".
+function readAddress(whole: string, people: Named[]): Exclude<Addressed, { kind: "everyone" }> | { kind: "everyone"; said?: boolean } {
+  const text = withoutLead(whole);
   let rest: string | undefined;
   for (const before of BEFORE) {
     const match = text.match(before);
@@ -68,6 +108,7 @@ export function addressed(said: string, people: Named[]): Addressed {
       break;
     }
   }
+  if (rest === undefined) rest = text.match(LET_KNOW)?.[1];
   if (rest === undefined) {
     for (const after of AFTER) {
       const match = text.match(after);
@@ -82,13 +123,14 @@ export function addressed(said: string, people: Named[]): Addressed {
   if (rest === undefined) {
     const vocative = text.match(/^([^,，،、:：]{1,24})[,，،、:：]/)?.[1];
     if (!vocative) return { kind: "everyone" };
+    if (EVERYONE.test(vocative)) return { kind: "everyone", said: true };
     const { found, length } = starting(vocative, people);
     if (!found.length || length < vocative.trim().length) return { kind: "everyone" };
     return found.length === 1 ? { kind: "confirm", people: found } : { kind: "ask", why: "two", heard: vocative, choices: found };
   }
 
   rest = rest.trim();
-  if (EVERYONE.test(rest)) return { kind: "everyone" };
+  if (EVERYONE.test(rest)) return { kind: "everyone", said: true };
   const heard = rest.split(/[\s,，،、。.!?]/)[0].slice(0, 24);
   if (!rest || SOMEONE.test(rest)) return { kind: "ask", why: "unclear", heard, choices: [] };
 
