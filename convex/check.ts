@@ -224,6 +224,9 @@ function build(year: number | null, month: number, day: number): string {
 
 // A date, time, number, amount or name, and whether the message denies it:
 // in "Saturday, not Friday" Friday is negated.
+// The languages parseNumberWords can read number words in.
+export const READS_NUMBERS = Object.keys(NUMBER_WORDS);
+
 export type Item<T> = { value: T; negated: boolean };
 
 export type Facts = {

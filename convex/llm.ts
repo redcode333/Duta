@@ -268,7 +268,7 @@ export const secondReading = internalAction({
     const messages = originalFactsMessages({ text, sourceLang });
     const second = await askGroq(ctx, messages, parseOriginalFacts);
     if (!second) return first;
-    const same = (a: Facts, b: Facts) => agree(a, b, { originalText: text, today, glossary });
+    const same = (a: Facts, b: Facts) => agree(a, b, { originalText: text, today, sourceLang, glossary });
     let third: Facts | null = null;
     if (!same(first, second.facts)) {
       try {

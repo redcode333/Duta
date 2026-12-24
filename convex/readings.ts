@@ -1,30 +1,70 @@
 // Comparing two readings of the same original. They agree when the meaning
 // check itself would find no difference between them.
-import { failed, resolveDate, runRules, type Context, type Facts, type Rule } from "./check";
+import { failed, parseNumberWords, READS_NUMBERS, resolveDate, runRules, type Context, type Facts, type Rule } from "./check";
 import { withSpokenCurrencies } from "./currency";
 import { withoutContrastNegations, withoutUnclearDates } from "./phrases";
 
 // The rules that depend on what was read in the original.
 export const FACT_RULES: Rule[] = ["negation", "numbers", "money", "dates", "times", "names", "coverage"];
 
+// How often each number is written in a text, as digits or in words.
+function written(text: string, lang: string) {
+  const counts = new Map<number, number>();
+  const tokens = text.toLowerCase().match(/\d+(?:,\d{3})*(?:\.\d+)?|[\p{L}\p{M}'’-]+/gu) ?? [];
+  for (let i = 0; i < tokens.length; ) {
+    // The longest run that is one number: "two hundred and five" is not a 2.
+    let size = Math.min(6, tokens.length - i);
+    let value: number | null = null;
+    for (; size > 0; size--) {
+      value = parseNumberWords(tokens.slice(i, i + size).join(" "), lang);
+      if (value !== null) break;
+    }
+    if (value !== null) counts.set(value, (counts.get(value) ?? 0) + 1);
+    i += Math.max(size, 1);
+  }
+  return counts;
+}
+
+// A reader may list the 6 of "six in the morning" as a time and again as a
+// number. A number is dropped only when every place it is written is already
+// taken by a time, a date or an amount, so in "6 people at 6 am" one 6 stays.
+// Where the number words of a language cannot be read, nothing is dropped.
+export function withoutCountedTwice(text: string, lang: string, facts: Facts): Facts {
+  if (!facts.numbers.length || !READS_NUMBERS.includes(lang.split("-")[0])) return facts;
+  const counts = written(text, lang);
+  const taken = (n: number) =>
+    facts.times.filter(({ value }) => {
+      const hour = Number(/^(\d{1,2}):/.exec(value)?.[1] ?? NaN);
+      return n === hour || (hour > 12 && n === hour - 12) || (hour === 0 && n === 12);
+    }).length +
+    facts.dates.filter(({ value }) => Number(/-(\d{2})$/.exec(value)?.[1] ?? NaN) === n).length +
+    facts.money.filter(({ amount }) => amount === n).length;
+  const numbers = facts.numbers.filter(({ value }) => {
+    const places = counts.get(value) ?? 0;
+    return !(places > 0 && taken(value) >= places);
+  });
+  return numbers.length === facts.numbers.length ? facts : { ...facts, numbers };
+}
+
 // The same treatment for every reading: currencies as named, dates counted
 // from the day the message was sent, unclear phrases and contrasting "not"s
 // read from the text.
-export function prepare(text: string, today: string, facts: Facts): Facts {
+export function prepare(text: string, today: string, facts: Facts, lang = ""): Facts {
   const spoken = withSpokenCurrencies(text, facts);
   const dates = spoken.dates.map((d) => ({ ...d, value: resolveDate(d.value, today) }));
-  return withoutContrastNegations(text, { ...spoken, dates: withoutUnclearDates(text, today, dates) });
+  const once = withoutCountedTwice(text, lang, { ...spoken, dates });
+  return withoutContrastNegations(text, { ...once, dates: withoutUnclearDates(text, today, dates) });
 }
 
 export function agree(
   a: Facts,
   b: Facts,
-  about: { originalText: string; today: string; glossary: { term: string; keepAs: string }[] },
+  about: { originalText: string; today: string; sourceLang?: string; glossary: { term: string; keepAs: string }[] },
 ): boolean {
   // Glossary words are settled by code later, so a reading may list them or not.
   const kept = new Set(about.glossary.flatMap((g) => [g.term, g.keepAs]).map((w) => w.toLowerCase()));
   const ready = (facts: Facts) => {
-    const prepared = prepare(about.originalText, about.today, facts);
+    const prepared = prepare(about.originalText, about.today, facts, about.sourceLang);
     return { ...prepared, names: prepared.names.filter((n) => !kept.has(n.value.toLowerCase())) };
   };
   const context: Context = {
