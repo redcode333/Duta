@@ -14,6 +14,7 @@ import { warm } from "./warm";
 import "./tools.css";
 
 const TURN_MS = 3600;
+const FONTS_MS = 500;
 
 // While this class is on the page, a letter is closed or opening and the words
 // around it wait. The landing page sets it before any code has loaded.
@@ -207,14 +208,27 @@ export function Tools({ tools = TOOLS, paused = false, hero, onUse }: {
   useLayoutEffect(() => {
     if (!m.letter) return;
     scrollTo({ top: 0, behavior: "instant" });
-    cue(60, () => { m.env.t = 1; });
-    cue(900, () => { m.flap.t = 1; });
-    cue(1220, () => { m.rise.t = 1; });
-    cue(1800, () => { m.gone.t = 1; m.pack.t = 0; });
-    cue(2080, () => { m.fan.t = 0; });
-    cue(2160, () => onPage().remove(LETTER));
-    cue(3000, over);
-    return clear;
+    let begun = false;
+    const begin = () => {
+      if (begun || !m.letter) return;
+      begun = true;
+      cue(60, () => { m.env.t = 1; });
+      cue(900, () => { m.flap.t = 1; });
+      cue(1220, () => { m.rise.t = 1; });
+      cue(1800, () => { m.gone.t = 1; m.pack.t = 0; });
+      cue(2080, () => { m.fan.t = 0; });
+      cue(2160, () => onPage().remove(LETTER));
+      cue(3000, over);
+    };
+    // A font that arrives while the letter moves stops it for a moment, because
+    // every word is measured again. So it waits for them, but not for long.
+    void document.fonts.ready.then(() => requestAnimationFrame(begin));
+    const enough = setTimeout(begin, FONTS_MS);
+    return () => {
+      begun = true;
+      clearTimeout(enough);
+      clear();
+    };
   }, [m, clear, cue, over]);
 
   useEffect(() => {
