@@ -135,6 +135,7 @@ function Replies({ demoCode }: { demoCode: string }) {
       {inbox.map((reply) => (
         <article key={reply.messageId}>
           <p className="duta" dir="auto">{reply.text}</p>
+          {reply.original && <p className="means" dir="auto">{reply.original}</p>}
           {reply.audioUrl && <audio controls src={reply.audioUrl} />}
         </article>
       ))}
