@@ -9,9 +9,11 @@ export const saysHalf = (text: string) => HALF.test(text);
 
 // The original leaves the half of the day open: no such words, nor a loose
 // "morning" anywhere. The night of "the night shift" is not a time.
+// "Good morning" greets; it does not say when.
+const GREETING = /\bgood (?:morning|afternoon|evening)\b/gi;
 const CLOCK = /\d|\b(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b/i;
 export const leavesHalfOpen = (text: string) =>
-  CLOCK.test(text) && !saysHalf(text) && !/\b(?:morning|afternoon|evening)s?\b/i.test(text);
+  CLOCK.test(text) && !saysHalf(text) && !/\b(?:morning|afternoon|evening)s?\b/i.test(text.replace(GREETING, ""));
 
 // A 24 hour time as it reads on a twelve hour clock.
 export function onTwelve(time: string): string {

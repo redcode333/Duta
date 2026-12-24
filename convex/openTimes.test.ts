@@ -46,6 +46,11 @@ test("which words place a time", () => {
   for (const text of ["I am here at 3", "13 people at 3", "on the 14th at 3"]) expect([text, leavesHalfOpen(text)]).toEqual([text, true]);
 });
 
+test("a greeting does not say which half a time is in", () => {
+  for (const text of ["Good morning, the client visits at 3.", "Good evening all. We meet at 5."]) expect([text, leavesHalfOpen(text)]).toEqual([text, true]);
+  expect(leavesHalfOpen("Good morning. Come at 8 in the morning.")).toBe(false);
+});
+
 test("a day one reader left out is read from the words", () => {
   const thanks = "Good work today, everyone.";
   expect(held(thanks, {}, "Today everyone did good work.", { dates: items("today") })).toEqual([]);
