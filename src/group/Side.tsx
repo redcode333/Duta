@@ -13,7 +13,7 @@ import { plainError } from "../talk";
 import { joinUrl } from "./Poster";
 import { justMoved, type Ctx } from "./types";
 import { Avatar, Choice, Icon, Modal, Qr } from "./ui";
-import { LANGS, languageName, refusal, SCAN } from "./words";
+import { changeLine, LANGS, languageName, refusal, SCAN } from "./words";
 
 export type Tab = "people" | "perm" | "invite";
 
@@ -130,7 +130,7 @@ function People({ ctx }: { ctx: Ctx }) {
             {!changes.results.length && <li>{t("noChanges")}</li>}
             {changes.results.map((c) => (
               <li key={c.id}>
-                <span dir="ltr">{c.who} {c.what}{c.target ? ` ${c.target}` : ""}</span> · {new Date(c.at).toLocaleString(lang, { dateStyle: "short", timeStyle: "short" })}
+                <span>{changeLine(c.who, c.what, c.target ?? undefined, lang)}</span> · {new Date(c.at).toLocaleString(lang, { dateStyle: "short", timeStyle: "short" })}
               </li>
             ))}
           </ul>

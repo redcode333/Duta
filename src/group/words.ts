@@ -170,16 +170,74 @@ export function languageName(code: string, inLanguage: Lang) {
   return name;
 }
 
-// What the server refuses, in the reader's language where there are words for it.
+// What the server refuses, in the reader's language. The first pattern that fits
+// the English wins; each row is es, tl, ar, zh, ko, hi.
+const fromRow = (key: Key) => LANGS.slice(1).map((l) => words(l)(key));
+const REFUSALS: [RegExp, string[]][] = [
+  [/nickname is taken/i, ["Ese apodo ya está usado o se parece demasiado. Prueba otro.", "May gumagamit na o halos kapareho ang palayaw. Sumubok ng iba.", "هذا اللقب مستخدم أو قريب جدًا من لقب آخر. جرّب غيره.", "这个昵称已被使用或太相似，请换一个。", "이미 있거나 너무 비슷한 별명입니다. 다른 것을 써 보세요.", "यह उपनाम लिया जा चुका है या बहुत मिलता-जुलता है। दूसरा आज़माएँ।"]],
+  [/1 to 24 letters/i, ["El apodo debe tener de 1 a 24 letras o números.", "1 hanggang 24 na letra o numero ang palayaw.", "اللقب من 1 إلى 24 حرفًا أو رقمًا.", "昵称需为 1 到 24 个字或数字。", "별명은 1~24자의 글자나 숫자여야 합니다.", "उपनाम में 1 से 24 अक्षर या अंक हों।"]],
+  [/group name is 1 to 60/i, ["El nombre del grupo debe tener de 1 a 60 caracteres.", "1 hanggang 60 na karakter ang pangalan ng grupo.", "اسم المجموعة من 1 إلى 60 حرفًا.", "群名称需为 1 到 60 个字符。", "그룹 이름은 1~60자여야 합니다.", "समूह के नाम में 1 से 60 अक्षर हों।"]],
+  [/code can last/i, ["Un código puede durar de 1 a 30 días.", "1 hanggang 30 araw puwedeng tumagal ang code.", "يصلح الرمز من 1 إلى 30 يومًا.", "二维码有效期为 1 到 30 天。", "코드는 1~30일 동안 쓸 수 있습니다.", "कोड 1 से 30 दिन तक चल सकता है।"]],
+  [/message needs 1 to/i, ["Un mensaje debe tener de 1 a 1000 caracteres.", "1 hanggang 1000 karakter ang mensahe.", "الرسالة من 1 إلى 1000 حرف.", "消息需为 1 到 1000 个字符。", "메시지는 1~1000자여야 합니다.", "संदेश में 1 से 1000 अक्षर हों।"]],
+  [/budget|spending cap/i, ["El presupuesto de la demostración de hoy no alcanza. No se envió nada.", "Kulang na ang badyet ng demo ngayong araw. Walang naipadala.", "ميزانية العرض لليوم لا تكفي. لم يُرسل شيء.", "今天的演示额度不够，没有发送任何内容。", "오늘의 데모 예산이 부족합니다. 아무것도 보내지 않았습니다.", "आज का डेमो बजट काफ़ी नहीं है। कुछ नहीं भेजा गया।"]],
+  [/too many people\.$/i, ["Demasiadas personas.", "Masyadong maraming tao.", "عدد الأشخاص كبير جدًا.", "人数过多。", "사람이 너무 많습니다.", "बहुत ज़्यादा लोग।"]],
+  [/too many|wait a minute|demo is busy/i, ["Demasiados intentos. Espera un poco.", "Masyadong marami. Maghintay sandali.", "محاولات كثيرة. انتظر قليلًا.", "操作太频繁，请稍等。", "요청이 너무 많습니다. 잠시 기다려 주세요.", "बहुत ज़्यादा कोशिशें। थोड़ा रुकें।"]],
+  [/not allowed/i, ["No tienes permiso para hacer eso en este grupo.", "Wala kang pahintulot gawin iyon sa grupong ito.", "لا يحق لك فعل ذلك في هذه المجموعة.", "你在本群没有这个权限。", "이 그룹에서 그 작업을 할 권한이 없습니다.", "इस समूह में आपको इसकी अनुमति नहीं है।"]],
+  [/not offered yet/i, ["Ese idioma todavía no está disponible.", "Wala pa ang wikang iyon.", "هذه اللغة غير متاحة بعد.", "暂不支持这种语言。", "아직 지원하지 않는 언어입니다.", "यह भाषा अभी उपलब्ध नहीं है।"]],
+  [/group is full/i, ["Este grupo está lleno.", "Puno na ang grupong ito.", "هذه المجموعة ممتلئة.", "本群已满。", "이 그룹은 가득 찼습니다.", "यह समूह भर चुका है।"]],
+  [/already in (use|a group)/i, ["Este navegador ya usa ese acceso. Recarga la página.", "Ginagamit na ng browser na ito ang sign-in na iyon. I-reload ang pahina.", "هذا الدخول مستخدم بالفعل. أعد تحميل الصفحة.", "该登录信息已在使用，请刷新页面。", "이미 사용 중인 로그인입니다. 새로고침해 주세요.", "यह साइन-इन पहले से इस्तेमाल में है। पेज दोबारा खोलें।"]],
+  [/sign-in does not work|did not work/i, ["No funcionó. Recarga la página y prueba de nuevo.", "Hindi gumana. I-reload ang pahina at subukan ulit.", "لم ينجح ذلك. أعد تحميل الصفحة وحاول مجددًا.", "没有成功，请刷新后重试。", "작동하지 않았습니다. 새로고침 후 다시 시도해 주세요.", "यह काम नहीं हुआ। पेज दोबारा खोलकर फिर कोशिश करें।"]],
+  [/before you leave/i, ["Pasa el grupo a otra persona antes de salir.", "Ipasa muna ang grupo sa iba bago umalis.", "سلّم المجموعة لشخص آخر قبل المغادرة.", "离开前请先把群转让给别人。", "나가기 전에 다른 사람에게 그룹을 넘겨 주세요.", "जाने से पहले समूह किसी और को सौंपें।"]],
+  [/not a choice/i, ["Esa opción no existe.", "Wala sa mga pagpipilian iyon.", "هذا ليس خيارًا متاحًا.", "没有这个选项。", "선택할 수 없는 값입니다.", "यह कोई विकल्प नहीं है।"]],
+  [/new code for an admin/i, ["Solo el dueño puede crear un código nuevo para un administrador.", "May-ari lang ang makagagawa ng bagong code para sa admin.", "المالك وحده يصنع رمزًا جديدًا لمشرف.", "只有群主能为管理员生成新二维码。", "관리자의 새 코드는 소유자만 만들 수 있습니다.", "एडमिन के लिए नया कोड सिर्फ़ मालिक बना सकता है।"]],
+  [/(no longer|not) in (the|this) group/i, ["Esa persona no está en el grupo.", "Wala sa grupo ang taong iyon.", "هذا الشخص ليس في المجموعة.", "此人不在本群。", "그 사람은 이 그룹에 없습니다.", "वह व्यक्ति इस समूह में नहीं है।"]],
+  [/you are not in this group/i, ["No estás en este grupo.", "Wala ka sa grupong ito.", "أنت لست في هذه المجموعة.", "你不在本群。", "이 그룹의 구성원이 아닙니다.", "आप इस समूह में नहीं हैं।"]],
+  [/you were removed/i, ["Te quitaron de este grupo.", "Inalis ka sa grupong ito.", "تمت إزالتك من هذه المجموعة.", "你已被移出本群。", "이 그룹에서 제외되었습니다.", "आपको इस समूह से हटा दिया गया है।"]],
+  [/not let you in/i, ["Un administrador aún no te ha dejado entrar.", "Hindi ka pa pinapapasok ng admin.", "لم يسمح لك مشرف بالدخول بعد.", "管理员还没有同意你加入。", "관리자가 아직 승인하지 않았습니다.", "एडमिन ने अभी आपको अंदर नहीं आने दिया है।"]],
+  [/muted/i, fromRow("muted")],
+  [/no longer works|invite has expired/i, fromRow("codeGone")],
+  [/not there to reply/i, ["Ese mensaje ya no está para responder.", "Wala na ang mensaheng sasagutin.", "هذه الرسالة لم تعد متاحة للرد.", "要回复的消息已不存在。", "답장할 메시지가 없습니다.", "जवाब देने के लिए वह संदेश मौजूद नहीं है।"]],
+  [/message is not yours/i, ["Ese mensaje no es tuyo.", "Hindi sa iyo ang mensaheng iyon.", "هذه الرسالة ليست لك.", "这条消息不是你的。", "본인의 메시지가 아닙니다.", "वह संदेश आपका नहीं है।"]],
+  [/nobody (else is there|is left)/i, ["Todavía no hay nadie más para oírlo.", "Wala pang ibang makaririnig nito.", "لا يوجد أحد آخر ليسمعها.", "还没有其他人能收到。", "들을 사람이 아직 없습니다.", "इसे सुनने वाला अभी कोई और नहीं है।"]],
+  [/recording did not arrive|photo did not arrive/i, ["El archivo no llegó. Prueba de nuevo.", "Hindi dumating ang file. Subukan ulit.", "لم يصل الملف. حاول مجددًا.", "文件没有传到，请重试。", "파일이 도착하지 않았습니다. 다시 시도해 주세요.", "फ़ाइल नहीं पहुँची। फिर कोशिश करें।"]],
+  [/recording is too long/i, ["La grabación es muy larga. Menos de 30 segundos.", "Masyadong mahaba ang rekording. Wala pang 30 segundo dapat.", "التسجيل طويل جدًا. اجعله أقل من 30 ثانية.", "录音太长，请控制在 30 秒内。", "녹음이 너무 깁니다. 30초 이내로 해 주세요.", "रिकॉर्डिंग बहुत लंबी है। 30 सेकंड से कम रखें।"]],
+  [/choose who this is for/i, ["Elige para quién es.", "Piliin kung para kanino ito.", "اختر لمن هذه الرسالة.", "请选择发给谁。", "누구에게 보낼지 선택해 주세요.", "चुनें कि यह किसके लिए है।"]],
+  [/nothing was held/i, ["No se retuvo nada.", "Walang pinigil.", "لم يُحجز شيء.", "没有被拦下的内容。", "보류된 것이 없습니다.", "कुछ भी रोका नहीं गया था।"]],
+];
+
 export function refusal(message: string, language: Lang): string {
-  const known: [RegExp, Record<Lang, string>][] = [
-    [/nickname is taken/i, { en: message, es: "Ese apodo ya está usado o se parece demasiado. Prueba otro.", tl: "May gumagamit na o halos kapareho ang palayaw. Sumubok ng iba.", ar: "هذا اللقب مستخدم أو قريب جدًا من لقب آخر. جرّب غيره.", zh: "这个昵称已被使用或太相似，请换一个。", ko: "이미 있거나 너무 비슷한 별명입니다. 다른 것을 써 보세요.", hi: "यह उपनाम लिया जा चुका है या बहुत मिलता-जुलता है। दूसरा आज़माएँ।" }],
-    [/1 to 24 letters/i, { en: message, es: "El apodo debe tener de 1 a 24 letras o números.", tl: "1 hanggang 24 na letra o numero ang palayaw.", ar: "اللقب من 1 إلى 24 حرفًا أو رقمًا.", zh: "昵称需为 1 到 24 个字或数字。", ko: "별명은 1~24자의 글자나 숫자여야 합니다.", hi: "उपनाम में 1 से 24 अक्षर या अंक हों।" }],
-    [/no longer works/i, Object.fromEntries(LANGS.map((l) => [l, words(l)("codeGone")])) as Record<Lang, string>],
-    [/budget/i, { en: message, es: "El presupuesto de la demostración de hoy no alcanza. No se envió nada.", tl: "Kulang na ang badyet ng demo ngayong araw. Walang naipadala.", ar: "ميزانية العرض لليوم لا تكفي. لم يُرسل شيء.", zh: "今天的演示额度不够，没有发送任何内容。", ko: "오늘의 데모 예산이 부족합니다. 아무것도 보내지 않았습니다.", hi: "आज का डेमो बजट काफ़ी नहीं है। कुछ नहीं भेजा गया।" }],
-    [/too many|wait a minute/i, { en: message, es: "Demasiados intentos. Espera un poco.", tl: "Masyadong marami. Maghintay sandali.", ar: "محاولات كثيرة. انتظر قليلًا.", zh: "操作太频繁，请稍等。", ko: "요청이 너무 많습니다. 잠시 기다려 주세요.", hi: "बहुत ज़्यादा कोशिशें। थोड़ा रुकें।" }],
-    [/not allowed/i, { en: message, es: "No tienes permiso para hacer eso en este grupo.", tl: "Wala kang pahintulot gawin iyon sa grupong ito.", ar: "لا يحق لك فعل ذلك في هذه المجموعة.", zh: "你在本群没有这个权限。", ko: "이 그룹에서 그 작업을 할 권한이 없습니다.", hi: "इस समूह में आपको इसकी अनुमति नहीं है।" }],
-    [/muted/i, Object.fromEntries(LANGS.map((l) => [l, words(l)("muted")])) as Record<Lang, string>],
-  ];
-  return known.find(([pattern]) => pattern.test(message))?.[1][language] ?? message;
+  if (language === "en") return message;
+  return REFUSALS.find(([pattern]) => pattern.test(message))?.[1][LANGS.indexOf(language) - 1] ?? message;
+}
+
+// Who changed what, as the server recorded it: en, es, tl, ar, zh, ko, hi.
+const HISTORY: Record<string, string[]> = {
+  "let in": ["let {t} in", "dejó entrar a {t}", "pinapasok si {t}", "سمح بدخول {t}", "同意 {t} 加入", "{t} 님을 승인함", "{t} को अंदर आने दिया"],
+  "refused": ["refused {t}", "rechazó a {t}", "tinanggihan si {t}", "رفض {t}", "拒绝了 {t}", "{t} 님을 거절함", "{t} को मना किया"],
+  "removed": ["removed {t}", "quitó a {t}", "inalis si {t}", "أزال {t}", "移除了 {t}", "{t} 님을 내보냄", "{t} को हटाया"],
+  "muted": ["muted {t}", "silenció a {t}", "na-mute si {t}", "كتم {t}", "禁言了 {t}", "{t} 님을 음소거함", "{t} को म्यूट किया"],
+  "unmuted": ["unmuted {t}", "quitó el silencio a {t}", "in-unmute si {t}", "ألغى كتم {t}", "解除了 {t} 的禁言", "{t} 님의 음소거를 해제함", "{t} को अनम्यूट किया"],
+  "made an admin": ["made {t} an admin", "hizo administrador a {t}", "ginawang admin si {t}", "جعل {t} مشرفًا", "将 {t} 设为管理员", "{t} 님을 관리자로 지정함", "{t} को एडमिन बनाया"],
+  "removed as admin": ["removed {t} as admin", "quitó a {t} como administrador", "inalis si {t} bilang admin", "ألغى إشراف {t}", "取消了 {t} 的管理员", "{t} 님을 관리자에서 해제함", "{t} को एडमिन से हटाया"],
+  "handed the group to": ["handed the group to {t}", "pasó el grupo a {t}", "ipinasa ang grupo kay {t}", "سلّم المجموعة إلى {t}", "将群转让给 {t}", "{t} 님에게 그룹을 넘김", "समूह {t} को सौंपा"],
+  "left": ["left", "salió", "umalis", "غادر", "退出了群", "나감", "समूह छोड़ा"],
+  "replaced the QR code": ["replaced the QR code", "cambió el código QR", "pinalitan ang QR code", "استبدل رمز QR", "更换了二维码", "QR 코드를 바꿈", "QR कोड बदला"],
+  "made a QR code": ["made a QR code", "creó un código QR", "gumawa ng QR code", "أنشأ رمز QR", "生成了二维码", "QR 코드를 만듦", "QR कोड बनाया"],
+  "turned the QR code off": ["turned the QR code off", "desactivó el código QR", "pinatay ang QR code", "أوقف رمز QR", "停用了二维码", "QR 코드를 끔", "QR कोड बंद किया"],
+  "made a personal code": ["made a personal code for {t}", "creó un código personal para {t}", "gumawa ng personal na code para kay {t}", "أنشأ رمزًا شخصيًا لـ {t}", "为 {t} 生成了个人二维码", "{t} 님의 개인 코드를 만듦", "{t} के लिए निजी कोड बनाया"],
+  "set messageEveryone to admins": ["set “message everyone” to admins", "puso «escribir a todos» en: administradores", "itinakda ang “magmensahe sa lahat” sa mga admin", "ضبط «مراسلة الجميع» على: المشرفون", "将“给所有人发消息”设为管理员", "“전체 메시지” 설정: 관리자", "“सबको संदेश” को एडमिन पर किया"],
+  "set messageEveryone to everyone": ["set “message everyone” to everyone", "puso «escribir a todos» en: todos", "itinakda ang “magmensahe sa lahat” sa lahat", "ضبط «مراسلة الجميع» على: الجميع", "将“给所有人发消息”设为所有人", "“전체 메시지” 설정: 모두", "“सबको संदेश” को सभी पर किया"],
+  "set messageChosen to admins": ["set “message chosen people” to admins", "puso «escribir a personas elegidas» en: administradores", "itinakda ang “magmensahe sa piniling tao” sa mga admin", "ضبط «مراسلة أشخاص مختارين» على: المشرفون", "将“给指定成员发消息”设为管理员", "“선택한 사람에게 메시지” 설정: 관리자", "“चुने लोगों को संदेश” को एडमिन पर किया"],
+  "set messageChosen to everyone": ["set “message chosen people” to everyone", "puso «escribir a personas elegidas» en: todos", "itinakda ang “magmensahe sa piniling tao” sa lahat", "ضبط «مراسلة أشخاص مختارين» على: الجميع", "将“给指定成员发消息”设为所有人", "“선택한 사람에게 메시지” 설정: 모두", "“चुने लोगों को संदेश” को सभी पर किया"],
+  "set invite to admins": ["set “invite people” to admins", "puso «invitar» en: administradores", "itinakda ang “mag-imbita” sa mga admin", "ضبط «دعوة الأشخاص» على: المشرفون", "将“邀请成员”设为管理员", "“초대” 설정: 관리자", "“लोगों को बुलाना” को एडमिन पर किया"],
+  "set invite to everyone": ["set “invite people” to everyone", "puso «invitar» en: todos", "itinakda ang “mag-imbita” sa lahat", "ضبط «دعوة الأشخاص» على: الجميع", "将“邀请成员”设为所有人", "“초대” 설정: 모두", "“लोगों को बुलाना” को सभी पर किया"],
+  "set seeList to admins": ["set “see the list” to admins", "puso «ver la lista» en: administradores", "itinakda ang “makita ang listahan” sa mga admin", "ضبط «رؤية القائمة» على: المشرفون", "将“查看成员名单”设为管理员", "“목록 보기” 설정: 관리자", "“सूची देखना” को एडमिन पर किया"],
+  "set seeList to everyone": ["set “see the list” to everyone", "puso «ver la lista» en: todos", "itinakda ang “makita ang listahan” sa lahat", "ضبط «رؤية القائمة» على: الجميع", "将“查看成员名单”设为所有人", "“목록 보기” 설정: 모두", "“सूची देखना” को सभी पर किया"],
+  "set approval to true": ["turned on waiting for an admin", "activó la espera de un administrador", "binuksan ang paghihintay sa admin", "فعّل انتظار موافقة المشرف", "开启了加入审批", "관리자 승인 대기를 켬", "एडमिन की मंज़ूरी चालू की"],
+  "set approval to false": ["turned off waiting for an admin", "desactivó la espera de un administrador", "pinatay ang paghihintay sa admin", "أوقف انتظار موافقة المشرف", "关闭了加入审批", "관리자 승인 대기를 끔", "एडमिन की मंज़ूरी बंद की"],
+};
+
+export function changeLine(who: string, what: string, target: string | undefined, language: Lang): string {
+  const line = HISTORY[what]?.[LANGS.indexOf(language)] ?? what;
+  return `${who} ${line.replace("{t}", target ?? "")}`.trim();
 }
