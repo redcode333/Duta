@@ -25,7 +25,7 @@ class Duta {
     this.sizer = new ResizeObserver(() => { cancelAnimationFrame(this.sizing); this.sizing = requestAnimationFrame(() => { this.measure(); if (this.mq.matches) { this.rest(); this.drawWorld(0); this.flowTick(0, 0, true); } }); });
     this.sizer.observe(this.el);
     this.onMq();
-    this.setupTop();
+    this.setupTop(); this.setupClip();
     this.onView = () => { if (window.innerHeight !== this.vh) this.measure(); if (this.mq.matches) this.drawWorld(0); };
     window.addEventListener('scroll', this.onView, { passive: true, capture: true });
     window.addEventListener('resize', this.onView);
@@ -270,7 +270,7 @@ void main(){
   }
   static words() {
     return {
-      es: { xl: "Listo para probar en español, tagalo y árabe.", xl2: "También probado con hindi, chino y coreano.", xt: "Unos 4 segundos para un mensaje escrito.", xt2: "Unos 12 para uno hablado, con la comprobación incluida.", nFeat: "Qué hace", n0: "Hablar", n1: "Oír", n2: "Comprobar", n4: "Responder", x0: "Habla o escribe", x0d: "Mantén pulsado el botón y habla en tu idioma. Nada más.", x1: "Lo oyen en el suyo", x1d: "Suena en voz alta en su teléfono. Escanean un código una vez. Sin app, sin cuenta.", x2: "Comprobado antes de salir", x2d: "Compara cada nombre, número, día y «no». Si algo cambió, se queda contigo.", x4: "Responden y los entiendes", x4d: "Contestan en su idioma. Lo oyes en el tuyo.",
+      es: { xl: "Listo para probar en español, tagalo y árabe.", xl2: "También probado con hindi, chino y coreano.", xt: "Unos 4 segundos para un mensaje escrito.", xt2: "Unos 12 para uno hablado, con la comprobación incluida.", nFeat: "Qué hace", n0: "Hablar", n1: "Oír", n2: "Comprobar", n3: "Foto", n4: "Responder", x0: "Habla o escribe", x0d: "Mantén pulsado el botón y habla en tu idioma. Nada más.", x1: "Lo oyen en el suyo", x1d: "Suena en voz alta en su teléfono. Escanean un código una vez. Sin app, sin cuenta.", x2: "Comprobado antes de salir", x2d: "Compara cada nombre, número, día y «no». Si algo cambió, se queda contigo.", x3: "Tu foto lo dice", x3d: "Añade una foto. Te ven decir el mensaje en su idioma, con subtítulos.", x4: "Responden y los entiendes", x4d: "Contestan en su idioma. Lo oyes en el tuyo, con sus propias palabras debajo.", x3s: "Escúchalo decirlo",
         nWhen: 'Para quién', h3: 'Dūta es un mensajero de voz para dos personas que no comparten idioma. Tú hablas en el tuyo. Te oyen en el suyo, pero solo después de comprobar el sentido.', k0: '¿Con quién no puedes hablar aún?', kq: 'Elige a alguien.', ky: 'Tú dices', kh: 'Oyen', kr: 'Sin comprobar, podría llegar como', kc: 'Enviar uno así', z1: 'Hasta el', z2: 'no', z3: 'llega.', zz: 'Habla en tu idioma. Te oyen en el suyo, cuando cada sí, cada no, cada día y cada número se ha comprobado.', k1: 'Un proveedor en Shenzhen', k1l: 'mandarín', k1s: 'Envíe quince cajas, no cincuenta.', k1r: 'Envíe cincuenta cajas.', k2: 'El fontanero en tu puerta', k2l: 'inglés', k2s: 'No abra el agua antes de las seis.', k2r: 'Abra el agua antes de las seis.', k3: 'La niñera, en casa', k3l: 'tagalo', k3s: 'No le des cacahuetes.', k3r: 'Dale cacahuetes.', k4: 'La cuadrilla en la obra', k4l: 'árabe', k4s: 'Se paga el sábado, no el viernes.', k4r: 'Se paga el viernes.', k5: 'El huésped de esta noche', k5l: 'coreano', k5s: 'La entrada es a las tres, no a las dos.', k5r: 'La entrada es a las dos.', k6: 'Un conductor al otro lado de la ciudad', k6l: 'hindi', k6s: 'Venga a las seis, no a las siete.', k6r: 'Venga a las siete.', 
         nHow: 'Cómo funciona', nWorld: 'El viaje', send: 'Enviar un mensaje', langs: 'Leer esta página en',
         h1: 'Dilo una vez.', h2: 'Oirán lo que quisiste decir.', 
@@ -288,7 +288,7 @@ void main(){
         o1: 'Solo', o2: 'lo cierto', o3: 'vuela.',
         
         y1: 'Lo que un pájaro de papel no puede', y2: 'Dūta nota cuando falta un hecho. Todavía no oye un chiste que no hizo gracia ni un tono que sonó más frío de lo que querías.', y3: 'En WhatsApp llevará cartas entre dos personas, no a grupos enteros. Y cuando no está segura, vuelve a ti antes de llamar a su puerta.', },
-      fr: { xl: "Prêt à essayer en espagnol, tagalog et arabe.", xl2: "Testé aussi avec le hindi, le chinois et le coréen.", xt: "Environ 4 secondes pour un message écrit.", xt2: "Environ 12 pour un message parlé, vérification comprise.", nFeat: "Ce que ça fait", n0: "Parler", n1: "Entendre", n2: "Vérifier", n4: "Répondre", x0: "Parlez ou écrivez", x0d: "Maintenez le bouton et parlez votre langue. Rien de plus.", x1: "On l'entend dans la sienne", x1d: "Lu à voix haute sur son téléphone. Un code à scanner, sans appli ni compte.", x2: "Vérifié avant de partir", x2d: "Chaque nom, nombre, jour et « pas » est comparé. Si un seul a changé, il reste chez vous.", x4: "On répond, vous comprenez", x4d: "L'autre répond dans sa langue. Vous l'entendez dans la vôtre.",
+      fr: { xl: "Prêt à essayer en espagnol, tagalog et arabe.", xl2: "Testé aussi avec le hindi, le chinois et le coréen.", xt: "Environ 4 secondes pour un message écrit.", xt2: "Environ 12 pour un message parlé, vérification comprise.", nFeat: "Ce que ça fait", n0: "Parler", n1: "Entendre", n2: "Vérifier", n3: "Photo", n4: "Répondre", x0: "Parlez ou écrivez", x0d: "Maintenez le bouton et parlez votre langue. Rien de plus.", x1: "On l'entend dans la sienne", x1d: "Lu à voix haute sur son téléphone. Un code à scanner, sans appli ni compte.", x2: "Vérifié avant de partir", x2d: "Chaque nom, nombre, jour et « pas » est comparé. Si un seul a changé, il reste chez vous.", x3: "Votre photo le dit", x3d: "Ajoutez une photo. On vous voit dire le message dans sa langue, avec des sous-titres.", x4: "On répond, vous comprenez", x4d: "L'autre répond dans sa langue. Vous l'entendez dans la vôtre, avec ses propres mots dessous.", x3s: "Écoutez-le le dire",
         nWhen: 'Pour qui', h3: 'Dūta est une messagerie vocale pour deux personnes qui ne partagent aucune langue. Vous parlez la vôtre. L\'autre vous entend dans la sienne, mais seulement une fois le sens vérifié.', k0: 'À qui ne pouvez-vous pas encore parler ?', kq: 'Choisissez quelqu\'un.', ky: 'Vous dites', kh: 'On entend', kr: 'Sans vérification, cela pourrait donner', kc: 'En envoyer un', z1: 'Même le', z2: 'pas', z3: 'arrive.', zz: 'Parlez votre langue. On vous entend dans la sienne, une fois chaque oui, non, jour et nombre vérifié.', k1: 'Un fournisseur à Shenzhen', k1l: 'mandarin', k1s: 'Envoyez quinze cartons, pas cinquante.', k1r: 'Envoyez cinquante cartons.', k2: 'Le plombier à votre porte', k2l: 'espagnol', k2s: 'N\'ouvrez pas l\'eau avant six heures.', k2r: 'Ouvrez l\'eau avant six heures.', k3: 'La nounou, à la maison', k3l: 'tagalog', k3s: 'Ne lui donnez pas de cacahuètes.', k3r: 'Donnez-lui des cacahuètes.', k4: 'L\'équipe sur le chantier', k4l: 'arabe', k4s: 'La paie tombe samedi, pas vendredi.', k4r: 'La paie tombe vendredi.', k5: 'L\'invité de ce soir', k5l: 'coréen', k5s: 'L\'arrivée est à trois heures, pas à deux.', k5r: 'L\'arrivée est à deux heures.', k6: 'Un chauffeur à l\'autre bout de la ville', k6l: 'hindi', k6s: 'Venez à six heures, pas à sept.', k6r: 'Venez à sept heures.', 
         nHow: 'Comment ça marche', nWorld: 'Le voyage', send: 'Envoyer un message', langs: 'Lire cette page en',
         h1: 'Dites-le une fois.', h2: 'Ils entendent ce que vous vouliez dire.', 
@@ -306,7 +306,7 @@ void main(){
         o1: 'Seuls', o2: 'les mots vrais', o3: 'volent.',
         
         y1: 'Ce qu\'un oiseau de papier ne sait pas faire', y2: 'Dūta remarque quand un fait disparaît. Elle n\'entend pas encore une blague qui tombe à plat, ni un ton plus froid que voulu.', y3: 'Sur WhatsApp, elle portera des lettres entre deux personnes, pas à des groupes entiers. Et quand elle doute, elle revient vers vous avant de frapper à leur porte.', },
-      hi: { xl: "स्पैनिश, टागालोग और अरबी में अभी आज़माइए।", xl2: "हिन्दी, चीनी और कोरियाई में भी परखा गया।", xt: "लिखे संदेश में लगभग 4 सेकंड।", xt2: "बोले संदेश में लगभग 12, जाँच समेत।", nFeat: "यह क्या करता है", n0: "बोलना", n1: "सुनना", n2: "जाँच", n4: "जवाब", x0: "बोलिए या लिखिए", x0d: "बटन दबाकर अपनी भाषा में बोलिए। बस इतना ही।", x1: "वे अपनी भाषा में सुनते हैं", x1d: "संदेश उनके फ़ोन पर बोलकर सुनाया जाता है। बस एक बार कोड स्कैन। न ऐप, न अकाउंट।", x2: "जाने से पहले जाँच", x2d: "हर नाम, संख्या, दिन और “नहीं” मिलाया जाता है। कुछ बदला तो संदेश आपके पास रहता है।", x4: "वे जवाब दें, आप समझें", x4d: "वे अपनी भाषा में जवाब देते हैं। आप अपनी में सुनते हैं।",
+      hi: { xl: "स्पैनिश, टागालोग और अरबी में अभी आज़माइए।", xl2: "हिन्दी, चीनी और कोरियाई में भी परखा गया।", xt: "लिखे संदेश में लगभग 4 सेकंड।", xt2: "बोले संदेश में लगभग 12, जाँच समेत।", nFeat: "यह क्या करता है", n0: "बोलना", n1: "सुनना", n2: "जाँच", n3: "फ़ोटो", n4: "जवाब", x0: "बोलिए या लिखिए", x0d: "बटन दबाकर अपनी भाषा में बोलिए। बस इतना ही।", x1: "वे अपनी भाषा में सुनते हैं", x1d: "संदेश उनके फ़ोन पर बोलकर सुनाया जाता है। बस एक बार कोड स्कैन। न ऐप, न अकाउंट।", x2: "जाने से पहले जाँच", x2d: "हर नाम, संख्या, दिन और “नहीं” मिलाया जाता है। कुछ बदला तो संदेश आपके पास रहता है।", x3: "आपकी फ़ोटो बोलती है", x3d: "एक फ़ोटो जोड़िए। वे आपको अपनी भाषा में बोलते देखते हैं, सबटाइटल के साथ।", x4: "वे जवाब दें, आप समझें", x4d: "वे अपनी भाषा में जवाब देते हैं। आप अपनी में सुनते हैं, नीचे उनके अपने शब्द।", x3s: "उसे बोलते सुनिए",
         nWhen: 'किसके लिए', h3: 'Dūta उन दो लोगों के लिए आवाज़ का संदेशवाहक है जिनकी भाषा एक नहीं। आप अपनी भाषा में बोलते हैं। वे अपनी भाषा में सुनते हैं, पर मतलब की जाँच के बाद ही।', k0: 'आप किससे बात नहीं कर पाते?', kq: 'किसी को चुनिए।', ky: 'आप कहते हैं', kh: 'वे सुनते हैं', kr: 'बिना जाँच के यह पहुँच सकता था', kc: 'ऐसा ही संदेश भेजें', z1: '', z2: 'नहीं', z3: 'भी पहुँचता है।', zz: 'अपनी भाषा में बोलिए। हर हाँ, हर नहीं, हर दिन और हर संख्या की जाँच के बाद वे अपनी भाषा में सुनते हैं।', k1: 'शेनझेन का सप्लायर', k1l: 'मंदारिन', k1s: 'पंद्रह डिब्बे भेजिए, पचास नहीं।', k1r: 'पचास डिब्बे भेजिए।', k2: 'दरवाज़े पर आया प्लंबर', k2l: 'स्पैनिश', k2s: 'छह बजे से पहले पानी मत खोलिए।', k2r: 'छह बजे से पहले पानी खोल दीजिए।', k3: 'घर पर बच्चे की नैनी', k3l: 'टैगालोग', k3s: 'उसे मूँगफली मत देना।', k3r: 'उसे मूँगफली दे देना।', k4: 'साइट पर काम करती टीम', k4l: 'अरबी', k4s: 'मज़दूरी शनिवार को मिलेगी, शुक्रवार को नहीं।', k4r: 'मज़दूरी शुक्रवार को मिलेगी।', k5: 'आज रात का मेहमान', k5l: 'कोरियाई', k5s: 'चेक-इन तीन बजे है, दो बजे नहीं।', k5r: 'चेक-इन दो बजे है।', k6: 'शहर के उस पार ड्राइवर', k6l: 'अंग्रेज़ी', k6s: 'कृपया छह बजे आइए, सात बजे नहीं।', k6r: 'कृपया सात बजे आइए।', 
         nHow: 'कैसे काम करता है', nWorld: 'सफ़र', send: 'संदेश भेजें', langs: 'यह पेज पढ़ें',
         h1: 'एक बार कहिए।', h2: 'वे वही सुनेंगे जो आपका मतलब था।', 
@@ -324,7 +324,7 @@ void main(){
         o1: 'सिर्फ़', o2: 'सच्चे शब्द', o3: 'उड़ते हैं।',
         
         y1: 'काग़ज़ की चिड़िया क्या नहीं कर सकती', y2: 'कोई तथ्य छूटे तो Dūta पहचान लेता है। पर जो मज़ाक़ जमा नहीं, या जो लहजा ज़्यादा ठंडा लगा, वह अभी नहीं सुन पाता।', y3: 'WhatsApp पर यह दो लोगों के बीच चिट्ठी ले जाएगा, पूरे ग्रुप में नहीं। और जब पक्का न हो, तो उनके दरवाज़े से पहले आपके पास लौटता है।', },
-      ja: { xl: "スペイン語、タガログ語、アラビア語ですぐ試せます。", xl2: "ヒンディー語、中国語、韓国語でも試験済み。", xt: "文字のメッセージは約4秒。", xt2: "声のメッセージは確認こみで約12秒。", nFeat: "できること", n0: "話す", n1: "聞く", n2: "確認", n4: "返事", x0: "話しても、打っても", x0d: "ボタンを押して、自分の言葉で話すだけ。", x1: "相手は自分の言葉で聞く", x1d: "相手の電話で読み上げます。コードを一度読みとるだけ。アプリも登録も不要。", x2: "送る前に確認", x2d: "名前、数字、曜日、「ない」をすべて比べます。一つでも違えば手元に残します。", x4: "返事もわかる", x4d: "相手は自分の言葉で返事。あなたは自分の言葉で聞けます。",
+      ja: { xl: "スペイン語、タガログ語、アラビア語ですぐ試せます。", xl2: "ヒンディー語、中国語、韓国語でも試験済み。", xt: "文字のメッセージは約4秒。", xt2: "声のメッセージは確認こみで約12秒。", nFeat: "できること", n0: "話す", n1: "聞く", n2: "確認", n3: "写真", n4: "返事", x0: "話しても、打っても", x0d: "ボタンを押して、自分の言葉で話すだけ。", x1: "相手は自分の言葉で聞く", x1d: "相手の電話で読み上げます。コードを一度読みとるだけ。アプリも登録も不要。", x2: "送る前に確認", x2d: "名前、数字、曜日、「ない」をすべて比べます。一つでも違えば手元に残します。", x3: "写真が話す", x3d: "写真を一枚。あなたが相手の言葉で話す姿が、字幕つきで届きます。", x4: "返事もわかる", x4d: "相手は自分の言葉で返事。あなたは自分の言葉で聞き、下に元の言葉も見えます。", x3s: "声を聞く",
         nWhen: 'だれのため', h3: 'Dūta は、同じ言葉を話さない二人のための音声メッセンジャーです。あなたは自分の言葉で話し、相手は自分の言葉で聞きます。届くのは、意味を確かめたあとだけです。', k0: 'まだ話せない相手は、だれですか？', kq: '一人えらんでください。', ky: 'あなたの言葉', kh: '相手に聞こえる言葉', kr: '確かめなければ、こう届くかも', kc: '似たものを送る', z1: '', z2: 'ない', z3: 'も、ちゃんと届く。', zz: '自分の言葉で話してください。はい、いいえ、日付、数字をすべて確かめてから、相手の言葉で届きます。', k1: '深圳の取引先', k1l: '中国語', k1s: '五十箱ではなく、十五箱送ってください。', k1r: '五十箱送ってください。', k2: '玄関に来た配管工', k2l: 'スペイン語', k2s: '六時までは水を出さないでください。', k2r: '六時までに水を出してください。', k3: '家にいるベビーシッター', k3l: 'タガログ語', k3s: 'ピーナッツはあげないでください。', k3r: 'ピーナッツをあげてください。', k4: '現場のみんな', k4l: 'アラビア語', k4s: '給料日は金曜ではなく、土曜です。', k4r: '給料日は金曜です。', k5: '今夜のお客さま', k5l: '韓国語', k5s: 'チェックインは二時ではなく、三時です。', k5r: 'チェックインは二時です。', k6: '町の向こうの運転手', k6l: 'ヒンディー語', k6s: '七時ではなく、六時に来てください。', k6r: '七時に来てください。', 
         nHow: 'しくみ', nWorld: '旅', send: 'メッセージを送る', langs: 'このページを読む',
         h1: '一度、話すだけ。', h2: '伝えたかったことが、そのまま届く。', 
@@ -357,9 +357,10 @@ void main(){
     this.onTap = (e) => {
       const go = e.target.closest && e.target.closest('a[href="/try.html"]');
       if (go && root.contains(go) && !this.mq.matches && !this.tall && !this.gone && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); e.stopPropagation(); root.classList.add('leaving'); setTimeout(() => { this.gone = true; go.click(); this.gone = false; }, 520); setTimeout(() => root.classList.remove('leaving'), 1500); return; }
-      const t = e.target.closest ? e.target.closest('[data-tongue],[data-flowgo],[data-case],[data-goshot],.carrier,.st') : null;
+      const t = e.target.closest ? e.target.closest('[data-tongue],[data-flowgo],[data-case],[data-goshot],[data-sound],.carrier,.st') : null;
       if (!t || !root.contains(t)) return;
       if (t.dataset.tongue) this.top.pick(t.dataset.tongue);
+      else if (t.dataset.sound !== undefined) this.sound();
       else if (t.dataset.goshot) this.goShot(Number(t.dataset.goshot));
       else if (t.dataset.case) this.pick(Number(t.dataset.case));
       else if (t.classList.contains('carrier')) this.bring();
@@ -487,13 +488,28 @@ void main(){
   }
   shotTick(top) {
     const S = this.shots; if (!S || !this.el.classList.contains('live') || S.track <= 0) return;
-    const p = (-top - S.y) / S.track; if (p < -0.4 || p > 1.3) return;
+    const p = (-top - S.y) / S.track; this.showClip(p > -0.05 && p < 1.05 && S.all[Math.floor(Math.max(0, Math.min(S.all.length - 0.001, p * S.all.length)))]); if (p < -0.4 || p > 1.3) return;
     const f = Math.max(0, Math.min(S.all.length - 0.001, p * S.all.length)), i = Math.floor(f);
     S.nav.forEach((b, n) => b.style.setProperty('--f', n < i ? 1 : n > i ? 0 : (f - i).toFixed(3)));
     if (i !== S.at) { S.at = i; S.all.forEach((e, n) => e.classList.toggle('on', n === i)); S.nav.forEach((b, n) => b.classList.toggle('on', n === i)); }
   }
   // Lenis owns the scroll on a desktop; elsewhere the browser does.
   glide(to) { if (this.lenis) this.lenis.scrollTo(to); else window.scrollTo({ top: to, behavior: this.mq.matches ? 'auto' : 'smooth' }); }
+  // The talking photo plays, silently, only while its scene is on screen. Each word lights when it is said.
+  setupClip() {
+    const v = this.el.querySelector('[data-clip]'), box = v.closest('[data-shot]'), bar = box.querySelector('[data-clipbar]'), words = [...box.querySelectorAll('[data-at]')].map((e) => [e, ...e.dataset.at.split(',').map(Number)]);
+    this.clip = { v, box, btn: box.querySelector('[data-sound]'), on: false };
+    const light = () => { const t = v.currentTime; words.forEach(([e, a, b]) => e.classList.toggle('lit', t >= a && t < b)); bar.style.setProperty('--c', v.duration ? (t / v.duration).toFixed(3) : 0); };
+    const frame = () => { light(); if (!v.paused) v.requestVideoFrameCallback(frame); };
+    v.muted = true;
+    if (v.requestVideoFrameCallback) v.addEventListener('play', () => v.requestVideoFrameCallback(frame)); else v.addEventListener('timeupdate', light);
+  }
+  showClip(shot) {
+    const C = this.clip, on = Boolean(C) && shot === C.box; if (!C || on === C.on) return; C.on = on;
+    if (on) C.v.play().catch(() => {}); else { C.v.pause(); this.hush(true); }
+  }
+  hush(quiet) { const C = this.clip; C.v.muted = quiet; C.btn.setAttribute('aria-pressed', String(!quiet)); }
+  sound() { const v = this.clip.v, start = v.muted; this.hush(!start); if (start) { v.currentTime = 0; v.play().catch(() => this.hush(true)); } }
   goShot(i) { const S = this.shots; this.glide(S.y + S.track * (i + 0.45) / S.all.length + this.rootY); }
   // The letter, the header, the hero and the falling marks.
   setupTop() {

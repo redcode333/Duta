@@ -119,8 +119,7 @@ One message through both screens in Chrome, en to es, 540p: message
 `job_258965b2-866c-4c48-af5c-bcae43b71daf`, video job
 `job_898487ef-5f21-4b3c-8474-3b29dbbd53ef`. Text 4.1 s, voice 5.7 s, video 22.4 s
 after sending (16.5 s to make), 480x832, 7.1 cents. 8 of 8 words timed and lit.
-Also run once each: Tagalog (10.7 cents, 20.9 s) and Arabic (8.6 cents, 18.1 s),
-both with word timings.
+Also once each: Tagalog (10.7 cents, 20.9 s), Arabic (8.6 cents, 18.1 s), both timed.
 
 On the live site, same message once: video job `job_3032b118-4ab1-472a-bc35-eba144b2e6fe`,
 voice 10.4 s and video 33.7 s after sending (23.4 s to make), 7.1 cents.
@@ -133,7 +132,7 @@ it deprecated for `hedra-avatar`.
 ## Log
 - 9afbd19: Set up Vite, React, TypeScript, Convex, Vitest and four components.
 - 7a2d5d8: Started this log.
-- fe5df7f: Added the Convex schema with an index for every lookup.
+- fe5df7f: Convex schema with an index for every lookup.
 - 810433f: Code reads number words, times and dates.
 - e63abbe: Added the meaning check as plain rules.
 - 8283280: Logged the check and pushed.
@@ -161,14 +160,14 @@ it deprecated for `hedra-avatar`.
 - 767de76: The measurement survives a dropped connection.
 - 5d64802: Recorded blocks, misses and times.
 - 3f77d5c: Added the design's pictures.
-- 9161e49: Added the send and phone screens, not yet connected.
+- 9161e49: Send and phone screens, not yet connected.
 - 3e67db4: Built the landing page; local Lighthouse 81 phone, 98 desktop.
 - b700adb: Blocks only real word changes; unclear dates and 'not Sam' read in code.
 - bacaf9b: Added a fresh test set.
 - 932d076: Saved model replies for replay.
 - 3b8e2b3: Words are compared on Hedra first; unchecked messages are held.
 - c5ae140: Replay on Hedra: 11 of 12 pass, 30 of 30 caught.
-- 1ce919f: Added the fresh run output and the measured results.
+- 1ce919f: Fresh run output and measured results.
 - 3edde8d: Stage times and failures go to Sentry.
 - 97560e7: Public demo sessions and voice upload, rate limited and capped.
 - e43b70a: A pronoun that comes back as either one is not a change.
@@ -177,7 +176,6 @@ it deprecated for `hedra-avatar`.
 - daaf4d7: A photo becomes a talking video, only after the check passes.
 - d540ce7: Send screen takes a photo; the phone plays it with timed subtitles.
 - e25c381: Tagalog subtitle timing uses the right language code.
-- 2237bcd: Added the website clip and its script.
-- Rebuilt the landing page: a letter opens it, then four real uses with the app on
-  a phone. Scenes were rendered in Blender (CC0 lighting); the faces are
-  AI-generated (CC0, faker-js/assets-person-portrait). No real person is shown.
+- 2237bcd: Website clip and its script.
+- Rebuilt the landing page: a letter, then five uses with the real talking photo.
+  Blender scenes and AI-made faces, all CC0.
