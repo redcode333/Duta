@@ -8,7 +8,6 @@ import { MAX_PHOTO_BYTES, PHOTO_TYPES, plainError, useHold, useSender, useSessio
 import { GUESSED, openTime } from "../../convex/halfDay";
 import { heldBecause, RULES, timeline } from "../view";
 import { Code } from "./Code";
-import { WhatsApp } from "./WhatsApp";
 
 const LETTERS = [
   { id: "client", who: "A client", place: "Mexico City, in Spanish", stamp: "/art/st1.webp", phone: "theirs", message: "Delivery is Saturday, not Friday." },
@@ -168,7 +167,8 @@ export default function Send() {
 
   const phone = code ? `${location.origin}/phone.html?code=${code}` : undefined;
   // Someone following an invite came to join, so that is shown first.
-  const invite = new URLSearchParams(location.search).get("join") ?? undefined;
+  const invite = new URLSearchParams(location.search).get("join");
+  if (invite) location.replace(`/app.html?join=${encodeURIComponent(invite)}#/chats`);
 
   return (
     <main className="page">
@@ -178,7 +178,6 @@ export default function Send() {
 
       <div className="body">
         <h1>Who needs to understand you?</h1>
-        {invite && <WhatsApp invite={invite} />}
         <section className="group">
           <div>
             <h2>One voice, a whole crew</h2>
@@ -243,7 +242,13 @@ export default function Send() {
           {phone && <a className="pill" href={phone} target="_blank" rel="noopener">See their side</a>}
         </section>
 
-        {!invite && <WhatsApp />}
+        <section className="other">
+          <div>
+            <h2>Or stay in your own chats</h2>
+            <p>Dūta works inside WhatsApp and iMessage too.</p>
+          </div>
+          <a className="pill" href="/app.html#/chats">Use WhatsApp or iMessage</a>
+        </section>
       </div>
     </main>
   );

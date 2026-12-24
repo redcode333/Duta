@@ -1,5 +1,6 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
+import { chatApp } from "./chatApps";
 
 // Dūta's data, one table per thing. Every field we look rows up by has an index.
 
@@ -45,6 +46,9 @@ export default defineSchema({
   // A phone number that joined through a chat app. The number is here and
   // nowhere else, and the row is deleted on STOP or after a quiet week.
   chatLinks: defineTable({
+    // None on the rows from before iMessage, which are all WhatsApp.
+    app: v.optional(chatApp),
+    // Their phone number, or in iMessage perhaps an Apple email.
     phone: v.string(),
     // The app's place for this number, and the line it was told to text.
     assignmentId: v.string(),
@@ -59,7 +63,7 @@ export default defineSchema({
     // Until then this number has been told it is over its limit.
     toldLimitUntil: v.optional(v.number()),
   })
-    .index("by_phone", ["phone"])
+    .index("by_phone_and_app", ["phone", "app"])
     .index("by_roomId", ["roomId"])
     .index("by_heard_and_lastInboundAt", ["heard", "lastInboundAt"]),
 
@@ -247,7 +251,7 @@ export default defineSchema({
     // The demo session it came from, if any.
     demoCode: v.optional(v.string()),
     // Set when it came from a chat app, which is then told how it ended.
-    channel: v.optional(v.literal("whatsapp")),
+    channel: v.optional(chatApp),
     // The translation was made from a planted mistake, on purpose, for a test.
     planted: v.optional(v.boolean()),
     // In a group only one language gets the planted mistake.

@@ -21,10 +21,10 @@ export type Control =
 type Box = { label: string; text: ReactNode; good?: boolean };
 
 // The parts of the app a tool can open.
-export type Place = "send" | "group" | "talk";
+export type Place = "send" | "group" | "talk" | "chats";
 
 export type Tool = {
-  id: "say" | "send" | "talk" | "group" | "answer" | "check";
+  id: "say" | "chats" | "send" | "talk" | "group" | "answer" | "check";
   place: Place;
   category: 0 | 1 | 2;
   name: string;
@@ -110,6 +110,16 @@ const AT = [[5, 5], [60, 4], [4, 47], [68, 47], [5, 17.5], [67, 17]];
 // The two messages whose voices were saved.
 const SPOKEN = ["pharmacy", "wake"].map((id) => spoken.find((one) => one.id === id)!);
 const WAVE = [38, 72, 54, 96, 44, 82, 100, 60, 88, 40, 70, 92, 50, 78, 34, 64, 90, 46, 74, 56, 84, 42];
+type App = "whatsapp" | "imessage";
+const PAIRS: [App, App][] = [["whatsapp", "imessage"], ["imessage", "whatsapp"], ["whatsapp", "whatsapp"]];
+const APP_NAMES = { whatsapp: "WhatsApp", imessage: "iMessage" };
+export const Brand = ({ app }: { app: App }) => <span className="brand"><img src={`/brand/${app}.svg`} alt="" /></span>;
+const Chat = ({ app, style, late, children }: { app: App; style: CSSProperties; late?: boolean; children: ReactNode }) => (
+  <div className={`cht ${app} pop`} style={{ ...style, ...css({ "--dl": late ? ".35s" : "0s" }) }}>
+    <span className="cha"><Brand app={app} />{APP_NAMES[app]}</span>
+    <p>{children}</p>
+  </div>
+);
 const WRONG = ["", "Not sent. The “not” is gone.", "Not sent. 10 became 11.", "Not sent. Wrong door."];
 
 export const TOOLS: Tool[] = [
@@ -138,6 +148,31 @@ export const TOOLS: Tool[] = [
         { label: "You said", text: said },
         { label: "Rosa hears", text: <In lang="tl">{translation}</In> },
         { label: "Read back", text: back },
+        { label: "Result", text: "Meaning kept. Delivered.", good: true },
+      ];
+    },
+  },
+  {
+    id: "chats", place: "chats", category: 0, name: "Stay in your chats", line: "Text Dūta in WhatsApp or iMessage. It answers there.",
+    colors: ["#e7dcc8", "#fbf6ec", "#b9cfb2", "#5f9a78"],
+    facts: ["WhatsApp to iMessage works too", "Texts and voice notes", "Send STOP and your number is deleted"],
+    picture: (c) => {
+      const { language, sent } = saved.talks[0];
+      const [mine, theirs] = PAIRS[c.option];
+      return (
+        <>
+          <Chat app={mine} style={{ left: "6cqw", top: "6cqw", width: "70cqw" }}>{sent.said}</Chat>
+          <Chat app={theirs} style={{ right: "6cqw", top: "39cqw", width: "70cqw" }} late><In lang={language}>{sent.translation}</In></Chat>
+        </>
+      );
+    },
+    controls: [{ kind: "options", label: "You and they use", options: ["WhatsApp to iMessage", "iMessage to WhatsApp", "WhatsApp to WhatsApp"] }],
+    saw: () => {
+      const { language, sent } = saved.talks[0];
+      return [
+        { label: "You text", text: sent.said },
+        { label: "They get", text: <In lang={language}>{sent.translation}</In> },
+        { label: "Read back", text: sent.back },
         { label: "Result", text: "Meaning kept. Delivered.", good: true },
       ];
     },

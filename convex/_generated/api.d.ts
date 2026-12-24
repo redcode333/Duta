@@ -11,6 +11,8 @@
 import type * as addressed from "../addressed.js";
 import type * as assemblyai from "../assemblyai.js";
 import type * as chat from "../chat.js";
+import type * as chatApps from "../chatApps.js";
+import type * as chatAudio from "../chatAudio.js";
 import type * as chatWords from "../chatWords.js";
 import type * as check from "../check.js";
 import type * as cleanup from "../cleanup.js";
@@ -47,7 +49,6 @@ import type * as sounds from "../sounds.js";
 import type * as stages from "../stages.js";
 import type * as video from "../video.js";
 import type * as voice from "../voice.js";
-import type * as whatsappAudio from "../whatsappAudio.js";
 import type * as workflow from "../workflow.js";
 
 import type {
@@ -60,6 +61,8 @@ declare const fullApi: ApiFromModules<{
   addressed: typeof addressed;
   assemblyai: typeof assemblyai;
   chat: typeof chat;
+  chatApps: typeof chatApps;
+  chatAudio: typeof chatAudio;
   chatWords: typeof chatWords;
   check: typeof check;
   cleanup: typeof cleanup;
@@ -96,7 +99,6 @@ declare const fullApi: ApiFromModules<{
   stages: typeof stages;
   video: typeof video;
   voice: typeof voice;
-  whatsappAudio: typeof whatsappAudio;
   workflow: typeof workflow;
 }>;
 

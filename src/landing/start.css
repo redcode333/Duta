@@ -27,11 +27,13 @@ html:lang(ja) .start .dt,#duta[data-lang="ja"] .start .dt{font-family:Inter,"Not
 /* Nothing is shown in its place until its place is known. */
 .hero:not([data-placed]) :is(.orbit,.dock,.gbtn),.ev,.bird{visibility:hidden}
 .hero#tools{--under:0px;min-height:calc(max(100dvh,610px) + var(--under))}.hero#tools:before{display:none}.hero .oh{top:clamp(80px,11vh,104px);right:clamp(16px,5vw,76px);z-index:3;pointer-events:none}.hero .oh h1{font-size:min(5.700vw,10.500vh,92px);font-weight:600;letter-spacing:-.055em;line-height:1;color:var(--ink)}.hero .oh p{margin-top:14px;font-size:19px;line-height:1.42;color:#e6cdb6;max-width:58ch}
+.brand{border-radius:26%}
+.inside{position:absolute;right:clamp(16px,6vw,92px);margin-right:calc(clamp(16px,5vw,76px)*-1);top:calc(100% - 46px);display:flex;align-items:center;gap:8px;min-height:44px;color:#fdf0dc;text-decoration:none;font-size:16px;font-weight:500;white-space:nowrap;pointer-events:auto}.inside .brand{width:30px;height:30px;margin-left:8px;box-shadow:none}.inside .brand img{width:20px;height:20px}.inside small{color:#cdb29d;font-size:15px}
 .hero .side{margin-top:-198px;height:436px}.hero .dock{bottom:calc(24px + var(--under))}
 /* what waits for the letter */
-.oh h1,.oh p,.hero .side,.hero .dock{transition:opacity .5s,transform .8s var(--out),visibility 0s}
+.oh h1,.oh p,.oh .inside,.hero .side,.hero .dock{transition:opacity .5s,transform .8s var(--out),visibility 0s}
 .oh h1{transition-delay:.05s}.oh p{transition-delay:.16s}.hero .side{transition-delay:.12s}.hero .dock{transition-delay:.24s}
-.letter & .hero .oh h1,.letter & .hero .oh p{opacity:0;transform:translateY(26px)}.letter & .hero .side{opacity:0;transform:translateX(44px);visibility:hidden}.letter & .hero .dock{opacity:0;transform:translate(-50%,36px);visibility:hidden}
+.letter & .hero .oh h1,.letter & .hero .oh p,.letter & .hero .oh .inside{opacity:0;transform:translateY(26px)}.letter & .hero .side{opacity:0;transform:translateX(44px);visibility:hidden}.letter & .hero .dock{opacity:0;transform:translate(-50%,36px);visibility:hidden}
 /* ---------- the airmail envelope ---------- */
 .ev{position:absolute;left:0;top:0;width:var(--ew);height:var(--eh);pointer-events:none;will-change:transform;transform-origin:50% 50%;backface-visibility:hidden}.ev.bk{z-index:6}.ev.ft{z-index:160}.ev.ad{z-index:161;font-size:calc(var(--ew)/560)}
 .ev .sh{position:absolute;left:5%;right:5%;bottom:-13%;height:22%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.55),transparent);z-index:-1}
@@ -57,5 +59,7 @@ html:lang(ja) .start .dt,#duta[data-lang="ja"] .start .dt{font-family:Inter,"Not
 @media(max-height:760px) and (min-width:901px){.hero .dock{bottom:calc(14px + var(--under))}.hero .oh p{margin-top:9px;font-size:17px}.hero .side{height:398px;margin-top:-172px}}
 @media(max-width:900px){.hero#tools{min-height:calc(max(100dvh,630px) + var(--under))}.hero .dock{bottom:calc(14px + var(--under))}.hero .side{bottom:calc(88px + var(--under))}.hero#tools.grid .dock{bottom:14px}.hero .oh{top:72px}.hero .oh h1{font-size:clamp(34px,10.400vw,60px);text-wrap:balance}.hero .oh p{font-size:16px;margin-top:10px;line-height:1.36}.hero .side p{display:none}.hero .side{margin:0;height:auto;padding:14px 18px 10px}.hero .side .ft{margin-top:8px;grid-row:2}.letter & .hero .dock{transform:translateY(36px)}.letter & .hero .side{transform:translateY(36px)}}
 html:lang(hi) & :is(h1,h2){line-height:1.24;letter-spacing:-.02em}html:lang(ja) & :is(h1,h2){letter-spacing:-.03em;line-height:1.14;word-break:keep-all;overflow-wrap:anywhere}
+@media(max-width:1180px){.inside{position:static;margin:8px 0 0;min-height:36px}.inside .brand:first-of-type{margin-left:0}}
+@media(max-width:900px){.inside small{display:none}.inside{font-size:15px;margin-top:6px}.inside .brand{width:26px;height:26px}.inside .brand img{width:18px;height:18px}}
 }
 @media(max-width:900px){.skip{right:14px;top:14px}}

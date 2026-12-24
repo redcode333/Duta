@@ -6,7 +6,8 @@ import { GUESSED, openTime } from "./halfDay";
 import { ConvexError, v } from "convex/values";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
-import { internalMutation, internalQuery, type MutationCtx } from "./_generated/server";
+import { internalMutation, internalQuery, query, type MutationCtx } from "./_generated/server";
+import { chatApp, type ChatApp } from "./chatApps";
 import { CHOOSE, command, LANGUAGES, WORDS, type Language } from "./chatWords";
 import { send } from "./demo";
 import { requireBudget, spend, takePhoneSlot, takeRegistration, TRANSCRIPTION_CENTS } from "./limits";
@@ -31,8 +32,12 @@ async function room(ctx: MutationCtx, code: string) {
   return found && found.expiresAt > Date.now() ? found : null;
 }
 
-const linkFor = (ctx: MutationCtx, phone: string) =>
-  ctx.db.query("chatLinks").withIndex("by_phone", (q) => q.eq("phone", phone)).unique();
+const appOf = (link: Link): ChatApp => link.app ?? "whatsapp";
+// The same number may be in both apps, as two people would be. WhatsApp's rows
+// carry no app, as they did before there was another.
+const stored = (app: ChatApp) => (app === "whatsapp" ? undefined : app);
+const linkFor = (ctx: MutationCtx, app: ChatApp, handle: string) =>
+  ctx.db.query("chatLinks").withIndex("by_phone_and_app", (q) => q.eq("phone", handle).eq("app", stored(app))).unique();
 
 const inRoom = (ctx: MutationCtx, roomId: Id<"chatRooms">) =>
   ctx.db.query("chatLinks").withIndex("by_roomId", (q) => q.eq("roomId", roomId)).take(2);
@@ -55,7 +60,7 @@ export const reserve = internalMutation({
 
 // Two people who have not said anything yet: the same shape as a demo session.
 async function newRoom(ctx: MutationCtx) {
-  const spaceId = await ctx.db.insert("spaces", { kind: "family", name: "Chat", channel: "whatsapp", dailyVideoBudget: 0 });
+  const spaceId = await ctx.db.insert("spaces", { kind: "family", name: "Chat", channel: "chat", dailyVideoBudget: 0 });
   const person = { spaceId, language: "en", role: "adult" as const, city: "", country: "", mixedLanguages: false, voiceConsent: false };
   const sideA = await ctx.db.insert("members", { ...person, name: "Sender" });
   const sideB = await ctx.db.insert("members", { ...person, name: "Friend" });
@@ -72,10 +77,10 @@ async function newRoom(ctx: MutationCtx) {
 // A number already here is left exactly as it is, since anyone can type any
 // number into the page. Only a message from that number changes it.
 export const registered = internalMutation({
-  args: { phone: v.string(), assignmentId: v.string(), line: v.string(), code: v.optional(v.string()) },
-  handler: async (ctx, { phone, assignmentId, line, code }) => {
-    if (!(await linkFor(ctx, phone))) {
-      await ctx.db.insert("chatLinks", { phone, assignmentId, line, heard: false, lastInboundAt: Date.now() });
+  args: { app: chatApp, handle: v.string(), assignmentId: v.string(), line: v.string(), code: v.optional(v.string()) },
+  handler: async (ctx, { app, handle, assignmentId, line, code }) => {
+    if (!(await linkFor(ctx, app, handle))) {
+      await ctx.db.insert("chatLinks", { app: stored(app), phone: handle, assignmentId, line, heard: false, lastInboundAt: Date.now() });
     }
     return code ?? (await newRoom(ctx));
   },
@@ -117,7 +122,7 @@ async function chooseLanguage(ctx: MutationCtx, link: Link, language: Language, 
     return;
   }
   const found = (await ctx.db.get("chatRooms", link.roomId!))!;
-  const url = `${process.env.CONVEX_SITE_URL}/try.html?join=${found.code}`;
+  const url = `${process.env.CONVEX_SITE_URL}/app.html?join=${found.code}#/chats`;
   await say(ctx, link.chat, `${WORDS[language].invite}\n${url}`, key);
 }
 
@@ -132,7 +137,7 @@ async function post(
   const side = link.side ?? "a";
   const plantedSource = side === "a" ? found.plant : undefined;
   try {
-    await send(ctx, session.demoCode, side, content, { channel: "whatsapp", plantedSource });
+    await send(ctx, session.demoCode, side, content, { channel: appOf(link), plantedSource });
     // One message, and the switch is off again.
     if (plantedSource) await ctx.db.patch("chatRooms", found._id, { plant: undefined });
   } catch (error) {
@@ -146,7 +151,8 @@ async function post(
 export const inbound = internalMutation({
   args: {
     eventId: v.string(),
-    phone: v.string(),
+    app: chatApp,
+    handle: v.string(),
     chat,
     kind: v.union(v.literal("text"), v.literal("voice"), v.literal("other")),
     text: v.optional(v.string()),
@@ -159,7 +165,7 @@ export const inbound = internalMutation({
       .first();
     if (seen) return;
     // A number nobody registered on the site is not answered.
-    const link = await linkFor(ctx, args.phone);
+    const link = await linkFor(ctx, args.app, args.handle);
     if (!link) return;
     await ctx.db.insert("chatDeliveries", { eventId: args.eventId });
     await ctx.db.patch("chatLinks", link._id, { chat: args.chat, heard: true, lastInboundAt: Date.now() });
@@ -173,7 +179,7 @@ export const inbound = internalMutation({
     if (asked === "stop") {
       await leave(ctx, link);
       await ctx.scheduler.runAfter(0, internal.photon.goodbye, {
-        chat: args.chat, text: words.stopped, key, assignmentId: link.assignmentId,
+        app: args.app, chat: args.chat, text: words.stopped, key, assignmentId: link.assignmentId,
       });
       return;
     }
@@ -198,8 +204,8 @@ export const inbound = internalMutation({
     }
     if (args.kind === "text" && text && text.length <= 1000) return post(ctx, link, { transcript: text }, key);
     if (args.kind === "voice" && args.attachmentId) {
-      await ctx.scheduler.runAfter(0, internal.whatsappAudio.hear, {
-        linkId: link._id, attachmentId: args.attachmentId, key,
+      await ctx.scheduler.runAfter(0, internal.chatAudio.hear, {
+        app: args.app, linkId: link._id, attachmentId: args.attachmentId, key,
       });
       return;
     }
@@ -255,7 +261,8 @@ export const report = internalMutation({
       .first();
 
     if (message.verdict === "pass" && render?.deliveredAt !== undefined && listener?.chat) {
-      await ctx.scheduler.runAfter(0, internal.whatsappAudio.deliver, {
+      await ctx.scheduler.runAfter(0, internal.chatAudio.deliver, {
+        app: appOf(listener),
         chat: listener.chat,
         renderId: render._id,
         tell: sender?.chat && { chat: sender.chat, language: sender.language ?? "en" },
@@ -310,7 +317,7 @@ export const sweep = internalMutation({
     }
     for (const link of due) {
       await leave(ctx, link);
-      await ctx.scheduler.runAfter(0, internal.photon.release, { assignmentId: link.assignmentId });
+      await ctx.scheduler.runAfter(0, internal.photon.release, { app: appOf(link), assignmentId: link.assignmentId });
     }
     const old = await ctx.db
       .query("chatDeliveries")
@@ -339,5 +346,17 @@ export const voiceSender = internalQuery({
   handler: async (ctx, { linkId }) => {
     const link = await ctx.db.get("chatLinks", linkId);
     return link?.chat ? { chat: link.chat, language: (link.language ?? "en") as Language } : null;
+  },
+});
+
+// How far a pair has come, for the page the code was made on. The code is all it
+// takes, and all it gives is a count: no number, name or language.
+export const progress = query({
+  args: { code: v.string() },
+  handler: async (ctx, { code }) => {
+    const found = await ctx.db.query("chatRooms").withIndex("by_code", (q) => q.eq("code", code)).unique();
+    if (!found) return null;
+    const links = await ctx.db.query("chatLinks").withIndex("by_roomId", (q) => q.eq("roomId", found._id)).take(2);
+    return { ready: links.filter((link) => link.language).length };
   },
 });

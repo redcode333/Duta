@@ -26,8 +26,8 @@ export function layout({ count, width, height, card, hero }: {
   count: number; width: number; height: number; card: { w: number; h: number }; hero?: { height: number; under: number };
 }) {
   const phone = isPhone(width);
-  // Six stand better as two rows of three.
-  const columns = phone ? Math.min(count, 2) : count === 6 ? 3 : Math.min(count, 5);
+  // Two even rows, up to ten.
+  const columns = phone ? Math.min(count, 2) : count > 5 ? Math.ceil(count / 2) : count;
   const pad = phone ? 14 : Math.max(28, width * 0.05);
   const gap = phone ? 10 : 18;
   const cell = (width - 2 * pad - gap * (columns - 1)) / columns;

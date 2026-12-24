@@ -31,8 +31,6 @@ h2{margin:0;font-size:19px}
 .qr{width:160px;height:160px;flex:none;display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px;border:1px solid var(--line);border-radius:16px;background:var(--card);padding:10px}
 img.qr{image-rendering:pixelated}
 .photo{margin-top:16px;display:flex;flex-direction:column;gap:8px;font-size:15px}.photo input[type="file"]{max-width:100%;min-height:44px}
-.photo .tick,.whatsapp .tick{display:flex;gap:10px;align-items:center;min-height:44px}.tick input{width:20px;height:20px;accent-color:var(--ink);flex:none}
+.photo .tick{display:flex;gap:10px;align-items:center;min-height:44px}.tick input{width:20px;height:20px;accent-color:var(--ink);flex:none}
 .photo p{margin:0;color:#8f2f10;font-size:14px}
-.whatsapp form{display:flex;flex-direction:column;gap:10px;align-items:flex-start;max-width:600px}.whatsapp form p{margin:10px 0 4px}
-.whatsapp input[type="tel"]{width:100%;max-width:320px;height:52px;padding:0 16px;border-radius:14px;border:1px solid #cdb99f;background:var(--card)}
-.other .small{font-size:14px}.whatsapp a:not(.pill){overflow-wrap:anywhere}
+.other .small{font-size:14px}

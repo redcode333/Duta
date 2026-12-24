@@ -89,5 +89,17 @@
   "Back becomes front": ["Trasera pasa a principal","Arrière devient avant","पिछला बने अगला","裏口を表口に"],
   "They would hear": ["Oirían","On entendrait","वे सुनते","届くはずだった文"],
   "The meaning changed. They get nothing.": ["El sentido cambió. No reciben nada.","Le sens a changé. Rien n’est remis.","मतलब बदल गया। उन्हें कुछ नहीं मिलता।","意味が変わりました。何も届きません。"],
-  "Chinese": ["Chino","Chinois","चीनी","中国語"]
+  "Chinese": ["Chino","Chinois","चीनी","中国語"],
+  "Works inside": ["Funciona en","Fonctionne dans","इनमें काम करता है","対応アプリ"],
+  "Stay in your chats": ["Quédate en tus chats","Restez dans vos discussions","अपनी चैट में रहिए","いつものチャットで"],
+  "Text Dūta in WhatsApp or iMessage. It answers there.": ["Escribe a Dūta en WhatsApp o iMessage. Responde allí.","Écrivez à Dūta dans WhatsApp ou iMessage. Elle répond là.","WhatsApp या iMessage में Dūta को लिखिए। जवाब वहीं मिलता है।","WhatsApp か iMessage で Dūta へ。返事もそこに届きます。"],
+  "WhatsApp to iMessage works too": ["También de WhatsApp a iMessage","De WhatsApp à iMessage aussi","WhatsApp से iMessage में भी","WhatsApp から iMessage へも"],
+  "Texts and voice notes": ["Textos y notas de voz","Textes et messages vocaux","टेक्स्ट और वॉइस नोट","文字も、ボイスメッセージも"],
+  "Send STOP and your number is deleted": ["Envía STOP y se borra tu número","Envoyez STOP, votre numéro est effacé","STOP भेजिए, आपका नंबर मिट जाता है","STOP と送ると番号は削除"],
+  "You and they use": ["Tú y la otra persona usáis","Vous et l’autre utilisez","आप और वे इस्तेमाल करते हैं","あなたと相手のアプリ"],
+  "WhatsApp to iMessage": ["De WhatsApp a iMessage","De WhatsApp à iMessage","WhatsApp से iMessage","WhatsApp から iMessage"],
+  "iMessage to WhatsApp": ["De iMessage a WhatsApp","D’iMessage à WhatsApp","iMessage से WhatsApp","iMessage から WhatsApp"],
+  "WhatsApp to WhatsApp": ["De WhatsApp a WhatsApp","De WhatsApp à WhatsApp","WhatsApp से WhatsApp","WhatsApp から WhatsApp"],
+  "You text": ["Tú escribes","Vous écrivez","आप लिखते हैं","あなたが送る文"],
+  "They get": ["Les llega","On reçoit","उन्हें मिलता है","相手に届く文"]
 }

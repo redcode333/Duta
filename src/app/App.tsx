@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useStore } from "../group/store";
 import type { Place as Home } from "../tools/catalogue";
 import { Tools } from "../tools/Tools";
+import { Chats } from "./Chats";
 import { Icon } from "./icons";
 import { Menu } from "./Menu";
 import type { Target } from "./To";
@@ -11,9 +12,9 @@ import { Write } from "./Write";
 type Place = Home | "tools";
 const placeIn = (hash: string): Place => {
   const [, name] = hash.match(/^#\/(\w+)/) ?? [];
-  return name === "group" || name === "tools" ? name : name === "photo" ? "talk" : "send";
+  return name === "group" || name === "tools" || name === "chats" ? name : name === "photo" ? "talk" : "send";
 };
-const HASH: Record<Place, string> = { send: "#/send", group: "#/group", talk: "#/photo", tools: "#/tools" };
+const HASH: Record<Place, string> = { send: "#/send", group: "#/group", talk: "#/photo", chats: "#/chats", tools: "#/tools" };
 const ROSA: Target = { kind: "person", letter: "nanny" };
 
 export default function App() {
@@ -36,6 +37,7 @@ export default function App() {
       requestAnimationFrame(() => document.getElementById("tools")?.scrollIntoView({ behavior: calm ? "auto" : "smooth" }));
       return;
     }
+    if (to === "chats") return scrollTo(0, 0);
     if (to === "group") setTarget(group());
     else setTarget((old) => (old.kind === "person" ? old : ROSA));
     scrollTo(0, 0);
@@ -58,13 +60,13 @@ export default function App() {
   return (
     <div className={below ? "duta below" : "duta"}>
       <header><a className="mark" href="/" aria-label="Dūta, the first page">DŪTA</a></header>
-      <Menu open={menu} onOpen={setMenu} now={target.kind !== "person" ? "group" : place === "talk" ? "talk" : "send"} onGo={go} />
+      <Menu open={menu} onOpen={setMenu} now={place === "chats" ? "chats" : target.kind !== "person" ? "group" : place === "talk" ? "talk" : "send"} onGo={go} />
       <main>
         <div className="first">
-          <Write
+          {place === "chats" ? <Chats /> : <Write
             target={target} photoFirst={place === "talk"} running={!below && !menu}
             onChange={(t) => { setTarget(t); const to = t.kind === "person" ? "send" : "group"; setPlace(to); history.replaceState(null, "", HASH[to]); }}
-          />
+          />}
           <a className="peek" href="#/tools" onClick={(e) => { e.preventDefault(); go("tools"); }}>See everything Dūta can do <Icon name="down" size={18} /></a>
         </div>
         <Tools paused={menu} onUse={go} />

@@ -1,5 +1,6 @@
 // The public demo: type a message into a session and watch it travel. There are
 // no accounts; knowing the demo code is what lets you in.
+import type { ChatApp } from "./chatApps";
 import { ConvexError, v } from "convex/values";
 import { KEEP_MS } from "./cleanup";
 import type { Id } from "./_generated/dataModel";
@@ -88,7 +89,7 @@ export async function send(
   from: "a" | "b",
   content: { transcript: string; audioInStorageId?: Id<"_storage"> },
   { given, plantedSource, videoResolution, channel }:
-    { given?: Photo; plantedSource?: string; videoResolution?: "720p"; channel?: "whatsapp" } = {},
+    { given?: Photo; plantedSource?: string; videoResolution?: "720p"; channel?: ChatApp } = {},
 ) {
   const session = await findSession(ctx, demoCode);
   const [fromId, toId] = from === "a" ? [session.sideA, session.sideB] : [session.sideB, session.sideA];

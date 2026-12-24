@@ -1,8 +1,9 @@
-// The calls to Photon for WhatsApp that need no audio work: registering a number,
-// saying something, and freeing a place.
+// The calls to Photon, for WhatsApp and iMessage, that need no audio work:
+// registering a person, saying something, and freeing a place.
 import { ConvexError, v } from "convex/values";
 import { internal } from "./_generated/api";
 import { action, internalAction } from "./_generated/server";
+import { APP_NAME, chatApp, handleIn, type ChatApp } from "./chatApps";
 import { WORDS, type Language } from "./chatWords";
 
 export async function photon(path: string, init?: RequestInit) {
@@ -25,21 +26,21 @@ const post = (path: string, body: unknown, key: string) =>
     body: JSON.stringify(body),
   });
 
-const assignments = "/platforms/whatsapp/assignments";
+const assignments = (app: ChatApp) => `/platforms/${app}/assignments`;
 
-// A place for this number: the one it already has, or a new one. A number Dūta
-// knows and one it does not are asked about with the same calls in the same
+// A place for this person: the one they already have, or a new one. Someone Dūta
+// knows and someone it does not are asked about with the same calls in the same
 // order, so that nobody can tell them apart from the web page.
-async function assign(phone: string): Promise<{ id: string; line: string } | "full"> {
-  const { maxUserAssignments } = await photon("/platforms/whatsapp");
-  const { assignments: all } = await photon(assignments);
+async function assign(app: ChatApp, handle: string): Promise<{ id: string; line: string } | "full"> {
+  const { maxUserAssignments } = await photon(`/platforms/${app}`);
+  const { assignments: all } = await photon(assignments(app));
   // Full is full for everyone, a number that has a place included.
   if (all.length >= maxUserAssignments) return "full";
   try {
-    const made = await post(assignments, { handle: phone }, crypto.randomUUID());
+    const made = await post(assignments(app), { handle }, crypto.randomUUID());
     return { id: made.id, line: made.assignedPhoneNumber };
   } catch (error) {
-    const mine = all.find((a: { handle: string }) => a.handle === phone);
+    const mine = all.find((a: { handle: string }) => a.handle === handle);
     if (mine) return { id: mine.id, line: mine.assignedPhoneNumber };
     throw error;
   }
@@ -50,27 +51,28 @@ const ANSWER_MS = 3000;
 
 // The one thing anyone can ask for from the web page.
 export const join = action({
-  args: { phone: v.string(), consent: v.boolean(), visitor: v.string(), code: v.optional(v.string()) },
+  args: { app: chatApp, handle: v.string(), consent: v.boolean(), visitor: v.string(), code: v.optional(v.string()) },
   handler: async (ctx, args): Promise<{ full: true } | { full?: undefined; number: string; code: string }> => {
-    if (!args.consent) throw new ConvexError("Tick the box: the number must be yours.");
-    const phone = args.phone.replace(/[\s().-]/g, "");
-    if (!/^\+[1-9]\d{7,14}$/.test(phone)) {
-      throw new ConvexError("Type your number with + and the country code, such as +91 98765 43210.");
+    const { app } = args;
+    if (!args.consent) throw new ConvexError("Tick the box: it must be yours.");
+    const handle = handleIn(app, args.handle);
+    if (!handle) {
+      throw new ConvexError(`Type your number with + and the country code, such as +91 98765 43210${app === "imessage" ? ", or your Apple email" : ""}.`);
     }
     const code = args.code?.trim().toUpperCase() || undefined;
     await ctx.runMutation(internal.chat.reserve, { visitor: args.visitor.slice(0, 64), code });
     const soonest = new Promise((resolve) => setTimeout(resolve, ANSWER_MS));
     let made;
     try {
-      made = await assign(phone);
+      made = await assign(app, handle);
     } catch {
-      throw new ConvexError("WhatsApp could not take that number. Check it and try again.");
+      throw new ConvexError(`${APP_NAME[app]} could not take that. Check it and try again.`);
     } finally {
       await soonest;
     }
     if (made === "full") return { full: true };
     const { line, id: assignmentId } = made;
-    const room: string = await ctx.runMutation(internal.chat.registered, { phone, assignmentId, line, code });
+    const room: string = await ctx.runMutation(internal.chat.registered, { app, handle, assignmentId, line, code });
     return { number: line, code: room };
   },
 });
@@ -112,25 +114,44 @@ export const say = internalAction({
 });
 
 export const release = internalAction({
-  args: { assignmentId: v.string(), tries: v.optional(v.number()) },
-  handler: async (ctx, { assignmentId, tries = 1 }) => {
+  args: { app: chatApp, assignmentId: v.string(), tries: v.optional(v.number()) },
+  handler: async (ctx, { app, assignmentId, tries = 1 }) => {
     try {
-      await photon(`${assignments}/${assignmentId}`, { method: "DELETE" });
+      await photon(`${assignments(app)}/${assignmentId}`, { method: "DELETE" });
     } catch (error) {
       console.error(`release failed: ${String(error)}`);
-      if (tries < 5) await ctx.scheduler.runAfter(tries * 60_000, internal.photon.release, { assignmentId, tries: tries + 1 });
+      if (tries < 5) await ctx.scheduler.runAfter(tries * 60_000, internal.photon.release, { app, assignmentId, tries: tries + 1 });
     }
   },
 });
 
 // STOP: the last word first, because a released place cannot be written to.
 export const goodbye = internalAction({
-  args: { chat, text: v.string(), key: v.string(), assignmentId: v.string() },
+  args: { app: chatApp, chat, text: v.string(), key: v.string(), assignmentId: v.string() },
   handler: async (ctx, args) => {
     try {
       await sendContent(args.chat, { type: "text", format: "plain", text: args.text }, `say-${args.key}`);
     } finally {
-      await ctx.runAction(internal.photon.release, { assignmentId: args.assignmentId });
+      await ctx.runAction(internal.photon.release, { app: args.app, assignmentId: args.assignmentId });
     }
+  },
+});
+
+// Which apps this Photon project may use, and how many places are taken. For the
+// person who runs Dūta: npx convex run photon:places
+export const places = internalAction({
+  args: {},
+  handler: async () => {
+    const found: Record<string, { mode: string; places?: number; taken?: number } | { error: string }> = {};
+    for (const app of Object.keys(APP_NAME) as ChatApp[]) {
+      try {
+        const { mode, maxUserAssignments } = await photon(`/platforms/${app}`);
+        const { assignments: all } = await photon(assignments(app));
+        found[app] = { mode, places: maxUserAssignments, taken: all.length };
+      } catch (error) {
+        found[app] = { error: (error as Error).message };
+      }
+    }
+    return found;
   },
 });

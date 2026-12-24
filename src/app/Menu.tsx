@@ -7,9 +7,9 @@ import { useSay } from "../tools/say";
 import "./frame.css";
 
 const SMALL: Record<Place, string> = {
-  send: "Rosa hears it in Tagalog.", group: "Each person in their own language.", talk: "Type it, and your photo says it.",
+  send: "Rosa hears it in Tagalog.", group: "Each person in their own language.", talk: "Type it, and your photo says it.", chats: "Your own chats, no new app.",
 };
-const ITEMS = (["send", "group", "talk"] as const).map((id) => TOOLS.find((t) => t.id === id)!);
+const ITEMS = (["send", "chats", "group", "talk"] as const).map((id) => TOOLS.find((t) => t.id === id)!);
 const TURN_MS = 2600;
 
 const Pill = () => {
@@ -66,7 +66,7 @@ export function Menu({ open, onOpen, now, onGo, children }: {
                   onClick={() => go(tool.place)}
                 >
                   <span className="dt thumb" aria-hidden="true"><Picture tool={tool} /></span>
-                  <span><b>{t(tool.id === "send" ? "Send a message" : tool.name)}</b><small>{t(SMALL[tool.place])}</small></span>
+                  <span><b>{t(tool.id === "send" ? "Send a message" : tool.id === "chats" ? "WhatsApp and iMessage" : tool.name)}</b><small>{t(SMALL[tool.place])}</small></span>
                 </button>
               ))}
               <div className="foot">

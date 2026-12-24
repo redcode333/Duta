@@ -30,9 +30,9 @@
   received: transcribed 5296, text delivered 9038, audio ready 12203; message
   `js790sge643cyate9h7zqpfeds8mnk94`, voice job
   `job_107a2d44-4542-41c5-9b41-2ec5a6aaba00`.
-- **photon:** Photon 2.0, WhatsApp: `convex/photon.ts`, `convex/photonWebhook.ts`.
-  Tested with one phone. The two-phone test will plant its held mistake
-  (`chat:plantNext`), with repair off for that message.
+- **photon:** Photon 2.0, WhatsApp and iMessage, one person in either:
+  `convex/photon.ts`, `photonWebhook.ts`, `chatApps.ts`. WhatsApp tested with one
+  phone; iMessage in tests only, no real phone yet.
 - **sentry:** `src/sentry.ts` (browser errors), `convex/sentry.ts` (one transaction
   per message, a span per stage, an event per failure). Ingest answered 200 for
   transaction `61e8686efae32c86546c041f2f647b75`, error event
@@ -153,9 +153,9 @@ springs). Three cards, each showing saved real results.
 ## Landing page (branch `app`, not live yet)
 One story: the word "not" falls out of a sentence, a pigeon catches it and
 carries it to the end. An airmail letter turns round and opens
-(`src/landing/Start.tsx`), six tools come out, and its paper folds into the
-pigeon. Every message on the six cards is a saved live result. Then how it
-crosses, five phones, who it is for, the globe. Skip goes to the app. English,
+(`src/landing/Start.tsx`), seven tools come out, and its paper folds into the
+pigeon. Every message on the cards is a saved live result. Then how it
+crosses, five phones, WhatsApp and iMessage, who it is for, the globe. Skip goes to the app. English,
 es, fr, hi, ja. 541 KB before scrolling. At 4x slowdown 7 to 14 ms a frame.
 
 ## Known limits
@@ -165,7 +165,7 @@ es, fr, hi, ja. 541 KB before scrolling. At 4x slowdown 7 to 14 ms a frame.
 - An "am" can be dropped: "6 am" reached Korean once as "6시" and passed.
 - The morning-or-afternoon check reads English only.
 - No native speaker has checked the translations.
-- The two-phone WhatsApp test is not done yet.
+- The two-phone tests, WhatsApp and iMessage, are not done yet.
 
 ## Log
 Every commit, oldest first:

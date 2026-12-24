@@ -6,15 +6,15 @@ import { Shapes } from "../tools/Envelope";
 import { Mark } from "../tools/icons";
 import { Saying, type Say } from "../tools/say";
 import { Tools, type LetterHandle } from "../tools/Tools";
-import type { Place, Tool } from "../tools/catalogue";
+import { Brand, type Place, type Tool } from "../tools/catalogue";
 import "./start.css";
 
 const COLUMN: Record<string, number> = { es: 0, fr: 1, hi: 2, ja: 3 };
 const english: Say = (words) => words;
-const PLACES: Record<Place, string> = { send: "send", group: "group", talk: "photo" };
+const PLACES: Record<Place, string> = { send: "send", group: "group", talk: "photo", chats: "chats" };
 const toApp = (place: Place) => { location.href = `/app.html#/${PLACES[place]}`; };
 // A link to a tool opens it.
-const TOOL_LINKS: Record<string, Tool["id"]> = { say: "say", send: "send", photo: "talk", talk: "talk", group: "group", answer: "answer", check: "check" };
+const TOOL_LINKS: Record<string, Tool["id"]> = { say: "say", chats: "chats", whatsapp: "chats", imessage: "chats", send: "send", photo: "talk", talk: "talk", group: "group", answer: "answer", check: "check" };
 
 export function Start() {
   const [say, setSay] = useState<{ t: Say }>({ t: english });
@@ -74,6 +74,7 @@ export function Start() {
               <>
                 <h1 id="tools-title">{t("Be yourself in another language.")}</h1>
                 <p>{t("Write it, say it or show it. Dūta carries it into their language, and stops it if the meaning changed.")}</p>
+                <a className="inside" href="#inside"><small>{t("Works inside")}</small><Brand app="whatsapp" />WhatsApp<Brand app="imessage" />iMessage</a>
               </>
             ),
           }}
