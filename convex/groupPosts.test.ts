@@ -18,9 +18,11 @@ const NAMES: Record<string, string> = { Spanish: "es", Tagalog: "tl", Arabic: "a
 
 let translations: string[] = [];
 let voices = 0;
+// What a test makes the stand-in translator do.
+let translate = (text: string) => text;
 const hour = (text: string) => [...text.matchAll(/(\d+) am/g)].map((m) => ({ value: `0${m[1]}:00`, negated: false }));
 const facts = (text: string) => ({
-  negations: [], numbers: [], money: [], dates: [], times: hour(text), names: [], sentenceCount: 1,
+  negations: [], numbers: [], money: [], dates: [], times: /visits at/.test(text) ? [{ value: "15:00", negated: false }] : hour(text), names: [], sentenceCount: 1,
 });
 
 beforeEach(() => {
@@ -31,6 +33,7 @@ beforeEach(() => {
   vi.stubEnv("CONVEX_SITE_URL", "https://example.test");
   translations = [];
   voices = 0;
+  translate = (text) => text;
   const reply = (body: unknown) => new Response(JSON.stringify(body));
   vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
     if (url.endsWith("/chat/completions")) {
@@ -41,12 +44,12 @@ beforeEach(() => {
       if (into) {
         const code = NAMES[into[1]];
         translations.push(code);
-        return say({ translation: `<${code}> ${user}` });
+        return say({ translation: `<${code}> ${translate(user.split("\n\nYour earlier")[0])}` });
       }
       if (system.startsWith("You write down the facts")) return say({ facts: facts(user) });
       if (system.startsWith("You compare two")) return say({ changes: [] });
-      const back = user.replace(/^<\w+> /, "");
-      return say({ backTranslation: back, backFacts: facts(back), youForm: "polite" });
+      const heard = user.replace(/^<\w+> /, "");
+      return say({ backTranslation: heard, backFacts: facts(heard), youForm: "polite" });
     }
     if (url.includes("/models/")) return reply({ job_id: `job_${++voices}` });
     if (url.includes("/jobs/")) return reply({ status: "COMPLETED", cost: 0.01, outputs: [{ url: "https://audio.test/a" }] });
@@ -449,4 +452,21 @@ test("a sample group is deleted seven days after its last message, and no other 
   await sweep(6);
   expect((await names()).length).toBe(1);
   expect(await names()).not.toContain("Harbour site crew");
+});
+
+test("a guessed time is asked about, and a tap sends it again to that language only", async () => {
+  translate = (text) => text.replace("at 3.", "at 15:00.");
+  const t = setUp();
+  await crew(t, [["Lucia", "es"], ["Ben", "en"]]);
+  await send(t, "Asha", "The client visits at 3.");
+  const [held] = await feed(t, "Asha");
+  expect(held.half).toEqual({ said: "3", am: "The client visits at 3 am.", pm: "The client visits at 3 pm." });
+  expect(await feed(t, "Lucia")).toEqual([]);
+  vi.advanceTimersByTime(10);
+  await t.mutation(api.groupPosts.sayAgain, { secret: secretFor("Asha"), postId: held.id, text: held.half!.pm });
+  await run(t);
+  const [again] = await feed(t, "Asha");
+  expect(again).toMatchObject({ state: "done", again: ["es"], half: null });
+  expect((await feed(t, "Lucia"))[0].text).toBe("<es> The client visits at 3 pm.");
+  expect((await feed(t, "Ben")).length).toBe(1);
 });

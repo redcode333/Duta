@@ -36,6 +36,20 @@ function Fared({ ctx, item, onAgain }: { ctx: Ctx; item: Item; onAgain: (languag
   const rest = fine.length > 3 ? fine.slice(2) : [];
   const count = (n: number) => (n === 1 ? t("onePerson") : t("peopleN", { n }));
   const names = (languages: { language: string }[]) => languages.map((l) => languageName(l.language, lang)).join(", ");
+  const sayAgain = useMutation(api.groupPosts.sayAgain);
+  const [problem, setProblem] = useState<string>();
+  const [busy, setBusy] = useState(false);
+  // One tap sends it again with the half added, to the held languages only.
+  const answer = (text: string) => {
+    setBusy(true);
+    sayAgain({ secret: ctx.secret, postId: item.id, text }).then(
+      () => setProblem(undefined),
+      (failure) => {
+        setBusy(false);
+        setProblem(refusal(failure instanceof ConvexError ? String(failure.data) : plainError(failure), lang));
+      },
+    );
+  };
 
   return (
     <>
@@ -77,6 +91,14 @@ function Fared({ ctx, item, onAgain }: { ctx: Ctx; item: Item; onAgain: (languag
               <small>{count(l.people)}</small>
             </li>
           ))}
+          {item.half && item.state === "failed" && (
+            <li className="act half">
+              <span>{t("halfAsk", { time: item.half.said })}</span>
+              <button type="button" className="btn" disabled={busy} onClick={() => answer(item.half!.am)}>{t("morning")}</button>
+              <button type="button" className="btn" disabled={busy} onClick={() => answer(item.half!.pm)}>{t("afternoon")}</button>
+              {problem && <p className="problem" role="alert">{problem}</p>}
+            </li>
+          )}
           {held.length > 0 && item.state === "failed" && (
             <li className="act">
               <button type="button" className="btn" onClick={() => onAgain(held.map((l) => l.language))}>{t("sayAgain")}</button>

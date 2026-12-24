@@ -8,6 +8,7 @@ import workflow from "@convex-dev/workflow/test";
 import { convexTest } from "convex-test";
 import { Webhook } from "standardwebhooks";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { GUESSED } from "./halfDay";
 import { api, internal } from "./_generated/api";
 import schema from "./schema";
 
@@ -230,6 +231,23 @@ test("a held message tells only the sender what changed", async () => {
   expect((await said(t, ANA)).at(-1)).toBe("Not sent. 06:00 came back as 05:00. Say it again?");
   expect(await said(t, BEN)).toHaveLength(before);
   expect(await jobsNamed(t, /whatsappAudio.*deliver/)).toHaveLength(0);
+});
+
+test("a guessed half of the day is asked about in words", async () => {
+  const t = setUp();
+  await pair(t);
+  await text(t, ANA, "The client visits at 3.");
+  const [message] = await messages(t);
+  await t.run(async (ctx) => {
+    await ctx.db.patch("messages", message._id, { verdict: "fail" });
+    const renderId = await ctx.db.insert("renders", {
+      messageId: message._id, toId: message.toIds[0], targetLang: "es",
+      translation: "El cliente viene a las 15:00.", backTranslation: "The client visits at 15:00.", costCents: 0,
+    });
+    await ctx.db.insert("checks", { renderId, rule: "times", expected: "none", found: "15:00", passed: false, note: GUESSED });
+  });
+  await t.mutation(internal.chat.report, { messageId: message._id });
+  expect((await said(t, ANA)).at(-1)).toBe("Not sent. You said 3. Morning or afternoon? Send it again with am or pm.");
 });
 
 test("a passed message is sent on to the other person", async () => {

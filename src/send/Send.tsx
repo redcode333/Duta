@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
 import { MAX_PHOTO_BYTES, PHOTO_TYPES, plainError, useHold, useSender } from "../talk";
+import { GUESSED, openTime } from "../../convex/halfDay";
 import { heldBecause, RULES, timeline } from "../view";
 import { Code } from "./Code";
 import { WhatsApp } from "./WhatsApp";
@@ -44,12 +45,13 @@ function useSession(letter: Letter) {
   return { code, error };
 }
 
-function Sent({ demoCode, messageId }: { demoCode: string; messageId: Id<"messages"> }) {
+function Sent({ demoCode, messageId, onAnswer }: { demoCode: string; messageId: Id<"messages">; onAnswer: (text: string) => void }) {
   const found = useQuery(api.demo.getMessage, { demoCode, messageId });
   if (!found) return <p className="lead">On its way.</p>;
   const { message, renders, checks, stageTimes } = found;
   const render = renders[0];
   const held = message.verdict === "fail";
+  const time = held && checks.some((c) => c.note === GUESSED) ? openTime(message.transcript ?? "") : null;
 
   return (
     <>
@@ -62,6 +64,13 @@ function Sent({ demoCode, messageId }: { demoCode: string; messageId: Id<"messag
         (checks.some((c) => !c.passed) ? heldBecause(checks) : [message.senderNote ?? ""]).map((why) => (
           <p key={why} className="broke">{why}</p>
         ))}
+      {time && (
+        <>
+          <p>You said {time.said}. Morning or afternoon?</p>
+          <button className="pill" onClick={() => onAnswer(time.am)}>Morning</button>{" "}
+          <button className="pill" onClick={() => onAnswer(time.pm)}>Afternoon</button>
+        </>
+      )}
 
       <ol className="stages" aria-label="Stages, in seconds since it was sent">
         {timeline(stageTimes).map((stage) => (
@@ -243,7 +252,7 @@ export default function Send() {
 
           <section className="result" aria-live="polite">
             {code && messageId ? (
-              <Sent key={messageId} demoCode={code} messageId={messageId} />
+              <Sent key={messageId} demoCode={code} messageId={messageId} onAnswer={(answer) => void post(() => send.text(answer, ticked))} />
             ) : (
               <p className="lead">There is a trap in this letter. Let it go and see who drops it.</p>
             )}

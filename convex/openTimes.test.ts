@@ -1,8 +1,8 @@
 // Times said without a half of the day, days a reader left out, and two names
 // for one action. The messages are the ones sent live on 24 December 2026.
-import { expect, test } from "vitest";
+import { describe, expect, test } from "vitest";
 import type { Facts } from "./check";
-import { leavesHalfOpen, saysHalf } from "./halfDay";
+import { leavesHalfOpen, openTime, saysHalf } from "./halfDay";
 import { judgeAttempt } from "./judge";
 
 const none: Facts = { negations: [], numbers: [], money: [], dates: [], times: [], names: [], sentenceCount: 1 };
@@ -63,4 +63,18 @@ test("two names for one action are one action, and opposites are not", () => {
   expect(held("Don't switch off the pump.", not("switch off"), "Do not turn off the pump.", not("turn off"))).toEqual([]);
   expect(held("Don't switch off the pump.", not("switch off"), "Do not turn on the pump.", not("turn on"))).toEqual(["negation"]);
   expect(held("Don't switch off the pump.", not("switch off"), "Turn off the pump.", {})).toEqual(["negation"]);
+});
+
+describe("the question for a time with no half of the day", () => {
+  test("says the time back and offers both", () => {
+    expect(openTime("The night shift ends at half past five tomorrow.")).toEqual({ said: "half past five", am: "The night shift ends at 5:30 am tomorrow.", pm: "The night shift ends at 5:30 pm tomorrow." });
+    expect(openTime("The client visits at 3.")).toEqual({ said: "3", am: "The client visits at 3 am.", pm: "The client visits at 3 pm." });
+    expect(openTime("Come at quarter to six")?.pm).toBe("Come at 5:45 pm");
+    expect(openTime("We leave at five o'clock.")?.am).toBe("We leave at 5 am.");
+    expect(openTime("Meet at 7:15 by the gate.")?.pm).toBe("Meet at 7:15 pm by the gate.");
+  });
+
+  test("offers nothing when it cannot be sure which time is meant", () => {
+    for (const text of ["Work from 3 to 5.", "Come at 3 or at 4.", "Lunch is at 12.", "Come at 3 pm.", "Bring 3 boxes."]) expect([text, openTime(text)]).toEqual([text, null]);
+  });
 });

@@ -2,7 +2,7 @@
 // same code runs in the backend and in tests.
 
 import { mentions } from "./glossary";
-import { leavesHalfOpen, onTwelve, saysHalf } from "./halfDay";
+import { GUESSED, leavesHalfOpen, onTwelve, saysHalf } from "./halfDay";
 import { isWrittenIn } from "./language";
 import { sameName } from "./names";
 import { unclearPhrases } from "./phrases";
@@ -413,7 +413,7 @@ function times(original: Facts, back: Facts, context: Context): Result {
   if (a.length && context.sourceLang.startsWith("en") && leavesHalfOpen(context.originalText)) {
     const open = (items: Item<string>[]) => items.map((t) => ({ ...t, value: onTwelve(t.value) }));
     if (saysHalf(context.backTranslation)) {
-      return result("times", false, listed(open(a)), listed(b), "you did not say morning or afternoon, and it was guessed");
+      return result("times", false, listed(open(a)), listed(b), GUESSED);
     }
     return sameItems("times", open(a), open(b), "times changed");
   }

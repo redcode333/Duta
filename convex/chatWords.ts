@@ -25,6 +25,7 @@ type Words = {
   stopped: string;
   notSent: (said: string, cameBack: string) => string;
   notChecked: string;
+  halfAsk: (said: string) => string;
   waiting: string;
   kinds: string;
   busy: string;
@@ -44,6 +45,7 @@ export const WORDS: Record<Language, Words> = {
     stopped: "You have left Dūta. We delete your number from Dūta.",
     notSent: (said, back) => `Not sent. ${said} came back as ${back}. Say it again?`,
     notChecked: "Not sent: it could not be checked. Say it again?",
+    halfAsk: (said) => `Not sent. You said ${said}. Morning or afternoon? Send it again with am or pm.`,
     waiting: "The other person has not joined yet, so nothing was sent.",
     kinds: "Only text and voice notes can be sent.",
     busy: "Too many messages or today's budget is used up. Please try again later.",
@@ -64,6 +66,7 @@ export const WORDS: Record<Language, Words> = {
     stopped: "Has salido de Dūta. Borramos de Dūta el número de tu teléfono.",
     notSent: (said, back) => `No enviado. ${said} volvió como ${back}. ¿Lo dices otra vez?`,
     notChecked: "No enviado: no se pudo revisar. ¿Lo dices otra vez?",
+    halfAsk: (said) => `No enviado. Dijiste «${said}». ¿Por la mañana o por la tarde? Envíalo otra vez con am o pm.`,
     waiting: "La otra persona todavía no se ha unido, así que no se envió nada.",
     kinds: "Solo se pueden enviar textos y notas de voz.",
     busy: "Demasiados mensajes o se agotó el presupuesto de hoy. Inténtalo más tarde.",
@@ -84,6 +87,7 @@ export const WORDS: Record<Language, Words> = {
     stopped: "Umalis ka na sa Dūta. Binubura namin ang numero mo sa Dūta.",
     notSent: (said, back) => `Hindi naipadala. Ang sinabi mong ${said} ay naging ${back} nang isalin pabalik. Pakiulit?`,
     notChecked: "Hindi naipadala: hindi ito masuri. Pakiulit?",
+    halfAsk: (said) => `Hindi naipadala. Sinabi mong “${said}”. Umaga o hapon? Ipadala ulit na may am o pm.`,
     waiting: "Hindi pa sumasali ang kausap mo, kaya walang naipadala.",
     kinds: "Text at voice note lang ang maipapadala.",
     busy: "Masyadong maraming mensahe o ubos na ang budget ngayong araw. Subukan ulit mamaya.",
@@ -104,6 +108,7 @@ export const WORDS: Record<Language, Words> = {
     stopped: "لقد خرجت من Dūta. نحن نحذف رقمك من Dūta.",
     notSent: (said, back) => `لم تُرسل. ${said} عادت بصيغة ${back}. هل تعيدها؟`,
     notChecked: "لم تُرسل: تعذر فحصها. هل تعيدها؟",
+    halfAsk: (said) => `لم تُرسل. قلت «${said}». صباحًا أم بعد الظهر؟ أرسلها مرة أخرى مع am أو pm.`,
     waiting: "لم ينضم الشخص الآخر بعد، لذلك لم يُرسل شيء.",
     kinds: "يمكن إرسال النصوص والرسائل الصوتية فقط.",
     busy: "رسائل كثيرة جدًا أو انتهت ميزانية اليوم. حاول لاحقًا.",
@@ -124,6 +129,7 @@ export const WORDS: Record<Language, Words> = {
     stopped: "你已退出 Dūta。我们从 Dūta 删除你的号码。",
     notSent: (said, back) => `未发送。“${said}”回译成了“${back}”。请再说一遍？`,
     notChecked: "未发送：无法检查。请再说一遍？",
+    halfAsk: (said) => `未发送。你说的是“${said}”。是上午还是下午？请加上 am 或 pm 再发一次。`,
     waiting: "对方还没有加入，所以什么都没有发送。",
     kinds: "只能发送文字和语音消息。",
     busy: "消息太多或今天的额度已用完，请稍后再试。",
@@ -144,6 +150,7 @@ export const WORDS: Record<Language, Words> = {
     stopped: "Dūta에서 나갔습니다. Dūta에서 회원님의 전화번호를 삭제합니다.",
     notSent: (said, back) => `보내지 않았습니다. ${said}이(가) ${back}(으)로 돌아왔습니다. 다시 말해 주시겠어요?`,
     notChecked: "보내지 않았습니다: 검사할 수 없었습니다. 다시 말해 주시겠어요?",
+    halfAsk: (said) => `보내지 않았습니다. “${said}”라고 하셨습니다. 오전인가요, 오후인가요? am 또는 pm을 붙여 다시 보내 주세요.`,
     waiting: "상대방이 아직 참여하지 않아 아무것도 보내지 않았습니다.",
     kinds: "문자와 음성 메시지만 보낼 수 있습니다.",
     busy: "메시지가 너무 많거나 오늘 예산을 다 썼습니다. 나중에 다시 시도하세요.",
@@ -164,6 +171,7 @@ export const WORDS: Record<Language, Words> = {
     stopped: "आपने Dūta छोड़ दिया है। हम Dūta से आपका नंबर मिटा रहे हैं।",
     notSent: (said, back) => `नहीं भेजा गया। ${said} लौटकर ${back} बन गया। फिर से कहेंगे?`,
     notChecked: "नहीं भेजा गया: जाँच नहीं हो सकी। फिर से कहेंगे?",
+    halfAsk: (said) => `नहीं भेजा गया। आपने “${said}” कहा। सुबह या दोपहर? am या pm जोड़कर फिर भेजें।`,
     waiting: "दूसरा व्यक्ति अभी नहीं जुड़ा है, इसलिए कुछ नहीं भेजा गया।",
     kinds: "सिर्फ़ टेक्स्ट और वॉइस नोट भेजे जा सकते हैं।",
     busy: "बहुत ज़्यादा संदेश या आज का बजट ख़त्म। बाद में कोशिश करें।",

@@ -2,6 +2,7 @@
 // pair of people is an ordinary two-person session, so sending, checking,
 // spending limits and file deletion are the ones the web demo already uses.
 // Nothing here knows how a particular app sends anything.
+import { GUESSED, openTime } from "./halfDay";
 import { ConvexError, v } from "convex/values";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
@@ -266,12 +267,15 @@ export const report = internalMutation({
     if (message.verdict === "pass") {
       return say(ctx, sender?.chat, found.left ? words.left : words.waiting, `held-${messageId}`);
     }
-    const broken = render
-      ? (await ctx.db.query("checks").withIndex("by_renderId", (q) => q.eq("renderId", render._id)).take(20)).find(
+    const failed = render
+      ? (await ctx.db.query("checks").withIndex("by_renderId", (q) => q.eq("renderId", render._id)).take(20)).filter(
           (c) => !c.passed && !c.notChecked,
         )
-      : undefined;
-    const text = broken ? words.notSent(broken.expected, broken.found) : words.notChecked;
+      : [];
+    const [broken] = failed;
+    // A time whose half of the day was guessed is asked about, not only refused.
+    const time = failed.some((c) => c.note === GUESSED) ? openTime(message.transcript ?? "") : null;
+    const text = time ? words.halfAsk(time.said) : broken ? words.notSent(broken.expected, broken.found) : words.notChecked;
     await say(ctx, sender?.chat, text, `held-${messageId}`);
   },
 });

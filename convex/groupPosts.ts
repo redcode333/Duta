@@ -6,6 +6,7 @@ import { ConvexError, v, type Infer } from "convex/values";
 import { mergedStream, stream } from "convex-helpers/server/stream";
 import type { Doc, Id } from "./_generated/dataModel";
 import { internalMutation, internalQuery, mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
+import { GUESSED, openTime } from "./halfDay";
 import { addressed, type Named } from "./addressed";
 import { allowed, member, NOT_ALLOWED, type Caller } from "./groupAccess";
 import { deletePost } from "./groupCleanup";
@@ -407,6 +408,7 @@ async function linesOf(ctx: QueryCtx, group: Doc<"groups">, post: Doc<"posts">, 
     const render = await renderFor(ctx, message._id, group.slots[language]);
     let state: "sending" | "delivered" | "held" | "unchecked" = "sending";
     let broke: { rule: string; expected: string; found: string } | undefined;
+    let guessed = false;
     if (render?.deliveredAt !== undefined) state = "delivered";
     else if (message.verdict !== "pending") {
       const checks = render
@@ -415,8 +417,9 @@ async function linesOf(ctx: QueryCtx, group: Doc<"groups">, post: Doc<"posts">, 
       const failed = shownFailure(checks);
       state = failed ? "held" : "unchecked";
       if (failed) broke = { rule: failed.rule, expected: failed.expected, found: failed.found };
+      guessed = checks.some((c) => !c.passed && c.note === GUESSED);
     }
-    lines.push({ language, people, state, broke });
+    lines.push({ language, people, state, broke, guessed });
   }
   return lines;
 }
@@ -516,6 +519,8 @@ async function view(ctx: QueryCtx, { person, group }: Caller, postId: Id<"posts"
     note: mine && message.verdict === "fail" ? (message.senderNote ?? null) : null,
     planted: mine ? (message.plantedLanguage ?? null) : null,
     lines,
+    // A held time that said no half of the day: the sender is asked which.
+    half: lines.some((l) => l.guessed) ? openTime(message.transcript) : null,
   };
 }
 

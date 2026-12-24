@@ -20,3 +20,38 @@ export function onTwelve(time: string): string {
   const [hour, minute] = time.split(":");
   return minute === undefined ? time : `${String(Number(hour) % 12 || 12)}:${minute}`;
 }
+
+// Why the check holds a guessed half; the sender is then asked which was meant.
+export const GUESSED = "you did not say morning or afternoon, and it was guessed";
+
+const WORDS = "one two three four five six seven eight nine ten eleven twelve".split(" ");
+const HOUR = `(?:${WORDS.join("|")}|\\d{1,2})`;
+const TIME = new RegExp(
+  `(?<![\\p{L}\\p{N}:])(?:(half past|quarter past|quarter to) (${HOUR})|(\\d{1,2}):([0-5]\\d)|(${HOUR}) o['’]?clock|` +
+    `(at|by|from|until|till|around|before|after) (${HOUR})(?!:|\\s*o['’]?clock|(?:st|nd|rd|th)\\b))(?![\\p{L}\\p{N}])`,
+  "giu",
+);
+const ANOTHER = new RegExp(`^\\s*(?:to|and|or|till|until|-|–)\\s*(?:at\\s+)?${HOUR}(?![\\p{L}\\p{N}])`, "iu");
+
+// The one time in a message that says no half, and the message with each half
+// added. null when there is none, or more than one, or it is twelve.
+export function openTime(text: string): { said: string; am: string; pm: string } | null {
+  if (!leavesHalfOpen(text)) return null;
+  const [match, second] = [...text.matchAll(TIME)];
+  if (!match || second) return null;
+  const [all, part, partHour, clockHour, minutes, oclock, word, atHour] = match;
+  const end = match.index + all.length;
+  if (ANOTHER.test(text.slice(end))) return null;
+  const read = (h: string) => WORDS.indexOf(h.toLowerCase()) + 1 || Number(h);
+  let hour = read(partHour ?? clockHour ?? oclock ?? atHour);
+  if (!(hour >= 1 && hour <= 11)) return null;
+  let minute = minutes;
+  if (part) {
+    const kind = part.toLowerCase();
+    minute = kind === "half past" ? "30" : kind === "quarter past" ? "15" : "45";
+    if (kind === "quarter to") hour = hour - 1 || 12;
+  }
+  const digits = minute ? `${hour}:${minute}` : String(hour);
+  const full = (half: string) => `${text.slice(0, match.index)}${word ? `${word} ` : ""}${digits} ${half}${text.slice(end)}`;
+  return { said: word ? all.slice(word.length + 1) : all, am: full("am"), pm: full("pm") };
+}
