@@ -23,6 +23,7 @@ import type * as groupCleanup from "../groupCleanup.js";
 import type * as groupPosts from "../groupPosts.js";
 import type * as groupRules from "../groupRules.js";
 import type * as groups from "../groups.js";
+import type * as halfDay from "../halfDay.js";
 import type * as hedra from "../hedra.js";
 import type * as http from "../http.js";
 import type * as invites from "../invites.js";
@@ -71,6 +72,7 @@ declare const fullApi: ApiFromModules<{
   groupPosts: typeof groupPosts;
   groupRules: typeof groupRules;
   groups: typeof groups;
+  halfDay: typeof halfDay;
   hedra: typeof hedra;
   http: typeof http;
   invites: typeof invites;
