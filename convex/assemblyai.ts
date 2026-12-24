@@ -116,7 +116,7 @@ export const timeWords = internalAction({
       body: JSON.stringify({
         audio_url: audio.url,
         speech_models: ["assemblyai-stt-3-7", "universal-2"],
-        language_code: audio.language === "tl" ? "fil" : audio.language,
+        language_code: audio.language,
         webhook_url: `${process.env.CONVEX_SITE_URL}/api/assemblyai/words?jobId=${jobId}`,
         webhook_auth_header_name: TOKEN_HEADER,
         webhook_auth_header_value: token,
