@@ -428,3 +428,25 @@ test("the sender is shown the failure that names both sides", () => {
   expect(shownFailure(checks)?.rule).toBe("times");
   expect(shownFailure(checks.slice(0, 1))?.rule).toBe("numbers");
 });
+
+test("a sample group is deleted seven days after its last message, and no other group", async () => {
+  const t = setUp();
+  await crew(t, [["Ravi", "hi"]]);
+  const secrets = Array.from({ length: 7 }, (_, i) => secretFor(`sample-${i}`));
+  await t.mutation(api.groups.createSample, { secrets });
+  const names = async () => (await t.run((ctx) => ctx.db.query("groups").collect())).map((g) => g.name);
+  const sweep = async (days: number) => {
+    vi.setSystemTime(Date.now() + days * 86_400_000);
+    await t.mutation(internal.groupCleanup.samples, {});
+    await run(t);
+  };
+  await sweep(6);
+  await t.mutation(api.groupPosts.send, { secret: secrets[0], text: "Hello.", confirmed: true });
+  await run(t);
+  await sweep(2);
+  expect(await names()).toContain("Harbour site crew");
+  expect((await names()).length).toBe(2);
+  await sweep(6);
+  expect((await names()).length).toBe(1);
+  expect(await names()).not.toContain("Harbour site crew");
+});

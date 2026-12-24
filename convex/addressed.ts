@@ -2,6 +2,7 @@
 // code. A name found here is only ever offered back to the sender to confirm,
 // and a name that cannot be settled is asked about. It never becomes everyone.
 import { lookKey } from "./nicknames";
+import { soundsLike } from "./sounds";
 
 export type Named = { id: string; nickname: string };
 
@@ -79,6 +80,20 @@ function starting(text: string, people: Named[]) {
   return { found, length };
 }
 
+// A name where one is expected: as written, or else as it sounds in another script.
+function namedAt(text: string, people: Named[]) {
+  const written = starting(text, people);
+  if (written.found.length) return written;
+  // Chinese runs straight on, so its names are tried from the shortest up.
+  const han = text.match(/^\p{Script=Han}{1,6}/u)?.[0];
+  const words = han ? [...han].map((_, i) => han.slice(0, i + 1)) : [text.match(/^[\p{L}\p{M}]+(?:-[\p{L}\p{M}]+)?/u)?.[0] ?? ""];
+  for (const word of words) {
+    const found = people.filter((p) => soundsLike(word, p.nickname));
+    if (found.length) return { found, length: word.length };
+  }
+  return { found: [], length: 0 };
+}
+
 // Everyone is only the answer when nothing in the words suggests otherwise.
 export function addressed(said: string, people: Named[]): Addressed {
   const text = said.normalize("NFC").trim();
@@ -124,7 +139,7 @@ function readAddress(whole: string, people: Named[]): Exclude<Addressed, { kind:
     const vocative = text.match(/^([^,，،、:：]{1,24})[,，،、:：]/)?.[1];
     if (!vocative) return { kind: "everyone" };
     if (EVERYONE.test(vocative)) return { kind: "everyone", said: true };
-    const { found, length } = starting(vocative, people);
+    const { found, length } = namedAt(vocative, people);
     if (!found.length || length < vocative.trim().length) return { kind: "everyone" };
     return found.length === 1 ? { kind: "confirm", people: found } : { kind: "ask", why: "two", heard: vocative, choices: found };
   }
@@ -136,7 +151,7 @@ function readAddress(whole: string, people: Named[]): Exclude<Addressed, { kind:
 
   const named: Named[] = [];
   for (;;) {
-    const { found, length } = starting(rest, people);
+    const { found, length } = namedAt(rest, people);
     if (found.length > 1) return { kind: "ask", why: "two", heard: rest.slice(0, length), choices: found };
     if (!found.length) break;
     if (!named.some((p) => p.id === found[0].id)) named.push(found[0]);

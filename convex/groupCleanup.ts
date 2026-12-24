@@ -87,6 +87,31 @@ export const old = internalMutation({
   },
 });
 
+// A sample group goes seven days after its last message. Its messages are
+// deleted at that age anyway, so what is left is people nobody will come back to.
+export const samples = internalMutation({
+  args: { cursor: v.optional(v.string()) },
+  handler: async (ctx, { cursor }) => {
+    const before = Date.now() - WORDS_MS;
+    const found = await ctx.db
+      .query("groups")
+      .withIndex("by_sample", (q) => q.eq("sample", true))
+      .paginate({ numItems: 20, cursor: cursor ?? null });
+    for (const sample of found.page) {
+      if (sample.deleted || sample._creationTime > before) continue;
+      const last = await ctx.db
+        .query("posts")
+        .withIndex("by_groupId", (q) => q.eq("groupId", sample._id))
+        .order("desc")
+        .first();
+      if (last && last.at > before) continue;
+      await ctx.db.patch("groups", sample._id, { deleted: true });
+      await ctx.scheduler.runAfter(0, internal.groupCleanup.group, { groupId: sample._id });
+    }
+    if (!found.isDone) await ctx.scheduler.runAfter(0, internal.groupCleanup.samples, { cursor: found.continueCursor });
+  },
+});
+
 // A deleted group, in batches, and at last the group itself.
 export const group = internalMutation({
   args: { groupId: v.id("groups") },

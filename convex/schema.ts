@@ -98,7 +98,7 @@ export default defineSchema({
     deleted: v.optional(v.boolean()),
     // The try-it-alone group, whose six other people are samples.
     sample: v.optional(v.boolean()),
-  }),
+  }).index("by_sample", ["sample"]),
 
   // A person in a group. Their secret is in their browser; only its hash is here.
   people: defineTable({

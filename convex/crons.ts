@@ -11,4 +11,6 @@ crons.interval("free quiet chat places", { hours: 1 }, internal.chat.sweep, {});
 // Group messages: files go after a day, words and checks after seven.
 crons.interval("delete old group messages", { hours: 1 }, internal.groupCleanup.old, {});
 
+crons.interval("delete old sample groups", { hours: 1 }, internal.groupCleanup.samples, {});
+
 export default crons;
