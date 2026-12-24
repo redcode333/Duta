@@ -6,6 +6,7 @@ import { GUESSED, leavesHalfOpen, onTwelve, saysHalf } from "./halfDay";
 import { isWrittenIn } from "./language";
 import { sameName } from "./names";
 import { unclearPhrases } from "./phrases";
+import { countSentences } from "./sentences";
 
 // ---------------------------------------------------------------------------
 // Normalizers: turn the different ways of saying a thing into one written form.
@@ -472,14 +473,17 @@ function respect(context: Context): Result {
   );
 }
 
-// One sentence of slack, because translators often join two sentences. A
-// one-sentence message always passes.
-function coverage(original: Facts, back: Facts): Result {
+// The models' counts get one sentence of slack, because they count loosely. The
+// count made from the punctuation gets none: no sentence may go missing.
+function coverage(original: Facts, back: Facts, context: Context): Result {
+  const said = countSentences(context.originalText);
+  const came = countSentences(context.backTranslation);
+  const missing = came < said;
   return result(
     "coverage",
-    original.sentenceCount <= 1 || back.sentenceCount >= original.sentenceCount - 1,
-    String(original.sentenceCount),
-    String(back.sentenceCount),
+    !missing && (original.sentenceCount <= 1 || back.sentenceCount >= original.sentenceCount - 1),
+    String(missing ? said : original.sentenceCount),
+    String(missing ? came : back.sentenceCount),
     "part of the message is missing",
   );
 }
@@ -536,7 +540,7 @@ export function runRules(original: Facts, back: Facts, context: Context): Result
     times(original, back, context),
     names(original, back, context),
     respect(context),
-    coverage(original, back),
+    coverage(original, back, context),
     language(context),
     wording(context),
   ];
