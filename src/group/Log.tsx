@@ -25,15 +25,14 @@ function Play({ url, label }: { url: string; label: string }) {
   );
 }
 
-function Fared({ ctx, item, onAgain }: { ctx: Ctx; item: Item; onAgain: (languages: string[]) => void }) {
+function Fared({ ctx, item, start, onAgain }: { ctx: Ctx; item: Item; start: boolean; onAgain: (languages: string[]) => void }) {
   const { t, lang } = ctx;
   const held = item.lines.filter((l) => l.state === "held" || l.state === "unchecked");
   const [open, setOpen] = useState<boolean>();
-  const shown = open ?? held.length > 0;
+  const shown = open ?? (start || held.length > 0);
   const all = item.lines.reduce((n, l) => n + l.people, 0);
   const got = item.lines.reduce((n, l) => n + (l.state === "delivered" ? l.people : 0), 0);
   const fine = item.lines.filter((l) => l.state === "delivered").sort((a, b) => b.people - a.people);
-  const rest = fine.length > 3 ? fine.slice(2) : [];
   const count = (n: number) => (n === 1 ? t("onePerson") : t("peopleN", { n }));
   const names = (languages: { language: string }[]) => languages.map((l) => languageName(l.language, lang)).join(", ");
   const sayAgain = useMutation(api.groupPosts.sayAgain);
@@ -60,20 +59,6 @@ function Fared({ ctx, item, onAgain }: { ctx: Ctx; item: Item; onAgain: (languag
       </button>
       {shown && (
         <ul className="langs">
-          {(rest.length ? fine.slice(0, 2) : fine).map((l) => (
-            <li key={l.language}>
-              <b>{languageName(l.language, lang)}</b>
-              <span>{t("delivered")}</span>
-              <small>{count(l.people)}</small>
-            </li>
-          ))}
-          {rest.length > 0 && (
-            <li>
-              <b>{t("others", { n: rest.length })}</b>
-              <span>{t("delivered")}</span>
-              <small>{count(rest.reduce((n, l) => n + l.people, 0))}</small>
-            </li>
-          )}
           {held.map((l) => (
             <li key={l.language} className="held">
               <b>{languageName(l.language, lang)}</b>
@@ -104,6 +89,20 @@ function Fared({ ctx, item, onAgain }: { ctx: Ctx; item: Item; onAgain: (languag
               <button type="button" className="btn" onClick={() => onAgain(held.map((l) => l.language))}>{t("sayAgain")}</button>
             </li>
           )}
+          {fine.map((l) => (
+            <li key={l.language} className="got">
+              <b>{languageName(l.language, lang)}</b>
+              <span lang={l.language} dir="auto">{l.text ?? t("delivered")}</span>
+              {l.audioUrl ? (
+                <button type="button" className="hear" aria-label={t("playIn", { language: languageName(l.language, lang) })} onClick={() => { player!.src = l.audioUrl!; void player!.play(); }}>
+                  <Icon name="play" size={18} />
+                </button>
+              ) : (
+                <i />
+              )}
+              <small>{l.back ? <span dir="auto">{t("readsBack", { text: l.back })}</span> : null} {l.people > 1 && count(l.people)}</small>
+            </li>
+          ))}
         </ul>
       )}
     </>
@@ -122,7 +121,7 @@ function readable(value: string, lang: string) {
   return `${hour % 12 || 12}${time[2] === "00" ? "" : `:${time[2]}`} ${hour < 12 ? "am" : "pm"}`;
 }
 
-const Bubble = memo(function Bubble({ ctx, item, onDraft }: { ctx: Ctx; item: Item; onDraft: (d: Draft, text?: string) => void }) {
+const Bubble = memo(function Bubble({ ctx, item, start, onDraft }: { ctx: Ctx; item: Item; start: boolean; onDraft: (d: Draft, text?: string) => void }) {
   const { t, lang, me, secret } = ctx;
   const confirm = useMutation(api.groupPosts.confirm);
   const [error, setError] = useState<string>();
@@ -187,7 +186,7 @@ const Bubble = memo(function Bubble({ ctx, item, onDraft }: { ctx: Ctx; item: It
       )}
       {item.state === "sending" && <span className="stat plain" role="status">{item.text ? t("sending") : t("hearing")}</span>}
       {item.lines.length > 0 && item.state !== "sending" && (
-        <Fared ctx={ctx} item={item} onAgain={(languages) => onDraft({ again: { id: item.id, languages } }, item.text)} />
+        <Fared ctx={ctx} item={item} start={start} onAgain={(languages) => onDraft({ again: { id: item.id, languages } }, item.text)} />
       )}
       {item.state === "failed" && !item.lines.length && <span className="stat plain" role="alert">{item.note ?? t("wrong")}</span>}
       {error && <p className="problem" role="alert">{error}</p>}
@@ -211,7 +210,10 @@ export const Log = memo(function Log({ ctx, onDraft, empty }: { ctx: Ctx; onDraf
   useEffect(() => {
     const fresh = lastSeen.current !== undefined && last && lastSeen.current !== last.id;
     if (fresh && !last.mine) setSaid(t("newFrom", { name: last.from?.nickname ?? "", text: last.text }));
-    if (last && (atEnd.current || (fresh && last.mine))) ref.current?.scrollToIndex(items.length - 1, { align: "end" });
+    if (last && (atEnd.current || (fresh && last.mine))) {
+      // In the try-it group a sent message opens its details, so its top is shown.
+      ref.current?.scrollToIndex(items.length - 1, { align: ctx.me.sample && last.mine && last.lines.length ? "start" : "end" });
+    }
     lastSeen.current = last?.id;
   }, [results, last?.id]);
 
@@ -239,7 +241,7 @@ export const Log = memo(function Log({ ctx, onDraft, empty }: { ctx: Ctx; onDraf
         >
           {items.map((item) => (
             <div className="row" key={item.id}>
-              <Bubble ctx={ctx} item={item} onDraft={onDraft} />
+              <Bubble ctx={ctx} item={item} start={Boolean(ctx.me.sample) && item.id === last?.id} onDraft={onDraft} />
             </div>
           ))}
         </VList>

@@ -22,7 +22,7 @@ function RailItem({ secret, on, onPick, t }: { secret: string; on: boolean; onPi
   return (
     <li>
       <button className={on ? "on" : ""} aria-current={on || undefined} onClick={onPick}>
-        <b>{me?.name ?? t("loading")}</b>
+        <b><bdi>{me?.name ?? t("loading")}</bdi></b>
         {me?.state === "active" && <small>{t("counts", { people: me.people, languages: me.languages.length })}</small>}
       </button>
     </li>
@@ -113,21 +113,44 @@ function useOnline() {
   return online && (connection.isWebSocketConnected || !connection.hasEverConnected);
 }
 
-// Two things worth trying first in the sample group.
-function Suggestions({ ctx, onDraft }: { ctx: Ctx; onDraft: (d: Draft, text: string) => void }) {
+// Three things worth trying in the sample group, sent with one tap. Only seen as
+// Asha, who speaks English, so the words are English.
+function Suggestions({ ctx }: { ctx: Ctx }) {
+  const send = useMutation(api.groupPosts.send);
+  const spoil = useMutation(api.groupPosts.sendSpoiled);
+  const [done, setDone] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string>();
+  const run = (id: string, work: () => Promise<unknown>) => {
+    setBusy(true);
+    setError(undefined);
+    work()
+      .then(() => setDone((old) => [...old, id]), (failure) => setError(failure instanceof ConvexError ? String(failure.data) : plainError(failure)))
+      .finally(() => setBusy(false));
+  };
   const found = useQuery(api.groups.people, { secret: ctx.secret, paginationOpts: { numItems: 20, cursor: null } });
   const pick = (name: string) => found?.page.find((p) => p.nickname === name);
   const two = [pick("Ravi"), pick("Mei")].flatMap((p) => (p && !p.you ? [{ id: p.id, nickname: p.nickname }] : []));
   const all = "Work starts at 6 am tomorrow.";
   const some = "The client visits at 3. Please keep this between us.";
+  const { secret } = ctx;
+  const steps = [
+    { id: "all", title: "Tell everyone", what: `“${all}” in six languages`, go: () => send({ secret, text: all, to: { kind: "everyone" }, confirmed: true }) },
+    ...(two.length === 2
+      ? [{ id: "some", title: "Tell only Ravi and Mei", what: `“${some}”`, go: () => send({ secret, text: some, to: { kind: "people", people: two.map((p) => p.id) } }) }]
+      : []),
+    { id: "spoil", title: "Break one on purpose", what: "Korean is told 5 am, not 6. Watch it stop.", go: () => spoil({ secret }) },
+  ];
   return (
-    <div className="tries">
-      <button type="button" className="btn" onClick={() => onDraft({}, all)}>{ctx.t("tryThis")}: {ctx.t("everyone")}. “{all}”</button>
-      {two.length === 2 && (
-        <button type="button" className="btn q" style={{ height: "auto", minHeight: 44 }} onClick={() => onDraft({ aim: { kind: "people", people: two } }, some)}>
-          {ctx.t("tryThis")}: Ravi + Mei. “{some}”
+    <div className="tries" role="group" aria-label="Things to try">
+      {steps.map((s, i) => (
+        <button type="button" key={s.id} disabled={busy} className={done.includes(s.id) ? "done" : ""} onClick={() => run(s.id, s.go)}>
+          <b>{done.includes(s.id) ? <Icon name="check" size={16} /> : `${i + 1}.`} {s.title}</b>
+          <small>{s.what}</small>
         </button>
-      )}
+      ))}
+      {done.includes("some") && <p>Now choose Omar in “See it as” above. The private message is not there.</p>}
+      {error && <p className="problem" role="alert">{error}</p>}
     </div>
   );
 }
@@ -161,7 +184,6 @@ function Talk({ secret, me, t, lang, onBack }: { secret: string; me: Me; t: T; l
   }, []);
   const sample = store.sample?.includes(secret) ? store.sample : undefined;
   const suggest = sample?.[0] === secret;
-  const empty = useMemo(() => (suggest ? <Suggestions ctx={ctx} onDraft={take} /> : undefined), [suggest, ctx, take]);
 
   return (
     <>
@@ -169,7 +191,7 @@ function Talk({ secret, me, t, lang, onBack }: { secret: string; me: Me; t: T; l
         <header className="top">
           <button className="ic phone" aria-label={t("allGroups")} onClick={onBack}><Icon name="back" /></button>
           <div>
-            <h1 dir="auto">{me.name}</h1>
+            <h1><bdi>{me.name}</bdi></h1>
             <small>{t("counts", { people: me.people, languages: me.languages.length })}</small>
           </div>
           <button className="ic" aria-label={t("showQr")} onClick={(e) => show("invite", e.currentTarget)}><Icon name="qr" /></button>
@@ -189,7 +211,8 @@ function Talk({ secret, me, t, lang, onBack }: { secret: string; me: Me; t: T; l
             <span>{t("samples")}</span>
           </div>
         )}
-        <Log ctx={ctx} onDraft={take} empty={empty} />
+        <Log ctx={ctx} onDraft={take} />
+        {suggest && <Suggestions ctx={ctx} />}
         <Composer ctx={ctx} draft={draft} setDraft={setDraft} text={text} setText={setText} />
       </main>
       <Side ctx={ctx} tab={tab} setTab={setTab} open={side} onClose={close} />
@@ -248,8 +271,12 @@ export default function App({ tryIt }: { tryIt: boolean }) {
         <main className="talk">
           <div className="state">
             <p role="status">{tryIt && !sampleError ? t("loading") : (sampleError ?? t("noGroups"))}</p>
-            <button className="btn" onClick={() => setMaking(true)}>{t("newGroup")}</button>
-            <button className="btn q" onClick={() => (location.hash = "#try")}>{t("tryThis")}</button>
+            {(!tryIt || sampleError) && (
+              <>
+                <button className="btn" onClick={() => setMaking(true)}>{t("newGroup")}</button>
+                <button className="btn q" onClick={() => (location.hash = "#try")}>{t("tryThis")}</button>
+              </>
+            )}
           </div>
         </main>
       ) : found === undefined ? (

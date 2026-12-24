@@ -60,7 +60,10 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;ba
 .banner{padding:8px 20px;background:var(--greensoft);color:#1f4a33;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .banner.off{background:var(--coralsoft);color:#7a3a22}
 .banner .trigger{background:var(--card)}
-.tries{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:520px}
+.tries{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 20px 10px}
+.tries button{display:grid;align-content:start;gap:2px;text-align:start;padding:11px 14px;border:1px solid #d9c7ae;border-radius:16px;min-height:60px}.tries button:hover{background:var(--card)}.tries button:disabled{opacity:.6;cursor:default}
+.tries b{font-size:15px;font-weight:600;display:flex;gap:6px;align-items:center}.tries small{line-height:1.35}.tries .done{background:var(--greensoft);border-color:transparent}.tries p{grid-column:1/-1;font-size:14px;color:#1f4a33}.tries .problem{color:#8f3417}
+@media(max-width:760px){.tries{display:flex;overflow-x:auto;margin:0 0 8px;padding:0 10px;scrollbar-width:none}.tries button{flex:0 0 218px}.tries p{flex:0 0 200px;align-self:center}}
 .side{overflow:hidden}.pane{flex:1;min-height:0;overflow:auto}.pane.col{display:flex;flex-direction:column}
 .tabs button[data-state=active]{color:var(--ink);font-weight:600;border-color:var(--coral)}
 .pane .list{flex:1;min-height:240px}.list .row{display:flex;align-items:center;gap:12px;padding:7px 0}.list small,.opt small{display:block}
@@ -98,3 +101,9 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;ba
 
 [dir=rtl] .top .phone svg{transform:scaleX(-1)}
 .stat{min-height:44px}button.stat.plain{cursor:default}.search input{height:44px}
+
+.langs li.got{grid-template-columns:84px 1fr 44px}.langs li.got>span{color:var(--ink);font-size:16px}.langs li.got small{grid-column:2/-1;margin-top:-8px;white-space:normal}.langs li.got small span{color:var(--soft)}.langs li.got>i{width:0}
+.hear{width:44px;height:44px;margin:-6px 0;border-radius:50%;display:grid;place-items:center;color:var(--blue)}.hear:hover{background:rgba(47,92,143,.1)}
+.m.mine .langs{width:min(460px,100%)}
+.m.mine .b{justify-self:end;width:fit-content;max-width:100%}
+@media(max-width:760px) and (max-height:700px){.tries small{display:none}.tries button{min-height:44px;flex-basis:auto;align-content:center;white-space:nowrap}}

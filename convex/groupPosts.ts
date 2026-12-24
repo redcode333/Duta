@@ -267,6 +267,30 @@ export const send = mutation({
   },
 });
 
+// In the group to try alone, anyone can watch the check work: one language is
+// given a wrong time to translate, and everything after that runs as always.
+// The message is marked as planted for its sender.
+const SPOILED = { language: "ko", said: "Work starts at 6 am tomorrow.", source: "Work starts at 5 am tomorrow." };
+
+export const sendSpoiled = mutation({
+  args: { secret: v.string() },
+  handler: async (ctx, { secret }) => {
+    const caller = await sender(ctx, secret);
+    const { group } = caller;
+    if (!group.sample || !(await mayAddress(ctx, caller, { kind: "everyone" }, null))) throw new ConvexError(NOT_ALLOWED);
+    if (!group.counts[SPOILED.language] || caller.person.language === SPOILED.language) {
+      throw new ConvexError("Nobody else is there to hear it yet.");
+    }
+    await takeMessageSlot(ctx, caller.person._id);
+    const { language, source } = SPOILED;
+    for (const old of await ctx.db.query("groupPlants").withIndex("by_groupId", (q) => q.eq("groupId", group._id)).take(20)) {
+      await ctx.db.delete("groupPlants", old._id);
+    }
+    await ctx.db.insert("groupPlants", { groupId: group._id, language, source });
+    return sendTo(ctx, caller, { kind: "everyone" }, { transcript: SPOILED.said });
+  },
+});
+
 export const uploadUrl = mutation({
   args: { secret: v.string() },
   handler: async (ctx, { secret }) => {
@@ -419,7 +443,18 @@ async function linesOf(ctx: QueryCtx, group: Doc<"groups">, post: Doc<"posts">, 
       if (failed) broke = { rule: failed.rule, expected: failed.expected, found: failed.found };
       guessed = checks.some((c) => !c.passed && c.note === GUESSED);
     }
-    lines.push({ language, people, state, broke, guessed });
+    const got = state === "delivered" ? render! : undefined;
+    lines.push({
+      language,
+      people,
+      state,
+      broke,
+      guessed,
+      text: got?.translation ?? null,
+      // The same words, translated back: what the check compared.
+      back: got && got.targetLang !== message.sourceLang ? got.backTranslation : null,
+      audioUrl: got ? await url(ctx, got.audioStorageId) : null,
+    });
   }
   return lines;
 }

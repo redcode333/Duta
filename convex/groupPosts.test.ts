@@ -470,3 +470,31 @@ test("a guessed time is asked about, and a tap sends it again to that language o
   expect((await feed(t, "Lucia"))[0].text).toBe("<es> The client visits at 3 pm.");
   expect((await feed(t, "Ben")).length).toBe(1);
 });
+
+test("the sender sees what each language heard, and nobody else sees the lines", async () => {
+  const t = setUp();
+  await crew(t);
+  await send(t, "Asha", "We start at 6 am.", { confirmed: true });
+  const [mine] = await feed(t, "Asha");
+  const spanish = mine.lines.find((l) => l.language === "es")!;
+  expect(spanish).toMatchObject({ state: "delivered", text: "<es> We start at 6 am.", back: "We start at 6 am." });
+  expect((await feed(t, "Rosa"))[0].lines).toEqual([]);
+});
+
+test("one language can be spoiled on purpose, only in the group to try alone", async () => {
+  const t = setUp();
+  const { who } = await crew(t);
+  await expect(t.mutation(api.groupPosts.sendSpoiled, { secret: who.Asha.secret })).rejects.toThrow(/allowed/);
+  const names = ["s0", "s1", "s2", "s3", "s4", "s5", "s6"];
+  await t.mutation(api.groups.createSample, { secrets: names.map(secretFor) });
+  await t.mutation(api.groupPosts.sendSpoiled, { secret: secretFor("s0") });
+  await run(t);
+  const [mine] = await feed(t, "s0");
+  expect(mine.planted).toBe("ko");
+  expect(mine.lines.filter((l) => l.state !== "delivered").map((l) => l.language)).toEqual(["ko"]);
+  expect(await feed(t, "s5")).toEqual([]);
+  // The next message is not touched.
+  await t.mutation(api.groupPosts.send, { secret: secretFor("s0"), text: "We start at 7 am.", confirmed: true });
+  await run(t);
+  expect((await feed(t, "s5")).length).toBe(1);
+});

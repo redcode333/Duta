@@ -54,10 +54,10 @@ export function Icon({ name, size = 20 }: { name: keyof typeof PATHS; size?: num
   );
 }
 
-const TONES = ["#2f5c8f", "#2f6b4a", "#8f3417", "#6b4a8f", "#7a5a12", "#1f6b70", "#8f2f5c"];
+const TONES = ["#2f5c8f", "#2f6b4a", "#8f3417", "#5b4a52", "#7a5a12", "#1f6b70", "#8a3f4d"];
 
 export function Avatar({ name }: { name: string }) {
-  const tone = TONES[[...name].reduce((all, c) => all + c.codePointAt(0)!, 0) % TONES.length];
+  const tone = TONES[[...name].reduce((all, c) => (all * 57 + c.codePointAt(0)!) % 9973, 7) % TONES.length];
   return (
     <span className="av" style={{ background: tone }} aria-hidden="true">
       {[...name][0]?.toUpperCase()}
