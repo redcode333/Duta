@@ -9,7 +9,7 @@ export class Top {
     this.tall = window.innerHeight > 2200;
     r.classList.toggle('z-tall', this.tall);
     this.n = { intro: q('[data-intro]'), hero: q('[data-hero]'), pin: q('.z-pin'), z: q('[data-z]'), big: q('.z-big'), t: q('[data-tee]'), rain: q('[data-rain]'), map: q('.z-mapbox'), copy: q('.z-copy'), h1: q('[data-h1]'), hd: q('.z-hd'), lang: q('[data-lang]'), chip: q('[data-langbtn]'), menu: q('[data-menu]'), pill: q('[data-menubtn]') };
-    this.shotsEl = q('#features'); this.cream = [q('#when'), q('#honest')]; this.ptr = { x: 0, y: 0, vx: 0, vy: 0, on: false, t: 0 };
+    this.shotsEl = q('#everything'); this.cream = [q('#when'), q('#honest'), q('#everything')]; this.ptr = { x: 0, y: 0, vx: 0, vy: 0, on: false, t: 0 };
     this.g = this.n.rain.getContext('2d');
     this.still0 = this.tall || this.mq.matches;
     this.drawMap(); this.drawRoutes(); this.glyphs(); this.words('en');

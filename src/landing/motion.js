@@ -355,7 +355,7 @@ void main(){
     const F = this.flow = { sec: q('[data-flow]'), line: q('[data-line]'), st: all('.st'), proof: q('[data-proof]'), note: q('[data-note]'), lap: q('[data-laptop]'), cap: q('[data-cap]'), bird: q('[data-fbird]'), wing: q('[data-fbird] .pigeon'), leaf: q('[data-fbird] .leaf'), mode: 'ok', phase: 'fly', p: 0, dir: 1, face: 1, seek: null, wait: 0, last: 0 };
     F.svgs = all('.path.drawn'); F.paths = [];
     this.onTap = (e) => {
-      const go = e.target.closest && e.target.closest('a[href="/try.html"]');
+      const go = e.target.closest && e.target.closest('a[href="/app.html"]');
       if (go && root.contains(go) && !this.mq.matches && !this.tall && !this.gone && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); e.stopPropagation(); root.classList.add('leaving'); setTimeout(() => { this.gone = true; go.click(); this.gone = false; }, 520); setTimeout(() => root.classList.remove('leaving'), 1500); return; }
       const t = e.target.closest ? e.target.closest('[data-tongue],[data-flowgo],[data-case],[data-goshot],[data-sound],.carrier,.st') : null;
       if (!t || !root.contains(t)) return;

@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@500&amp;text=%20.%D8%8C%D8%A3%D8%A7%D8%A8%D8%A9%D8%AA%D8%AC%D8%AF%D8%B1%D8%B3%D8%B9%D9%81%D9%84%D9%85%D9%88%D9%8A%D9%8F&amp;display=swap" media="print" onload="this.media='all'">
 <noscript><style>.z-intro{display:none!important}.z-pv *{opacity:1!important;filter:none!important}</style></noscript>
 <script type="module" src="/src/landing/motion.js"></script>
+<script type="module" src="/src/landing/tools.tsx"></script>
 <!-- Sentry is loaded after the page, so it does not slow it. -->
 <script type="module">addEventListener("load", () => import("/src/sentry.ts"));</script>
 </head>
@@ -57,7 +58,7 @@
     </nav>
   </div>
 
-  <a class="z-go" href="/try.html"><span data-w="send">Send a message</span></a>
+  <a class="z-go" href="/app.html"><span data-w="send">Send a message</span></a>
 </header>
 
 <div class="z-intro" data-intro aria-label="A letter opens and turns into a paper bird">
@@ -137,7 +138,7 @@
       <div class="z-side">
         <p data-w="side">Dūta is a voice messenger that translates, checks that nothing changed, then plays your message on their phone. No app. No account.</p>
         <div class="z-cta">
-          <a class="z-btn z-solid" href="/try.html" style="--i:0"><span data-w="send">Send a message</span></a>
+          <a class="z-btn z-solid" href="/app.html" style="--i:0"><span data-w="send">Send a message</span></a>
           <a class="z-btn z-glass" href="#features" style="--i:1"><span class="z-pl" aria-hidden="true"><svg width="7" height="8" viewBox="0 0 7 8"><path d="M0 0 L7 4 L0 8Z" fill="#2a2024"/></svg></span><span data-w="demo">See what it does</span></a>
         </div>
       </div>
@@ -146,6 +147,9 @@
 </section>
 
 <div class="cover" aria-hidden="true"><div><div class="pigeon"></div></div></div>
+
+<!-- EVERYTHING DŪTA CAN DO: the spiral of tools, from src/tools -->
+<div id="everything" class="tl"></div>
 
 <!-- WHAT IT DOES: six real scenes -->
 <section id="features" class="sh" data-shots><div class="shpin">
@@ -179,7 +183,7 @@
         <p class="big1 hear" data-hear dir="auto" lang="zh">请发十五箱，不是五十箱。</p>
         <p class="lab bad" data-t="kr">Unchecked, it could arrive as</p>
         <p class="lost" data-risk data-t="k1r">Send fifty boxes.</p>
-        <a class="send" href="/try.html" data-t="kc">Send one like it</a>
+        <a class="send" href="/app.html" data-t="kc">Send one like it</a>
       </article>
       <div class="post" aria-hidden="true"><div class="leaf"></div><div class="pigeon"></div></div>
     </div>
@@ -300,7 +304,7 @@
   <div class="stack" style="position:absolute;left:29%;top:43%;width:27%">
     <h3 style="margin:0 0 20px;font-family:'Inter', 'Inter Variable', 'Noto Sans JP', sans-serif;font-weight:400;font-size:37px;line-height:1"><span class="w" data-dx="0" data-dy="70" data-t="m3">The name</span></h3>
     <p style="margin:0;font-size:18px;line-height:1.65;color:#e6cdb6" data-t="m4">Dūta is the old Sanskrit word for a messenger: the one you trusted to walk a long road, stand at a door you could not reach, and say exactly what you said.</p>
-    <a class="pill" href="/try.html" style="display:inline-block;margin-top:30px;background:#f2c792;color:#2e2428;text-decoration:none;border-radius:999px;padding:15px 26px;font-family:'Inter', 'Inter Variable', 'Noto Sans Devanagari', 'Noto Sans JP', sans-serif;font-size:12px" data-t="m5">Meet yours</a>
+    <a class="pill" href="/app.html" style="display:inline-block;margin-top:30px;background:#f2c792;color:#2e2428;text-decoration:none;border-radius:999px;padding:15px 26px;font-family:'Inter', 'Inter Variable', 'Noto Sans Devanagari', 'Noto Sans JP', sans-serif;font-size:12px" data-t="m5">Meet yours</a>
   </div>
   <div class="stack" style="position:absolute;left:62%;top:50%;width:29%">
     <h3 style="margin:0 0 20px;font-family:'Inter', 'Inter Variable', 'Noto Sans JP', sans-serif;font-weight:400;font-size:37px;line-height:1"><span class="w" data-dx="0" data-dy="110" data-t="m6">The promise</span></h3>
@@ -327,7 +331,7 @@
   <div class="lastin">
     <h2><span data-t="z1">Even the</span> <span class="slot"><span data-t="z2">not</span></span><br><span data-t="z3">gets there.</span></h2>
     <p data-t="zz">Talk in your language. They hear it in theirs, once every yes, no, day and number has been checked.</p>
-    <a class="go big" href="/try.html" data-t="send">Send a message</a>
+    <a class="go big" href="/app.html" data-t="send">Send a message</a>
   </div>
   <div class="slats"><div class="bars down" aria-hidden="true"><i style="left:0.000%;width:2.620%"></i><i style="left:2.500%;width:2.620%"></i><i style="left:5.000%;width:2.620%"></i><i style="left:7.500%;width:2.620%"></i><i style="left:10.000%;width:2.620%"></i><i style="left:12.500%;width:2.620%"></i><i style="left:15.000%;width:2.620%"></i><i style="left:17.500%;width:2.620%"></i><i style="left:20.000%;width:2.620%"></i><i style="left:22.500%;width:2.620%"></i><i style="left:25.000%;width:2.620%"></i><i style="left:27.500%;width:2.620%"></i><i style="left:30.000%;width:2.620%"></i><i style="left:32.500%;width:2.620%"></i><i style="left:35.000%;width:2.620%"></i><i style="left:37.500%;width:2.620%"></i><i style="left:40.000%;width:2.620%"></i><i style="left:42.500%;width:2.620%"></i><i style="left:45.000%;width:2.620%"></i><i style="left:47.500%;width:2.620%"></i><i style="left:50.000%;width:2.620%"></i><i style="left:52.500%;width:2.620%"></i><i style="left:55.000%;width:2.620%"></i><i style="left:57.500%;width:2.620%"></i><i style="left:60.000%;width:2.620%"></i><i style="left:62.500%;width:2.620%"></i><i style="left:65.000%;width:2.620%"></i><i style="left:67.500%;width:2.620%"></i><i style="left:70.000%;width:2.620%"></i><i style="left:72.500%;width:2.620%"></i><i style="left:75.000%;width:2.620%"></i><i style="left:77.500%;width:2.620%"></i><i style="left:80.000%;width:2.620%"></i><i style="left:82.500%;width:2.620%"></i><i style="left:85.000%;width:2.620%"></i><i style="left:87.500%;width:2.620%"></i><i style="left:90.000%;width:2.620%"></i><i style="left:92.500%;width:2.620%"></i><i style="left:95.000%;width:2.620%"></i><i style="left:97.500%;width:2.620%"></i></div><img class="valley" loading="lazy" decoding="async" src="/art/end.webp" alt="A river valley drawn in thin vertical lines"></div>
   <button class="carrier" aria-label="Fly it again"><span class="hover" style="display:block"><span class="pigeon" style="display:block"></span></span><span class="slip" data-t="z2">not</span></button>
