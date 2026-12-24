@@ -182,7 +182,7 @@ describe("the server, asked directly", () => {
     const g = await crew(t);
     await t.mutation(api.groups.remove, { secret: g.owner, personId: g.omar.id as never });
     const secret = g.omar.secret;
-    expect(await t.query(api.groups.me, { secret })).toEqual({ state: "removed", name: "Harbour crew" });
+    expect(await t.query(api.groups.me, { secret })).toEqual({ state: "removed", name: "Harbour crew", language: expect.any(String) });
     await expect(t.query(api.groups.people, { secret, paginationOpts: { numItems: 5, cursor: null } })).rejects.toThrow(/removed/);
     await expect(t.mutation(api.groups.leave, { secret })).rejects.toThrow(/removed/);
   });
@@ -234,7 +234,7 @@ describe("joining by code", () => {
     const g = await crew(t);
     expect(await t.query(api.invites.preview, { code: g.code })).toEqual({ name: "Harbour crew", waits: true, returning: null });
     expect(await join(t, g.code, "Luis")).toEqual({ waiting: true });
-    expect(await t.query(api.groups.me, { secret: secretFor("Luis") })).toMatchObject({ state: "waiting" });
+    expect(await t.query(api.groups.me, { secret: secretFor("Luis") })).toMatchObject({ state: "waiting", language: expect.any(String) });
     await expect(
       t.query(api.groups.people, { secret: secretFor("Luis"), paginationOpts: { numItems: 5, cursor: null } }),
     ).rejects.toThrow(/not let you in/);

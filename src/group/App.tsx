@@ -204,7 +204,7 @@ export default function App({ tryIt }: { tryIt: boolean }) {
   const found = useQuery(api.groups.me, current ? { secret: current } : "skip");
   const [rails, setRails] = useState(false);
   const [making, setMaking] = useState(false);
-  const own = found?.state === "active" ? found.me.language : undefined;
+  const own = found ? (found.state === "active" ? found.me.language : found.language) : undefined;
   const lang = (own ?? localStorage.getItem("duta-language") ?? "en") as Lang;
   const t = useMemo(() => words(lang), [lang]);
   useLanguage(lang);

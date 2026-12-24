@@ -156,9 +156,10 @@ export const me = query({
     const found = await findPerson(ctx, secret);
     if (!found) return null;
     const { person, group } = found;
-    // Someone who is out, or not yet in, learns the group's name and no more.
+    // Someone who is out, or not yet in, learns the group's name and no more:
+    // their own language is theirs, to say it in.
     if (person.status !== "active") {
-      return { state: person.status, name: group.name, me: undefined, can: undefined };
+      return { state: person.status, name: group.name, language: person.language, me: undefined, can: undefined };
     }
     const can = Object.fromEntries(
       (Object.keys(TABLE) as Action[]).map((action) => [action, may(person.role, action, group.switches)]),
