@@ -16,6 +16,9 @@ const limiter = new RateLimiter(components.rateLimiter, {
   allRegistrations: { kind: "fixed window", rate: 10, period: HOUR },
   phoneMessages: { kind: "fixed window", rate: 8, period: MINUTE },
   phoneDaily: { kind: "fixed window", rate: 40, period: DAY },
+  // Groups have no accounts either. A whole crew may scan one poster at once.
+  newGroups: { kind: "fixed window", rate: 60, period: HOUR },
+  groupJoins: { kind: "fixed window", rate: 600, period: HOUR },
 });
 
 // AssemblyAI does not say what a transcript cost, so each recording is charged
@@ -43,6 +46,18 @@ export async function takeMessageSlot(ctx: MutationCtx, sessionKey: string) {
   const { ok } = await limiter.limit(ctx, "sessionMessages", { key: sessionKey });
   const all = ok && (await limiter.limit(ctx, "allMessages")).ok;
   if (!all) throw new ConvexError("Too many messages. Please wait a minute.");
+}
+
+export async function takeGroupSlot(ctx: MutationCtx) {
+  if (!(await limiter.limit(ctx, "newGroups")).ok) {
+    throw new ConvexError("Too many new groups just now. Please try again in a while.");
+  }
+}
+
+export async function takeJoinSlot(ctx: MutationCtx, groupId: string) {
+  if (!(await limiter.limit(ctx, "groupJoins", { key: groupId })).ok) {
+    throw new ConvexError("Too many people are joining at once. Please try again in a few minutes.");
+  }
 }
 
 export async function takeSessionSlot(ctx: MutationCtx) {

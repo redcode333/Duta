@@ -37,6 +37,8 @@ export const change = v.object({
   label: v.union(v.literal("opposite"), v.literal("different"), v.literal("same")),
 });
 
+const audienceSwitch = v.union(v.literal("admins"), v.literal("everyone"));
+
 export const resolution = v.union(v.literal("540p"), v.literal("720p"));
 
 export default defineSchema({
@@ -76,6 +78,68 @@ export default defineSchema({
 
   // Messages already taken from a chat app, so a repeat does nothing.
   chatDeliveries: defineTable({ eventId: v.string() }).index("by_eventId", ["eventId"]),
+
+  // A group on the website. Its `space` holds what the pipeline needs.
+  groups: defineTable({
+    spaceId: v.id("spaces"),
+    name: v.string(),
+    switches: v.object({
+      messageEveryone: audienceSwitch,
+      messageChosen: audienceSwitch,
+      invite: audienceSwitch,
+      seeList: audienceSwitch,
+      approval: v.boolean(),
+    }),
+    // Active people, by language.
+    counts: v.record(v.string(), v.number()),
+    // One stand-in recipient per language: the pipeline translates for these,
+    // so what a message costs depends on languages, never on people.
+    slots: v.record(v.string(), v.id("members")),
+    deleted: v.optional(v.boolean()),
+    // The try-it-alone group, whose six other people are samples.
+    sample: v.optional(v.boolean()),
+  }),
+
+  // A person in a group. Their secret is in their browser; only its hash is here.
+  people: defineTable({
+    groupId: v.id("groups"),
+    // Who the pipeline sees as the sender.
+    memberId: v.id("members"),
+    nickname: v.string(),
+    // The nickname as it looks, for searching and matching.
+    nameKey: v.string(),
+    language: v.string(),
+    role: v.union(v.literal("owner"), v.literal("admin"), v.literal("member")),
+    status: v.union(v.literal("waiting"), v.literal("active"), v.literal("removed")),
+    muted: v.boolean(),
+    secretHash: v.string(),
+    joinedAt: v.number(),
+  })
+    .index("by_secretHash", ["secretHash"])
+    .index("by_groupId_and_status_and_nameKey", ["groupId", "status", "nameKey"])
+    .index("by_groupId_and_status_and_language", ["groupId", "status", "language"])
+    .index("by_groupId_and_status_and_role", ["groupId", "status", "role"]),
+
+  // A join code behind a QR code. "open" is the group's own; "personal" works once.
+  invites: defineTable({
+    groupId: v.id("groups"),
+    code: v.string(),
+    kind: v.union(v.literal("open"), v.literal("personal")),
+    // For a person who lost their browser: using it moves them to the new one.
+    personId: v.optional(v.id("people")),
+    expiresAt: v.number(),
+    off: v.boolean(),
+  })
+    .index("by_code", ["code"])
+    .index("by_groupId_and_kind_and_off", ["groupId", "kind", "off"]),
+
+  // Who changed what, for the owner and admins. Never about messages.
+  activity: defineTable({
+    groupId: v.id("groups"),
+    who: v.string(),
+    what: v.string(),
+    target: v.optional(v.string()),
+  }).index("by_groupId", ["groupId"]),
 
   // A group of people who talk to each other.
   spaces: defineTable({
