@@ -1,0 +1,144 @@
+[
+ {
+  "id": "wake",
+  "said": "Please don’t wake him after eight.",
+  "at": "2026-12-24",
+  "translation": "Pakisuyong huwag siyang gisingin pagkatapos ng 8.",
+  "back": "Please don't wake him up after 8.",
+  "delivered": true,
+  "voiced": true,
+  "checks": [
+   {
+    "rule": "negation",
+    "expected": "wake",
+    "found": "wake",
+    "passed": true
+   },
+   {
+    "rule": "numbers",
+    "expected": "none",
+    "found": "none",
+    "passed": true
+   },
+   {
+    "rule": "money",
+    "expected": "none",
+    "found": "none",
+    "passed": true
+   },
+   {
+    "rule": "dates",
+    "expected": "none",
+    "found": "none",
+    "passed": true
+   },
+   {
+    "rule": "times",
+    "expected": "8:00",
+    "found": "8:00",
+    "passed": true
+   },
+   {
+    "rule": "names",
+    "expected": "none",
+    "found": "none",
+    "passed": true
+   },
+   {
+    "rule": "respect",
+    "expected": "any",
+    "found": "formal",
+    "passed": true
+   },
+   {
+    "rule": "coverage",
+    "expected": "1",
+    "found": "1",
+    "passed": true
+   },
+   {
+    "rule": "language",
+    "expected": "en",
+    "found": "en",
+    "passed": true
+   },
+   {
+    "rule": "wording",
+    "expected": "none",
+    "found": "none",
+    "passed": true
+   }
+  ]
+ },
+ {
+  "id": "pharmacy",
+  "said": "The pharmacy closes at 6, not 7.",
+  "at": "2026-12-24",
+  "translation": "Nagsasara ang botika nang 6, hindi 7.",
+  "back": "The pharmacy closes at 6, not 7.",
+  "delivered": true,
+  "voiced": true,
+  "checks": [
+   {
+    "rule": "negation",
+    "expected": "none",
+    "found": "none",
+    "passed": true
+   },
+   {
+    "rule": "numbers",
+    "expected": "none",
+    "found": "none",
+    "passed": true
+   },
+   {
+    "rule": "money",
+    "expected": "none",
+    "found": "none",
+    "passed": true
+   },
+   {
+    "rule": "dates",
+    "expected": "none",
+    "found": "none",
+    "passed": true
+   },
+   {
+    "rule": "times",
+    "expected": "6:00, not 7:00",
+    "found": "6:00, not 7:00",
+    "passed": true
+   },
+   {
+    "rule": "names",
+    "expected": "none",
+    "found": "none",
+    "passed": true
+   },
+   {
+    "rule": "respect",
+    "expected": "any",
+    "found": "formal",
+    "passed": true
+   },
+   {
+    "rule": "coverage",
+    "expected": "1",
+    "found": "1",
+    "passed": true
+   },
+   {
+    "rule": "language",
+    "expected": "en",
+    "found": "en",
+    "passed": true
+   },
+   {
+    "rule": "wording",
+    "expected": "none",
+    "found": "none",
+    "passed": true
+   }
+  ]
+ }
+]

@@ -1,7 +1,7 @@
 // Hold to talk, and sending the recording: used by the laptop and the phone.
 import { useMutation } from "convex/react";
 import { ConvexError } from "convex/values";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../convex/_generated/api";
 import type { Id } from "../convex/_generated/dataModel";
 import { toPortrait } from "./portrait";
@@ -103,4 +103,32 @@ export function useHold(done: (blob: Blob) => void, failed: (why: "microphone" |
     onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
   };
   return { recording, button };
+}
+
+// One session for each letter, kept while this tab is open.
+export type Letter = "client" | "nanny" | "crew";
+export function useSession(letter: Letter) {
+  const create = useMutation(api.demo.createSession);
+  const [codes, setCodes] = useState<Partial<Record<Letter, string>>>({});
+  const [error, setError] = useState<string>();
+  const asked = useRef(new Set<Letter>());
+  const stored = sessionStorage.getItem(`duta-${letter}`);
+  const code = codes[letter] ?? stored ?? undefined;
+
+  useEffect(() => {
+    if (code || asked.current.has(letter)) return;
+    asked.current.add(letter);
+    create({ letter }).then(
+      ({ demoCode }) => {
+        sessionStorage.setItem(`duta-${letter}`, demoCode);
+        setCodes((old) => ({ ...old, [letter]: demoCode }));
+      },
+      (failure) => {
+        asked.current.delete(letter);
+        setError(plainError(failure));
+      },
+    );
+  }, [letter, code, create]);
+
+  return { code, error };
 }

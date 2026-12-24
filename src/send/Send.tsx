@@ -1,10 +1,10 @@
 // The send screen, from design/Try.dc.html. Everything shown after sending is
 // what the backend recorded for that message.
 import { useMutation, useQuery } from "convex/react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
-import { MAX_PHOTO_BYTES, PHOTO_TYPES, plainError, useHold, useSender } from "../talk";
+import { MAX_PHOTO_BYTES, PHOTO_TYPES, plainError, useHold, useSender, useSession } from "../talk";
 import { GUESSED, openTime } from "../../convex/halfDay";
 import { heldBecause, RULES, timeline } from "../view";
 import { Code } from "./Code";
@@ -17,33 +17,6 @@ const LETTERS = [
 ] as const;
 
 type Letter = (typeof LETTERS)[number]["id"];
-
-// One session for each letter, kept while this tab is open.
-function useSession(letter: Letter) {
-  const create = useMutation(api.demo.createSession);
-  const [codes, setCodes] = useState<Partial<Record<Letter, string>>>({});
-  const [error, setError] = useState<string>();
-  const asked = useRef(new Set<Letter>());
-  const stored = sessionStorage.getItem(`duta-${letter}`);
-  const code = codes[letter] ?? stored ?? undefined;
-
-  useEffect(() => {
-    if (code || asked.current.has(letter)) return;
-    asked.current.add(letter);
-    create({ letter }).then(
-      ({ demoCode }) => {
-        sessionStorage.setItem(`duta-${letter}`, demoCode);
-        setCodes((old) => ({ ...old, [letter]: demoCode }));
-      },
-      (failure) => {
-        asked.current.delete(letter);
-        setError(plainError(failure));
-      },
-    );
-  }, [letter, code, create]);
-
-  return { code, error };
-}
 
 function Sent({ demoCode, messageId, onAnswer }: { demoCode: string; messageId: Id<"messages">; onAnswer: (text: string) => void }) {
   const found = useQuery(api.demo.getMessage, { demoCode, messageId });
