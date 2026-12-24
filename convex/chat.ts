@@ -36,6 +36,12 @@ const linkFor = (ctx: MutationCtx, phone: string) =>
 const inRoom = (ctx: MutationCtx, roomId: Id<"chatRooms">) =>
   ctx.db.query("chatLinks").withIndex("by_roomId", (q) => q.eq("roomId", roomId)).take(2);
 
+// Deletes the number, and notes in the room that someone who was there has gone.
+async function leave(ctx: MutationCtx, link: Link) {
+  if (link.roomId && link.language) await ctx.db.patch("chatRooms", link.roomId, { left: true });
+  await ctx.db.delete("chatLinks", link._id);
+}
+
 // Before a number is registered: may this visitor, and is the code still good?
 // It does not look the number up: the answer must not depend on it.
 export const reserve = internalMutation({
@@ -104,6 +110,7 @@ async function chooseLanguage(ctx: MutationCtx, link: Link, language: Language, 
   await ctx.db.patch("members", memberId, { language });
   const partner = await partnerOf(ctx, link);
   if (partner?.language) {
+    await ctx.db.patch("chatRooms", link.roomId!, { left: undefined });
     await say(ctx, link.chat, WORDS[language].connected, key);
     await say(ctx, partner.chat, WORDS[partner.language as Language].connected, `${key}-other`);
     return;
@@ -163,7 +170,7 @@ export const inbound = internalMutation({
 
     const asked = command(text, language);
     if (asked === "stop") {
-      await ctx.db.delete("chatLinks", link._id);
+      await leave(ctx, link);
       await ctx.scheduler.runAfter(0, internal.photon.goodbye, {
         chat: args.chat, text: words.stopped, key, assignmentId: link.assignmentId,
       });
@@ -184,7 +191,10 @@ export const inbound = internalMutation({
       const chosen = LANGUAGES[Number(text) - 1];
       return chosen ? chooseLanguage(ctx, link, chosen, key) : say(ctx, link.chat, CHOOSE, key);
     }
-    if (!(await partnerOf(ctx, link))) return say(ctx, link.chat, words.waiting, key);
+    if (!(await partnerOf(ctx, link))) {
+      const current = await ctx.db.get("chatRooms", link.roomId);
+      return say(ctx, link.chat, current?.left ? words.left : words.waiting, key);
+    }
     if (args.kind === "text" && text && text.length <= 1000) return post(ctx, link, { transcript: text }, key);
     if (args.kind === "voice" && args.attachmentId) {
       await ctx.scheduler.runAfter(0, internal.whatsappAudio.hear, {
@@ -244,12 +254,18 @@ export const report = internalMutation({
       .first();
 
     if (message.verdict === "pass" && render?.deliveredAt !== undefined && listener?.chat) {
-      await ctx.scheduler.runAfter(0, internal.whatsappAudio.deliver, { chat: listener.chat, renderId: render._id });
+      await ctx.scheduler.runAfter(0, internal.whatsappAudio.deliver, {
+        chat: listener.chat,
+        renderId: render._id,
+        tell: sender?.chat && { chat: sender.chat, language: sender.language ?? "en" },
+      });
       return;
     }
     // Delivered in the database, but nobody left to receive it.
     const words = WORDS[(sender?.language ?? "en") as Language];
-    if (message.verdict === "pass") return say(ctx, sender?.chat, words.waiting, `held-${messageId}`);
+    if (message.verdict === "pass") {
+      return say(ctx, sender?.chat, found.left ? words.left : words.waiting, `held-${messageId}`);
+    }
     const broken = render
       ? (await ctx.db.query("checks").withIndex("by_renderId", (q) => q.eq("renderId", render._id)).take(20)).find(
           (c) => !c.passed && !c.notChecked,
@@ -289,7 +305,7 @@ export const sweep = internalMutation({
       );
     }
     for (const link of due) {
-      await ctx.db.delete("chatLinks", link._id);
+      await leave(ctx, link);
       await ctx.scheduler.runAfter(0, internal.photon.release, { assignmentId: link.assignmentId });
     }
     const old = await ctx.db

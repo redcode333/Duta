@@ -68,6 +68,8 @@ export default defineSchema({
     sessionId: v.id("sessions"),
     // Armed by the planted-mistake test, for one message.
     plant: v.optional(v.string()),
+    // One of the two has gone.
+    left: v.optional(v.boolean()),
   })
     .index("by_code", ["code"])
     .index("by_sessionId", ["sessionId"]),

@@ -320,3 +320,30 @@ test("the planted-mistake switch works for one message, then is off", async () =
   ]);
   expect((await t.run((ctx) => ctx.db.query("chatRooms").collect())).filter((r) => r.plant)).toHaveLength(0);
 });
+
+test("a send that keeps failing is tried again under the same key, then the sender is told", async () => {
+  const t = setUp();
+  const sent: { key: string; text: string; space: string }[] = [];
+  vi.stubGlobal("fetch", async (_url: string, init: RequestInit) => {
+    const { spaceId, content } = JSON.parse(String(init.body));
+    sent.push({ key: new Headers(init.headers).get("Idempotency-Key")!, text: content.text, space: spaceId });
+    return new Response("{}", { status: spaceId === "spc_2" ? 503 : 202 });
+  });
+  await t.action(internal.photon.say, {
+    chat: { spaceId: "spc_2", senderId: "usr" }, text: "Hola.", key: "text-r1",
+    tell: { chat: { spaceId: "spc_1", senderId: "usr" }, language: "en" },
+  });
+  await t.finishAllScheduledFunctions(vi.runAllTimers);
+  const tries = sent.filter((s) => s.space === "spc_2");
+  expect(tries).toHaveLength(3);
+  expect(new Set(tries.map((s) => s.key)).size).toBe(1);
+  expect(sent.filter((s) => s.space === "spc_1").map((s) => s.text)).toEqual(["Not delivered. Please send it again."]);
+});
+
+test("when the other person has left, that is what is said", async () => {
+  const t = setUp();
+  await pair(t);
+  await text(t, BEN, "PARAR");
+  await text(t, ANA, "Hello?");
+  expect((await said(t, ANA)).at(-1)).toBe("The other person has left, so nothing was sent.");
+});

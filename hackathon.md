@@ -31,8 +31,8 @@
   `js790sge643cyate9h7zqpfeds8mnk94`, voice job
   `job_107a2d44-4542-41c5-9b41-2ec5a6aaba00`.
 - **photon:** Photon 2.0, WhatsApp: `convex/photon.ts`, `convex/photonWebhook.ts`.
-  The held mistake in its phone test is planted on purpose (`chat:plantNext`),
-  with repair off for that message.
+  Built and tested with one phone; two-phone test not done yet. That test's held
+  mistake will be planted (`chat:plantNext`), with repair off for that message.
 - **sentry:** `src/sentry.ts` (browser errors), `convex/sentry.ts` (one transaction
   per message, a span per stage, an event per failure). Ingest answered 200 for
   transaction `61e8686efae32c86546c041f2f647b75`, error event
@@ -102,8 +102,7 @@ fake microphone, one run each. Seconds from send, or letting go.
 - Phone ready 2.1 s after opening the link. AssemblyAI took 6.0 s of the voice time.
 - Held on the live site: "We land at 6pm next Saturday, so don't leave early"
   (into Arabic, it came back as "I land... don't go out").
-- Found and fixed: the nanny letter was held because Tagalog gave "him" back as
-  "him/her".
+- Fixed: the nanny letter was held for "him/her" in Tagalog.
 - Demo limits: 200 new sessions an hour, 30 messages a minute, Hedra 300 cents a
   day, 3 of them for each recording's transcription.
 
@@ -127,55 +126,19 @@ console errors; to Spanish, voice on the phone in 8.0 s; the reply came back in
 4.4 s (voice 5.7 s) with the original under it.
 
 ## Log
-- 9afbd19: Set up Vite, React, TypeScript, Convex, Vitest and four components.
-- 7a2d5d8: Started this log.
-- fe5df7f: Convex schema with an index for every lookup.
-- 810433f: Code reads number words, times and dates.
-- e63abbe: Added the meaning check as plain rules.
-- 8283280: Logged the check and pushed.
-- 81028f2: Fixed false alarms from negation, politeness and joined sentences.
-- e7ae7db: Added Hedra model calls with strict JSON and a Gemini fallback.
-- ad9ed6c: Added AssemblyAI speech to text with a checked webhook.
-- b86b5ce: Added Hedra voice, a daily cap and a rate limit.
-- 4fbeab5: One workflow per message, with a time at each stage.
-- 502555d: Added the public demo functions.
-- 67d418f: The first real run got dates wrong; code now works them out.
-- c99c00b: Added a smoke script.
-- 9d7a431: Recorded the first real run.
-- 573a85f: Facts record what is denied, so swapped days are stopped.
-- b28d6f0: A back-translation in the wrong language is blocked.
-- 52b1fce: Voice starts early and stays locked until the check passes.
-- 05d0e75: Facts replies without a wrapper are read.
-- 53adfc0: Added the false-alarm and miss measurement.
-- 07d8c19: Code decides politeness from the reported form of 'you'.
-- 96feba9: Recorded the first measurement.
-- 8eeb06c: Groq compares words and re-reads originals; fewer currency, name and politeness false alarms.
-- 8a5cf1c: Added a second test set.
-- 50358c3: Unspent money returns to the daily cap.
-- e8ef143: Shortened the log.
-- 3f5c29a: Refused Groq attempts no longer count against the daily limit.
-- 767de76: The measurement survives a dropped connection.
-- 5d64802: Recorded blocks, misses and times.
-- 3f77d5c: Added the design's pictures.
-- 9161e49: Send and phone screens, not yet connected.
-- 3e67db4: Built the landing page; local Lighthouse 81 phone, 98 desktop.
-- b700adb: Blocks only real word changes; unclear dates and 'not Sam' read in code.
-- bacaf9b: Added a fresh test set.
-- 932d076: Saved model replies for replay.
-- 3b8e2b3: Words are compared on Hedra first; unchecked messages are held.
-- c5ae140: Replay on Hedra: 11 of 12 pass, 30 of 30 caught.
-- 1ce919f: Fresh run output and measured results.
-- 3edde8d: Stage times and failures go to Sentry.
-- 97560e7: Public demo sessions and voice upload, rate limited and capped.
-- e43b70a: A pronoun that comes back as either one is not a change.
-- 6c63d3b: Both screens use the real backend, with a QR code and voice.
-- 74d3b9d: Phone-sized hero picture, readable faded text, honest phone line.
-- daaf4d7: A photo becomes a talking video, only after the check passes.
-- d540ce7: Send screen takes a photo; the phone plays it with timed subtitles.
-- e25c381: Tagalog subtitle timing uses the right language code.
-- 2237bcd: Website clip and its script.
-- 021c243, 7b438c7, 25c872f: New landing page, CC0 art.
-- 5c2207c: A reply shows its original words.
-- 0a49470: Videos get their own cap; money Hedra did not charge is returned.
-- 62bce82: A cron deletes demo files after a day.
-- 3dd2572, baab023: Dūta in WhatsApp through Photon.
+- 9afbd19, 7a2d5d8, fe5df7f, 810433f, e63abbe, 8283280, 81028f2: setup, schema,
+  code that reads numbers and dates, the meaning check.
+- e7ae7db, ad9ed6c, b86b5ce, 4fbeab5, 502555d: Hedra, AssemblyAI, caps, one
+  workflow per message.
+- 67d418f, c99c00b, 9d7a431, 573a85f, b28d6f0, 52b1fce, 05d0e75: first real runs
+  and their fixes.
+- 53adfc0, 07d8c19, 96feba9, 8eeb06c, 8a5cf1c, 50358c3, e8ef143, 3f5c29a,
+  767de76, 5d64802: measurement, Groq checking, money returned.
+- 3f77d5c, 9161e49, 3e67db4: screens and landing page.
+- b700adb, bacaf9b, 932d076, 3b8e2b3, c5ae140, 1ce919f, e43b70a: fewer false
+  alarms, replay, Hedra word check.
+- 3edde8d, 97560e7, 6c63d3b, 74d3b9d: Sentry, public demo, live screens.
+- daaf4d7, d540ce7, e25c381, 2237bcd, 021c243, 7b438c7, 25c872f, 5c2207c:
+  talking photos, new landing page.
+- 0a49470, 62bce82: video cap, daily deletion.
+- 3dd2572, baab023, 6a183ff: Dūta in WhatsApp through Photon.

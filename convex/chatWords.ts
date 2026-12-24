@@ -30,6 +30,8 @@ type Words = {
   busy: string;
   tooMany: { minute: string; day: string };
   lost: string;
+  notDelivered: string;
+  left: string;
 };
 
 export const WORDS: Record<Language, Words> = {
@@ -50,6 +52,8 @@ export const WORDS: Record<Language, Words> = {
       day: "Too many messages. This one was not sent. Try again tomorrow.",
     },
     lost: "Your voice note did not arrive. Please send it again.",
+    notDelivered: "Not delivered. Please send it again.",
+    left: "The other person has left, so nothing was sent.",
   },
   es: {
     stop: ["parar", "alto"],
@@ -68,6 +72,8 @@ export const WORDS: Record<Language, Words> = {
       day: "Demasiados mensajes. Este no se envió. Inténtalo de nuevo mañana.",
     },
     lost: "Tu nota de voz no llegó. Envíala otra vez, por favor.",
+    notDelivered: "No se entregó. Envíalo otra vez, por favor.",
+    left: "La otra persona se ha ido, así que no se envió nada.",
   },
   tl: {
     stop: ["tigil", "hinto"],
@@ -86,6 +92,8 @@ export const WORDS: Record<Language, Words> = {
       day: "Masyadong maraming mensahe. Hindi naipadala ang isang ito. Subukan ulit bukas.",
     },
     lost: "Hindi dumating ang voice note mo. Pakipadala ulit.",
+    notDelivered: "Hindi naihatid. Pakipadala ulit.",
+    left: "Umalis na ang kausap mo, kaya walang naipadala.",
   },
   ar: {
     stop: ["توقف", "قف"],
@@ -104,6 +112,8 @@ export const WORDS: Record<Language, Words> = {
       day: "رسائل كثيرة جدًا. لم تُرسل هذه الرسالة. حاول مرة أخرى غدًا.",
     },
     lost: "لم تصل رسالتك الصوتية. أرسلها مرة أخرى من فضلك.",
+    notDelivered: "لم يتم التسليم. أرسلها مرة أخرى من فضلك.",
+    left: "غادر الشخص الآخر، لذلك لم يُرسل شيء.",
   },
   zh: {
     stop: ["停止", "退订"],
@@ -122,6 +132,8 @@ export const WORDS: Record<Language, Words> = {
       day: "消息太多。这一条没有发送。请明天再试。",
     },
     lost: "你的语音消息没有送到。请重新发送。",
+    notDelivered: "未送达。请重新发送。",
+    left: "对方已经退出，所以什么都没有发送。",
   },
   ko: {
     stop: ["중지", "정지"],
@@ -140,6 +152,8 @@ export const WORDS: Record<Language, Words> = {
       day: "메시지가 너무 많습니다. 이 메시지는 보내지 않았습니다. 내일 다시 시도하세요.",
     },
     lost: "음성 메시지가 도착하지 않았습니다. 다시 보내 주세요.",
+    notDelivered: "전달되지 않았습니다. 다시 보내 주세요.",
+    left: "상대방이 나갔기 때문에 아무것도 보내지 않았습니다.",
   },
   hi: {
     stop: ["रोकें", "स्टॉप"],
@@ -158,6 +172,8 @@ export const WORDS: Record<Language, Words> = {
       day: "बहुत ज़्यादा संदेश। यह वाला नहीं भेजा गया। कल फिर कोशिश करें।",
     },
     lost: "आपका वॉइस नोट नहीं पहुँचा। कृपया फिर से भेजें।",
+    notDelivered: "संदेश नहीं पहुँचा। कृपया फिर से भेजें।",
+    left: "दूसरा व्यक्ति जा चुका है, इसलिए कुछ नहीं भेजा गया।",
   },
 };
 

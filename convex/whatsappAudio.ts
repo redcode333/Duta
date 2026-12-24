@@ -57,8 +57,12 @@ export const hear = internalAction({
 const WAIT_TRIES = 20;
 
 export const deliver = internalAction({
-  args: { chat: v.object({ spaceId: v.string(), senderId: v.string() }), renderId: v.id("renders") },
-  handler: async (ctx, { chat, renderId }) => {
+  args: {
+    chat: v.object({ spaceId: v.string(), senderId: v.string() }),
+    renderId: v.id("renders"),
+    tell: v.optional(v.object({ chat: v.object({ spaceId: v.string(), senderId: v.string() }), language: v.string() })),
+  },
+  handler: async (ctx, { chat, renderId, tell }) => {
     const out = await ctx.runQuery(internal.chat.outgoing, { renderId });
     if (!out) return;
     if (out.audioUrl) {
@@ -81,6 +85,7 @@ export const deliver = internalAction({
       }
     }
     const text = out.original === out.translation ? out.translation : `${out.translation}\n\n${out.original}`;
-    await sendContent(chat, { type: "text", format: "plain", text }, `text-${renderId}`);
+    // With its retries, and the sender told if it never gets through.
+    await ctx.runAction(internal.photon.say, { chat, text, key: `text-${renderId}`, tell });
   },
 });

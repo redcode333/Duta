@@ -3,6 +3,7 @@
 import { ConvexError, v } from "convex/values";
 import { internal } from "./_generated/api";
 import { action, internalAction } from "./_generated/server";
+import { WORDS, type Language } from "./chatWords";
 
 export async function photon(path: string, init?: RequestInit) {
   const { PHOTON_API_KEY: key, PHOTON_PROJECT_ID: project } = process.env;
@@ -81,10 +82,32 @@ export async function sendContent(to: { spaceId: string; senderId: string }, con
   return (await post("/messages", { ...to, content }, key)) as { id: string };
 }
 
+const TRIES = 3;
+
+// A send that fails is tried again with the same key, so it cannot arrive twice.
+// If it still fails, `tell` (the person who sent it, or else whoever it was for)
+// hears that it was not delivered.
 export const say = internalAction({
-  args: { chat, text: v.string(), key: v.string() },
-  handler: async (_ctx, args) => {
-    await sendContent(args.chat, { type: "text", format: "plain", text: args.text }, `say-${args.key}`);
+  args: {
+    chat,
+    text: v.string(),
+    key: v.string(),
+    tell: v.optional(v.object({ chat, language: v.string() })),
+    tries: v.optional(v.number()),
+  },
+  handler: async (ctx, { tries = 1, ...args }) => {
+    try {
+      await sendContent(args.chat, { type: "text", format: "plain", text: args.text }, `say-${args.key}`);
+    } catch (error) {
+      console.error(`send failed, try ${tries}: ${(error as Error).message}`);
+      if (tries < TRIES) {
+        await ctx.scheduler.runAfter(tries * 3_000, internal.photon.say, { ...args, tries: tries + 1 });
+        return;
+      }
+      const words = WORDS[(args.tell?.language ?? "en") as Language] ?? WORDS.en;
+      await sendContent(args.tell?.chat ?? args.chat, { type: "text", format: "plain", text: words.notDelivered }, `lost-${args.key}`)
+        .catch(() => console.error("could not say that it was not delivered"));
+    }
   },
 });
 
