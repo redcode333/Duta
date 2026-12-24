@@ -7,6 +7,7 @@ import { mutation, query, type MutationCtx, type QueryCtx } from "./_generated/s
 import { LANGUAGES } from "./chatWords";
 import { allowed, findPerson, hashSecret, member, record, target, NOT_ALLOWED } from "./groupAccess";
 import { DEFAULTS, may, mayActOn, TABLE, type Action } from "./groupRules";
+import { makeInvite } from "./invites";
 import { takeGroupSlot } from "./limits";
 import { lookKey, tidyName, tooAlike } from "./nicknames";
 
@@ -104,6 +105,46 @@ export const create = mutation({
     await takeGroupSlot(ctx);
     const group = await newGroup(ctx, name);
     await addPerson(ctx, group, { ...person, secretHash, role: "owner", status: "active" });
+    return null;
+  },
+});
+
+const SAMPLES = [
+  ["Rosa", "tl"],
+  ["Omar", "ar"],
+  ["Mei", "zh"],
+  ["Ravi", "hi"],
+  ["Min-jun", "ko"],
+  ["Lucía", "es"],
+] as const;
+
+// A group to try alone: the visitor and six sample people, one for each of the
+// other languages. The browser holds all seven secrets, to see it as each.
+export const createSample = mutation({
+  args: { secrets: v.array(v.string()) },
+  handler: async (ctx, { secrets }) => {
+    if (secrets.length !== SAMPLES.length + 1 || new Set(secrets).size !== secrets.length) {
+      throw new ConvexError("That did not work. Please reload and try again.");
+    }
+    const hashes = await Promise.all(secrets.map(hashSecret));
+    for (const secret of secrets) {
+      if (await findPerson(ctx, secret)) throw new ConvexError("That sign-in is already in use.");
+    }
+    await takeGroupSlot(ctx);
+    let group = await newGroup(ctx, "Harbour site crew");
+    // Open, so that the visitor's own phone gets straight in and can answer.
+    await ctx.db.patch("groups", group._id, {
+      sample: true,
+      switches: { ...DEFAULTS, messageEveryone: "everyone", approval: false },
+    });
+    group = (await ctx.db.get("groups", group._id))!;
+    await addPerson(ctx, group, { nickname: "Asha", language: "en", secretHash: hashes[0], role: "owner", status: "active" });
+    for (const [i, [nickname, language]] of SAMPLES.entries()) {
+      group = (await ctx.db.get("groups", group._id))!;
+      const role = language === "hi" || language === "zh" ? "admin" : "member";
+      await addPerson(ctx, group, { nickname, language, secretHash: hashes[i + 1], role, status: "active" });
+    }
+    await makeInvite(ctx, group._id, "open", 24 * 60 * 60 * 1000);
     return null;
   },
 });
