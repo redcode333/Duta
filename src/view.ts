@@ -1,3 +1,4 @@
+import { GUESSED } from "../convex/halfDay";
 // What the two screens say about a message, in words a person can read.
 
 const STAGES: Record<string, string> = {
@@ -46,7 +47,7 @@ export const RULES: Record<string, { name: string; broke: string }> = {
   reading: { name: "Your message read the same twice", broke: "Your message could be read in two ways" },
 };
 
-export type Check = { rule: string; expected: string; found: string; passed: boolean; notChecked?: boolean };
+export type Check = { rule: string; expected: string; found: string; passed: boolean; notChecked?: boolean; note?: string };
 
 export const heldBecause = (checks: Check[]) =>
   checks
@@ -54,7 +55,9 @@ export const heldBecause = (checks: Check[]) =>
     .map((c) =>
       c.notChecked
         ? "The words could not be checked, so it was held. Please try again."
-        : c.rule === "negation"
+        : c.note === GUESSED
+          ? "A time was given without morning or afternoon, and the translation guessed one."
+          : c.rule === "negation"
           ? `A “not” may have moved: your message and what came back do not deny the same thing (“${c.expected}” against “${c.found}”).`
           : `${RULES[c.rule]?.broke ?? c.rule}: you said “${c.expected}”, and it came back as “${c.found}”.`,
     );

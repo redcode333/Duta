@@ -25,6 +25,11 @@ test("a moved not is not put in the sender's mouth", () => {
   ]);
 });
 
+test("a guessed half is not reported as the sender saying none", () => {
+  const guessed = { rule: "times", expected: "none", found: "15:00", passed: false, note: "you did not say morning or afternoon, and it was guessed" };
+  expect(heldBecause([guessed])).toEqual(["A time was given without morning or afternoon, and the translation guessed one."]);
+});
+
 test("words nobody could check are not reported as a changed fact", () => {
   expect(heldBecause([{ ...check, rule: "wording", notChecked: true }])).toEqual([
     "The words could not be checked, so it was held. Please try again.",
