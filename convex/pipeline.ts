@@ -372,7 +372,8 @@ export const deliver = workflow
             return await step.runWorkflow(internal.pipeline.oneLanguage, {
               messageId,
               toId,
-              original,
+              // Read once, so its cost is written down once.
+              original: original && targetLang !== foreign!.targetLang ? { ...original, costCents: 0 } : original,
               planted: planted?.language === targetLang ? plantedSource : undefined,
             });
           } catch (error) {
