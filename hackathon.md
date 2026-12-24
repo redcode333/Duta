@@ -56,8 +56,6 @@ same size was not tuned against. Both were written by the author. The planned
   wording rule rejects near-synonyms (boots / shoes, visit / come to meet, by /
   before); phrases such as "this weekend" or "next one" read as an unclear date.
 - Planted mistakes: 0 of 30 missed while Groq was checking.
-- Voice, all checked runs: median 6.2 s, slowest 11.8 s. Slowest texts are
-  messages whose original had to be read again.
 - **Without Groq it misses:** in a later round with 14 of 29 messages unchecked,
   1 of 9 planted mistakes got through ("lock" became "open").
 
@@ -77,8 +75,6 @@ Gemini switched off (`testdata/fresh-run.txt`):
 
 - The 4 wrong blocks: "don't leave" and "don't feed" read with other verbs,
   Yusuf as Youssef, "in March" read as 1 March on one side only.
-- Times are for delivered correct messages. Planted mistakes that were repaired
-  took 7.1 to 8.5 s. With Groq off, no original was read a second time.
 - If no model can compare the words, the message is now held, not delivered.
 
 ### The live site, two browser windows
