@@ -16,7 +16,7 @@
   facts and back-translates, `nemotron-3.5-super-vl-120b-a12b` compares words. Backups:
   `openai/gpt-oss-120b` on Groq (also re-reads facts), then `gemini-helium`
 - **Started:** 2026-12-23T17:40:15+05:30
-- **Last updated:** 2026-12-24T22:00:00+05:30
+- **Last updated:** 2026-12-24T21:52:00+05:30
 
 ## Partner evidence
 - **convex:** `convex/convex.config.ts`, `convex/schema.ts`
@@ -51,8 +51,8 @@ free tier ran out before the planned 3 runs of each finished.
 | run 2, new (cut off) | 4 of 12 | none reached | 3.5 s / 7.6 s |
 
 - **False alarms are the weak point: 12 of 72 correct messages blocked.** The
-  wording rule rejects near-synonyms (boots / shoes, visit / come to meet, by /
-  before); phrases such as "this weekend" or "next one" read as an unclear date.
+  wording rule rejects near-synonyms (boots / shoes, by / before); "this weekend"
+  or "next one" read as an unclear date.
 - Planted mistakes: 0 of 30 missed while Groq was checking.
 - **Without Groq it misses:** in a later round with 14 of 29 messages unchecked,
   1 of 9 planted mistakes got through ("lock" became "open").
@@ -90,8 +90,7 @@ photos are cut to 9:16.
 
 - Chrome, en to es, 540p: video job `job_898487ef-5f21-4b3c-8474-3b29dbbd53ef`;
   text 4.1 s, voice 5.7 s, video 22.4 s, 7.1 cents, 8 of 8 words timed.
-- Live site: video job `job_3032b118-4ab1-472a-bc35-eba144b2e6fe`; voice 10.4 s,
-  video 33.7 s, 7.1 cents.
+- Live site: voice 10.4 s, video 33.7 s, 7.1 cents.
 
 ## Caps and deletion (live)
 Videos have their own cap, 120 of the 300 cents. A session's photos, videos,
@@ -174,7 +173,7 @@ it is saved from the live site (`scripts/siteExamples.ts`, 2026-12-24).
 - The two-phone WhatsApp test is not done yet.
 
 ## Log
-Every commit, oldest first; each message says what it did:
+Every commit, oldest first:
 9afbd19 7a2d5d8 fe5df7f 810433f e63abbe 8283280 81028f2 e7ae7db ad9ed6c b86b5ce
 4fbeab5 502555d 67d418f c99c00b 9d7a431 573a85f b28d6f0 52b1fce 05d0e75 53adfc0
 07d8c19 96feba9 8eeb06c 8a5cf1c 50358c3 e8ef143 3f5c29a 767de76 5d64802 3f77d5c
