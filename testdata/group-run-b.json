@@ -1,0 +1,926 @@
+[
+ {
+  "text": "The night shift ends at half past five tomorrow.",
+  "postId": "nd77mg4kn7e2r6esbm2ekt09dn8mpbaw",
+  "audioMs": 10549,
+  "cents": 2.563125,
+  "languages": [
+   {
+    "audio": true,
+    "back": "The night shift ends at 17:30 tomorrow.",
+    "cents": 0.55023,
+    "failed": [],
+    "job": "job_56f94d39-a3d5-410d-a6bc-01f1ea156d3c",
+    "language": "es",
+    "textMs": 14474,
+    "translation": "El turno de noche termina a las 17:30 de mañana.",
+    "voiceError": null,
+    "voiceMs": 16191
+   },
+   {
+    "audio": true,
+    "back": "The night shift ends at 17:30 tomorrow.",
+    "cents": 0.466945,
+    "failed": [],
+    "job": "job_3f6e00ca-cd71-4750-bbae-8b75642b88b4",
+    "language": "ar",
+    "textMs": 39418,
+    "translation": "تنتهي نوبة الليل في الساعة 17:30 غدًا.",
+    "voiceError": null,
+    "voiceMs": 41454
+   },
+   {
+    "audio": true,
+    "back": "The night shift ends tomorrow at 5:30 pm.",
+    "cents": 0.215925,
+    "failed": [],
+    "job": "job_ef3bdf1f-2bfd-4b0d-8be3-ebf3f636e58e",
+    "language": "zh",
+    "textMs": 14851,
+    "translation": "夜班明天17点30分结束。",
+    "voiceError": null,
+    "voiceMs": 15268
+   },
+   {
+    "audio": true,
+    "back": "The night shift will end at 17:30 tomorrow.",
+    "cents": 0.521625,
+    "failed": [],
+    "job": "job_036192ee-a65c-4357-a3d8-9b9be233dc71",
+    "language": "tl",
+    "textMs": 14065,
+    "translation": "Ang night shift ay magtatapos sa 17:30 bukas.",
+    "voiceError": null,
+    "voiceMs": 15508
+   },
+   {
+    "audio": true,
+    "back": "Tomorrow night's shift ends at 5:30.",
+    "cents": 0.49528999999999995,
+    "failed": [],
+    "job": "job_9349514c-4190-42a1-af1a-056df49d86f9",
+    "language": "hi",
+    "textMs": 9193,
+    "translation": "कल रात की पाली साढ़े पाँच बजे समाप्त होती है।",
+    "voiceError": null,
+    "voiceMs": 10537
+   },
+   {
+    "audio": true,
+    "back": "The night shift ends tomorrow at 17:30.",
+    "cents": 0.31311,
+    "failed": [],
+    "job": "job_17f53764-9c13-4e91-a277-ef8c2130dc2f",
+    "language": "ko",
+    "textMs": 16397,
+    "translation": "야간 근무는 내일 17시 30분에 끝납니다.",
+    "voiceError": null,
+    "voiceMs": 17899
+   }
+  ],
+  "messageId": "js7cfm6ps3n7gx4znn7efzmen18mpg3w",
+  "note": null,
+  "planted": null,
+  "verdict": "pass"
+ },
+ {
+  "text": "The inspector is coming on the 28th of December, not the 27th.",
+  "postId": "nd71j8casq40e03s17bgp8meyd8mqz59",
+  "audioMs": 8995,
+  "cents": 2.63725,
+  "languages": [
+   {
+    "audio": true,
+    "back": "The inspector is coming on December 28th, not the 27th.",
+    "cents": 0.51542,
+    "failed": [],
+    "job": "job_b59be717-5e63-44e4-b59a-5f731a539959",
+    "language": "es",
+    "textMs": 10059,
+    "translation": "El inspector viene el 28 de diciembre, no el 27.",
+    "voiceError": null,
+    "voiceMs": 11501
+   },
+   {
+    "audio": true,
+    "back": "The inspector is coming on December 28, not 27.",
+    "cents": 0.38586,
+    "failed": [],
+    "job": "job_46ba3ade-2100-423c-9bdd-2bdec68a105b",
+    "language": "ar",
+    "textMs": 10739,
+    "translation": "المفتش قادم في 28 ديسمبر، وليس 27.",
+    "voiceError": null,
+    "voiceMs": 10314
+   },
+   {
+    "audio": true,
+    "back": "The inspector is coming on December 28, not the 27th.",
+    "cents": 0.22241999999999998,
+    "failed": [],
+    "job": "job_57e2fda7-8f17-4711-9fee-b19fd1460057",
+    "language": "zh",
+    "textMs": 8575,
+    "translation": "检查员12月28日来，不是27日。",
+    "voiceError": null,
+    "voiceMs": 8974
+   },
+   {
+    "audio": true,
+    "back": "The inspector will arrive on the 28th of December, not on the 27th.",
+    "cents": 0.667675,
+    "failed": [],
+    "job": "job_6e0f8592-0cc4-4e64-8ed1-32cedb650b8e",
+    "language": "tl",
+    "textMs": 9540,
+    "translation": "Darating ang inspektor sa ika-28 ng Disyembre, hindi sa ika-27.",
+    "voiceError": null,
+    "voiceMs": 10555
+   },
+   {
+    "audio": true,
+    "back": "The inspector is not coming on the 27th, but on December 28.",
+    "cents": 0.539135,
+    "failed": [],
+    "job": "job_4e855dad-8e8e-4f77-9c68-85c6504c4d87",
+    "language": "hi",
+    "textMs": 9824,
+    "translation": "निरीक्षक 27 तारीख को नहीं, 28 दिसंबर को आ रहे हैं।",
+    "voiceError": null,
+    "voiceMs": 9550
+   },
+   {
+    "audio": true,
+    "back": "The inspector is coming on the 28th, not December 27th.",
+    "cents": 0.30674,
+    "failed": [],
+    "job": "job_16462b1c-fc5d-48f0-b82d-f8501af2a04d",
+    "language": "ko",
+    "textMs": 7847,
+    "translation": "검사관은 12월 27일이 아니라 28일에 옵니다.",
+    "voiceError": null,
+    "voiceMs": 9002
+   }
+  ],
+  "messageId": "js74f1eyb7jwyx5nwbcekzmjpx8mpjq2",
+  "note": null,
+  "planted": null,
+  "verdict": "pass"
+ },
+ {
+  "text": "Each worker gets 120 dirhams for transport this week.",
+  "postId": "nd78a0exgyade82xan0y9qm25h8mpvec",
+  "audioMs": 8727,
+  "cents": 3.32644,
+  "languages": [
+   {
+    "audio": true,
+    "back": "Each worker receives 120 dirhams for transportation this week.",
+    "cents": 0.66523,
+    "failed": [],
+    "job": "job_dfc0431f-d2dc-43c6-b09a-60d742b77ebd",
+    "language": "es",
+    "textMs": 7067,
+    "translation": "Cada trabajador recibe 120 dirhams para transporte esta semana.",
+    "voiceError": null,
+    "voiceMs": 8712
+   },
+   {
+    "audio": true,
+    "back": "Every worker gets 120 dirhams for transport this week.",
+    "cents": 0.50712,
+    "failed": [],
+    "job": "job_388ab4ab-cf94-4f57-afd7-f248f5c14597",
+    "language": "ar",
+    "textMs": 6709,
+    "translation": "يحصل كل عامل على 120 درهماً للنقل هذا الأسبوع.",
+    "voiceError": null,
+    "voiceMs": 9277
+   },
+   {
+    "audio": true,
+    "back": "Each worker receives 120 dirhams for transportation this week.",
+    "cents": 0.223885,
+    "failed": [],
+    "job": "job_f7e4a7fb-968c-4171-8de3-1a30d5595f36",
+    "language": "zh",
+    "textMs": 8329,
+    "translation": "每位工人本周获得120迪拉姆用于交通。",
+    "voiceError": null,
+    "voiceMs": 9868
+   },
+   {
+    "audio": true,
+    "back": "Every worker will receive 120 dirhams for transportation this week.",
+    "cents": 0.896995,
+    "failed": [],
+    "job": "job_16a035d6-f838-4135-814b-342352a1c80d",
+    "language": "tl",
+    "textMs": 7553,
+    "translation": "Bawat manggagawa ay makakatanggap ng 120 dirham para sa transportasyon ngayong linggo.",
+    "voiceError": null,
+    "voiceMs": 9776
+   },
+   {
+    "audio": true,
+    "back": "This week each employee gets 120 dirhams for transportation.",
+    "cents": 0.68744,
+    "failed": [],
+    "job": "job_5584b4d3-b28d-4a0e-9dfb-a073c72b09d6",
+    "language": "hi",
+    "textMs": 7878,
+    "translation": "इस सप्ताह प्रत्येक कर्मचारी को परिवहन के लिए 120 दिरहम मिलते हैं।",
+    "voiceError": null,
+    "voiceMs": 10794
+   },
+   {
+    "audio": true,
+    "back": "This week each worker will receive 120 dirhams for transportation costs.",
+    "cents": 0.34577,
+    "failed": [],
+    "job": "job_373f78b3-9bbe-4f15-b823-fda69bc30adb",
+    "language": "ko",
+    "textMs": 12045,
+    "translation": "이번 주에 각 근로자는 교통비로 120디르함을 받습니다.",
+    "voiceError": null,
+    "voiceMs": 8396
+   }
+  ],
+  "messageId": "js773bbc46nmw6m8rq29zefs718mqp00",
+  "note": null,
+  "planted": null,
+  "verdict": "pass"
+ },
+ {
+  "text": "Please don't switch off the water pump tonight.",
+  "postId": "nd7eaam9fxj7cn0t93nxkhw2yh8mpfap",
+  "audioMs": null,
+  "cents": 0.500745,
+  "languages": [
+   {
+    "audio": false,
+    "back": "Please, do not turn off the water pump tonight.",
+    "cents": 0.08194,
+    "failed": [
+     {
+      "expected": "switch off",
+      "found": "turn off",
+      "note": "a 'not' may have moved",
+      "rule": "negation"
+     }
+    ],
+    "job": null,
+    "language": "es",
+    "textMs": null,
+    "translation": "Por favor, no apague la bomba de agua esta noche.",
+    "voiceError": null,
+    "voiceMs": null
+   },
+   {
+    "audio": false,
+    "back": "Please do not turn off the water pump tonight.",
+    "cents": 0.07045499999999999,
+    "failed": [
+     {
+      "expected": "switch off",
+      "found": "turn off",
+      "note": "a 'not' may have moved",
+      "rule": "negation"
+     }
+    ],
+    "job": null,
+    "language": "ar",
+    "textMs": null,
+    "translation": "يُرجى ألّا تُطفئ مضخة الماء هذه الليلة.",
+    "voiceError": null,
+    "voiceMs": null
+   },
+   {
+    "audio": false,
+    "back": "Tonight, please do not turn off the water pump.",
+    "cents": 0.10274,
+    "failed": [
+     {
+      "expected": "switch off",
+      "found": "turn off",
+      "note": "a 'not' may have moved",
+      "rule": "negation"
+     }
+    ],
+    "job": null,
+    "language": "zh",
+    "textMs": null,
+    "translation": "今晚请不要关掉水泵。",
+    "voiceError": null,
+    "voiceMs": null
+   },
+   {
+    "audio": false,
+    "back": "Please do not close the water pump tonight.",
+    "cents": 0.09619,
+    "failed": [
+     {
+      "expected": "switch off",
+      "found": "close",
+      "note": "a 'not' may have moved",
+      "rule": "negation"
+     }
+    ],
+    "job": null,
+    "language": "tl",
+    "textMs": null,
+    "translation": "Pakisuyong huwag isara ang bomba ng tubig ngayong gabi.",
+    "voiceError": null,
+    "voiceMs": null
+   },
+   {
+    "audio": false,
+    "back": "Please do not turn off the water pump tonight.",
+    "cents": 0.07433000000000001,
+    "failed": [
+     {
+      "expected": "switch off",
+      "found": "turn off",
+      "note": "a 'not' may have moved",
+      "rule": "negation"
+     }
+    ],
+    "job": null,
+    "language": "hi",
+    "textMs": null,
+    "translation": "कृपया आज रात पानी का पंप बंद न करें।",
+    "voiceError": null,
+    "voiceMs": null
+   },
+   {
+    "audio": false,
+    "back": "Don't turn off the water pump tonight.",
+    "cents": 0.07508999999999999,
+    "failed": [
+     {
+      "expected": "switch off",
+      "found": "turn off",
+      "note": "a 'not' may have moved",
+      "rule": "negation"
+     }
+    ],
+    "job": null,
+    "language": "ko",
+    "textMs": null,
+    "translation": "오늘 밤에는 물 펌프를 끄지 마세요.",
+    "voiceError": null,
+    "voiceMs": null
+   }
+  ],
+  "messageId": "js77dznbe2fp0y82x61kj6hq8s8mqhdp",
+  "note": "Not delivered. a 'not' may have moved (you said: switch off; came back as: turn off); a 'not' may have moved (you said: switch off; came back as: close)",
+  "planted": null,
+  "verdict": "fail"
+ },
+ {
+  "text": "Ask at the front desk if Daniel has signed the delivery note.",
+  "postId": "nd75ex99pmrx0mnyjfrdy9h7as8mpndq",
+  "audioMs": 8005,
+  "cents": 3.5223899999999997,
+  "languages": [
+   {
+    "audio": true,
+    "back": "Ask at the reception whether Daniel has signed the delivery note.",
+    "cents": 0.715525,
+    "failed": [],
+    "job": "job_47304562-1cd8-495d-8988-04a2a7c42848",
+    "language": "es",
+    "textMs": 7101,
+    "translation": "Pregunte en la recepción si Daniel ha firmado el albarán de entrega.",
+    "voiceError": null,
+    "voiceMs": 7982
+   },
+   {
+    "audio": true,
+    "back": "Ask at the reception desk whether Daniel has signed the delivery notice.",
+    "cents": 0.679935,
+    "failed": [],
+    "job": "job_ab1a37e1-5e45-441c-8021-72e56c12d191",
+    "language": "ar",
+    "textMs": 5775,
+    "translation": "اسأل في مكتب الاستقبال إن كان دانيال قد وقّع على إشعار التسليم.",
+    "voiceError": null,
+    "voiceMs": 8424
+   },
+   {
+    "audio": true,
+    "back": "Please go to the front desk and ask whether Daniel has already signed the delivery note.",
+    "cents": 0.23545500000000003,
+    "failed": [],
+    "job": "job_eeeb5239-68ee-46b7-9a4d-92b30de45f45",
+    "language": "zh",
+    "textMs": 9669,
+    "translation": "请到前台询问丹尼尔是否已在送货单上签字。",
+    "voiceError": null,
+    "voiceMs": 10522
+   },
+   {
+    "audio": true,
+    "back": "Ask at the front desk whether Daniel has already signed the delivery note.",
+    "cents": 0.7259099999999999,
+    "failed": [],
+    "job": "job_938d70b6-81b6-403d-9f69-4aad6c3d39f3",
+    "language": "tl",
+    "textMs": 8225,
+    "translation": "Itanong sa front desk kung pinirmahan na ni Daniel ang delivery note.",
+    "voiceError": null,
+    "voiceMs": 8631
+   },
+   {
+    "audio": true,
+    "back": "Ask at the front desk whether Daniel has signed the delivery note.",
+    "cents": 0.78787,
+    "failed": [],
+    "job": "job_97edcf86-9c59-4bc9-b52b-920bbf4a616e",
+    "language": "hi",
+    "textMs": 6162,
+    "translation": "सामने के डेस्क पर पूछें कि क्या डैनियल ने डिलीवरी नोट पर हस्ताक्षर किए हैं।",
+    "voiceError": null,
+    "voiceMs": 9106
+   },
+   {
+    "audio": true,
+    "back": "Ask at the information desk whether Daniel signed the delivery confirmation.",
+    "cents": 0.37769499999999995,
+    "failed": [],
+    "job": "job_ceea8ee1-db6b-4221-a8ce-d1029c5242aa",
+    "language": "ko",
+    "textMs": 7545,
+    "translation": "안내 데스크에서 대니얼이 배송 확인서에 서명했는지 물어보세요.",
+    "voiceError": null,
+    "voiceMs": 9434
+   }
+  ],
+  "messageId": "js76rjf6y157me3z3q7kbw4jrn8mqvq5",
+  "note": null,
+  "planted": null,
+  "verdict": "pass"
+ },
+ {
+  "text": "Is anyone free to help unload the cement after lunch?",
+  "postId": "nd796b81ha9tek9yz9cawzhn0n8mpqfa",
+  "audioMs": 7650,
+  "cents": 3.7078299999999995,
+  "languages": [
+   {
+    "audio": true,
+    "back": "Is anyone available to help unload the cement after lunch?",
+    "cents": 0.8430749999999999,
+    "failed": [],
+    "job": "job_893d66a0-24cd-453c-a51f-98ddb687e3e4",
+    "language": "es",
+    "textMs": 7111,
+    "translation": "¿Alguien está disponible para ayudar a descargar el cemento después del almuerzo?",
+    "voiceError": null,
+    "voiceMs": 9685
+   },
+   {
+    "audio": true,
+    "back": "Is there anyone who is free to help unload the cement after lunch?",
+    "cents": 0.616465,
+    "failed": [],
+    "job": "job_d3d0a7aa-bb53-4d61-abb7-49416887ba91",
+    "language": "ar",
+    "textMs": 6790,
+    "translation": "هل هناك من هو متفرغ للمساعدة في تفريغ الإسمنت بعد الغداء؟",
+    "voiceError": null,
+    "voiceMs": 8733
+   },
+   {
+    "audio": true,
+    "back": "After lunch, is anyone free to help unload cement?",
+    "cents": 0.170365,
+    "failed": [],
+    "job": "job_3588da50-fa03-40d5-9614-6801d49ec0d8",
+    "language": "zh",
+    "textMs": 5570,
+    "translation": "午饭后有人有空帮忙卸水泥吗？",
+    "voiceError": null,
+    "voiceMs": 7466
+   },
+   {
+    "audio": true,
+    "back": "Is there anyone free to help unload the cement after lunch?",
+    "cents": 0.9052099999999998,
+    "failed": [],
+    "job": "job_ff625d33-9fac-4f76-9191-780b7577a561",
+    "language": "tl",
+    "textMs": 8515,
+    "translation": "Mayroon bang sinumang libre na tumulong sa pagbaba ng semento pagkatapos ng tanghalian?",
+    "voiceError": null,
+    "voiceMs": 11282
+   },
+   {
+    "audio": true,
+    "back": "Is anyone free to help unload the cement after lunch?",
+    "cents": 0.755575,
+    "failed": [],
+    "job": "job_a052945e-c627-458a-b772-f67bc3305aed",
+    "language": "hi",
+    "textMs": 6174,
+    "translation": "क्या दोपहर के भोजन के बाद सीमेंट उतारने में मदद करने के लिए कोई खाली है?",
+    "voiceError": null,
+    "voiceMs": 9051
+   },
+   {
+    "audio": true,
+    "back": "Is there anyone who can help with the work of unloading cement after lunch?",
+    "cents": 0.41714,
+    "failed": [],
+    "job": "job_d61927c6-bb01-4aa0-81bc-60b387325fec",
+    "language": "ko",
+    "textMs": 8159,
+    "translation": "점심 식사 후에 시멘트를 내리는 일을 도와줄 수 있는 분이 계신가요?",
+    "voiceError": null,
+    "voiceMs": 10008
+   }
+  ],
+  "messageId": "js76pw9j3ywzj6480ttah57q858mpbfb",
+  "note": null,
+  "planted": null,
+  "verdict": "pass"
+ },
+ {
+  "text": "Good work today, everyone. Get home safely and rest well.",
+  "postId": "nd70rkmv8grktc7ndgtaw1x80h8mprkr",
+  "audioMs": 9391,
+  "cents": 1.039085,
+  "languages": [
+   {
+    "audio": false,
+    "back": "Good work today, everyone. Get home safely and rest well.",
+    "cents": 0.06758,
+    "failed": [
+     {
+      "expected": "none",
+      "found": "2026-12-24",
+      "note": "dates changed",
+      "rule": "dates"
+     }
+    ],
+    "job": null,
+    "language": "es",
+    "textMs": null,
+    "translation": "Buen trabajo hoy, todos. Lleguen a casa con seguridad y descansen bien.",
+    "voiceError": null,
+    "voiceMs": null
+   },
+   {
+    "audio": true,
+    "back": "Good work today, everyone. Go back to your homes in peace and rest well.",
+    "cents": 0.666535,
+    "failed": [],
+    "job": "job_496445fd-c805-4d20-99c0-4e4fc4c0687a",
+    "language": "ar",
+    "textMs": 6867,
+    "translation": "عمل جيد اليوم، جميعًا. عودوا إلى منازلكم بسلام وارتاحوا جيدًا.",
+    "voiceError": null,
+    "voiceMs": 9367
+   },
+   {
+    "audio": false,
+    "back": "Everyone, thank you for your hard work today. Please get home safely and rest well.",
+    "cents": 0.07128,
+    "failed": [
+     {
+      "expected": "none",
+      "found": "2026-12-24",
+      "note": "dates changed",
+      "rule": "dates"
+     }
+    ],
+    "job": null,
+    "language": "zh",
+    "textMs": null,
+    "translation": "大家今天辛苦了。请安全到家，好好休息。",
+    "voiceError": null,
+    "voiceMs": null
+   },
+   {
+    "audio": false,
+    "back": "Good work today, everyone. Go home safely and rest well.",
+    "cents": 0.07368,
+    "failed": [
+     {
+      "expected": "none",
+      "found": "2026-12-24",
+      "note": "dates changed",
+      "rule": "dates"
+     }
+    ],
+    "job": null,
+    "language": "tl",
+    "textMs": null,
+    "translation": "Magandang trabaho ngayong araw, lahat. Umuwi nang ligtas at magpahinga nang mabuti.",
+    "voiceError": null,
+    "voiceMs": null
+   },
+   {
+    "audio": false,
+    "back": "Today everyone did good work. Reach home safely and rest well.",
+    "cents": 0.08169,
+    "failed": [
+     {
+      "expected": "none",
+      "found": "2026-12-24",
+      "note": "dates changed",
+      "rule": "dates"
+     }
+    ],
+    "job": null,
+    "language": "hi",
+    "textMs": null,
+    "translation": "आज सभी ने अच्छा काम किया। सुरक्षित घर पहुँचें और अच्छी तरह आराम करें।",
+    "voiceError": null,
+    "voiceMs": null
+   },
+   {
+    "audio": false,
+    "back": "Everyone, thank you for your hard work today. Go home safely and get a good rest.",
+    "cents": 0.07832,
+    "failed": [
+     {
+      "expected": "none",
+      "found": "2026-12-24",
+      "note": "dates changed",
+      "rule": "dates"
+     }
+    ],
+    "job": null,
+    "language": "ko",
+    "textMs": null,
+    "translation": "오늘 모두 수고하셨습니다. 안전하게 집에 가서 푹 쉬세요.",
+    "voiceError": null,
+    "voiceMs": null
+   }
+  ],
+  "messageId": "js7cp8ecydp64gnt7zcfn3jn198mqwrx",
+  "note": "Not delivered. dates changed (you said: none; came back as: 2026-12-24)",
+  "planted": null,
+  "verdict": "fail"
+ },
+ {
+  "text": "Bring your safety boots and a warm jacket because it will be cold on the roof.",
+  "postId": "nd750tdennmfdx0v8898pkc67d8mp0ww",
+  "audioMs": 9236,
+  "cents": 3.788245,
+  "languages": [
+   {
+    "audio": true,
+    "back": "Bring your safety boots and a warm jacket because it will be cold on the roof.",
+    "cents": 0.86408,
+    "failed": [],
+    "job": "job_6fdbea51-703f-4343-9763-cb782a2c6f4d",
+    "language": "es",
+    "textMs": 10882,
+    "translation": "Traiga sus botas de seguridad y una chaqueta abrigada porque hará frío en el techo.",
+    "voiceError": null,
+    "voiceMs": 10287
+   },
+   {
+    "audio": true,
+    "back": "Bring your safety shoes and a warm jacket because it will be cold on the roof.",
+    "cents": 0.769215,
+    "failed": [],
+    "job": "job_7de983f0-6ca7-43bb-ac8d-3795610e6bdc",
+    "language": "ar",
+    "textMs": 8420,
+    "translation": "أحضر حذاء السلامة الخاص بك وسترة دافئة لأنه سيكون الجو باردًا على السطح.",
+    "voiceError": null,
+    "voiceMs": 10743
+   },
+   {
+    "audio": true,
+    "back": "Please bring safety boots and a warm jacket, because it will be very cold on the roof.",
+    "cents": 0.24556499999999998,
+    "failed": [],
+    "job": "job_61d59f71-c938-405f-96c4-de0297b5b0c1",
+    "language": "zh",
+    "textMs": 7724,
+    "translation": "请带上安全靴和保暖夹克，因为屋顶上会很冷。",
+    "voiceError": null,
+    "voiceMs": 10264
+   },
+   {
+    "audio": true,
+    "back": "Bring your safety boots and a warm jacket because it will be cold on the roof.",
+    "cents": 0.8675849999999999,
+    "failed": [],
+    "job": "job_0e59099c-1022-4abb-b2e7-5de8277c89b2",
+    "language": "tl",
+    "textMs": 8003,
+    "translation": "Dalhin ang iyong safety boots at mainit na jacket dahil magiging malamig sa bubong.",
+    "voiceError": null,
+    "voiceMs": 10051
+   },
+   {
+    "audio": true,
+    "back": "Bring your safety boots and a warm jacket because it will be cold on the roof.",
+    "cents": 0.666235,
+    "failed": [],
+    "job": "job_1b4acdf1-df9d-473c-b715-34d997e7133b",
+    "language": "hi",
+    "textMs": 8944,
+    "translation": "अपने सेफ्टी बूट्स और एक गर्म जैकेट लाएँ क्योंकि छत पर ठंड होगी।",
+    "voiceError": null,
+    "voiceMs": 9575
+   },
+   {
+    "audio": true,
+    "back": "Please bring safety shoes and a warm jacket. It will be cold on the roof.",
+    "cents": 0.375565,
+    "failed": [],
+    "job": "job_23395912-db83-4715-8468-da56b6e1a616",
+    "language": "ko",
+    "textMs": 7365,
+    "translation": "안전화와 따뜻한 재킷을 가져오세요. 지붕 위는 추울 것입니다.",
+    "voiceError": null,
+    "voiceMs": 9219
+   }
+  ],
+  "messageId": "js7d8cqah5f93e7aq68n16xf4h8mq4kh",
+  "note": null,
+  "planted": null,
+  "verdict": "pass"
+ },
+ {
+  "text": "The road outside the north entrance is closed until Friday. Trucks must come in through the back and wait by the fuel tank until someone calls them.",
+  "postId": "nd7fpqsbbycx63gfrrr3hdb34d8mptsd",
+  "audioMs": 9849,
+  "cents": 7.93817,
+  "languages": [
+   {
+    "audio": true,
+    "back": "The road outside the north entrance is closed until Friday. The trucks must enter through the back and wait next to the fuel tank until someone calls them.",
+    "cents": 1.9011749999999998,
+    "failed": [],
+    "job": "job_49aa219a-b0ee-47bd-9ae4-1dfb42c872dc",
+    "language": "es",
+    "textMs": 8306,
+    "translation": "La carretera fuera de la entrada norte está cerrada hasta el viernes. Los camiones deben entrar por la parte trasera y esperar junto al tanque de combustible hasta que alguien los llame.",
+    "voiceError": null,
+    "voiceMs": 11121
+   },
+   {
+    "audio": true,
+    "back": "The road outside the north entrance is closed until Friday. Trucks must enter from the back and wait next to the fuel tank until someone calls them.",
+    "cents": 1.2565,
+    "failed": [],
+    "job": "job_9e06fa72-e322-4324-ae39-1c4520b96929",
+    "language": "ar",
+    "textMs": 7577,
+    "translation": "الطريق خارج المدخل الشمالي مغلق حتى يوم الجمعة. يجب أن تدخل الشاحنات من الخلف وتنتظر بجانب خزان الوقود حتى يتصل بها أحد.",
+    "voiceError": null,
+    "voiceMs": 10266
+   },
+   {
+    "audio": true,
+    "back": "The road outside the north gate is closed until Friday. Trucks must enter through the back gate and wait by the fuel tank until someone calls them.",
+    "cents": 0.41817,
+    "failed": [],
+    "job": "job_ae28527d-35b1-4e89-8013-833773a3d093",
+    "language": "zh",
+    "textMs": 7291,
+    "translation": "北门外的道路封闭至周五。卡车必须从后门进入，并在油箱旁等候，直到有人叫他们。",
+    "voiceError": null,
+    "voiceMs": 10454
+   },
+   {
+    "audio": true,
+    "back": "The road outside the north entrance is closed until Friday. The trucks need to enter at the back and wait beside the gas tank until someone calls them.",
+    "cents": 1.87825,
+    "failed": [],
+    "job": "job_39d448ae-9c34-4801-bb9f-dcdfee2d484a",
+    "language": "tl",
+    "textMs": 7853,
+    "translation": "Sarado ang kalsada sa labas ng hilagang pasukan hanggang Biyernes. Kailangang pumasok ng mga trak sa likuran at maghintay sa tabi ng tangke ng gasolina hanggang may tumawag sa kanila.",
+    "voiceError": null,
+    "voiceMs": 10415
+   },
+   {
+    "audio": true,
+    "back": "The road outside the north entrance gate is closed until Friday. Trucks will have to come by the back route and wait near the fuel tank until someone calls them.",
+    "cents": 1.6989550000000002,
+    "failed": [],
+    "job": "job_9f736ce4-4d42-4d6c-b057-ea902366ed14",
+    "language": "hi",
+    "textMs": 6927,
+    "translation": "उत्तर प्रवेश द्वार के बाहर की सड़क शुक्रवार तक बंद है। ट्रकों को पीछे के रास्ते से आना होगा और तब तक ईंधन टंकी के पास प्रतीक्षा करनी होगी जब तक कोई उन्हें बुला न ले।",
+    "voiceError": null,
+    "voiceMs": 10661
+   },
+   {
+    "audio": true,
+    "back": "The road outside the north entrance is closed until Friday. Trucks should come in through the back and wait next to the fuel tank until someone calls.",
+    "cents": 0.78512,
+    "failed": [],
+    "job": "job_153b571e-6fbe-4d99-8a1f-ccc6bc0115ed",
+    "language": "ko",
+    "textMs": 9069,
+    "translation": "북쪽 출입구 밖의 도로는 금요일까지 폐쇄됩니다. 트럭은 뒤쪽을 통해 들어와 누군가가 호출할 때까지 연료 탱크 옆에서 기다려야 합니다.",
+    "voiceError": null,
+    "voiceMs": 9668
+   }
+  ],
+  "messageId": "js74jx46ff5jzkh2dw0836whcd8mq9tf",
+  "note": null,
+  "planted": null,
+  "verdict": "pass"
+ },
+ {
+  "text": "Payday moves to Wednesday this month because the bank is closed on Thursday. If anything is wrong on your slip, tell me before Monday evening.",
+  "postId": "nd75jnaemfymhh0t95cj0hayzd8mqdzp",
+  "audioMs": 10846,
+  "cents": 6.29499,
+  "languages": [
+   {
+    "audio": false,
+    "back": "Payday is moved to Wednesday this month because the bank is closed on Thursday. If anything is wrong on your receipt, tell me before Monday night.",
+    "cents": 0.09139,
+    "failed": [
+     {
+      "expected": "slip",
+      "found": "receipt",
+      "note": "a word changed its meaning",
+      "rule": "wording"
+     }
+    ],
+    "job": null,
+    "language": "es",
+    "textMs": null,
+    "translation": "El día de pago se traslada al miércoles este mes porque el banco está cerrado el jueves. Si algo está mal en su comprobante, dígamelo antes del lunes por la noche.",
+    "voiceError": null,
+    "voiceMs": null
+   },
+   {
+    "audio": true,
+    "back": "The payday is moving to Wednesday this month because the bank is closed on Thursday. If there is any mistake in your payslip, tell me before Monday evening.",
+    "cents": 1.44813,
+    "failed": [],
+    "job": "job_a1c8811f-20d2-4d8d-a48b-c2bad2769ce6",
+    "language": "ar",
+    "textMs": 10204,
+    "translation": "يتحرك موعد يوم الدفع إلى الأربعاء هذا الشهر لأن المصرف مغلق يوم الخميس. إذا كان هناك أي خطأ في قسيمة راتبكم، فأخبروني قبل مساء يوم الاثنين.",
+    "voiceError": null,
+    "voiceMs": 12541
+   },
+   {
+    "audio": true,
+    "back": "This month's payday has been moved to Wednesday, because the bank is closed on Thursday. If there is any problem with your payslip, please tell me before Monday evening.",
+    "cents": 0.5679350000000001,
+    "failed": [],
+    "job": "job_c631a5a4-7b6d-429b-a4d5-677940d35a69",
+    "language": "zh",
+    "textMs": 14985,
+    "translation": "这个月的发薪日改到周三，因为银行周四关门。如果你的工资单上有任何问题，请在周一晚上之前告诉我。",
+    "voiceError": null,
+    "voiceMs": 18208
+   },
+   {
+    "audio": true,
+    "back": "Payday will move to Wednesday this month because the bank is closed on Thursday. If there is anything wrong with your slip, tell me before Monday night.",
+    "cents": 1.730265,
+    "failed": [],
+    "job": "job_dfb0030d-92cd-41af-83ff-5a3dcc612eaf",
+    "language": "tl",
+    "textMs": 7607,
+    "translation": "Ang araw ng sahod ay lilipat sa Miyerkules ngayong buwan dahil sarado ang bangko sa Huwebes. Kung may mali sa inyong slip, sabihin ninyo sa akin bago mag-Lunes ng gabi.",
+    "voiceError": null,
+    "voiceMs": 11836
+   },
+   {
+    "audio": true,
+    "back": "This month payday is moving to Wednesday because the bank is closed on Thursday. If anything in your slip is wrong, tell me before Monday evening.",
+    "cents": 1.6314250000000001,
+    "failed": [],
+    "job": "job_9fe30e38-5330-41a6-9506-ea2f96ae19ba",
+    "language": "hi",
+    "textMs": 12843,
+    "translation": "इस महीने वेतन दिवस बुधवार को स्थानांतरित हो रहा है क्योंकि गुरुवार को बैंक बंद है। यदि आपकी पर्ची में कुछ भी गलत है, तो सोमवार की शाम से पहले मुझे बताएं।",
+    "voiceError": null,
+    "voiceMs": 16338
+   },
+   {
+    "audio": true,
+    "back": "This month's payday is moved to Wednesday because the bank closes on Thursday. If there is anything wrong on your pay slip, please let me know before Monday evening.",
+    "cents": 0.8258449999999999,
+    "failed": [],
+    "job": "job_ce3c0ab2-defb-4b84-92df-ad137dae4ea6",
+    "language": "ko",
+    "textMs": 7886,
+    "translation": "이번 달 급여일은 목요일에 은행이 문을 닫기 때문에 수요일로 옮겨집니다. 급여 명세서에 잘못된 점이 있으면 월요일 저녁 전에 알려 주십시오.",
+    "voiceError": null,
+    "voiceMs": 10827
+   }
+  ],
+  "messageId": "js714yym56hnh7y206676c710d8mpyh8",
+  "note": "Not delivered. a word changed its meaning (you said: slip; came back as: receipt)",
+  "planted": null,
+  "verdict": "fail"
+ }
+]
