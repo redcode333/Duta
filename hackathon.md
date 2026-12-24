@@ -76,27 +76,21 @@ Gemini switched off (`testdata/fresh-run.txt`):
 |---|---|---|---|---|
 | 1 run | **4 of 20** | 0 of 10 | 3.9 s / 5.1 s | 6.1 s / 7.2 s |
 
-- The 4 wrong blocks: "don't leave" read with another verb; "don't feed" came
-  back as "don't give food"; Yusuf came back as Youssef; "in March" read as 1
-  March on one side only.
+- The 4 wrong blocks: "don't leave" and "don't feed" read with other verbs,
+  Yusuf as Youssef, "in March" read as 1 March on one side only.
 - Times are for delivered correct messages. Planted mistakes that were repaired
   took 7.1 to 8.5 s. With Groq off, no original was read a second time.
 - Run cost: 17 cents of Hedra.
 - If no model can compare the words, the message is now held, not delivered.
 
-### The live site, two browser windows (final build)
-Spanish, `try.html` to `phone.html` and back, real speech files through Chrome's
-fake microphone, one run each. Seconds from send, or letting go.
+### The live site, two browser windows
+Spanish, `try.html` to `phone.html` and back, real speech through Chrome's fake
+microphone, one run each. Seconds to checked / audio playable: text 4.4 / 6.3
+there, 5.4 / 7.2 back; voice 12.0 / 13.9 there, 12.0 / 13.8 back.
 
-| | checked | audio playable |
-|---|---|---|
-| text there / back | 4.4 / 5.4 | 6.3 / 7.2 |
-| voice there / back | 12.0 / 12.0 | 13.9 / 13.8 |
-
-- Phone ready 2.1 s after opening the link. AssemblyAI took 6.0 s of the voice time.
-- Held on the live site: "We land at 6pm next Saturday, so don't leave early"
-  (into Arabic, it came back as "I land... don't go out").
-- Fixed: the nanny letter was held for "him/her" in Tagalog.
+- Phone ready 2.1 s after opening the link.
+- Held live: "We land at 6pm next Saturday, so don't leave early" (into Arabic,
+  it came back as "I land... don't go out").
 - Demo limits: 200 new sessions an hour, 30 messages a minute, Hedra 300 cents a
   day, 3 of them for each recording's transcription.
 
@@ -124,19 +118,29 @@ console errors; to Spanish, voice on the phone in 8.0 s; the reply came back in
 language checked on its own. `convex/groups.ts`, `groupRules.ts`,
 `groupPosts.ts`. Uses convex-helpers, Radix, virtua.
 
-**False alarms, the honest number.** Ten messages to six languages on the live
-backend, committed before sending (`testdata/group-messages-*.json`, results in
-`group-run-*.json`, `scripts/groupRun.mjs`). No mistakes planted.
+**False alarms and wrong deliveries.** Three sets of 10 messages to six
+languages on the live backend, each committed before sending
+(`testdata/group-*.json`). No mistakes planted. Every translation was then read
+by Claude, not by a native speaker.
 
-| set | passed | messages with a held language | text median / slowest | voice |
+| set | delivered | of those, wrong | held, all correct | text median / slowest |
 |---|---|---|---|---|
-| A, fixes then made from it | 54 of 60 | 3 of 10 | 8.2 / 18.5 s | 9.5 / 21.9 s |
-| **B, new, run once** | **48 of 60** | **3 of 10** | 8.2 / 39.4 s | 10.3 / 41.5 s |
+| A, fixes then made from it | 54 of 60 | **1** | 6 | 8.2 / 18.5 s |
+| B, run once | 48 of 60 | **6** | 12 | 8.2 / 39.4 s |
+| C, run once, after the fixes below | 54 of 60 | **2** | 6 | 8.2 / 12.9 s |
 
-- Held in B, all correct translations: "switch off" read back as "turn off" (all
-  6); "today" in a thank-you read on one side only (5); "slip" as "receipt" (1).
-  Not fixed. A's fixes were not rerun live.
-- Hedra: 93 cents for both sets, over the 80 planned.
+- We first counted A's and B's wrong ones as passes. Reading the results showed
+  "half past five" (night shift) sent as 17:30 or 5:30 pm, or as "tomorrow
+  night's shift", and "at 3" as 15:00. Both readers had guessed alike.
+- Fixed: code now holds an added am or pm (English only), and the sender is asked
+  "Morning or afternoon?". C had two such messages; none was guessed.
+- C's wrong ones, not fixed: "late crew" as "team that arrives late" (es),
+  "indoor painting" as indoor art (zh). The check passed both.
+- C's held: "moves from 14 to 21 January", one date read as "not". Not fixed.
+- Left out: a second look by another model for doubted words. It held the 10
+  planted word mistakes (30 of 30 asks) but cleared "don't open" sent as "don't
+  close" 3 of 3 times. Branch `second-look`, local.
+- Hedra: 93 cents for A and B (80 planned), 32 for C and this work (60 planned).
 
 Live site, visible Chrome, 2026-12-24. A second window joined by the QR code
 read off the screen. Seconds from send to all audio, about ±1.5.
@@ -152,28 +156,16 @@ read off the screen. Seconds from send to all audio, about ±1.5.
 - The other window saw no private words; once removed it was told so.
 - 500 people, 300 messages, CPU slowed 4x (local build): scrolling about 8 ms a
   frame, typing median 12 to 15 ms; Chrome stalls on a bare input too.
-- 368 tests. Not tried on a real phone.
+- 379 tests. Not tried on a real phone.
 
 ## Log
-- 9afbd19, 7a2d5d8, fe5df7f, 810433f, e63abbe, 8283280, 81028f2: setup, schema,
-  code that reads numbers and dates, the meaning check.
-- e7ae7db, ad9ed6c, b86b5ce, 4fbeab5, 502555d: Hedra, AssemblyAI, caps, one
-  workflow per message.
-- 67d418f, c99c00b, 9d7a431, 573a85f, b28d6f0, 52b1fce, 05d0e75: first real runs
-  and their fixes.
-- 53adfc0, 07d8c19, 96feba9, 8eeb06c, 8a5cf1c, 50358c3, e8ef143, 3f5c29a,
-  767de76, 5d64802: measurement, Groq checking, money returned.
-- 3f77d5c, 9161e49, 3e67db4: screens and landing page.
-- b700adb, bacaf9b, 932d076, 3b8e2b3, c5ae140, 1ce919f, e43b70a: fewer false
-  alarms, replay, Hedra word check.
-- 3edde8d, 97560e7, 6c63d3b, 74d3b9d: Sentry, public demo, live screens.
-- daaf4d7, d540ce7, e25c381, 2237bcd, 021c243, 7b438c7, 25c872f, 5c2207c:
-  talking photos, new landing page.
-- 0a49470, 62bce82: video cap, daily deletion.
-- 3dd2572, baab023, 6a183ff: Dūta in WhatsApp through Photon.
-- 2eaddac: WhatsApp retries. 4b43093, 9414550, a53d29a, 79d8432, 8dd15aa,
-  3dd8ae2, ca46ee0, 4b37502, ab39a8e, cd52116, 914d158: groups.
-- db4730a, aeaddbf, 33cbc57: reviewed fixes (time counted twice, private words,
-  codes made by others). 5c56ea8, 3f97a3b, c8f8511, 903283c, 2625d3c, 5e37e10,
-  4546f19, 132a50b: false-alarm runs and fixes, old samples, names across
-  scripts, translations.
+Every commit, oldest first; each message says what it did:
+9afbd19 7a2d5d8 fe5df7f 810433f e63abbe 8283280 81028f2 e7ae7db ad9ed6c b86b5ce
+4fbeab5 502555d 67d418f c99c00b 9d7a431 573a85f b28d6f0 52b1fce 05d0e75 53adfc0
+07d8c19 96feba9 8eeb06c 8a5cf1c 50358c3 e8ef143 3f5c29a 767de76 5d64802 3f77d5c
+9161e49 3e67db4 b700adb bacaf9b 932d076 3b8e2b3 c5ae140 1ce919f e43b70a 3edde8d
+97560e7 6c63d3b 74d3b9d daaf4d7 d540ce7 e25c381 2237bcd 021c243 7b438c7 25c872f
+5c2207c 0a49470 62bce82 3dd2572 baab023 6a183ff 2eaddac 4b43093 9414550 a53d29a
+79d8432 8dd15aa 3dd8ae2 ca46ee0 4b37502 ab39a8e cd52116 914d158 db4730a aeaddbf
+33cbc57 5c56ea8 3f97a3b c8f8511 903283c 2625d3c 5e37e10 4546f19 132a50b b9820e6
+7eb809b 673acf6 667e33e.
