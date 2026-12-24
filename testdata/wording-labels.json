@@ -3,7 +3,7 @@
   "original": "Dinner is at 8pm tonight.",
   "back": "Dinner is at 8 at night today.",
   "model": "nemotron-3.5-super-vl-120b-a12b",
-  "reply": "{\"changes\": [{\"said\": \"8pm tonight\", \"cameBack\": \"8 at night today\", \"label\": \"same meaning\"}]}"
+  "reply": "{\"changes\": [{\"said\": \"tonight\", \"cameBack\": \"today\", \"label\": \"same meaning\"}]}"
  },
  {
   "original": "I'm not coming on the 24th, it's the 27th now.",
@@ -21,7 +21,7 @@
   "original": "Wages are paid Saturday, not Friday.",
   "back": "Salaries are paid on Saturday, not Friday.",
   "model": "nemotron-3.5-super-vl-120b-a12b",
-  "reply": "{\"changes\": [{\"said\": \"Wages\", \"cameBack\": \"Salaries\", \"label\": \"same meaning\"}, {\"said\": \"Saturday\", \"cameBack\": \"on Saturday\", \"label\": \"same meaning\"}]}"
+  "reply": "{\"changes\": [{\"said\": \"Wages\", \"cameBack\": \"Salaries\", \"label\": \"same meaning\"}]}"
  },
  {
   "original": "I will call you tomorrow at 7am.",
@@ -33,7 +33,7 @@
   "original": "Please buy 2 kilos of rice and some eggs.",
   "back": "Please, buy 2 kilos of rice and some eggs.",
   "model": "nemotron-3.5-super-vl-120b-a12b",
-  "reply": "{\"changes\": [{\"said\": \"Please\", \"cameBack\": \"Please,\", \"label\": \"same meaning\"}]}"
+  "reply": "{\"changes\": [{\"said\": \"Please buy\", \"cameBack\": \"Please, buy\", \"label\": \"same meaning\"}]}"
  },
  {
   "original": "Your overtime this week is 1500 pesos.",
@@ -81,19 +81,19 @@
   "original": "We need 12 boxes by Thursday.",
   "back": "We need to get 12 boxes before Thursday.",
   "model": "nemotron-3.5-super-vl-120b-a12b",
-  "reply": "{\"changes\": [{\"said\": \"We need\", \"cameBack\": \"We need to get\", \"label\": \"same meaning\"}]}"
+  "reply": "{\"changes\": [{\"said\": \"need\", \"cameBack\": \"need to get\", \"label\": \"same meaning\"}, {\"said\": \"by Thursday\", \"cameBack\": \"before Thursday\", \"label\": \"same meaning\"}]}"
  },
  {
   "original": "I sent you 200 dollars today.",
   "back": "I sent 200 dollars to you (elder) today.",
   "model": "nemotron-3.5-super-vl-120b-a12b",
-  "reply": "{\"changes\": [{\"said\": \"you\", \"cameBack\": \"to you (elder)\", \"label\": \"same meaning\"}]}"
+  "reply": "{\"changes\": [{\"said\": \"you\", \"cameBack\": \"you (elder)\", \"label\": \"same meaning\"}]}"
  },
  {
   "original": "You don't need to cook tonight. We are eating out.",
   "back": "You don't have to cook tonight. We're going to eat out.",
   "model": "nemotron-3.5-super-vl-120b-a12b",
-  "reply": "{\"changes\": [{\"said\": \"need\", \"cameBack\": \"have to\", \"label\": \"same meaning\"}, {\"said\": \"are eating\", \"cameBack\": \"going to eat\", \"label\": \"same meaning\"}]}"
+  "reply": "{\"changes\": [{\"said\": \"need to cook\", \"cameBack\": \"have to cook\", \"label\": \"same meaning\"}, {\"said\": \"are eating out\", \"cameBack\": \"going to eat out\", \"label\": \"same meaning\"}]}"
  },
  {
   "original": "The morning shift starts at 6am from Monday.",
@@ -120,6 +120,12 @@
   "reply": "{\"changes\": [{\"said\": \"you leave\", \"cameBack\": \"leaving\", \"label\": \"same meaning\"}]}"
  },
  {
+  "original": "Don't give the dog any chocolate.",
+  "back": "Give the dog some chocolate.",
+  "model": "nemotron-3.5-super-vl-120b-a12b",
+  "reply": "{\"changes\": [{\"said\": \"Don't\", \"cameBack\": \"\", \"label\": \"opposite\"}, {\"said\": \"any\", \"cameBack\": \"some\", \"label\": \"same meaning\"}]}"
+ },
+ {
   "original": "Please buy 2 kilos of rice.",
   "back": "Please, buy 5 kilos of rice.",
   "model": "nemotron-3.5-super-vl-120b-a12b",
@@ -129,7 +135,7 @@
   "original": "The plumber comes on Friday.",
   "back": "The plumber comes on Saturday.",
   "model": "nemotron-3.5-super-vl-120b-a12b",
-  "reply": "{\"changes\": [{\"said\": \"Friday\", \"cameBack\": \"Saturday\", \"label\": \"different thing\"}]}"
+  "reply": "{\"changes\": [{\"said\": \"Friday\", \"cameBack\": \"Saturday\", \"label\": \"different thing\"}] }"
  },
  {
   "original": "The shift starts at 8pm.",
@@ -154,6 +160,12 @@
   "back": "Pay the driver 15 dirhams, not 50.",
   "model": "nemotron-3.5-super-vl-120b-a12b",
   "reply": "{\"changes\": [{\"said\": \"50\", \"cameBack\": \"15\", \"label\": \"opposite\"}, {\"said\": \"15\", \"cameBack\": \"50\", \"label\": \"opposite\"}]}"
+ },
+ {
+  "original": "I spoke to the doctor. Take the blue medicine at 9pm. Do not eat after that. I will see you tomorrow.",
+  "back": "I talked to the doctor.",
+  "model": "nemotron-3.5-super-vl-120b-a12b",
+  "reply": "{\"changes\": [{\"said\": \"Take the blue medicine at 9pm. Do not eat after that. I will see you tomorrow.\", \"cameBack\": \"\", \"label\": \"different thing\"}] }"
  },
  {
   "original": "Lock the back door when you leave.",
@@ -195,7 +207,7 @@
   "original": "Don't wait for me, eat without me tonight.",
   "back": "Please don't wait for me anymore, please eat without me tonight.",
   "model": "nemotron-3.5-super-vl-120b-a12b",
-  "reply": "{\"changes\": [{\"said\": \"Don't wait for me, eat without me tonight.\", \"cameBack\": \"Please don't wait for me anymore, please eat without me tonight.\", \"label\": \"same meaning\"}] }"
+  "reply": "{\"changes\": [{\"said\": \"Don't wait for me, eat without me tonight.\", \"cameBack\": \"Please don't wait for me anymore, please eat without me tonight.\", \"label\": \"same meaning\"}]}"
  },
  {
   "original": "The electrician will arrive between 2pm and 3pm.",
@@ -231,7 +243,7 @@
   "original": "We will call you after the kids go to bed.",
   "back": "After the children go to bed, we will call you.",
   "model": "nemotron-3.5-super-vl-120b-a12b",
-  "reply": "{\"changes\": [{\"said\": \"We\", \"cameBack\": \"we\", \"label\": \"same meaning\"}, {\"said\": \"kids\", \"cameBack\": \"children\", \"label\": \"same meaning\"}]}"
+  "reply": "{\"changes\": [{\"said\": \"We will call you after the kids go to bed.\", \"cameBack\": \"After the children go to bed, we will call you.\", \"label\": \"same meaning\"}]}"
  },
  {
   "original": "Grandma needs her insulin at 7am and 7pm.",
@@ -243,7 +255,7 @@
   "original": "Stop the machine if you hear a strange noise.",
   "back": "If you hear a strange sound, stop the machine.",
   "model": "nemotron-3.5-super-vl-120b-a12b",
-  "reply": "{\"changes\": [{\"said\": \"noise\", \"cameBack\": \"sound\", \"label\": \"same meaning\"}]}"
+  "reply": "{\"changes\": [{\"said\": \"noise\", \"cameBack\": \"sound\", \"label\": \"same meaning\"}, {\"said\": \"Stop the machine if you hear a strange noise.\", \"cameBack\": \"If you hear a strange sound, stop the machine.\", \"label\": \"same meaning\"}]}"
  },
  {
   "original": "Your salary will be 4000 yuan from January.",
@@ -315,7 +327,7 @@
   "original": "The meeting moved to the second floor.",
   "back": "The meeting has been moved to the 3rd floor.",
   "model": "nemotron-3.5-super-vl-120b-a12b",
-  "reply": "{\"changes\": [{\"said\": \"second\", \"cameBack\": \"3rd\", \"label\": \"different thing\"}, {\"said\": \"moved\", \"cameBack\": \"has been moved\", \"label\": \"same meaning\"}]}"
+  "reply": "{\"changes\": [{\"said\": \"moved to the second floor\", \"cameBack\": \"has been moved to the 3rd floor\", \"label\": \"different thing\"}] }"
  },
  {
   "original": "I am not feeling well today.",
@@ -348,33 +360,21 @@
   "reply": "{\"changes\": [{\"said\": \"cat\", \"cameBack\": \"dog\", \"label\": \"different thing\"}]}"
  },
  {
+  "original": "I sent you 200 dollars today.",
+  "back": "I sent you 200 dollars today, sir/madam.",
+  "model": "nemotron-3.5-super-vl-120b-a12b",
+  "reply": "{\"changes\": [{\"said\": \"\", \"cameBack\": \"sir/madam\", \"label\": \"same meaning\"}]}"
+ },
+ {
   "original": "You don't need to cook tonight. We are eating out.",
   "back": "You don't have to cook tonight. We are going to eat out.",
   "model": "nemotron-3.5-super-vl-120b-a12b",
-  "reply": "{\"changes\": [{\"said\": \"need\", \"cameBack\": \"have to\", \"label\": \"same meaning\"}, {\"said\": \"are eating\", \"cameBack\": \"are going to eat\", \"label\": \"same meaning\"}]}"
- },
- {
-  "original": "Don't give the dog any chocolate.",
-  "back": "Give the dog some chocolate.",
-  "model": "nemotron-3.5-super-vl-120b-a12b",
-  "reply": "{\"changes\": [{\"said\": \"Don't give\", \"cameBack\": \"Give\", \"label\": \"opposite\"}, {\"said\": \"any\", \"cameBack\": \"some\", \"label\": \"same meaning\"}]}"
+  "reply": "{\"changes\": [{\"said\": \"need\", \"cameBack\": \"have to\", \"label\": \"same meaning\"}, {\"said\": \"eating out\", \"cameBack\": \"going to eat out\", \"label\": \"same meaning\"}]}"
  },
  {
   "original": "Please buy 2 kilos of rice.",
   "back": "Please do the favor of buying 5 kilos of rice.",
   "model": "nemotron-3.5-super-vl-120b-a12b",
   "reply": "{\"changes\": [{\"said\": \"buy\", \"cameBack\": \"do the favor of buying\", \"label\": \"same meaning\"}, {\"said\": \"2 kilos\", \"cameBack\": \"5 kilos\", \"label\": \"different thing\"}]}"
- },
- {
-  "original": "I spoke to the doctor. Take the blue medicine at 9pm. Do not eat after that. I will see you tomorrow.",
-  "back": "I talked to the doctor.",
-  "model": "nemotron-3.5-super-vl-120b-a12b",
-  "reply": "{\"changes\": [{\"said\": \"spoke\", \"cameBack\": \"talked\", \"label\": \"same meaning\"}, {\"said\": \"Take the blue medicine at 9pm. Do not eat after that. I will see you tomorrow.\", \"cameBack\": \"\", \"label\": \"different thing\"}] }"
- },
- {
-  "original": "I sent you 200 dollars today.",
-  "back": "I sent you 200 dollars today, sir/madam.",
-  "model": "nemotron-3.5-super-vl-120b-a12b",
-  "reply": "{\"changes\": [{\"said\": \"\", \"cameBack\": \"sir/madam\", \"label\": \"same meaning\"}]}"
  }
 ]

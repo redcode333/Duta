@@ -1,0 +1,890 @@
+[
+ {
+  "text": "We start at 6 am.",
+  "postId": "nd7cg44aqfmjgv4dd9t3xamhb98mpv81",
+  "audioMs": 9504,
+  "cents": 1.555035,
+  "languages": [
+   {
+    "audio": true,
+    "back": "We start at 6 in the morning.",
+    "cents": 0.34091499999999997,
+    "failed": [],
+    "job": "job_70843aa2-e1e9-42d8-b93c-a15f67b561d2",
+    "language": "es",
+    "textMs": 12109,
+    "translation": "Empezamos a las 6 de la mañana.",
+    "voiceError": null,
+    "voiceMs": 12017
+   },
+   {
+    "audio": true,
+    "back": "We will start at 6 am.",
+    "cents": 0.30060000000000003,
+    "failed": [],
+    "job": "job_a8d81595-3788-4c3d-9f42-8bff7cb33d5e",
+    "language": "tl",
+    "textMs": 7427,
+    "translation": "Magsisimula tayo nang 6 am.",
+    "voiceError": null,
+    "voiceMs": 9491
+   },
+   {
+    "audio": true,
+    "back": "We start at 6 in the morning.",
+    "cents": 0.311725,
+    "failed": [],
+    "job": "job_54fb9916-f537-4edd-b6ef-4ef3dfa5b5e9",
+    "language": "hi",
+    "textMs": 10840,
+    "translation": "हम सुबह 6 बजे शुरू करते हैं।",
+    "voiceError": null,
+    "voiceMs": 11196
+   },
+   {
+    "audio": true,
+    "back": "We start at 6 in the morning.",
+    "cents": 0.282255,
+    "failed": [],
+    "job": "job_43ffa76c-a84c-439d-9371-4b2f7cb23579",
+    "language": "ar",
+    "textMs": 14166,
+    "translation": "نبدأ في الساعة 6 صباحًا.",
+    "voiceError": null,
+    "voiceMs": 10501
+   },
+   {
+    "audio": true,
+    "back": "We start at 6 a.m.",
+    "cents": 0.20013999999999998,
+    "failed": [],
+    "job": "job_c51e2112-3ade-4d94-bad1-8425d5535ae6",
+    "language": "ko",
+    "textMs": 8898,
+    "translation": "우리는 오전 6시에 시작합니다.",
+    "voiceError": null,
+    "voiceMs": 11180
+   },
+   {
+    "audio": true,
+    "back": "We start at 6 in the morning.",
+    "cents": 0.11939999999999999,
+    "failed": [],
+    "job": "job_5b1aeb15-ec48-4604-8775-124199cb7b86",
+    "language": "zh",
+    "textMs": 11499,
+    "translation": "我们早上6点开始。",
+    "voiceError": null,
+    "voiceMs": 13003
+   }
+  ],
+  "messageId": "js7evg6mqv28gv6z279cym0az58mppyf",
+  "note": null,
+  "planted": null,
+  "verdict": "pass"
+ },
+ {
+  "text": "Work starts at 6 am tomorrow.",
+  "postId": "nd74h7ndsjqyaar02bzab2y7k58mpmvc",
+  "audioMs": 7267,
+  "cents": 2.076985,
+  "languages": [
+   {
+    "audio": true,
+    "back": "The work starts at 6 in the morning tomorrow.",
+    "cents": 0.53285,
+    "failed": [],
+    "job": "job_4b04f1e9-8425-46c4-91ef-e434c4699a21",
+    "language": "es",
+    "textMs": 6872,
+    "translation": "El trabajo empieza a las 6 de la mañana de mañana.",
+    "voiceError": null,
+    "voiceMs": 7946
+   },
+   {
+    "audio": true,
+    "back": "Work will start at 6 am tomorrow.",
+    "cents": 0.43167500000000003,
+    "failed": [],
+    "job": "job_8631222a-10f3-4409-adf2-fc95d8650f95",
+    "language": "tl",
+    "textMs": 8261,
+    "translation": "Magsisimula ang trabaho nang 6 am bukas.",
+    "voiceError": null,
+    "voiceMs": 8889
+   },
+   {
+    "audio": true,
+    "back": "Work starts tomorrow morning at 6 o'clock.",
+    "cents": 0.345715,
+    "failed": [],
+    "job": "job_d2812528-7f71-4533-bf7f-cf90d08acf71",
+    "language": "hi",
+    "textMs": 6281,
+    "translation": "कल सुबह 6 बजे काम शुरू होता है।",
+    "voiceError": null,
+    "voiceMs": 7117
+   },
+   {
+    "audio": true,
+    "back": "Work starts at 6 in the morning tomorrow.",
+    "cents": 0.39399500000000004,
+    "failed": [],
+    "job": "job_e0e4d48f-1bb5-4029-b9db-6d31603c6315",
+    "language": "ar",
+    "textMs": 7565,
+    "translation": "يبدأ العمل في الساعة 6 صباحًا غدًا.",
+    "voiceError": null,
+    "voiceMs": 9657
+   },
+   {
+    "audio": true,
+    "back": "Tomorrow's work starts at 6 a.m.",
+    "cents": 0.232085,
+    "failed": [],
+    "job": "job_b7a64b18-60c6-43e6-a8ae-7188381f5331",
+    "language": "ko",
+    "textMs": 9180,
+    "translation": "내일 업무는 오전 6시에 시작합니다.",
+    "voiceError": null,
+    "voiceMs": 8818
+   },
+   {
+    "audio": true,
+    "back": "Start work at 6 tomorrow morning.",
+    "cents": 0.140665,
+    "failed": [],
+    "job": "job_69e3ecfe-e62c-4e42-a4ca-74b28ced8517",
+    "language": "zh",
+    "textMs": 6640,
+    "translation": "明天早上6点开始工作。",
+    "voiceError": null,
+    "voiceMs": 8097
+   }
+  ],
+  "messageId": "js7dyxkwnv32wmksk25nsb7das8mpb4x",
+  "note": null,
+  "planted": null,
+  "verdict": "pass"
+ },
+ {
+  "text": "The client visits at 3. Please keep this between us.",
+  "postId": "nd73h8z0dbwenrhs40rjg9jzpd8mpt7d",
+  "audioMs": 9063,
+  "cents": 3.2412949999999996,
+  "languages": [
+   {
+    "audio": true,
+    "back": "The client visits at 3. Please keep this between us.",
+    "cents": 0.7020850000000001,
+    "failed": [],
+    "job": "job_0d1e3f61-c3a8-42c4-92e5-e038fc6007e3",
+    "language": "es",
+    "textMs": 7002,
+    "translation": "El cliente visita a las 3. Por favor, mantenga esto entre nosotros.",
+    "voiceError": null,
+    "voiceMs": 9048
+   },
+   {
+    "audio": true,
+    "back": "The client will visit at 15:00. Please keep this secret between us.",
+    "cents": 0.9214399999999999,
+    "failed": [],
+    "job": "job_16b38506-ed7c-499c-b636-b59b11d33241",
+    "language": "tl",
+    "textMs": 14408,
+    "translation": "Bibisitahin ng kliyente sa 15:00. Panatilihin po ninyong lihim ito sa pagitan natin.",
+    "voiceError": null,
+    "voiceMs": 15978
+   },
+   {
+    "audio": true,
+    "back": "The customer will come at 3 o'clock. Please keep this between us.",
+    "cents": 0.506735,
+    "failed": [],
+    "job": "job_1a7b5bbe-bca9-4986-ae8c-100c436f2e25",
+    "language": "hi",
+    "textMs": 7680,
+    "translation": "ग्राहक 3 बजे आएगा। कृपया इसे हमारे बीच ही रखें।",
+    "voiceError": null,
+    "voiceMs": 9365
+   },
+   {
+    "audio": true,
+    "back": "The client is visiting at 3 o'clock. Please keep this between us.",
+    "cents": 0.5069199999999999,
+    "failed": [],
+    "job": "job_4ba133b2-a789-4d65-a668-194f28562fb0",
+    "language": "ar",
+    "textMs": 8546,
+    "translation": "العميل يزور في الساعة 3. يرجى إبقاء هذا بيننا.",
+    "voiceError": null,
+    "voiceMs": 9935
+   },
+   {
+    "audio": true,
+    "back": "The customer is visiting at 3 o'clock. Please make sure only the two of us know about this.",
+    "cents": 0.43809000000000003,
+    "failed": [],
+    "job": "job_44c18974-e357-49cd-b31f-240f1267cbc4",
+    "language": "ko",
+    "textMs": 8159,
+    "translation": "고객이 3시에 방문합니다. 이 내용은 우리 둘만 알고 있도록 해 주세요.",
+    "voiceError": null,
+    "voiceMs": 9809
+   },
+   {
+    "audio": true,
+    "back": "The client is coming at 3 o'clock. Please keep this confidential.",
+    "cents": 0.166025,
+    "failed": [],
+    "job": "job_544f7f46-6fea-4d03-a9ce-b86a7359ed44",
+    "language": "zh",
+    "textMs": 10983,
+    "translation": "客户3点来访。请对此保密。",
+    "voiceError": null,
+    "voiceMs": 8434
+   }
+  ],
+  "messageId": "js79bct2tzk2pg68swwbkpvfys8mqyjz",
+  "note": null,
+  "planted": null,
+  "verdict": "pass"
+ },
+ {
+  "text": "The safety training is on the 12th of January.",
+  "postId": "nd79v60bcy1bq63vxr83g420ms8mqe44",
+  "audioMs": 8098,
+  "cents": 2.1736350000000004,
+  "languages": [
+   {
+    "audio": true,
+    "back": "The safety training is on January 12.",
+    "cents": 0.49957,
+    "failed": [],
+    "job": "job_2d7ed26e-06d3-4d38-ad54-7528362122b1",
+    "language": "es",
+    "textMs": 7595,
+    "translation": "La capacitación de seguridad es el 12 de enero.",
+    "voiceError": null,
+    "voiceMs": 8083
+   },
+   {
+    "audio": true,
+    "back": "The safety drill is on January 12th.",
+    "cents": 0.54312,
+    "failed": [],
+    "job": "job_cba88dbd-6a25-468b-adb8-2fb03608ff78",
+    "language": "tl",
+    "textMs": 7294,
+    "translation": "Ang pagsasanay sa kaligtasan ay sa ika-12 ng Enero.",
+    "voiceError": null,
+    "voiceMs": 8261
+   },
+   {
+    "audio": true,
+    "back": "The safety training is on January 12.",
+    "cents": 0.36041,
+    "failed": [],
+    "job": "job_4eb9ca75-bfb9-4f6c-8d62-7c75e08c8da5",
+    "language": "hi",
+    "textMs": 8588,
+    "translation": "सुरक्षा प्रशिक्षण 12 जनवरी को है।",
+    "voiceError": null,
+    "voiceMs": 10437
+   },
+   {
+    "audio": true,
+    "back": "The safety training is on January 12.",
+    "cents": 0.401885,
+    "failed": [],
+    "job": "job_5f20b99b-3401-48df-b079-fb939119e0db",
+    "language": "ar",
+    "textMs": 6490,
+    "translation": "التدريب على السلامة يوم 12 من يناير.",
+    "voiceError": null,
+    "voiceMs": 8712
+   },
+   {
+    "audio": true,
+    "back": "The safety training is on January 12th.",
+    "cents": 0.22967,
+    "failed": [],
+    "job": "job_0dd63b96-5003-424e-baea-365eeb0b1589",
+    "language": "ko",
+    "textMs": 9490,
+    "translation": "안전 교육은 1월 12일에 있습니다.",
+    "voiceError": null,
+    "voiceMs": 10903
+   },
+   {
+    "audio": true,
+    "back": "The safety training is on January 12th.",
+    "cents": 0.13898,
+    "failed": [],
+    "job": "job_22a1beab-ce6c-4870-aee7-4c43743ff9e8",
+    "language": "zh",
+    "textMs": 6126,
+    "translation": "安全培训在1月12日。",
+    "voiceError": null,
+    "voiceMs": 8209
+   }
+  ],
+  "messageId": "js76djgktt62scxq7aweb068g18mppqw",
+  "note": null,
+  "planted": null,
+  "verdict": "pass"
+ },
+ {
+  "text": "The new gloves cost 45 dirhams a box.",
+  "postId": "nd7fgjw17m5wvx3s77mty4mme58mqgw7",
+  "audioMs": 7854,
+  "cents": 2.405405,
+  "languages": [
+   {
+    "audio": true,
+    "back": "The new gloves cost 45 dirhams a box.",
+    "cents": 0.49055499999999996,
+    "failed": [],
+    "job": "job_6886fe79-b837-462a-af86-bba1a9cfdc89",
+    "language": "es",
+    "textMs": 9501,
+    "translation": "Los guantes nuevos cuestan 45 dirhams la caja.",
+    "voiceError": null,
+    "voiceMs": 9246
+   },
+   {
+    "audio": true,
+    "back": "The new gloves cost 45 dirhams per box.",
+    "cents": 0.662635,
+    "failed": [],
+    "job": "job_637f018d-7711-4218-836a-46a426885847",
+    "language": "tl",
+    "textMs": 6181,
+    "translation": "Ang bagong guwantes ay nagkakahalaga ng 45 dirhams bawat kahon.",
+    "voiceError": null,
+    "voiceMs": 7834
+   },
+   {
+    "audio": true,
+    "back": "A box of new gloves is 45 dirhams.",
+    "cents": 0.43357,
+    "failed": [],
+    "job": "job_30cc056a-0f18-4427-a005-6d3a5835ad1a",
+    "language": "hi",
+    "textMs": 6700,
+    "translation": "नए दस्तानों का एक डिब्बा 45 दिरहम का है।",
+    "voiceError": null,
+    "voiceMs": 8074
+   },
+   {
+    "audio": true,
+    "back": "The new gloves cost 45 dirhams per box.",
+    "cents": 0.43443499999999996,
+    "failed": [],
+    "job": "job_172c44d9-3825-493c-bac5-3db086e73d1e",
+    "language": "ar",
+    "textMs": 7142,
+    "translation": "تكلف القفازات الجديدة 45 درهماً للعلبة.",
+    "voiceError": null,
+    "voiceMs": 9325
+   },
+   {
+    "audio": true,
+    "back": "The new gloves are 45 dirhams per box.",
+    "cents": 0.242705,
+    "failed": [],
+    "job": "job_4d05ca4a-661c-4658-a584-d23befcdafad",
+    "language": "ko",
+    "textMs": 8541,
+    "translation": "새 장갑은 한 상자에 45디르함입니다.",
+    "voiceError": null,
+    "voiceMs": 8783
+   },
+   {
+    "audio": true,
+    "back": "The new gloves are 45 dirhams per box.",
+    "cents": 0.141505,
+    "failed": [],
+    "job": "job_578ba221-b706-47aa-943e-a92898dd0d84",
+    "language": "zh",
+    "textMs": 7416,
+    "translation": "新手套每盒45迪拉姆。",
+    "voiceError": null,
+    "voiceMs": 8394
+   }
+  ],
+  "messageId": "js78keyyw1nsp1ydc5pp4tdwkx8mpm01",
+  "note": null,
+  "planted": null,
+  "verdict": "pass"
+ },
+ {
+  "text": "Do not use the east lift today.",
+  "postId": "nd78k431xqsx81hc62shkfzd9x8mqv0q",
+  "audioMs": 15406,
+  "cents": 0.9353049999999999,
+  "languages": [
+   {
+    "audio": false,
+    "back": "Don't use the elevator this today.",
+    "cents": 0.07087,
+    "failed": [
+     {
+      "expected": "east lift",
+      "found": "none",
+      "note": "a name is missing or changed",
+      "rule": "names"
+     },
+     {
+      "expected": "east",
+      "found": "this",
+      "note": "a word changed its meaning",
+      "rule": "wording"
+     }
+    ],
+    "job": null,
+    "language": "es",
+    "textMs": null,
+    "translation": "No use el ascensor este hoy.",
+    "voiceError": null,
+    "voiceMs": null
+   },
+   {
+    "audio": false,
+    "back": "Don't use the east lift today.",
+    "cents": 0.06594,
+    "failed": [
+     {
+      "expected": "east lift",
+      "found": "none",
+      "note": "a name is missing or changed",
+      "rule": "names"
+     }
+    ],
+    "job": null,
+    "language": "tl",
+    "textMs": null,
+    "translation": "Huwag gamitin ang east lift ngayong araw.",
+    "voiceError": null,
+    "voiceMs": null
+   },
+   {
+    "audio": true,
+    "back": "Do not use the East Lift today.",
+    "cents": 0.37621499999999997,
+    "failed": [],
+    "job": "job_6815107e-a2bd-4063-b7dd-afc89ef39711",
+    "language": "hi",
+    "textMs": 16857,
+    "translation": "आज ईस्ट लिफ़्ट का उपयोग न करें।",
+    "voiceError": null,
+    "voiceMs": 19030
+   },
+   {
+    "audio": false,
+    "back": "Don't use the east elevator today.",
+    "cents": 0.06571,
+    "failed": [
+     {
+      "expected": "east lift",
+      "found": "none",
+      "note": "a name is missing or changed",
+      "rule": "names"
+     }
+    ],
+    "job": null,
+    "language": "ar",
+    "textMs": null,
+    "translation": "لا تستخدم مصعد الشرق اليوم.",
+    "voiceError": null,
+    "voiceMs": null
+   },
+   {
+    "audio": true,
+    "back": "Don't use the East Lift today.",
+    "cents": 0.29159999999999997,
+    "failed": [],
+    "job": "job_3f9ba82d-8908-44ff-8160-0ef64b67823e",
+    "language": "ko",
+    "textMs": 15406,
+    "translation": "오늘은 이스트 리프트를 사용하지 마세요.",
+    "voiceError": null,
+    "voiceMs": 14728
+   },
+   {
+    "audio": false,
+    "back": "Please do not use the east-side elevator today.",
+    "cents": 0.06497,
+    "failed": [
+     {
+      "expected": "east lift",
+      "found": "none",
+      "note": "a name is missing or changed",
+      "rule": "names"
+     }
+    ],
+    "job": null,
+    "language": "zh",
+    "textMs": null,
+    "translation": "今天请不要使用东侧电梯。",
+    "voiceError": null,
+    "voiceMs": null
+   }
+  ],
+  "messageId": "js7ac85mc982s9a5k7fpxx1n798mp2zq",
+  "note": "Not delivered. a name is missing or changed (you said: east lift; came back as: none); a word changed its meaning (you said: east; came back as: this)",
+  "planted": null,
+  "verdict": "fail"
+ },
+ {
+  "text": "Has Rosa got the keys to the store room?",
+  "postId": "nd7badwsf68rvh7qvqyc4xzmt58mpgtd",
+  "audioMs": 8411,
+  "cents": 2.136265,
+  "languages": [
+   {
+    "audio": true,
+    "back": "Does Rosa have the keys to the storage room?",
+    "cents": 0.58652,
+    "failed": [],
+    "job": "job_5dd7a7f1-8ba7-469c-9a82-049f75b9c06b",
+    "language": "es",
+    "textMs": 11841,
+    "translation": "¿Tiene Rosa las llaves del cuarto de almacenamiento?",
+    "voiceError": null,
+    "voiceMs": 13748
+   },
+   {
+    "audio": true,
+    "back": "Does Rosa already have the keys to the store room?",
+    "cents": 0.51238,
+    "failed": [],
+    "job": "job_2f85a02c-c9e3-4458-99d5-377e81e8ee76",
+    "language": "tl",
+    "textMs": 7438,
+    "translation": "Mayroon na ba si Rosa ng mga susi sa store room?",
+    "voiceError": null,
+    "voiceMs": 8398
+   },
+   {
+    "audio": true,
+    "back": "Does Rosa have the storeroom keys?",
+    "cents": 0.45374499999999995,
+    "failed": [],
+    "job": "job_80ac6b5a-4d07-474e-817e-e12ca41b4e06",
+    "language": "hi",
+    "textMs": 9567,
+    "translation": "क्या रोसा के पास स्टोर रूम की चाबियाँ हैं?",
+    "voiceError": null,
+    "voiceMs": 9012
+   },
+   {
+    "audio": true,
+    "back": "Does Rosa have the keys to the storage room?",
+    "cents": 0.354,
+    "failed": [],
+    "job": "job_6aa7012b-6a03-45a0-a8ee-921151c5617b",
+    "language": "ar",
+    "textMs": 7094,
+    "translation": "هل لدى روزا مفاتيح غرفة المخزن؟",
+    "voiceError": null,
+    "voiceMs": 8406
+   },
+   {
+    "audio": false,
+    "back": "Does Rosa have the keys to the warehouse?",
+    "cents": 0.068895,
+    "failed": [
+     {
+      "expected": "store room",
+      "found": "warehouse",
+      "note": "a word changed its meaning",
+      "rule": "wording"
+     }
+    ],
+    "job": null,
+    "language": "ko",
+    "textMs": null,
+    "translation": "로사가 창고의 열쇠들을 가지고 있나요?",
+    "voiceError": null,
+    "voiceMs": null
+   },
+   {
+    "audio": true,
+    "back": "Did Rosa get the key to the storage room?",
+    "cents": 0.160725,
+    "failed": [],
+    "job": "job_2e219c5d-801b-41f3-9aed-b0e3bace9568",
+    "language": "zh",
+    "textMs": 8155,
+    "translation": "罗莎拿到储藏室的钥匙了吗？",
+    "voiceError": null,
+    "voiceMs": 8537
+   }
+  ],
+  "messageId": "js78hrnjwv7px9da0jbwrqhj4d8mpa5s",
+  "note": "Not delivered. a word changed its meaning (you said: store room; came back as: warehouse)",
+  "planted": null,
+  "verdict": "fail"
+ },
+ {
+  "text": "Thank you all for staying late yesterday. The floor looks great.",
+  "postId": "nd7cyzk7mzr2s7d8x4p4nn2ge18mph5a",
+  "audioMs": 8224,
+  "cents": 3.7749550000000003,
+  "languages": [
+   {
+    "audio": true,
+    "back": "Thank you all for staying late yesterday. The floor looks very good.",
+    "cents": 0.7418950000000001,
+    "failed": [],
+    "job": "job_64cab886-9bbb-46eb-9e78-c3ffccacd7f3",
+    "language": "es",
+    "textMs": 9288,
+    "translation": "Gracias a todos por quedarse hasta tarde ayer. El suelo se ve muy bien.",
+    "voiceError": null,
+    "voiceMs": 10916
+   },
+   {
+    "audio": true,
+    "back": "Thank you all for staying late yesterday. The floor looks good.",
+    "cents": 0.89428,
+    "failed": [],
+    "job": "job_929fb9c0-5961-4990-a5a2-72598a093690",
+    "language": "tl",
+    "textMs": 6684,
+    "translation": "Salamat sa inyong lahat sa pagpapaiwan nang huli kahapon. Maganda ang itsura ng sahig.",
+    "voiceError": null,
+    "voiceMs": 9082
+   },
+   {
+    "audio": true,
+    "back": "Thank you all for staying late yesterday. The floor is looking very good.",
+    "cents": 0.7266649999999999,
+    "failed": [],
+    "job": "job_a291dbca-2880-47bb-831f-aa1214896d3d",
+    "language": "hi",
+    "textMs": 7641,
+    "translation": "कल देर तक रुकने के लिए आप सभी का धन्यवाद। फ़र्श बहुत अच्छा लग रहा है।",
+    "voiceError": null,
+    "voiceMs": 9043
+   },
+   {
+    "audio": true,
+    "back": "Thank you all for staying until late yesterday. The floor looks great.",
+    "cents": 0.7062,
+    "failed": [],
+    "job": "job_04d01c93-26dd-4aba-be9e-d55b5752d4cf",
+    "language": "ar",
+    "textMs": 6282,
+    "translation": "شكرًا لكم جميعًا على بقائكم حتى وقت متأخر أمس. تبدو الأرضية رائعة.",
+    "voiceError": null,
+    "voiceMs": 8475
+   },
+   {
+    "audio": true,
+    "back": "Thank you all for staying late yesterday. The floor looks very clean.",
+    "cents": 0.47377,
+    "failed": [],
+    "job": "job_f30fc95a-4c61-4a59-9d1a-91ff14c184bc",
+    "language": "ko",
+    "textMs": 7150,
+    "translation": "어제 늦게까지 남아 주신 여러분 모두 감사합니다. 바닥이 아주 깔끔해 보입니다.",
+    "voiceError": null,
+    "voiceMs": 8447
+   },
+   {
+    "audio": true,
+    "back": "Thank you everyone for staying late to work overtime yesterday. The floor looks great.",
+    "cents": 0.23214500000000002,
+    "failed": [],
+    "job": "job_71feb46e-011e-4f43-99bb-2b6f33ee4846",
+    "language": "zh",
+    "textMs": 7397,
+    "translation": "感谢大家昨天留下来加班。地面看起来很棒。",
+    "voiceError": null,
+    "voiceMs": 8209
+   }
+  ],
+  "messageId": "js790cskjhbhj32wwjp4qvcymh8mqv38",
+  "note": null,
+  "planted": null,
+  "verdict": "pass"
+ },
+ {
+  "text": "The crane arrives on Monday at half past seven. Clear the loading area before then, and do not park any vans near the gate.",
+  "postId": "nd7emq06gc5v9mtkas9jzsttb58mqewe",
+  "audioMs": 10019,
+  "cents": 5.069240000000001,
+  "languages": [
+   {
+    "audio": false,
+    "back": "The tow truck arrives on Monday at 7:30. Clear the loading area before that time and do not park any van near the door.",
+    "cents": 0.09006,
+    "failed": [
+     {
+      "expected": "crane, gate",
+      "found": "tow truck, door",
+      "note": "a word changed its meaning",
+      "rule": "wording"
+     }
+    ],
+    "job": null,
+    "language": "es",
+    "textMs": null,
+    "translation": "La grúa llega el lunes a las 7:30. Despejen la zona de carga antes de esa hora y no estacionen ninguna furgoneta cerca de la puerta.",
+    "voiceError": null,
+    "voiceMs": null
+   },
+   {
+    "audio": true,
+    "back": "The crane will arrive on Monday at 7:30. Clean the loading area before that, and don't park any van near the gate.",
+    "cents": 1.339255,
+    "failed": [],
+    "job": "job_51d9de22-92a0-4006-aa53-5f11aac4f2e7",
+    "language": "tl",
+    "textMs": 9555,
+    "translation": "Darating ang crane sa Lunes nang ika-7:30. Linisin ang loading area bago iyon, at huwag magparada ng anumang van malapit sa gate.",
+    "voiceError": null,
+    "voiceMs": 10662
+   },
+   {
+    "audio": true,
+    "back": "The crane will arrive on Monday at half past seven. By then, clear the loading area, and do not park any van near the gate.",
+    "cents": 1.15659,
+    "failed": [],
+    "job": "job_a657b643-4a70-474d-8bc1-be2aed4cc839",
+    "language": "hi",
+    "textMs": 7463,
+    "translation": "क्रेन सोमवार को साढ़े सात बजे पहुँचेगी। तब तक लोडिंग क्षेत्र खाली कर दें, और गेट के पास कोई भी वैन खड़ी न करें।",
+    "voiceError": null,
+    "voiceMs": 10006
+   },
+   {
+    "audio": true,
+    "back": "The crane arrives on Monday at 7:30. Clear the loading area before that, and do not park any vans near the gate.",
+    "cents": 1.22341,
+    "failed": [],
+    "job": "job_56d3c237-3543-46c3-a7f4-c8b3341e0ef4",
+    "language": "ar",
+    "textMs": 12347,
+    "translation": "تصل الرافعة يوم الاثنين في الساعة 7:30. أخلوا منطقة التحميل قبل ذلك، ولا تركنوا أي شاحنات صغيرة بالقرب من البوابة.",
+    "voiceError": null,
+    "voiceMs": 16617
+   },
+   {
+    "audio": true,
+    "back": "The crane arrives on Monday at 7:30. Before that, please clear the loading area, and do not park the van near the gate.",
+    "cents": 0.74971,
+    "failed": [],
+    "job": "job_b1d80d7b-fc10-44c1-be88-123751632391",
+    "language": "ko",
+    "textMs": 18545,
+    "translation": "크레인은 월요일 7시 30분에 도착합니다. 그 전에 상차 구역을 비워 주시고, 게이트 근처에는 밴을 주차하지 마십시오.",
+    "voiceError": null,
+    "voiceMs": 21875
+   },
+   {
+    "audio": true,
+    "back": "The crane arrives on Monday at 7:30. Please clear the loading area before then, and do not park any vans near the gate.",
+    "cents": 0.510215,
+    "failed": [],
+    "job": "job_9d75a8f6-1a86-41e7-9e28-20f27b350f37",
+    "language": "zh",
+    "textMs": 11628,
+    "translation": "起重机在周一7点30分到达。请在那之前清空装卸区，并且不要将任何厢式货车停在大门附近。",
+    "voiceError": null,
+    "voiceMs": 14781
+   }
+  ],
+  "messageId": "js7a2tqmvnajxes42xradch4z58mqen7",
+  "note": "Not delivered. a word changed its meaning (you said: crane, gate; came back as: tow truck, door)",
+  "planted": null,
+  "verdict": "fail"
+ },
+ {
+  "text": "Lunch moves to 1 pm from Thursday because the canteen is being painted. Bring your own water, and leave the two blue containers where they are.",
+  "postId": "nd78mepj10p4p79gz0r2m1sned8mqy42",
+  "audioMs": 10615,
+  "cents": 7.573840000000001,
+  "languages": [
+   {
+    "audio": true,
+    "back": "Lunch moves to 1 pm starting Thursday because they are painting the cafeteria. Bring your own water and leave the two blue containers where they are.",
+    "cents": 1.54145,
+    "failed": [],
+    "job": "job_b97c6197-b74e-4596-8bb9-f42062508995",
+    "language": "es",
+    "textMs": 7411,
+    "translation": "El almuerzo pasa a la 1 pm a partir del jueves porque están pintando la cantina. Traiga su propia agua y deje los dos contenedores azules donde están.",
+    "voiceError": null,
+    "voiceMs": 10603
+   },
+   {
+    "audio": true,
+    "back": "Lunch will be moved to 1 pm starting Thursday because the canteen is being painted. Bring your own water, and leave the two blue containers where they are.",
+    "cents": 1.83088,
+    "failed": [],
+    "job": "job_ee37f219-a803-4849-9a70-76d79a121bcb",
+    "language": "tl",
+    "textMs": 9536,
+    "translation": "Ang tanghalian ay ililipat sa 1 pm simula Huwebes dahil pinipinturahan ang kantina. Magdala ng sariling tubig, at iwanan ang dalawang asul na lalagyan sa kinaroroonan ng mga ito.",
+    "voiceError": null,
+    "voiceMs": 13029
+   },
+   {
+    "audio": true,
+    "back": "From Thursday, lunch will be at 1 o'clock because painting is going on in the canteen. Bring your own water, and leave the two blue containers where they are.",
+    "cents": 1.4187200000000002,
+    "failed": [],
+    "job": "job_b116a7d8-56df-4896-b0ad-33cc3ef4d4e3",
+    "language": "hi",
+    "textMs": 9118,
+    "translation": "गुरुवार से दोपहर का भोजन 1 बजे हो जाएगा क्योंकि कैंटीन में पुताई हो रही है। अपना पानी साथ लाएँ, और दो नीले कंटेनर जहाँ हैं वहीं रहने दें।",
+    "voiceError": null,
+    "voiceMs": 10663
+   },
+   {
+    "audio": true,
+    "back": "Lunch is moving to 1 in the afternoon starting Thursday because the cafeteria is being painted. Bring your own water, and leave the two blue containers in their place.",
+    "cents": 1.446345,
+    "failed": [],
+    "job": "job_b1cd64f9-395b-432e-b452-02c4a54e4d1e",
+    "language": "ar",
+    "textMs": 8682,
+    "translation": "ينتقل الغداء إلى الساعة 1 بعد الظهر اعتبارًا من يوم الخميس لأن المقصف يُطلى. أحضروا مياهكم الخاصة، واتركوا الحاويتين الزرقاوين في مكانهما.",
+    "voiceError": null,
+    "voiceMs": 11747
+   },
+   {
+    "audio": true,
+    "back": "Lunch time will be changed to 1 PM starting Thursday. This is because the cafeteria is being painted. Please bring your own water, and leave the two blue containers as they are.",
+    "cents": 0.8668500000000001,
+    "failed": [],
+    "job": "job_fb7b61ed-49ba-49c2-bfdd-faf9f4ad224f",
+    "language": "ko",
+    "textMs": 8233,
+    "translation": "점심 시간이 목요일부터 오후 1시로 변경됩니다. 식당에 페인트칠을 하기 때문입니다. 물은 각자 준비해 오시고, 파란색 용기 2개는 그대로 두십시오.",
+    "voiceError": null,
+    "voiceMs": 11578
+   },
+   {
+    "audio": true,
+    "back": "Starting Thursday, lunch time will change to 1 pm, because the cafeteria is being painted. Please bring your own water, and leave the two blue containers where they are.",
+    "cents": 0.469595,
+    "failed": [],
+    "job": "job_712fa6ab-867e-4f38-b6c4-56f809792783",
+    "language": "zh",
+    "textMs": 7960,
+    "translation": "从周四起，午餐时间改为下午1点，因为食堂正在粉刷。请自带水，并把两个蓝色容器留在原处。",
+    "voiceError": null,
+    "voiceMs": 10632
+   }
+  ],
+  "messageId": "js70pe75ch97rqm15ptvw9r3y18mpwr8",
+  "note": null,
+  "planted": null,
+  "verdict": "pass"
+ }
+]

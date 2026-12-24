@@ -26,10 +26,11 @@ test("all 30 planted mistakes are still caught", () => {
   expect(stopped(planted)).toHaveLength(30);
 });
 
-test("the 9 that only the word check can catch are caught", () => {
+// "Dad sold the car" is one: the word Dad is written, so no name is missing.
+test("the 10 that only the word check can catch are caught", () => {
   const words = planted.filter((r) => needsWordCheck(r.message));
-  expect(words).toHaveLength(9);
-  expect(stopped(words)).toHaveLength(9);
+  expect(words).toHaveLength(10);
+  expect(stopped(words)).toHaveLength(10);
 });
 
 test("the fresh set has its own messages", () => {

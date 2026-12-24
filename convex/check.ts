@@ -418,9 +418,14 @@ function names(original: Facts, back: Facts, context: Context): Result {
     accepted.some((a) => sameName(a, plain(name), context.sourceLang, context.targetLang));
   const polarity = (facts: Facts, accepted: string[]) =>
     [...new Set(facts.names.filter((n) => alike(accepted, n.value)).map((n) => n.negated))].sort().join();
-  const changed = original.names.filter(
-    ({ value }) => polarity(original, forms(value)) !== polarity(back, forms(value)),
-  );
+  // The second reader may leave a name off its list while the words still carry
+  // it. Only where nothing is denied: there, being written is enough.
+  const plainly = original.names.every((n) => !n.negated) && back.names.every((n) => !n.negated);
+  const changed = original.names.filter(({ value }) => {
+    const now = polarity(back, forms(value));
+    if (now === "" && plainly && forms(value).some((form) => mentions(context.backTranslation, form))) return false;
+    return polarity(original, forms(value)) !== now;
+  });
   const gone = changed.some(({ value }) => polarity(back, forms(value)) === "");
   const added = context.repaired
     ? back.names.filter(
