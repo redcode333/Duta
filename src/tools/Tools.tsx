@@ -1,38 +1,62 @@
 // "Everything Dūta can do": the cards on their spiral, the panel, the bar and
 // the opened page. Nothing runs here while nothing moves.
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref } from "react";
 import { Cards } from "./Cards";
 import { Dock, type View } from "./Dock";
+import { drawEnvelope, Envelope } from "./Envelope";
 import { bend } from "./glass";
-import { layout, mix, place, spring, step, wrap, type Layout } from "./motion";
+import { envelopeAt, layout, mix, place, spring, step, wrap, type Layout } from "./motion";
 import { Opened } from "./Opened";
 import { Side } from "./Side";
 import { CATEGORIES, TOOLS, type Tool } from "./catalogue";
+import { useSay } from "./say";
 import { warm } from "./warm";
 import "./tools.css";
 
 const TURN_MS = 3600;
 
-export function Tools({ tools = TOOLS, paused = false, onUse }: {
+// While this class is on the page, a letter is closed or opening and the words
+// around it wait. The landing page sets it before any code has loaded.
+export const LETTER = "letter";
+const onPage = () => document.documentElement.classList;
+
+export type LetterHandle = { again: () => void; open: (tool: Tool["id"]) => void };
+export type Hero = {
+  // The page's title and what it says.
+  words: ReactNode;
+  // What is written on the envelope.
+  to: string;
+  ref: Ref<LetterHandle>;
+};
+
+export function Tools({ tools = TOOLS, paused = false, hero, onUse }: {
   tools?: Tool[];
   // Something else is open over the section.
   paused?: boolean;
+  // The top of the landing page, where the cards come out of a letter.
+  hero?: Hero;
   onUse: (tool: Tool["id"]) => void;
 }) {
   const N = tools.length;
+  const isHero = !!hero;
+  const t = useSay();
   const root = useRef<HTMLElement>(null);
+  const back = useRef<HTMLDivElement>(null);
+  const pocket = useRef<HTMLDivElement>(null);
   const ring = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLElement>(null);
   const bar = useRef<HTMLDivElement>(null);
   const skies = useRef<(HTMLDivElement | null)[]>([]);
   const cards = useRef<(HTMLButtonElement | null)[]>([]);
 
-  const [calm] = useState(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [calm] = useState(() => typeof window !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  // Only read in the browser; the page as it is first sent has no letter in it.
+  const [letter, setLetter] = useState(() => !!hero && typeof window !== "undefined" && onPage().contains(LETTER));
   const [front, setFront] = useState(0);
   const [view, setView] = useState<View>(0);
-  const [near, setNear] = useState(false);
+  const [near, setNear] = useState(!!hero);
   const [seen, setSeen] = useState(false);
-  const [turning, setTurning] = useState(!calm);
+  const [turning, setTurning] = useState(true);
   const [picked, setPicked] = useState<number | null>(null);
   const [opened, setOpened] = useState<number | null>(null);
   const [width, setWidth] = useState(0);
@@ -40,7 +64,10 @@ export function Tools({ tools = TOOLS, paused = false, onUse }: {
 
   // Everything that moves, kept out of React.
   const [m] = useState(() => ({
-    pos: spring(0), row: spring(0, 8), fan: spring(1, 6.5), grid: tools.map(() => spring(0, 8)),
+    pos: spring(0), row: spring(0, 8), fan: hero ? spring(letter ? 1 : 0, 6.2) : spring(1, 6.5), grid: tools.map(() => spring(0, 8)),
+    // The letter: it comes up, its flap opens, the cards rise, leave it, and it goes.
+    env: spring(letter ? 0 : 1, 5.6), flap: spring(letter ? 0 : 1, 8), rise: spring(letter ? 0 : 1, 6.4),
+    pack: spring(letter ? 1 : 0, 6), gone: spring(letter ? 0 : 1, 4.6), letter, cues: [] as number[], away: false,
     g: null as Layout | null, raf: 0, last: 0, front: 0, view: 0 as View,
     frames: 0, slow: 0, seen: false,
     drag: null as null | { x: number; from: number; last: number; speed: number; id: number }, moved: false, wheel: 0,
@@ -50,13 +77,18 @@ export function Tools({ tools = TOOLS, paused = false, onUse }: {
     if (!m.g) return;
     cards.current.forEach((card, i) => {
       if (!card) return;
-      const p = place(i, { pos: m.pos.x, row: m.row.x, fan: m.fan.x, grid: m.grid[i].x }, m.g!);
+      const p = place(i, { pos: m.pos.x, row: m.row.x, fan: m.fan.x, grid: m.grid[i].x, pack: m.pack.x, rise: m.rise.x, env: m.env.x }, m.g!);
       card.style.transform = p.transform;
       (card.children[1].firstChild as HTMLElement).style.transform = p.sheen;
       if (card.style.opacity !== String(Number(p.opacity))) card.style.opacity = p.opacity;
       if (card.style.visibility !== p.visibility) card.style.visibility = p.visibility;
       if (card.style.zIndex !== String(p.zIndex)) card.style.zIndex = String(p.zIndex);
     });
+    if (!back.current || !pocket.current) return;
+    const at = envelopeAt({ env: m.env.x, gone: m.gone.x }, m.g);
+    if (!at.seen && m.away) return;
+    m.away = !at.seen;
+    drawEnvelope(back.current, pocket.current, { ...at, scale: 1, flap: m.flap.x, seal: 1 });
   }, [m]);
 
   const frame = useCallback((now: number) => {
@@ -69,7 +101,7 @@ export function Tools({ tools = TOOLS, paused = false, onUse }: {
       m.slow += passed;
       if (m.frames === 24 && m.slow / 24 > 0.03) setPlain(true);
     }
-    const all = [m.pos, m.row, m.fan, ...m.grid];
+    const all = [m.pos, m.row, m.fan, m.env, m.flap, m.rise, m.pack, m.gone, ...m.grid];
     let moving = false;
     for (let i = 0; i < parts; i++) {
       moving = false;
@@ -94,10 +126,20 @@ export function Tools({ tools = TOOLS, paused = false, onUse }: {
   const measure = useCallback(() => {
     const [card] = cards.current;
     if (!root.current?.clientWidth || !card) return;
-    m.g = layout({ count: N, width: root.current.clientWidth, height: innerHeight, card: { w: card.offsetWidth, h: card.offsetHeight } });
-    root.current.style.setProperty("--gh", `${m.g.gridHeight}px`);
+    const words = root.current.querySelector<HTMLElement>(".oh")!;
+    m.g = layout({
+      count: N, width: root.current.clientWidth, height: innerHeight, // A name that takes two lines makes its own card longer, and moves no other.
+      card: { w: card.offsetWidth, h: Math.min(...cards.current.map((c) => c!.offsetHeight)) },
+      hero: isHero ? { height: root.current.clientHeight, under: words.offsetTop + words.offsetHeight + 14 + card.offsetWidth * 0.06 } : undefined,
+    });
+    const { style } = root.current;
+    // How far down the last row ends when all are shown, with room for the bar.
+    style.setProperty("--gh", `${m.g.y + m.g.gridHeight + 82}px`);
+    style.setProperty("--ew", `${m.g.envelope.w}px`);
+    style.setProperty("--eh", `${m.g.envelope.h}px`);
     draw();
-  }, [m, N, draw]);
+    root.current.dataset.placed = "";
+  }, [m, N, isHero, draw]);
 
   const turnBy = useCallback((n: number) => {
     m.pos.t = Math.round(m.pos.t) + n;
@@ -110,8 +152,7 @@ export function Tools({ tools = TOOLS, paused = false, onUse }: {
   }, [m, N, turnBy]);
   const hands = useCallback(() => setTurning(false), []);
 
-  const show = (v: View) => {
-    hands();
+  const show = useCallback((v: View) => {
     m.view = v;
     setView(v);
     setPicked(null);
@@ -126,7 +167,73 @@ export function Tools({ tools = TOOLS, paused = false, onUse }: {
       }, calm ? 0 : i * 34);
     });
     wake();
-  };
+  }, [m, calm, wake]);
+
+  // The opening is one movement of about three seconds: each cue only gives the
+  // springs a new place to go, so it can be finished or turned round at any moment.
+  const cue = useCallback((ms: number, change: () => void) => { m.cues.push(window.setTimeout(() => { change(); wake(); }, ms)); }, [m, wake]);
+  const clear = useCallback(() => { m.cues.forEach(clearTimeout); m.cues = []; }, [m]);
+  const over = useCallback(() => { m.letter = false; setLetter(false); }, [m]);
+  const finish = useCallback(() => {
+    clear();
+    m.env.t = m.flap.t = m.rise.t = m.gone.t = 1;
+    m.pack.t = m.fan.t = 0;
+    onPage().remove(LETTER);
+    over();
+    if (calm) for (const s of [m.env, m.flap, m.rise, m.gone, m.pack, m.fan]) s.x = s.t;
+    wake();
+  }, [m, calm, clear, over, wake]);
+  const again = useCallback(() => {
+    scrollTo({ top: 0, behavior: "instant" });
+    if (calm) return finish();
+    clear();
+    show(0);
+    onPage().add(LETTER);
+    m.letter = true;
+    setLetter(true);
+    m.fan.t = 1;
+    // Closing is the same film backwards.
+    cue(260, () => { m.pack.t = 1; m.gone.t = 0; });
+    cue(760, () => { m.rise.t = 0; });
+    cue(1150, () => { m.flap.t = 0; });
+    cue(2300, () => { m.flap.t = 1; });
+    cue(2620, () => { m.rise.t = 1; });
+    cue(3200, () => { m.gone.t = 1; m.pack.t = 0; });
+    cue(3500, () => { m.fan.t = 0; });
+    cue(3600, () => { onPage().remove(LETTER); over(); });
+    wake();
+  }, [m, calm, clear, cue, finish, over, show, wake]);
+
+  useLayoutEffect(() => {
+    if (!m.letter) return;
+    scrollTo({ top: 0, behavior: "instant" });
+    cue(60, () => { m.env.t = 1; });
+    cue(900, () => { m.flap.t = 1; });
+    cue(1220, () => { m.rise.t = 1; });
+    cue(1800, () => { m.gone.t = 1; m.pack.t = 0; });
+    cue(2080, () => { m.fan.t = 0; });
+    cue(2160, () => onPage().remove(LETTER));
+    cue(3000, over);
+    return clear;
+  }, [m, clear, cue, over]);
+
+  useEffect(() => {
+    if (!letter) return;
+    const moved = () => { if (onPage().contains(LETTER)) finish(); };
+    const key = (e: KeyboardEvent) => {
+      if (!onPage().contains(LETTER) || !["Escape", "ArrowDown", " "].includes(e.key)) return;
+      e.preventDefault();
+      finish();
+    };
+    addEventListener("wheel", moved, { passive: true });
+    addEventListener("touchmove", moved, { passive: true });
+    addEventListener("keydown", key);
+    return () => {
+      removeEventListener("wheel", moved);
+      removeEventListener("touchmove", moved);
+      removeEventListener("keydown", key);
+    };
+  }, [letter, finish]);
 
   useLayoutEffect(() => {
     measure();
@@ -160,14 +267,14 @@ export function Tools({ tools = TOOLS, paused = false, onUse }: {
     m.seen = seen;
     if (!seen) return;
     measure();
-    if (!m.fan.t) return;
+    if (isHero || !m.fan.t) return;
     const uncurl = setTimeout(() => {
       m.fan.t = 0;
       if (calm) m.fan.x = 0;
       wake();
     }, calm ? 0 : 260);
     return () => clearTimeout(uncurl);
-  }, [m, seen, calm, measure, wake]);
+  }, [m, seen, calm, isHero, measure, wake]);
 
   // The glass is shaped before the section is reached, one piece at a time.
   useEffect(() => {
@@ -182,24 +289,30 @@ export function Tools({ tools = TOOLS, paused = false, onUse }: {
 
   // Once the cards are still, an opened tool is prepared, so that it opens at once.
   useEffect(() => {
-    if (!seen) return;
+    if (!seen || letter) return;
     let undo = () => {};
     const still = setTimeout(() => { undo = warm(root.current!.parentElement!, () => m.raf !== 0); }, 1200);
     return () => {
       clearTimeout(still);
       undo();
     };
-  }, [m, seen]);
+  }, [m, seen, letter]);
 
+  useEffect(() => { if (calm) setTurning(false); }, [calm]);
   // It turns by itself until someone touches it.
   useEffect(() => {
-    if (!turning || !seen || paused || opened !== null || view === 2) return;
+    if (letter || !turning || !seen || paused || opened !== null || view === 2) return;
     const turn = setInterval(() => {
       if (!document.hidden && m.fan.x < 0.05 && !panel.current?.matches(":hover")) turnBy(1);
     }, TURN_MS);
     return () => clearInterval(turn);
-  }, [m, turning, seen, paused, opened, view, turnBy]);
+  }, [m, letter, turning, seen, paused, opened, view, turnBy]);
 
+  // There before the code is, and left alone by React after that.
+  const [firstSky] = useState(() => {
+    const [a, b, c] = tools[0].colors;
+    return { "--a": a, "--b": b, "--c": `${c}88` } as CSSProperties;
+  });
   // The sky takes the front tool's colours, one layer fading over the other.
   const sky = useRef(0);
   useLayoutEffect(() => {
@@ -263,6 +376,9 @@ export function Tools({ tools = TOOLS, paused = false, onUse }: {
     };
   }, [m, hands, turnBy, wake]);
 
+  // Other words can be longer or shorter, and move what stands below them.
+  useLayoutEffect(measure, [measure, t]);
+
   const card = useCallback((i: number) => cards.current[i]!, []);
   const bringFront = useCallback((i: number) => {
     if (m.view === 2) return;
@@ -270,6 +386,15 @@ export function Tools({ tools = TOOLS, paused = false, onUse }: {
     m.pos.x = m.pos.t;
     wake();
   }, [m, turnTo, wake]);
+  useImperativeHandle(hero?.ref, () => ({
+    again,
+    open: (id) => {
+      const i = tools.findIndex((tool) => tool.id === id);
+      hands();
+      bringFront(i);
+      setOpened(i);
+    },
+  }), [tools, again, bringFront, hands]);
   const closed = useCallback((i: number) => {
     setOpened(null);
     cards.current[i]?.focus({ preventScroll: true });
@@ -279,7 +404,7 @@ export function Tools({ tools = TOOLS, paused = false, onUse }: {
   return (
     <div className="dt">
       <section
-        ref={root} id="tools" aria-labelledby="tools-title" className={`${view === 2 ? "grid" : ""}${plain ? " lite" : ""}`}
+        ref={root} id="tools" aria-labelledby="tools-title" className={`${hero ? "hero" : ""}${view === 2 ? " grid" : ""}${plain ? " lite" : ""}`}
         onKeyDown={(e) => {
           if (view === 2 || opened !== null || (e.key !== "ArrowRight" && e.key !== "ArrowLeft")) return;
           e.preventDefault();
@@ -290,18 +415,22 @@ export function Tools({ tools = TOOLS, paused = false, onUse }: {
           }
         }}
       >
-        <div className="sky on" ref={(el) => { skies.current[0] = el; }} />
+        <div className="sky on" ref={(el) => { skies.current[0] = el; }} style={firstSky} />
         <div className="sky" ref={(el) => { skies.current[1] = el; }} />
         <div className="oh">
-          <h2 id="tools-title">Everything Dūta can do</h2>
-          <div className="word" aria-hidden="true">
-            {CATEGORIES.map((name, c) => <span key={name} className={c === tools[front].category ? "on" : ""}>{name}</span>)}
-          </div>
+          {hero ? hero.words : (
+            <>
+              <h2 id="tools-title">Everything Dūta can do</h2>
+              <div className="word" aria-hidden="true">
+                {CATEGORIES.map((name, c) => <span key={name} className={c === tools[front].category ? "on" : ""}>{name}</span>)}
+              </div>
+            </>
+          )}
         </div>
         <div
-          ref={ring} className="orbit" role="group" aria-label="Tools. Use the left and right arrow keys." tabIndex={-1}
+          ref={ring} className="orbit" role="group" aria-label={t("Tools. Use the left and right arrow keys.")} tabIndex={-1}
           onPointerDown={(e) => {
-            if (view === 2 || e.button) return;
+            if (view === 2 || e.button || m.letter) return;
             hands();
             m.drag = { x: e.clientX, from: m.pos.t, last: e.clientX, speed: 0, id: e.pointerId };
             m.moved = false;
@@ -323,10 +452,11 @@ export function Tools({ tools = TOOLS, paused = false, onUse }: {
           onCategory={(c) => {
             hands();
             if (view === 2) setPicked(c);
-            else turnTo(tools.findIndex((t) => t.category === c));
+            else turnTo(tools.findIndex((tool) => tool.category === c));
           }}
-          onView={show} onStop={hands}
+          onView={(v) => { hands(); show(v); }} onStop={hands}
         />
+        {hero && <Envelope back={back} front={pocket} to={hero.to} />}
       </section>
       {opened !== null && <Opened tools={tools} first={opened} card={card} onFront={bringFront} onClosed={closed} onUse={onUse} />}
     </div>

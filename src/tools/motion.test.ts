@@ -1,6 +1,8 @@
 import { describe, expect, test } from "vitest";
 import original from "./original.json";
-import { layout, place, spring, step, wrap } from "./motion";
+import letter from "./originalLetter.json";
+import { envelopeStyles } from "./Envelope";
+import { envelopeAt, layout, place, spring, step, wrap } from "./motion";
 
 // original.json was written by running the approved design's own code.
 test("a spring moves exactly as in the design: fast, no bounce, then still", () => {
@@ -25,6 +27,27 @@ test("ten cards stand exactly where the design puts them, in every view", () => 
     });
     expect(cards).toEqual(c.cards);
   }
+});
+
+// originalLetter.json came from the landing design's code in the same way.
+test("the letter opens exactly as in the design: every card and the envelope, at every stage and size", () => {
+  for (const c of letter) {
+    const g = layout({ count: 10, width: c.w, height: c.h, card: { w: c.cw, h: c.ch }, hero: { height: c.H, under: 200 } });
+    const cards = Array.from({ length: 10 }, (_, i) => {
+      const p = place(i, { pos: c.pos, row: 0, fan: c.fan, grid: 0, pack: c.pack, rise: c.rise, env: c.env }, g);
+      return [p.transform, p.opacity, p.visibility, p.zIndex].join("|");
+    });
+    expect(cards).toEqual(c.cards);
+    const e = envelopeStyles({ ...envelopeAt(c, g), scale: 1, flap: c.flap, seal: 1 });
+    expect([e.whole.transform, e.whole.opacity, e.whole.visibility, e.flap.transform, e.flap.visibility, e.back.transform, e.shade.opacity].join("|")).toBe(c.envelope);
+  }
+});
+
+test("three cards rise out of the envelope as a hand, all of them seen", () => {
+  const g = layout({ count: 3, width: 1440, height: 900, card: { w: 320, h: 291 }, hero: { height: 900, under: 200 } });
+  const hand = Array.from({ length: 3 }, (_, i) => place(i, { pos: 0, row: 0, fan: 1, grid: 0, pack: 1, rise: 1, env: 1 }, g));
+  expect(hand.map((c) => c.opacity)).toEqual(["1.000", "1.000", "1.000"]);
+  expect(new Set(hand.map((c) => c.transform)).size).toBe(3);
 });
 
 describe("fewer cards", () => {

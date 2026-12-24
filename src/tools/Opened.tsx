@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Mark } from "./icons";
 import { CATEGORIES, Picture, UNCHANGED, type Tool } from "./catalogue";
+import { useSay } from "./say";
 
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -24,6 +25,7 @@ function Page({ tools, at, start, stage, onShut, onPick, onUse }: {
   onUse: (tool: Tool["id"]) => void;
 }) {
   const tool = tools[at];
+  const t = useSay();
   const [changed, setChanged] = useState(UNCHANGED);
   const [sound, setSound] = useState(false);
   // The small pictures wait until the big one has landed.
@@ -55,48 +57,48 @@ function Page({ tools, at, start, stage, onShut, onPick, onUse }: {
   return (
     <div className="sw">
       <div className="shd">
-        <span>{CATEGORIES[tool.category]} <small>Example</small></span>
-        <button type="button" className="cls glass" aria-label="Close" autoFocus onClick={onShut}><Mark name="close" /></button>
+        <span>{t(CATEGORIES[tool.category])} <small>{t("Example")}</small></span>
+        <button type="button" className="cls glass" aria-label={t("Close")} autoFocus onClick={onShut}><Mark name="close" /></button>
       </div>
       <div className="frame glass" ref={stage}>
         {/* A change draws the picture afresh, so its parts come in again. */}
         <Picture key={`${changed.option}-${changed.broken}`} tool={tool} changed={changed} live />
       </div>
       <div className="inf">
-        <h2 id="opened-tool">{tool.name}</h2>
-        <p>{tool.line}</p>
+        <h2 id="opened-tool">{t(tool.name)}</h2>
+        <p>{t(tool.line)}</p>
         <div className="ctl">
           {tool.controls.map((c) =>
             c.kind === "options" ? (
-              <div role="group" aria-label={c.label} key={c.label}>
-                <span className="lb2">{c.label}</span>
+              <div role="group" aria-label={t(c.label)} key={c.label}>
+                <span className="lb2">{t(c.label)}</span>
                 <div className="sg">
                   {c.options.map((name, i) => (
-                    <button type="button" key={name} aria-pressed={i === changed.option} onClick={() => setChanged({ ...changed, option: i })}>{name}</button>
+                    <button type="button" key={name} aria-pressed={i === changed.option} onClick={() => setChanged({ ...changed, option: i })}>{t(name)}</button>
                   ))}
                 </div>
               </div>
             ) : c.kind === "break" ? (
               <button type="button" key={c.label} className="swt" role="switch" aria-checked={changed.broken} onClick={() => setChanged({ ...changed, broken: !changed.broken })}>
-                <i />{c.label}
+                <i />{t(c.label)}
               </button>
             ) : (
-              <button type="button" key={c.label} className="swt" role="switch" aria-checked={sound} onClick={() => setSound(!sound)}><i />{c.label}</button>
+              <button type="button" key={c.label} className="swt" role="switch" aria-checked={sound} onClick={() => setSound(!sound)}><i />{t(c.label)}</button>
             ),
           )}
         </div>
-        <button type="button" className="gbtn try" onClick={() => onUse(tool.id)}>Use it now</button>
+        <button type="button" className="gbtn try" onClick={() => onUse(tool.id)}>{t("Use it now")}</button>
         <div className="rel">
           {others.map((j) => (
             <button type="button" className="glass" key={tools[j].id} onClick={(e) => onPick(j, e.currentTarget.querySelector(".a")!.getBoundingClientRect())}>
-              <Picture tool={tools[j]} near={landed} /><span>{tools[j].name}</span>
+              <Picture tool={tools[j]} near={landed} /><span>{t(tools[j].name)}</span>
             </button>
           ))}
         </div>
       </div>
       <div className="prf" aria-live="polite">
         {tool.saw(changed).map((box) => (
-          <div key={box.label}><small>{box.label}</small><p className={box.good === undefined ? "" : box.good ? "g" : "r"}>{box.text}</p></div>
+          <div key={box.label}><small>{t(box.label)}</small><p className={box.good === undefined ? "" : box.good ? "g" : "r"}>{typeof box.text === "string" ? t(box.text) : box.text}</p></div>
         ))}
       </div>
     </div>
@@ -155,7 +157,7 @@ export function Opened({ tools, first, card, onFront, onClosed, onUse }: {
   }, [card, now.at, onClosed]);
 
   return (
-    <dialog ref={dialog} className="see" aria-labelledby="opened-tool" data-lenis-prevent onCancel={(e) => { e.preventDefault(); shut(); }}>
+    <dialog ref={dialog} className="see" aria-labelledby="opened-tool" onCancel={(e) => { e.preventDefault(); shut(); }}>
       <Page
         key={now.at} tools={tools} at={now.at} start={now.start} stage={stage}
         onShut={() => shut()}

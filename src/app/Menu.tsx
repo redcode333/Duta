@@ -1,8 +1,10 @@
 // The menu opens out of its own button. Radix Dialog keeps the focus inside,
 // closes on Escape and gives the focus back.
 import * as Dialog from "@radix-ui/react-dialog";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Picture, TOOLS, type Tool } from "../tools/catalogue";
+import { useSay } from "../tools/say";
+import "./frame.css";
 
 const SMALL: Record<Tool["id"], string> = {
   send: "Rosa hears it in Tagalog.", group: "Each person in their own language.", talk: "Type it, and your photo says it.",
@@ -10,15 +12,24 @@ const SMALL: Record<Tool["id"], string> = {
 const ITEMS = (["send", "group", "talk"] as const).map((id) => TOOLS.find((t) => t.id === id)!);
 const TURN_MS = 2600;
 
-const Pill = () => (
-  <><span className="lb"><span>Menu</span><span>Close</span></span><span className="x"><i /><i /></span></>
-);
+const Pill = () => {
+  const t = useSay();
+  return <><span className="lb"><span>{t("Menu")}</span><span>{t("Close")}</span></span><span className="x"><i /><i /></span></>;
+};
 
-export function Menu({ open, onOpen, now, onGo }: { open: boolean; onOpen: (open: boolean) => void; now: Tool["id"]; onGo: (to: Tool["id"] | "tools") => void }) {
+export function Menu({ open, onOpen, now, onGo, children }: {
+  open: boolean;
+  onOpen: (open: boolean) => void;
+  now: Tool["id"];
+  onGo: (to: Tool["id"] | "tools") => void;
+  // Shown at the bottom of the list.
+  children?: ReactNode;
+}) {
+  const t = useSay();
   const [at, setAt] = useState(0);
   const [resting, setResting] = useState(true);
   const items = useRef<(HTMLButtonElement | null)[]>([]);
-  useEffect(() => { if (open) setAt(ITEMS.findIndex((t) => t.id === now)); }, [open, now]);
+  useEffect(() => { if (open) setAt(ITEMS.findIndex((tool) => tool.id === now)); }, [open, now]);
   useEffect(() => {
     if (!open || !resting || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const turn = setInterval(() => setAt((i) => (i + 1) % ITEMS.length), TURN_MS);
@@ -29,7 +40,7 @@ export function Menu({ open, onOpen, now, onGo }: { open: boolean; onOpen: (open
   return (
     <Dialog.Root open={open} onOpenChange={onOpen}>
       <nav className="menu" aria-label="Main">
-        <Dialog.Trigger className="pill" aria-label="Menu"><Pill /></Dialog.Trigger>
+        <Dialog.Trigger className="pill" aria-label={t("Menu")}><Pill /></Dialog.Trigger>
       </nav>
       <Dialog.Portal>
         <Dialog.Overlay className="veil" />
@@ -43,8 +54,8 @@ export function Menu({ open, onOpen, now, onGo }: { open: boolean; onOpen: (open
             items.current[next]?.focus();
           }}
         >
-          <Dialog.Title className="hide">Menu</Dialog.Title>
-          <Dialog.Close className="pill" aria-label="Close menu"><Pill /></Dialog.Close>
+          <Dialog.Title className="hide">{t("Menu")}</Dialog.Title>
+          <Dialog.Close className="pill" aria-label={t("Close")}><Pill /></Dialog.Close>
           <div className="panel">
             <div className="list">
               {ITEMS.map((tool, i) => (
@@ -55,12 +66,12 @@ export function Menu({ open, onOpen, now, onGo }: { open: boolean; onOpen: (open
                   onClick={() => go(tool.id)}
                 >
                   <span className="dt thumb" aria-hidden="true"><Picture tool={tool} /></span>
-                  <span><b>{tool.name}</b><small>{SMALL[tool.id]}</small></span>
+                  <span><b>{t(tool.name)}</b><small>{t(SMALL[tool.id])}</small></span>
                 </button>
               ))}
               <div className="foot">
-                <button type="button" onClick={() => go("tools")}>Everything Dūta can do</button>
-                <a href="/try.html">Use WhatsApp</a>
+                <button type="button" onClick={() => go("tools")}>{t("Everything Dūta can do")}</button>
+                {children}
               </div>
             </div>
             <div className="stage dt" aria-hidden="true">

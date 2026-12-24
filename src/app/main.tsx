@@ -2,6 +2,7 @@ import { ConvexProvider, ConvexReactClient } from "convex/react";
 import { Component, StrictMode, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { reactErrors, reportError } from "../sentry";
+import "./frame.css";
 import App from "./App";
 import "./app.css";
 
@@ -26,6 +27,9 @@ class Broken extends Component<{ children: ReactNode }, { broken: boolean }> {
     );
   }
 }
+
+// From the landing page, the writing comes up to meet you.
+if (document.referrer === `${location.origin}/`) document.documentElement.classList.add("arriving");
 
 createRoot(document.getElementById("root")!, reactErrors).render(
   <StrictMode>

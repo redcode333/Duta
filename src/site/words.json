@@ -1,0 +1,680 @@
+{
+"Be yourself in another language.": [
+"Sé tú en otro idioma.",
+"Soyez vous, dans une autre langue.",
+"दूसरी भाषा में भी आप ही रहें।",
+"別の言語でも、自分らしく。"
+],
+"Write it, say it or show it. Dūta carries it into their language, and stops it if the meaning changed.": [
+"Escríbelo, dilo o enséñalo. Dūta lo lleva a su idioma y lo detiene si el sentido cambió.",
+"Écrivez-le, dites-le ou montrez-le. Dūta le porte dans l’autre langue, et l’arrête si le sens a changé.",
+"लिखिए, बोलिए या दिखाइए। Dūta उसे उनकी भाषा में पहुँचाता है, और मतलब बदल जाए तो रोक देता है।",
+"書いても、話しても、見せても。Dūta が相手の言語で届け、意味が変わっていたら止めます。"
+],
+"Skip": [
+"Saltar",
+"Passer",
+"छोड़ें",
+"スキップ"
+],
+"Open Dūta": [
+"Abrir Dūta",
+"Ouvrir Dūta",
+"Dūta खोलें",
+"Dūta を開く"
+],
+"Menu": [
+"Menú",
+"Menu",
+"मेन्यू",
+"メニュー"
+],
+"Close": [
+"Cerrar",
+"Fermer",
+"बंद करें",
+"閉じる"
+],
+"Language": [
+"Idioma",
+"Langue",
+"भाषा",
+"言語"
+],
+"Everything Dūta can do": [
+"Todo lo que Dūta sabe hacer",
+"Tout ce que Dūta sait faire",
+"Dūta जो कुछ कर सकता है",
+"Dūta にできること"
+],
+"Rosa hears it in Tagalog.": [
+"Rosa lo oye en tagalo.",
+"Rosa l’entend en tagalog.",
+"रोज़ा इसे टैगलॉग में सुनती हैं।",
+"ローザにはタガログ語で届きます。"
+],
+"Each person in their own language.": [
+"Cada persona en su idioma.",
+"Chacun dans sa langue.",
+"हर कोई अपनी भाषा में।",
+"一人ひとりに、その人の言語で。"
+],
+"Be heard": [
+"Que te oigan",
+"Être entendu",
+"अपनी बात सुनाएँ",
+"声を届ける"
+],
+"Say it": [
+"Dilo",
+"Le dire",
+"कहिए",
+"伝える"
+],
+"Understand": [
+"Entiende",
+"Comprendre",
+"समझिए",
+"わかる"
+],
+"Make a photo talk": [
+"Haz hablar a una foto",
+"Faites parler une photo",
+"फ़ोटो से बुलवाइए",
+"写真に話させる"
+],
+"Type it, and your photo says it.": [
+"Escríbelo y tu foto lo dice.",
+"Écrivez-le, et votre photo le dit.",
+"आप लिखिए, आपकी फ़ोटो बोलेगी।",
+"入力すると、写真が話します。"
+],
+"One photo, no camera needed": [
+"Una foto, sin cámara",
+"Une photo, sans caméra",
+"एक फ़ोटो, कैमरा नहीं चाहिए",
+"写真1枚、カメラは不要"
+],
+"Each word lights up as it is said": [
+"Cada palabra se ilumina al decirse",
+"Chaque mot s’éclaire quand il est dit",
+"बोला जा रहा हर शब्द चमकता है",
+"話している言葉が光ります"
+],
+"You confirm it is you, or allowed": [
+"Confirmas que eres tú o que tienes permiso",
+"Vous confirmez que c’est vous, ou autorisé",
+"आप पुष्टि करते हैं कि फ़ोटो आपकी है या इजाज़त है",
+"本人か、許可があることを確認"
+],
+"Send a message": [
+"Envía un mensaje",
+"Envoyer un message",
+"संदेश भेजिए",
+"メッセージを送る"
+],
+"They hear it in their language.": [
+"Lo oyen en su idioma.",
+"On l’entend dans sa langue.",
+"वे इसे अपनी भाषा में सुनते हैं।",
+"相手は自分の言語で聞けます。"
+],
+"Talk or type in your language": [
+"Habla o escribe en tu idioma",
+"Parlez ou écrivez dans votre langue",
+"अपनी भाषा में बोलिए या लिखिए",
+"自分の言語で話すか書くだけ"
+],
+"Read back and checked first": [
+"Primero se relee y se comprueba",
+"D’abord relu et vérifié",
+"पहले वापस पढ़कर जाँचा जाता है",
+"先に読み返して確認します"
+],
+"Not sent if a number or “not” changed": [
+"No se envía si cambió un número o un «no»",
+"Pas envoyé si un chiffre ou un « ne pas » a changé",
+"संख्या या “नहीं” बदले तो नहीं भेजा जाता",
+"数字や否定が変わったら送りません"
+],
+"Tell a group": [
+"Díselo a un grupo",
+"Parler à un groupe",
+"समूह को बताइए",
+"グループに伝える"
+],
+"Say it once. Everyone gets their own language.": [
+"Dilo una vez. Cada uno lo recibe en su idioma.",
+"Dites-le une fois. Chacun le reçoit dans sa langue.",
+"एक बार कहिए। सबको अपनी-अपनी भाषा में मिलेगा।",
+"一度話せば、全員にそれぞれの言語で。"
+],
+"One message, every language": [
+"Un mensaje, todos sus idiomas",
+"Un message, toutes leurs langues",
+"एक संदेश, सबकी भाषाएँ",
+"1つのメッセージを全員の言語で"
+],
+"A wrong one is held, the rest go": [
+"El que sale mal se detiene, los demás salen",
+"Le mauvais est retenu, les autres partent",
+"गलत वाला रुकता है, बाकी जाते हैं",
+"間違いだけ止め、ほかは届けます"
+],
+"Admins, nicknames, hidden numbers": [
+"Administradores, apodos, números ocultos",
+"Admins, surnoms, numéros masqués",
+"एडमिन, उपनाम, छिपे नंबर",
+"管理者、ニックネーム、番号は非公開"
+],
+"Open": [
+"Abrir",
+"Ouvrir",
+"खोलें",
+"開く"
+],
+"{a} of {b}": [
+"{a} de {b}",
+"{a} sur {b}",
+"{b} में से {a}",
+"{a} / {b}"
+],
+"Previous tool": [
+"Herramienta anterior",
+"Outil précédent",
+"पिछला टूल",
+"前のツール"
+],
+"Next tool": [
+"Herramienta siguiente",
+"Outil suivant",
+"अगला टूल",
+"次のツール"
+],
+"Stop turning by itself": [
+"Dejar de girar solo",
+"Arrêter la rotation automatique",
+"अपने-आप घूमना बंद करें",
+"自動で回るのを止める"
+],
+"Spiral": [
+"Espiral",
+"Spirale",
+"सर्पिल",
+"らせん"
+],
+"Row": [
+"Fila",
+"Rangée",
+"कतार",
+"一列"
+],
+"All at once": [
+"Todas a la vez",
+"Tout à la fois",
+"सब एक साथ",
+"すべて表示"
+],
+"Tools. Use the left and right arrow keys.": [
+"Herramientas. Usa las flechas izquierda y derecha.",
+"Outils. Utilisez les flèches gauche et droite.",
+"टूल। बाएँ और दाएँ तीर वाली कुंजियाँ इस्तेमाल करें।",
+"ツール。左右の矢印キーを使ってください。"
+],
+"Example": [
+"Ejemplo",
+"Exemple",
+"उदाहरण",
+"例"
+],
+"Use it now": [
+"Úsalo ahora",
+"L’utiliser maintenant",
+"अभी इस्तेमाल करें",
+"今すぐ使う"
+],
+"He speaks": [
+"Él habla",
+"Il parle",
+"वे बोलते हैं",
+"話す言語"
+],
+"Hear him": [
+"Escúchalo",
+"L’écouter",
+"उन्हें सुनिए",
+"声を聞く"
+],
+"Rosa hears": [
+"Rosa oye",
+"Rosa entend",
+"रोज़ा सुनती हैं",
+"ローザが聞く言葉"
+],
+"Break it: turn eight into nine": [
+"Estropéalo: cambia ocho por nueve",
+"Cassez-le : changez huit en neuf",
+"बिगाड़िए: आठ को नौ कर दीजिए",
+"壊してみる：8を9に変える"
+],
+"Break one: make the Korean say 5": [
+"Estropea uno: que el coreano diga 5",
+"Cassez-en un : le coréen dira 5",
+"एक बिगाड़िए: कोरियाई में 5 कर दीजिए",
+"1つ壊す：韓国語だけ5時にする"
+],
+"He typed": [
+"Él escribió",
+"Il a écrit",
+"उन्होंने लिखा",
+"入力した文"
+],
+"They hear": [
+"Ellos oyen",
+"Ils entendent",
+"वे सुनते हैं",
+"相手が聞く言葉"
+],
+"Read back": [
+"Releído",
+"Relu",
+"वापस पढ़ा गया",
+"読み返すと"
+],
+"Result": [
+"Resultado",
+"Résultat",
+"नतीजा",
+"結果"
+],
+"You said": [
+"Dijiste",
+"Vous avez dit",
+"आपने कहा",
+"あなたの言葉"
+],
+"Rosa would hear": [
+"Rosa oiría",
+"Rosa entendrait",
+"रोज़ा सुनतीं",
+"ローザが聞くはずの言葉"
+],
+"Meaning kept. Sent.": [
+"Sentido intacto. Enviado.",
+"Sens conservé. Envoyé.",
+"मतलब वही रहा। भेज दिया।",
+"意味はそのまま。送信しました。"
+],
+"Meaning kept. Delivered.": [
+"Sentido intacto. Entregado.",
+"Sens conservé. Remis.",
+"मतलब वही रहा। पहुँच गया।",
+"意味はそのまま。届きました。"
+],
+"Eight became nine. Rosa gets nothing.": [
+"Ocho pasó a nueve. Rosa no recibe nada.",
+"Huit est devenu neuf. Rosa ne reçoit rien.",
+"आठ का नौ हो गया। रोज़ा को कुछ नहीं मिलता।",
+"8が9になりました。ローザには何も届きません。"
+],
+"Korean held. The other five are sent.": [
+"El coreano se detiene. Los otros cinco salen.",
+"Le coréen est retenu. Les cinq autres partent.",
+"कोरियाई रोका गया। बाकी पाँच भेजे गए।",
+"韓国語は止めました。ほかの5つは送信。"
+],
+"All six are sent.": [
+"Los seis salen.",
+"Les six sont envoyés.",
+"सभी छह भेजे गए।",
+"6つすべて送信しました。"
+],
+"Spanish": [
+"Español",
+"Espagnol",
+"स्पैनिश",
+"スペイン語"
+],
+"Tagalog": [
+"Tagalo",
+"Tagalog",
+"टैगलॉग",
+"タガログ語"
+],
+"Arabic": [
+"Árabe",
+"Arabe",
+"अरबी",
+"アラビア語"
+],
+"Hindi": [
+"Hindi",
+"Hindi",
+"हिन्दी",
+"ヒンディー語"
+],
+"Korean": [
+"Coreano",
+"Coréen",
+"कोरियाई",
+"韓国語"
+],
+"Try to make it say the wrong thing.": [
+"Intenta que diga lo que no es.",
+"Essayez de lui faire dire autre chose.",
+"इससे गलत बात कहलवाकर देखिए।",
+"わざと\u200b間違えさせて\u200bみてください。"
+],
+"Pick a mistake for the translator to make. Dūta reads the translation back and compares it with what you said, before anyone hears a word.": [
+"Elige el error que cometerá el traductor. Dūta relee la traducción y la compara con lo que dijiste, antes de que nadie oiga una palabra.",
+"Choisissez l’erreur du traducteur. Dūta relit la traduction et la compare à ce que vous avez dit, avant que quiconque entende un mot.",
+"चुनिए कि अनुवादक कौन-सी गलती करे। Dūta अनुवाद को वापस पढ़कर आपकी बात से मिलाता है, किसी के एक शब्द सुनने से भी पहले।",
+"翻訳にさせる間違いを選んでください。誰かの耳に届く前に、Dūta が訳を読み返し、あなたの言葉と比べます。"
+],
+"You say": [
+"Tú dices",
+"Vous dites",
+"आप कहते हैं",
+"あなたが話すと"
+],
+"They hear, in Spanish": [
+"Ellos oyen, en español",
+"Ils entendent, en espagnol",
+"वे स्पैनिश में सुनते हैं",
+"相手にはスペイン語で"
+],
+"They would have heard": [
+"Habrían oído",
+"Ils auraient entendu",
+"वे यह सुनते",
+"届くはずだった言葉"
+],
+"Mistake to make": [
+"Error que cometer",
+"Erreur à faire",
+"कौन-सी गलती करनी है",
+"させる間違い"
+],
+"Leave it right": [
+"Déjalo bien",
+"Laisser juste",
+"सही रहने दें",
+"正しいまま"
+],
+"Lose the “don’t”": [
+"Quita el «no»",
+"Perdre le « ne pas »",
+"“मत” हटा दें",
+"「〜ないで」を消す"
+],
+"Change the time": [
+"Cambia la hora",
+"Changer l’heure",
+"समय बदल दें",
+"時刻を変える"
+],
+"Pick the wrong door": [
+"Equivócate de puerta",
+"Se tromper de porte",
+"गलत दरवाज़ा चुनें",
+"ドアを間違える"
+],
+"Delivered.": [
+"Entregado.",
+"Remis.",
+"पहुँच गया।",
+"届きました。"
+],
+"Stopped.": [
+"Detenido.",
+"Arrêté.",
+"रोक दिया।",
+"止めました。"
+],
+"Everything you said is still there.": [
+"Todo lo que dijiste sigue ahí.",
+"Tout ce que vous avez dit y est encore.",
+"आपकी कही हर बात मौजूद है।",
+"あなたの言葉はすべて残っています。"
+],
+"“Don’t” went missing. They hear nothing.": [
+"Se perdió el «no». No oyen nada.",
+"Le « ne pas » a disparu. Ils n’entendent rien.",
+"“मत” गायब हो गया। वे कुछ नहीं सुनते।",
+"「〜ないで」が消えました。相手には何も届きません。"
+],
+"10 became 11. They hear nothing.": [
+"Las 10 pasaron a ser las 11. No oyen nada.",
+"10 est devenu 11. Ils n’entendent rien.",
+"10 का 11 हो गया। वे कुछ नहीं सुनते।",
+"10時が11時になりました。相手には何も届きません。"
+],
+"Back became front. They hear nothing.": [
+"La puerta trasera pasó a ser la principal. No oyen nada.",
+"La porte de derrière est devenue celle de devant. Ils n’entendent rien.",
+"पीछे का दरवाज़ा सामने का हो गया। वे कुछ नहीं सुनते।",
+"裏口が表玄関になりました。相手には何も届きません。"
+],
+"Stop smiling and nodding.": [
+"Basta de sonreír y decir que sí.",
+"Fini de sourire en hochant la tête.",
+"मुस्कुराकर सिर हिलाना छोड़िए।",
+"愛想笑いで\u200bうなずくのは、\u200bもうやめよう。"
+],
+"There is someone you only smile at, because neither of you has the words. Pick them.": [
+"Hay alguien a quien solo sonríes, porque a los dos os faltan las palabras. Elige quién es.",
+"Il y a quelqu’un à qui vous ne faites que sourire, car les mots vous manquent à tous les deux. Choisissez qui.",
+"कोई है जिसे देखकर आप बस मुस्कुरा देते हैं, क्योंकि दोनों के पास शब्द नहीं हैं। उन्हें चुनिए।",
+"言葉が通じず、笑顔を交わすだけの人がいるはず。その人を選んでください。"
+],
+"Pick someone": [
+"Elige a alguien",
+"Choisissez quelqu’un",
+"किसी को चुनिए",
+"相手を選ぶ"
+],
+"A supplier": [
+"Un proveedor",
+"Un fournisseur",
+"एक सप्लायर",
+"仕入れ先"
+],
+"The crew on site": [
+"La cuadrilla de la obra",
+"L’équipe du chantier",
+"साइट की टीम",
+"現場のチーム"
+],
+"Your child’s nanny": [
+"La niñera de tu hijo",
+"La nounou de votre enfant",
+"आपके बच्चे की आया",
+"お子さんのシッター"
+],
+"Tonight’s guest": [
+"El huésped de esta noche",
+"Le client de ce soir",
+"आज रात के मेहमान",
+"今夜のお客さま"
+],
+"The plumber at your door": [
+"El fontanero en tu puerta",
+"Le plombier à votre porte",
+"दरवाज़े पर खड़ा प्लंबर",
+"玄関に来た配管工"
+],
+"Speaks Chinese": [
+"Habla chino",
+"Parle chinois",
+"चीनी बोलते हैं",
+"中国語を話します"
+],
+"Speak Arabic": [
+"Hablan árabe",
+"Parlent arabe",
+"अरबी बोलते हैं",
+"アラビア語を話します"
+],
+"Speaks Tagalog": [
+"Habla tagalo",
+"Parle tagalog",
+"टैगलॉग बोलती हैं",
+"タガログ語を話します"
+],
+"Speaks Korean": [
+"Habla coreano",
+"Parle coréen",
+"कोरियाई बोलते हैं",
+"韓国語を話します"
+],
+"Speaks Spanish": [
+"Habla español",
+"Parle espagnol",
+"स्पैनिश बोलते हैं",
+"スペイン語を話します"
+],
+"The people are examples. The messages are real results, saved from this site on 24 December 2026.": [
+"Las personas son ejemplos. Los mensajes son resultados reales, guardados de este sitio el 24 de diciembre de 2026.",
+"Les personnes sont des exemples. Les messages sont de vrais résultats, enregistrés sur ce site le 24 décembre 2026.",
+"लोग उदाहरण हैं। संदेश असली नतीजे हैं, जो 24 दिसंबर 2026 को इसी साइट से सहेजे गए।",
+"人物は例です。メッセージは2026年12月24日にこのサイトで保存した実際の結果です。"
+],
+"They don’t install anything.": [
+"No tienen que instalar nada.",
+"Ils n’ont rien à installer.",
+"उन्हें कुछ इंस्टॉल नहीं करना पड़ता।",
+"相手は\u200b何も入れなくて\u200b大丈夫。"
+],
+"You use Dūta. They open the link you send, in the chat you already have.": [
+"Tú usas Dūta. Ellos abren el enlace que les mandas, en el chat que ya tenéis.",
+"Vous utilisez Dūta. Ils ouvrent le lien que vous envoyez, dans la discussion que vous avez déjà.",
+"आप Dūta इस्तेमाल करते हैं। वे आपका भेजा लिंक उसी चैट में खोलते हैं जो आपके बीच पहले से है।",
+"使うのはあなただけ。相手は、いつものチャットに届いたリンクを開きます。"
+],
+"A link": [
+"Un enlace",
+"Un lien",
+"एक लिंक",
+"リンク"
+],
+"It opens in any browser. They press play, then hold a button to answer.": [
+"Se abre en cualquier navegador. Pulsan para oírlo y mantienen un botón para contestar.",
+"Il s’ouvre dans n’importe quel navigateur. Ils lancent la lecture, puis maintiennent un bouton pour répondre.",
+"यह किसी भी ब्राउज़र में खुलता है। वे प्ले दबाते हैं, फिर जवाब देने के लिए बटन दबाए रखते हैं।",
+"どのブラウザでも開きます。再生して聞き、ボタンを押したまま返事をします。"
+],
+"A group link": [
+"Un enlace de grupo",
+"Un lien de groupe",
+"ग्रुप लिंक",
+"グループのリンク"
+],
+"Everyone joins with the same link, picks a language and gets your messages in it.": [
+"Todos entran con el mismo enlace, eligen su idioma y reciben en él tus mensajes.",
+"Chacun rejoint avec le même lien, choisit sa langue et y reçoit vos messages.",
+"सब एक ही लिंक से जुड़ते हैं, अपनी भाषा चुनते हैं और उसी में आपके संदेश पाते हैं।",
+"全員が同じリンクから参加し、言語を選ぶと、その言語でメッセージが届きます。"
+],
+"A photo that talks": [
+"Una foto que habla",
+"Une photo qui parle",
+"बोलती फ़ोटो",
+"話す写真"
+],
+"Add a photo, and the same link shows it saying your message.": [
+"Añade una foto y el mismo enlace la muestra diciendo tu mensaje.",
+"Ajoutez une photo, et le même lien la montre en train de dire votre message.",
+"फ़ोटो जोड़िए, और वही लिंक उसे आपका संदेश बोलते हुए दिखाता है।",
+"写真を添えると、同じリンクで写真があなたのメッセージを話します。"
+],
+"What it can’t do yet.": [
+"Lo que todavía no sabe hacer.",
+"Ce qu’il ne sait pas encore faire.",
+"जो यह अभी नहीं कर सकता।",
+"まだ\u200bできないこと。"
+],
+"It misses tone": [
+"No capta el tono",
+"Il manque le ton",
+"लहजा छूट जाता है",
+"口調までは伝わりません"
+],
+"A joke can land flat, and a kind sentence can come out colder than you meant.": [
+"Un chiste puede perder la gracia, y una frase amable puede sonar más fría de lo que querías.",
+"Une blague peut tomber à plat, et une phrase gentille sonner plus froide que vous ne le vouliez.",
+"मज़ाक फीका पड़ सकता है, और प्यार से कही बात आपके इरादे से रूखी लग सकती है।",
+"冗談が通じなかったり、優しい言葉が思ったより冷たく聞こえたりします。"
+],
+"It stops some good messages": [
+"Detiene algunos mensajes buenos",
+"Il arrête de bons messages",
+"कुछ सही संदेश भी रोक देता है",
+"正しい文も止めることがあります"
+],
+"In our last test it held 6 of 60 that were fine. When it isn’t sure, it asks you, not them.": [
+"En nuestra última prueba detuvo 6 de 60 que estaban bien. Cuando duda, te pregunta a ti, no a ellos.",
+"Lors de notre dernier test, il en a retenu 6 sur 60 qui étaient justes. Dans le doute, il vous demande à vous, pas à eux.",
+"हमारे पिछले टेस्ट में इसने 60 में से 6 सही संदेश रोके। शक होने पर यह आपसे पूछता है, उनसे नहीं।",
+"直近のテストでは、正しい60件のうち6件を止めました。迷ったときは、相手ではなくあなたに確認します。"
+],
+"It still gets a few wrong": [
+"Todavía se equivoca en algunos",
+"Il se trompe encore parfois",
+"कुछ अब भी गलत हो जाते हैं",
+"まだ間違えることもあります"
+],
+"Of the 54 it delivered in that test, 2 had a wrong phrase. We list them in the project log.": [
+"De los 54 que entregó en esa prueba, 2 tenían una frase equivocada. Están en el diario del proyecto.",
+"Sur les 54 remis lors de ce test, 2 contenaient une expression fausse. Ils sont dans le journal du projet.",
+"उस टेस्ट में पहुँचाए गए 54 में से 2 में एक वाक्यांश गलत था। वे प्रोजेक्ट लॉग में दर्ज हैं।",
+"そのテストで届けた54件のうち、2件に誤った表現がありました。プロジェクトの記録に載せています。"
+],
+"It speaks seven languages": [
+"Habla siete idiomas",
+"Il parle sept langues",
+"यह सात भाषाएँ बोलता है",
+"話せるのは7言語です"
+],
+"English, Spanish, Tagalog, Arabic, Chinese, Korean and Hindi.": [
+"Inglés, español, tagalo, árabe, chino, coreano e hindi.",
+"Anglais, espagnol, tagalog, arabe, chinois, coréen et hindi.",
+"अंग्रेज़ी, स्पैनिश, टैगलॉग, अरबी, चीनी, कोरियाई और हिन्दी।",
+"英語、スペイン語、タガログ語、アラビア語、中国語、韓国語、ヒンディー語。"
+],
+"Say what you meant to say.": [
+"Di lo que querías decir.",
+"Dites ce que vous vouliez dire.",
+"वही कहिए जो आप कहना चाहते थे।",
+"言いたいことを、\u200bそのまま。"
+],
+"To someone who says it differently": [
+"Para alguien que lo dice de otra manera",
+"À quelqu’un qui le dit autrement",
+"उनके लिए, जो इसे अलग ढंग से कहते हैं",
+"違う言葉を話す人へ"
+],
+", is Sanskrit for messenger.": [
+", significa «mensajero» en sánscrito.",
+", veut dire « messager » en sanskrit.",
+", संस्कृत में संदेशवाहक को कहते हैं।",
+"は、サンスクリット語で「使者」。"
+],
+"Open the letter again": [
+"Abrir la carta otra vez",
+"Rouvrir la lettre",
+"चिट्ठी फिर से खोलें",
+"もう一度手紙を開く"
+],
+"See the code": [
+"Ver el código",
+"Voir le code",
+"कोड देखें",
+"コードを見る"
+],
+"Dūta, home": [
+"Dūta, inicio",
+"Dūta, accueil",
+"Dūta, मुख्य पृष्ठ",
+"Dūta トップへ"
+]
+}

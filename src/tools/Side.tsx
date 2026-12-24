@@ -2,8 +2,10 @@
 import { useEffect, useState, type RefObject } from "react";
 import { Tick } from "./icons";
 import { CATEGORIES, type Tool } from "./catalogue";
+import { useSay } from "./say";
 
 export function Side({ tools, front, panel, onOpen }: { tools: Tool[]; front: number; panel: RefObject<HTMLElement | null>; onOpen: () => void }) {
+  const t = useSay();
   // The words leave, change, and come back.
   const [shown, setShown] = useState(front);
   useEffect(() => {
@@ -21,11 +23,11 @@ export function Side({ tools, front, panel, onOpen }: { tools: Tool[]; front: nu
         e.currentTarget.style.setProperty("--my", `${e.clientY - box.top}px`);
       }}
     >
-      <div className="top"><span className="cat">{CATEGORIES[tool.category]}</span><span className="no">{shown + 1} of {tools.length}</span></div>
-      <h2 className={out}>{tool.name}</h2>
-      <p className={`${out} ln`}>{tool.line}</p>
-      <ul className={`ft ${out}`}>{tool.facts.map((fact) => <li key={fact}><Tick />{fact}</li>)}</ul>
-      <button type="button" className="gbtn" aria-label={`Open ${tools[front].name}`} onClick={onOpen}>Open</button>
+      <div className="top"><span className="cat">{t(CATEGORIES[tool.category])}</span><span className="no">{t("{a} of {b}").replace("{a}", String(shown + 1)).replace("{b}", String(tools.length))}</span></div>
+      <h2 className={out}>{t(tool.name)}</h2>
+      <p className={`${out} ln`}>{t(tool.line)}</p>
+      <ul className={`ft ${out}`}>{tool.facts.map((fact) => <li key={fact}><Tick />{t(fact)}</li>)}</ul>
+      <button type="button" className="gbtn" aria-label={`${t("Open")}: ${t(tools[front].name)}`} onClick={onOpen}>{t("Open")}</button>
     </aside>
   );
 }

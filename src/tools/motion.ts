@@ -21,7 +21,10 @@ export const wrap = (d: number, count: number) => ((((d + behind(count)) % count
 export const isPhone = (width: number) => width <= 900;
 
 export type Layout = ReturnType<typeof layout>;
-export function layout({ count, width, height, card }: { count: number; width: number; height: number; card: { w: number; h: number } }) {
+// `hero` is the top of the landing page: how tall it is, and where its words end.
+export function layout({ count, width, height, card, hero }: {
+  count: number; width: number; height: number; card: { w: number; h: number }; hero?: { height: number; under: number };
+}) {
   const phone = isPhone(width);
   const columns = Math.min(count, phone ? 2 : 5);
   const pad = phone ? 14 : Math.max(28, width * 0.05);
@@ -31,17 +34,26 @@ export function layout({ count, width, height, card }: { count: number; width: n
   const rowHeight = card.h * scale + gap;
   const rows = Math.ceil(count / columns);
   const wide = columns * card.w * scale + (columns - 1) * gap;
+  const top = phone ? 128 : Math.max(150, (height - rows * rowHeight) / 2 + 14);
+  const letter = Math.min(card.w * 1.72, width * 0.86);
   return {
     count, width, card, phone, columns, gap, scale, rowHeight,
-    height: Math.max(height, 680),
+    // The middle of the front card on the spiral. At least 680 px is allowed for
+    // the section, but the design centres the cards on it either way.
+    middle: hero
+      ? phone ? hero.under + card.w * 0.4 : hero.height * 0.5 + 60
+      : phone ? card.w * 0.42 + 172 : Math.max(height, 680) * 0.5 + 6,
     x: (width - wide) / 2,
-    y: phone ? 128 : Math.max(150, (height - rows * rowHeight) / 2 + 14),
+    y: hero ? Math.max(top, hero.under + 6) : top,
+    envelope: { w: letter, h: letter * 0.66, y: Math.min(height, hero?.height ?? height) * 0.56, far: hero?.height ?? height },
     gridHeight: rows * rowHeight,
   };
 }
 
 // pos: which card is in front. row, fan, grid: how much of each other view.
-export type Pose = { pos: number; row: number; fan: number; grid: number };
+// pack: how much the cards are in the envelope, rise: how far they are out of
+// it, env: how far it has come up.
+export type Pose = { pos: number; row: number; fan: number; grid: number; pack?: number; rise?: number; env?: number };
 
 export function place(i: number, pose: Pose, g: Layout) {
   const { phone: m, width: W, count: N } = g;
@@ -86,9 +98,8 @@ export function place(i: number, pose: Pose, g: Layout) {
     o = mix(o, Math.abs(e) > 4.5 ? 0 : 1, f);
   }
 
-  // `height` is at least 680, but the design centres the ring on it either way.
   let X = W * (m ? 0.4 : 0.325) + x;
-  let Y = (m ? cw * 0.42 + 172 : g.height * 0.5 + 6) + y;
+  let Y = g.middle + y;
   const all = pose.grid;
   if (all > 0.001) {
     X = mix(X, g.x + (i % g.columns) * (cw * g.scale + g.gap) + (cw * g.scale) / 2, all);
@@ -97,6 +108,19 @@ export function place(i: number, pose: Pose, g: Layout) {
     ry = mix(ry, 0, all);
     sc = mix(sc, g.scale, all);
     o = mix(o, 1, all);
+  }
+
+  // In the envelope, and rising out of it like a hand of cards.
+  const { pack = 0, rise = 1, env = 1 } = pose;
+  if (pack > 0.001) {
+    const e = d > 5 ? d - N : d;
+    const up = clamp(rise * 1.22 - Math.abs(e) * 0.045, -0.05, 1.1);
+    X = mix(X, W / 2 + e * cw * (0.018 + 0.085 * up), pack);
+    Y = mix(Y, g.envelope.y + (1 - env) * g.envelope.far * 0.92 - up * ch * (m ? 0.62 : 0.66) + Math.abs(e) * Math.abs(e) * cw * 0.006 * up, pack);
+    rz = mix(rz, e * (0.5 + 3.6 * up) - (1 - env) * 7, pack);
+    ry = mix(ry, 0, pack);
+    sc = mix(sc, 0.9 * (0.94 + 0.06 * env), pack);
+    o = mix(o, Math.abs(e) > 4.6 ? 0 : 1, pack);
   }
   o = clamp(o, 0, 1);
   return {
@@ -108,4 +132,23 @@ export function place(i: number, pose: Pose, g: Layout) {
     shine: `${(50 + d * 34).toFixed(1)}%`,
     sheen: `translateX(${((-(50 + d * 34) * 160) / 260).toFixed(2)}%)`,
   };
+}
+
+// The opening letter's envelope: up from below, then down and away.
+export function envelopeAt({ env, gone }: { env: number; gone: number }, g: Layout) {
+  return {
+    x: g.width / 2,
+    y: g.envelope.y + (1 - env) * g.envelope.far * 0.92 + gone * g.envelope.far * 0.95,
+    turn: (1 - env) * -7 + gone * 5,
+    seen: env >= 0.004 && gone <= 0.985,
+  };
+}
+
+// The closing letter, `inside` from 0 (a hand of cards) to 1 (all put away).
+export function packed(i: number, inside: number, { count, width, y, card }: { count: number; width: number; y: number; card: { w: number; h: number } }) {
+  const e = i - (count - 1) / 2;
+  const u = 1 - clamp(inside * 1.25 - (count - 1 - i) * 0.028, 0, 1);
+  const X = width / 2 + e * card.w * (width < 900 ? 0.2 : 0.4) * u + e * card.w * 0.02;
+  const Y = y - u * (card.h * 0.98 - Math.abs(e) * Math.abs(e) * card.w * 0.013);
+  return `translate(${(X - card.w / 2).toFixed(1)}px,${(Y - card.h / 2).toFixed(1)}px) rotate(${(e * (5.2 * u + 0.4)).toFixed(2)}deg) scale(${(1 - 0.04 * (1 - u)).toFixed(3)})`;
 }
