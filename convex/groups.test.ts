@@ -267,7 +267,7 @@ describe("joining by code", () => {
     const t = setUp();
     const g = await crew(t);
     const code = await t.mutation(api.invites.personalCode, { secret: g.ravi.secret, personId: g.omar.id as never });
-    expect((await t.query(api.invites.preview, { code }))!.returning).toEqual({ nickname: "Omar", language: "ar" });
+    expect((await t.query(api.invites.preview, { code }))!.returning).toEqual({ nickname: "Omar", language: "ar", keepsPrivate: false });
     const fresh = secretFor("omar-new-phone");
     await t.mutation(api.invites.join, { code, nickname: "ignored", language: "en", secret: fresh });
     expect(await t.query(api.groups.me, { secret: g.omar.secret })).toBeNull();

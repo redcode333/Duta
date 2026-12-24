@@ -9,7 +9,7 @@ import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
 import { plainError, useHold } from "../talk";
 import { Ask } from "./Ask";
-import { list, type Aim, type Ctx, type Draft, type Person } from "./types";
+import { justMoved, list, type Aim, type Ctx, type Draft, type Person } from "./types";
 import { Avatar, Icon } from "./ui";
 import { languageName, refusal } from "./words";
 
@@ -55,7 +55,7 @@ function Picker({ ctx, aim, onAim, onClose }: { ctx: Ctx; aim: Aim | undefined; 
               <label className="opt" key={p.id}>
                 <input type="checkbox" checked={chosen.some((c) => c.id === p.id)} onChange={() => toggle({ id: p.id, nickname: p.nickname })} />
                 <Avatar name={p.nickname} />
-                <span><b>{p.nickname}</b><small>{languageName(p.language, lang)}</small></span>
+                <span><b>{p.nickname}</b><small>{languageName(p.language, lang)}{justMoved(p.movedAt) ? `, ${t("newBrowser")}` : ""}</small></span>
                 <i className="ck"><Icon name="check" size={16} /></i>
               </label>
             ))}

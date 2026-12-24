@@ -30,10 +30,11 @@ export async function makeInvite(
   kind: "open" | "personal",
   forMs: number,
   personId?: Id<"people">,
+  own?: boolean,
 ) {
   const code = randomCode();
   const expiresAt = Date.now() + forMs;
-  const inviteId = await ctx.db.insert("invites", { groupId, code, kind, personId, expiresAt, off: false });
+  const inviteId = await ctx.db.insert("invites", { groupId, code, kind, personId, own, expiresAt, off: false });
   // Queries do not read the clock, so a code that has run out is marked off.
   await ctx.scheduler.runAt(expiresAt, internal.invites.expire, { inviteId });
   return code;
@@ -89,7 +90,7 @@ export const personalCode = mutation({
     if (person && person.role !== "member" && person._id !== caller.person._id && caller.person.role !== "owner") {
       throw new ConvexError("Only the owner can make a new code for an admin.");
     }
-    const code = await makeInvite(ctx, caller.group._id, "personal", PERSONAL_MS, personId);
+    const code = await makeInvite(ctx, caller.group._id, "personal", PERSONAL_MS, personId, person?._id === caller.person._id);
     await record(ctx, caller, "made a personal code", person?.nickname);
     return code;
   },
@@ -116,7 +117,10 @@ export const preview = query({
       name: group.name,
       waits: invite.kind === "open" && group.switches.approval,
       // A returning person keeps their nickname and language.
-      returning: person && person.status === "active" ? { nickname: person.nickname, language: person.language } : null,
+      returning:
+        person && person.status === "active"
+          ? { nickname: person.nickname, language: person.language, keepsPrivate: invite.own ?? false }
+          : null,
     };
   },
 });
@@ -136,7 +140,9 @@ export const join = mutation({
       const person = await ctx.db.get("people", invite.personId);
       if (!person || person.status !== "active") throw new ConvexError(GONE);
       // Their old browser's secret stops working here.
-      await ctx.db.patch("people", person._id, { secretHash });
+      // Whoever made the code could use it to become them. So unless they made it
+      // themselves, it opens no private message from before.
+      await ctx.db.patch("people", person._id, invite.own ? { secretHash } : { secretHash, movedAt: Date.now() });
       return { waiting: false };
     }
     checkLanguage(language);

@@ -20,6 +20,9 @@ export type Draft = {
   again?: { id: Id<"posts">; languages: string[] };
 };
 
+// Shown for a week after someone moved to a new browser with another person's code.
+export const justMoved = (movedAt: number | null) => movedAt !== null && Date.now() - movedAt < 7 * 24 * 60 * 60 * 1000;
+
 export type Ctx = { secret: string; me: Me; t: T; lang: Lang; dir: "ltr" | "rtl" };
 
 export function list(names: string[], t: T, more = 0) {

@@ -114,6 +114,9 @@ export default defineSchema({
     muted: v.boolean(),
     secretHash: v.string(),
     joinedAt: v.number(),
+    // When someone else's code moved them to a new browser. Private messages
+    // from before it stay closed, and the group is shown that it happened.
+    movedAt: v.optional(v.number()),
   })
     .index("by_secretHash", ["secretHash"])
     .index("by_groupId_and_status_and_nameKey", ["groupId", "status", "nameKey"])
@@ -127,6 +130,8 @@ export default defineSchema({
     kind: v.union(v.literal("open"), v.literal("personal")),
     // For a person who lost their browser: using it moves them to the new one.
     personId: v.optional(v.id("people")),
+    // They made it themselves, from the browser they are leaving.
+    own: v.optional(v.boolean()),
     expiresAt: v.number(),
     off: v.boolean(),
   })

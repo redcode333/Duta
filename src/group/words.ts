@@ -103,6 +103,8 @@ const ROWS = {
   owner: ["Owner", "Dueño", "May-ari", "المالك", "群主", "소유자", "मालिक"],
   admin: ["Admin", "Admin", "Admin", "مشرف", "管理员", "관리자", "एडमिन"],
   mutedMark: ["Muted", "Silenciado", "Naka-mute", "مكتوم", "已禁言", "음소거", "म्यूट"],
+  oldPrivate: ["For safety, private messages from before stay closed.", "Por seguridad, los mensajes privados anteriores quedan cerrados.", "Para sa kaligtasan, mananatiling sarado ang mga dating pribadong mensahe.", "لحمايتك، تبقى الرسائل الخاصة السابقة مغلقة.", "为了安全，之前的私人消息不会打开。", "안전을 위해 이전 비공개 메시지는 열리지 않습니다.", "सुरक्षा के लिए, पहले के निजी संदेश बंद रहेंगे।"],
+  newBrowser: ["New browser", "Navegador nuevo", "Bagong browser", "متصفح جديد", "新浏览器", "새 브라우저", "नया ब्राउज़र"],
   options: ["Options for {name}", "Opciones de {name}", "Mga opsyon para kay {name}", "خيارات {name}", "{name} 的选项", "{name} 옵션", "{name} के विकल्प"],
   makeAdmin: ["Make admin", "Hacer administrador", "Gawing admin", "اجعله مشرفًا", "设为管理员", "관리자로 지정", "एडमिन बनाएँ"],
   unAdmin: ["Remove as admin", "Quitar como administrador", "Alisin bilang admin", "ألغِ الإشراف", "取消管理员", "관리자 해제", "एडमिन से हटाएँ"],

@@ -259,6 +259,69 @@ test("names are matched in code, and a doubtful one is never everyone", () => {
   expect(names("Yes, the gate is open.")).toBe("everyone");
 });
 
+test("a message that may be private is never sent to everyone without asking", () => {
+  const people = ["Ravi", "Mei", "Omar", "Rosa"].map((nickname) => ({ id: nickname, nickname }));
+  const kind = (text: string) => {
+    const found = addressed(text, people);
+    return found.kind === "confirm" ? found.people.map((p) => p.id).join("+") : found.kind;
+  };
+  for (const text of [
+    "Hey Ravi, the client visits at 3.",
+    "This is only for Ravi: the client visits at 3.",
+    "Can you tell Ravi the client visits at 3?",
+    "Only Ravi: the client visits at 3.",
+    "Let Ravi know the client visits at 3.",
+    "Oye Ravi, el cliente viene a las 3.",
+  ]) expect([text, kind(text)]).toEqual([text, "Ravi"]);
+  for (const text of [
+    "Hi Ravi the client visits at 3",
+    "Ravi the client visits at 3, keep it between us",
+    "The client visits at 3. Keep this between us.",
+    "Don't tell Omar, but the client visits at 3.",
+    "El cliente viene a las 3, no le digas a Omar.",
+  ]) expect([text, kind(text)]).toEqual([text, "ask"]);
+  for (const text of [
+    "Omar is at the east gate.",
+    "Only six people are coming.",
+    "To finish early, we start at 6.",
+    "Thank you Rosa for the lunch.",
+    "Hello everyone, work starts at 6 am.",
+    "Just start at 6.",
+  ]) expect([text, kind(text)]).toEqual([text, "everyone"]);
+});
+
+test("a code made by someone else never opens a person's older private messages", async () => {
+  const t = setUp();
+  const { who } = await crew(t);
+  const to = { kind: "people" as const, people: [who.Mei.id] };
+  const { sent } = (await send(t, "Ben", "The client visits at 6 am.", { to })) as { sent: Id<"posts"> };
+  await send(t, "Asha", "We start at 7 am.", { confirmed: true });
+  await t.mutation(api.groupPosts.send, { secret: who.Mei.secret, text: "好", replyTo: sent });
+  await run(t);
+  const move = async (by: string, name: string, secret: string) => {
+    const code = await t.mutation(api.invites.personalCode, { secret: by, personId: who[name].id });
+    await t.mutation(api.invites.join, { code, nickname: "x", language: "en", secret });
+    return (await t.query(api.groupPosts.feed, { secret, paginationOpts: page })).page;
+  };
+
+  // The owner makes a code for Mei and uses it: nothing private from before.
+  vi.setSystemTime(Date.now() + 1000);
+  const taken = secretFor("taken-by-owner");
+  const seen = await move(who.Asha.secret, "Mei", taken);
+  expect(seen.map((m) => m.private)).toEqual([false]);
+  await expect(t.mutation(api.groupPosts.send, { secret: taken, text: "x", replyTo: sent })).rejects.toThrow(/not there/);
+  // And everyone who can see the list sees that Mei has a new browser.
+  const list = await t.query(api.groups.people, { secret: who.Rosa.secret, paginationOpts: page });
+  expect(list.page.filter((p) => p.movedAt !== null).map((p) => p.nickname)).toEqual(["Mei"]);
+
+  // A code someone makes for themselves keeps what is theirs.
+  const own = await move(who.Ben.secret, "Ben", secretFor("ben-second-phone")).catch((e) => String(e));
+  expect(own).toMatch(/allowed/);
+  await t.mutation(api.groups.setAdmin, { secret: who.Asha.secret, personId: who.Ben.id, on: true });
+  const kept = await move(who.Ben.secret, "Ben", secretFor("ben-second-phone"));
+  expect(kept.some((m) => m.private)).toBe(true);
+});
+
 test("a doubtful name sends nothing until the sender chooses", async () => {
   const t = setUp();
   const { who } = await crew(t, [["Ravi", "hi"], ["Min-jun", "ko"], ["Min-ho", "ko"]]);

@@ -32,6 +32,9 @@ type Audience = Infer<typeof audienceArg>;
 const allKey = (groupId: Id<"groups">) => `all:${groupId}`;
 const ownKey = (personId: Id<"people">) => `p:${personId}`;
 
+// From when this person's own rows count: joining, or moving to a new browser.
+const ownSince = (person: Doc<"people">) => Math.max(person.joinedAt, person.movedAt ?? 0);
+
 async function activePeople(ctx: QueryCtx, groupId: Id<"groups">) {
   return ctx.db
     .query("people")
@@ -101,12 +104,15 @@ async function notEnough(ctx: MutationCtx, languages: string[], senderLanguage: 
 async function visiblePost(ctx: QueryCtx, caller: Caller, postId: Id<"posts">) {
   const post = await ctx.db.get("posts", postId);
   if (!post || post.groupId !== caller.group._id) return null;
-  for (const key of [allKey(caller.group._id), ownKey(caller.person._id)]) {
+  for (const [key, since] of [
+    [allKey(caller.group._id), caller.person.joinedAt],
+    [ownKey(caller.person._id), ownSince(caller.person)],
+  ] as const) {
     const row = await ctx.db
       .query("feed")
       .withIndex("by_postId_and_key", (q) => q.eq("postId", postId).eq("key", key))
       .first();
-    if (row && row.at >= caller.person.joinedAt) return post;
+    if (row && row.at >= since) return post;
   }
   return null;
 }
@@ -353,7 +359,7 @@ export const route = internalMutation({
 
 async function ownPost(ctx: QueryCtx, caller: Caller, postId: Id<"posts">) {
   const post = await ctx.db.get("posts", postId);
-  if (!post || post.fromId !== caller.person._id) throw new ConvexError("That message is not yours.");
+  if (!post || post.fromId !== caller.person._id || (post.to !== "everyone" && post.at < ownSince(caller.person))) throw new ConvexError("That message is not yours.");
   return post;
 }
 
@@ -513,13 +519,13 @@ export const feed = query({
   args: { secret: v.string(), paginationOpts: paginationOptsValidator },
   handler: async (ctx, { secret, paginationOpts }) => {
     const caller = await member(ctx, secret);
-    const rows = (key: string) =>
+    const rows = (key: string, since: number) =>
       stream(ctx.db, schema)
         .query("feed")
-        .withIndex("by_key_and_at", (q) => q.eq("key", key).gte("at", caller.person.joinedAt))
+        .withIndex("by_key_and_at", (q) => q.eq("key", key).gte("at", since))
         .order("desc");
     const found = await mergedStream(
-      [rows(allKey(caller.group._id)), rows(ownKey(caller.person._id))],
+      [rows(allKey(caller.group._id), caller.person.joinedAt), rows(ownKey(caller.person._id), ownSince(caller.person))],
       ["at"],
     ).paginate(paginationOpts);
     const page = [];

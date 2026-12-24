@@ -53,7 +53,7 @@ export function Join({ code }: { code: string }) {
           <form onSubmit={submit}>
             <h1>{t("joinTitle", { name: preview.name })}</h1>
             {preview.returning ? (
-              <p>{t("welcomeBack", { name: preview.returning.nickname })}</p>
+              <p>{t("welcomeBack", { name: preview.returning.nickname })}{!preview.returning.keepsPrivate && ` ${t("oldPrivate")}`}</p>
             ) : (
               <>
                 <p id="pick">{t("pickLanguage")}</p>

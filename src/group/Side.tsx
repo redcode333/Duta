@@ -11,7 +11,7 @@ import type { Id } from "../../convex/_generated/dataModel";
 import { mayActOn } from "../../convex/groupRules";
 import { plainError } from "../talk";
 import { joinUrl } from "./Poster";
-import type { Ctx } from "./types";
+import { justMoved, type Ctx } from "./types";
 import { Avatar, Choice, Icon, Modal, Qr } from "./ui";
 import { LANGS, languageName, refusal, SCAN } from "./words";
 
@@ -31,7 +31,7 @@ function useTry(ctx: Ctx) {
   return { run, note: error && <p className="problem" role="alert">{error}</p> };
 }
 
-type Row = { id: Id<"people">; nickname: string; language: string; role: "owner" | "admin" | "member"; muted: boolean; you: boolean };
+type Row = { id: Id<"people">; nickname: string; language: string; role: "owner" | "admin" | "member"; muted: boolean; you: boolean; movedAt: number | null };
 
 function People({ ctx }: { ctx: Ctx }) {
   const { t, lang, me, secret, dir } = ctx;
@@ -114,7 +114,7 @@ function People({ ctx }: { ctx: Ctx }) {
                 <Avatar name={p.nickname} />
                 <span>
                   <b>{p.nickname}</b>
-                  <small>{p.you ? `${t("you")}, ` : ""}{languageName(p.language, lang)}{p.muted ? `, ${t("mutedMark")}` : ""}</small>
+                  <small>{p.you ? `${t("you")}, ` : ""}{languageName(p.language, lang)}{p.muted ? `, ${t("mutedMark")}` : ""}{justMoved(p.movedAt) ? `, ${t("newBrowser")}` : ""}</small>
                 </span>
                 {p.role !== "member" && <em>{t(p.role)}</em>}
                 {options(p)}
