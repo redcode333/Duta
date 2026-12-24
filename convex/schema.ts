@@ -37,6 +37,8 @@ export const change = v.object({
   label: v.union(v.literal("opposite"), v.literal("different"), v.literal("same")),
 });
 
+export const resolution = v.union(v.literal("540p"), v.literal("720p"));
+
 export default defineSchema({
   // A group of people who talk to each other.
   spaces: defineTable({
@@ -81,6 +83,8 @@ export default defineSchema({
     stage: v.string(), // where the message is in the pipeline
     verdict: v.union(v.literal("pending"), v.literal("pass"), v.literal("fail")),
     wantsVideo: v.boolean(),
+    // Set only by the internal sender that makes the website clip.
+    videoResolution: v.optional(resolution),
     workflowId: v.optional(v.string()),
     // When each stage was reached, in milliseconds since 1970.
     stageTimes: v.optional(v.record(v.string(), v.number())),
@@ -106,6 +110,12 @@ export default defineSchema({
     backTranslation: v.string(),
     audioStorageId: v.optional(v.id("_storage")),
     videoStorageId: v.optional(v.id("_storage")),
+    videoError: v.optional(v.string()),
+    // What the video cost, and how long it took from the audio being ready.
+    videoCents: v.optional(v.number()),
+    videoMs: v.optional(v.number()),
+    // When each word is spoken, as AssemblyAI heard the generated audio.
+    words: v.optional(v.array(v.object({ text: v.string(), start: v.number(), end: v.number() }))),
     hedraJobId: v.optional(v.string()),
     voiceError: v.optional(v.string()),
     // Set the moment the check passes. Listeners see only delivered renders.
@@ -133,6 +143,21 @@ export default defineSchema({
     held: v.optional(v.object({ cents: v.number(), window: v.number() })),
   })
     .index("by_messageId_and_toId", ["messageId", "toId"])
+    .index("by_hedraJobId", ["hedraJobId"]),
+
+  // One talking photo, started only for audio that passed the check.
+  videoJobs: defineTable({
+    renderId: v.id("renders"),
+    demoCode: v.optional(v.string()),
+    resolution,
+    hedraJobId: v.optional(v.string()),
+    // What this job still holds of the daily cap, until its real cost is known.
+    held: v.optional(v.object({ cents: v.number(), window: v.number() })),
+    // Set while word timings are awaited; the webhook must present it.
+    wordsToken: v.optional(v.string()),
+  })
+    .index("by_renderId", ["renderId"])
+    .index("by_demoCode", ["demoCode"])
     .index("by_hedraJobId", ["hedraJobId"]),
 
   // The result of one meaning rule on one render.

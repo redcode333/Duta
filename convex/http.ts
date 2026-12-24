@@ -2,7 +2,7 @@
 import { httpRouter } from "convex/server";
 import { internal } from "./_generated/api";
 import { httpAction } from "./_generated/server";
-import { webhook as assemblyai } from "./assemblyai";
+import { webhook as assemblyai, wordsWebhook } from "./assemblyai";
 
 // The signature covers the exact bytes, so they are passed on untouched to the
 // Node action that verifies them.
@@ -22,6 +22,8 @@ const hedra = httpAction(async (ctx, request) => {
 const http = httpRouter();
 
 http.route({ path: "/assemblyai", method: "POST", handler: assemblyai });
+
+http.route({ path: "/assemblyai/words", method: "POST", handler: wordsWebhook });
 
 http.route({ path: "/hedra", method: "POST", handler: hedra });
 

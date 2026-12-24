@@ -46,6 +46,10 @@ async function attach(ctx: MutationCtx, draftId: Id<"voiceDrafts">) {
   });
   await stamp(ctx, draft.messageId, draft.audioStorageId ? "audioReady" : "voiceFailed");
   const message = await ctx.db.get("messages", draft.messageId);
+  // Scheduled, so neither the text nor the voice waits for the video.
+  if (message?.wantsVideo && draft.audioStorageId) {
+    await ctx.scheduler.runAfter(0, internal.hedra.startVideo, { renderId: render._id });
+  }
   if (!message?.workflowId) return;
   await workflow.sendEvent(ctx, {
     name: voiceEvent(draftId),

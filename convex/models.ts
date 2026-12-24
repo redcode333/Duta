@@ -14,6 +14,11 @@ export const VOICE_MODEL = "elevenlabs-v3";
 // "Sarah", a stock voice listed by GET /v3/models/elevenlabs-v3/voices.
 export const DEFAULT_VOICE_ID = "voice_01df7902-ef79-4ac0-8f5a-93beb81e04ca";
 
+// Talking photos. Hedra marks this model deprecated in favour of hedra-avatar,
+// which takes the same input.
+export const VIDEO_MODEL = "hedra-character-3";
+export const VIDEO_PROMPT = "The person looks at the camera and speaks naturally. The camera stays still.";
+
 // The most a voice job can cost: 10 cents per 1,000 characters, plus up to 25
 // for a voice from the library.
 export const voiceCeilingCents = (text: string) => (text.length / 1000) * 35;

@@ -12,7 +12,13 @@ const MAX_CHARACTERS = 1000;
 const MAX_AUDIO_BYTES = 1_000_000;
 const TRANSCRIPTION_CENTS = 3;
 
+const MAX_PHOTO_BYTES = 8 * 1024 * 1024;
+const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
+
 const side = v.union(v.literal("a"), v.literal("b"));
+// A photo to make talk, and the sender's tick: theirs, or used with permission.
+const photo = v.object({ storageId: v.id("_storage"), consent: v.boolean() });
+type Photo = typeof photo.type;
 
 // The three letters on the send screen.
 const LETTERS = {
@@ -64,13 +70,24 @@ async function findSession(ctx: QueryCtx, demoCode: string) {
   return session;
 }
 
+// No tick, no video: without it the photo is not even attached to the sender.
+async function attachPhoto(ctx: MutationCtx, memberId: Id<"members">, given: Photo | undefined) {
+  if (!given?.consent) return false;
+  const file = await ctx.db.system.get("_storage", given.storageId);
+  if (!file) throw new ConvexError("The photo did not arrive. Please try again.");
+  if (!PHOTO_TYPES.includes(file.contentType ?? "")) throw new ConvexError("The photo must be a jpg, png or webp.");
+  if (file.size > MAX_PHOTO_BYTES) throw new ConvexError("The photo must be 8 MB or smaller.");
+  await ctx.db.patch("members", memberId, { photoStorageId: given.storageId });
+  return true;
+}
+
 // Side A speaks to side B, or the other way round.
 async function send(
   ctx: MutationCtx,
   demoCode: string,
   from: "a" | "b",
   content: { transcript: string; audioInStorageId?: Id<"_storage"> },
-  plantedSource?: string,
+  { given, plantedSource, videoResolution }: { given?: Photo; plantedSource?: string; videoResolution?: "720p" } = {},
 ) {
   const session = await findSession(ctx, demoCode);
   const [fromId, toId] = from === "a" ? [session.sideA, session.sideB] : [session.sideB, session.sideA];
@@ -78,6 +95,7 @@ async function send(
   if (!sender) throw new ConvexError("This demo session is incomplete.");
   await requireBudget(ctx);
   await takeMessageSlot(ctx, demoCode);
+  const wantsVideo = await attachPhoto(ctx, fromId, given);
   const messageId = await ctx.db.insert("messages", {
     ...content,
     spaceId: sender.spaceId,
@@ -86,7 +104,8 @@ async function send(
     sourceLang: sender.language.split("-")[0],
     stage: "received",
     verdict: "pending",
-    wantsVideo: false,
+    wantsVideo,
+    videoResolution,
     demoCode,
   });
   await startDelivery(ctx, messageId, plantedSource);
@@ -94,14 +113,14 @@ async function send(
 }
 
 export const sendText = mutation({
-  args: { demoCode: v.string(), side: v.optional(side), text: v.string() },
+  args: { demoCode: v.string(), side: v.optional(side), text: v.string(), photo: v.optional(photo) },
   handler: async (ctx, args): Promise<Id<"messages">> => {
     const { demoCode, text } = args;
     const transcript = text.trim();
     if (!transcript || transcript.length > MAX_CHARACTERS) {
       throw new ConvexError(`A message needs 1 to ${MAX_CHARACTERS} characters.`);
     }
-    return send(ctx, demoCode, args.side ?? "a", { transcript });
+    return send(ctx, demoCode, args.side ?? "a", { transcript }, { given: args.photo });
   },
 });
 
@@ -116,13 +135,14 @@ export const uploadUrl = mutation({
 });
 
 export const sendAudio = mutation({
-  args: { demoCode: v.string(), side, storageId: v.id("_storage") },
+  args: { demoCode: v.string(), side, storageId: v.id("_storage"), photo: v.optional(photo) },
   handler: async (ctx, args): Promise<Id<"messages">> => {
     const file = await ctx.db.system.get("_storage", args.storageId);
     if (!file) throw new ConvexError("The recording did not arrive. Please try again.");
     if (file.size > MAX_AUDIO_BYTES) throw new ConvexError("That recording is too long. Keep it under 30 seconds.");
     await spend(ctx, TRANSCRIPTION_CENTS);
-    return send(ctx, args.demoCode, args.side, { transcript: "", audioInStorageId: args.storageId });
+    const content = { transcript: "", audioInStorageId: args.storageId };
+    return send(ctx, args.demoCode, args.side, content, { given: args.photo });
   },
 });
 
@@ -131,7 +151,18 @@ export const sendAudio = mutation({
 export const sendForEvaluation = internalMutation({
   args: { demoCode: v.string(), text: v.string(), plantedSource: v.optional(v.string()) },
   handler: async (ctx, { demoCode, text, plantedSource }): Promise<Id<"messages">> =>
-    send(ctx, demoCode, "a", { transcript: text }, plantedSource),
+    send(ctx, demoCode, "a", { transcript: text }, { plantedSource }),
+});
+
+// The website clip, made by scripts/siteClip.ts: the same path as anyone's
+// message, with the video at 720p.
+export const sendForSite = internalMutation({
+  args: { demoCode: v.string(), text: v.string(), photoStorageId: v.id("_storage") },
+  handler: async (ctx, { demoCode, text, photoStorageId }): Promise<Id<"messages">> =>
+    send(ctx, demoCode, "a", { transcript: text }, {
+      given: { storageId: photoStorageId, consent: true },
+      videoResolution: "720p",
+    }),
 });
 
 // Side B answering with audio already in storage, used by the smoke script.
@@ -141,7 +172,7 @@ export const sendStoredAudio = internalMutation({
     send(ctx, demoCode, "b", { transcript: "", audioInStorageId: storageId }),
 });
 
-async function audioUrl(ctx: QueryCtx, storageId: Id<"_storage"> | undefined) {
+async function fileUrl(ctx: QueryCtx, storageId: Id<"_storage"> | undefined) {
   return storageId ? await ctx.storage.getUrl(storageId) : null;
 }
 
@@ -160,7 +191,11 @@ export const getMessage = query({
     const renders = [];
     const checks = [];
     for (const render of rows) {
-      renders.push({ ...render, audioUrl: await audioUrl(ctx, render.audioStorageId) });
+      renders.push({
+        ...render,
+        audioUrl: await fileUrl(ctx, render.audioStorageId),
+        videoUrl: await fileUrl(ctx, render.videoStorageId),
+      });
       checks.push(
         ...(await ctx.db
           .query("checks")
@@ -185,12 +220,19 @@ export const getInbox = query({
       .take(50);
     const delivered = renders.filter((r) => r.deliveredAt !== undefined);
     return Promise.all(
-      delivered.map(async (r) => ({
-        messageId: r.messageId,
-        text: r.translation,
-        deliveredAt: r.deliveredAt!,
-        audioUrl: await audioUrl(ctx, r.audioStorageId),
-      })),
+      delivered.map(async (r) => {
+        const message = await ctx.db.get("messages", r.messageId);
+        return {
+          messageId: r.messageId,
+          text: r.translation,
+          original: message?.transcript ?? "",
+          deliveredAt: r.deliveredAt!,
+          audioUrl: await fileUrl(ctx, r.audioStorageId),
+          videoUrl: await fileUrl(ctx, r.videoStorageId),
+          makingVideo: Boolean(message?.wantsVideo && !r.videoStorageId && !r.videoError && !r.voiceError),
+          words: r.words ?? null,
+        };
+      }),
     );
   },
 });

@@ -29,6 +29,7 @@ import type * as replies from "../replies.js";
 import type * as seed from "../seed.js";
 import type * as sentry from "../sentry.js";
 import type * as stages from "../stages.js";
+import type * as video from "../video.js";
 import type * as voice from "../voice.js";
 import type * as workflow from "../workflow.js";
 
@@ -60,6 +61,7 @@ declare const fullApi: ApiFromModules<{
   seed: typeof seed;
   sentry: typeof sentry;
   stages: typeof stages;
+  video: typeof video;
   voice: typeof voice;
   workflow: typeof workflow;
 }>;

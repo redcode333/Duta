@@ -102,6 +102,58 @@ export const finish = internalMutation({
   },
 });
 
+// When each word of the generated audio is spoken, for the subtitles. Without an
+// answer the line is shown whole, so nothing here needs a backstop.
+export const timeWords = internalAction({
+  args: { jobId: v.id("videoJobs") },
+  handler: async (ctx, { jobId }) => {
+    const token = crypto.randomUUID();
+    const audio = await ctx.runMutation(internal.video.awaitWords, { jobId, token });
+    if (!audio?.url) return;
+    const response = await fetch(API, {
+      method: "POST",
+      headers: { authorization: apiKey(), "content-type": "application/json" },
+      body: JSON.stringify({
+        audio_url: audio.url,
+        speech_models: ["assemblyai-stt-3-7", "universal-2"],
+        language_code: audio.language === "tl" ? "fil" : audio.language,
+        webhook_url: `${process.env.CONVEX_SITE_URL}/api/assemblyai/words?jobId=${jobId}`,
+        webhook_auth_header_name: TOKEN_HEADER,
+        webhook_auth_header_value: token,
+      }),
+    });
+    if (!response.ok) {
+      console.warn(`no word timings: ${response.status} ${(await response.text()).slice(0, 300)}`);
+    }
+  },
+});
+
+export const wordsWebhook = httpAction(async (ctx, request) => {
+  const jobId = new URL(request.url).searchParams.get("jobId") ?? "";
+  const waiting: { jobId: Id<"videoJobs">; token: string } | null = await ctx.runQuery(internal.video.wordsToken, {
+    jobId,
+  });
+  if (!waiting) return new Response("nothing waiting", { status: 200 });
+  if (request.headers.get(TOKEN_HEADER) !== waiting.token) {
+    return new Response("wrong token", { status: 401 });
+  }
+  const { transcript_id: transcriptId } = await request.json();
+  if (typeof transcriptId !== "string" || !/^[\w-]+$/.test(transcriptId)) {
+    return new Response("bad body", { status: 400 });
+  }
+  const response = await fetch(`${API}/${transcriptId}`, { headers: { authorization: apiKey() } });
+  if (!response.ok) return new Response("could not read transcript", { status: 500 });
+  const transcript = await response.json();
+  if (transcript.status !== "completed") console.warn(`no word timings: ${transcript.error}`);
+  const words: { text: string; start: number; end: number }[] =
+    transcript.status === "completed" ? (transcript.words ?? []) : [];
+  await ctx.runMutation(internal.video.saveWords, {
+    ...waiting,
+    words: words.map(({ text, start, end }) => ({ text, start, end })),
+  });
+  return new Response("ok");
+});
+
 export const webhook = httpAction(async (ctx, request) => {
   const messageId = new URL(request.url).searchParams.get("messageId") ?? "";
   const waiting: { messageId: Id<"messages">; token: string } | null = await ctx.runQuery(
