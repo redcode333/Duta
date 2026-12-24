@@ -310,6 +310,7 @@ export const translateAndBack = internalAction({
     modelA: v.string(),
     modelB: v.string(),
     repair: v.optional(v.object({ translation: v.string(), failures })),
+    polite: v.optional(v.boolean()),
   },
   handler: async (ctx, args): Promise<Made> => {
     const { messageId, toId, modelA, modelB, original, ...input } = args;

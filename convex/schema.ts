@@ -133,6 +133,49 @@ export default defineSchema({
     .index("by_code", ["code"])
     .index("by_groupId_and_kind_and_off", ["groupId", "kind", "off"]),
 
+  // One message in a group. `message` is what the pipeline works on.
+  posts: defineTable({
+    groupId: v.id("groups"),
+    messageId: v.id("messages"),
+    fromId: v.id("people"),
+    at: v.number(),
+    // "waiting": a recording still to be transcribed. "confirm": a name was
+    // heard and the sender has not yet said yes.
+    to: v.union(v.literal("everyone"), v.literal("chosen"), v.literal("waiting"), v.literal("confirm")),
+    // Set when to is "chosen": who besides the sender.
+    chosen: v.optional(v.array(v.id("people"))),
+    // The name heard, or the question to ask about it, until the sender answers.
+    heard: v.optional(
+      v.object({
+        why: v.union(v.literal("confirm"), v.literal("unknown"), v.literal("two"), v.literal("unclear")),
+        name: v.string(),
+        people: v.array(v.id("people")),
+      }),
+    ),
+    // How many people of each language it was for, when it was sent.
+    audience: v.record(v.string(), v.number()),
+    // "Say it again": only these languages get this one.
+    again: v.optional(v.array(v.string())),
+    // Files are deleted after a day; the row after seven.
+    filesGone: v.optional(v.boolean()),
+  })
+    .index("by_at", ["at"])
+    .index("by_groupId", ["groupId"])
+    .index("by_filesGone_and_at", ["filesGone", "at"])
+    .index("by_messageId", ["messageId"]),
+
+  // Who can see which message. A message to everyone has one row, keyed
+  // "all:<group>". A private one has a row "p:<person>" for each chosen person
+  // and the sender, so nobody else's reading ever passes over it.
+  feed: defineTable({ key: v.string(), at: v.number(), postId: v.id("posts") })
+    .index("by_key_and_at", ["key", "at"])
+    .index("by_postId_and_key", ["postId", "key"]),
+
+  // The planted-mistake test, armed for one message. Internal only.
+  groupPlants: defineTable({ groupId: v.id("groups"), language: v.string(), source: v.string() }).index("by_groupId", [
+    "groupId",
+  ]),
+
   // Who changed what, for the owner and admins. Never about messages.
   activity: defineTable({
     groupId: v.id("groups"),
@@ -202,6 +245,8 @@ export default defineSchema({
     channel: v.optional(v.literal("whatsapp")),
     // The translation was made from a planted mistake, on purpose, for a test.
     planted: v.optional(v.boolean()),
+    // In a group only one language gets the planted mistake.
+    plantedLanguage: v.optional(v.string()),
     // Set while a transcript is awaited; the webhook must present it.
     transcribeToken: v.optional(v.string()),
   })

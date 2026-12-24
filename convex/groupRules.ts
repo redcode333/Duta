@@ -37,6 +37,8 @@ export const TABLE = {
   seeActivity: { owner: true, admin: true, member: false },
   messageEveryone: { owner: true, admin: true, member: "messageEveryone" },
   messageChosen: { owner: true, admin: true, member: "messageChosen" },
+  // Answering a private message from the owner or an admin, to those in it.
+  answerAdmin: { owner: true, admin: true, member: true },
   invite: { owner: true, admin: true, member: "invite" },
   seeList: { owner: true, admin: true, member: "seeList" },
   // A private message one was not chosen for. Nobody, ever.

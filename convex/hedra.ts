@@ -69,6 +69,12 @@ export async function startVoice(ctx: ActionCtx, draftId: Id<"voiceDrafts">) {
   }
 }
 
+// A voice for words that needed no translation.
+export const voiceOnly = internalAction({
+  args: { draftId: v.id("voiceDrafts") },
+  handler: async (ctx, { draftId }) => startVoice(ctx, draftId),
+});
+
 // Read the job and, if it is over, keep its audio. The webhook calls this at
 // once; a scheduled backstop calls it in case the webhook never arrives.
 export const collectVoice = internalAction({

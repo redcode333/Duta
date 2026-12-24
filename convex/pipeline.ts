@@ -3,13 +3,14 @@
 // voice, translate back) -> check -> (repair once) -> deliver text and release
 // voice -> audio ready.
 import { vResultValidator } from "@convex-dev/workpool";
-import { vWorkflowId } from "@convex-dev/workflow";
+import { vWorkflowId, type WorkflowCtx } from "@convex-dev/workflow";
+import type { FunctionReturnType } from "convex/server";
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { internalMutation, internalQuery, type MutationCtx } from "./_generated/server";
 import { TRANSCRIPT_EVENT } from "./assemblyai";
-import { failed, type Result } from "./check";
+import { failed, type Result, type Role } from "./check";
 import { heldReason, judgeAttempt } from "./judge";
 import { BACK_TRANSLATOR, TRANSLATOR } from "./models";
 import { FACT_RULES } from "./readings";
@@ -72,6 +73,7 @@ export const plan = internalQuery({
       });
     }
     return {
+      group: space.channel === "group",
       sentOn: new Date(message._creationTime).toISOString().slice(0, 10),
       text: message.transcript,
       sourceLang: message.sourceLang,
@@ -183,6 +185,157 @@ export const textDone = internalMutation({
   },
 });
 
+type Asked = FunctionReturnType<typeof internal.llm.originalFacts>;
+type Request = {
+  messageId: Id<"messages">;
+  toId: Id<"members">;
+  text: string;
+  sourceLang: string;
+  targetLang: string;
+  listenerRole: Role;
+  glossary: { term: string; keepAs: string }[];
+  modelA: string;
+  modelB: string;
+  polite?: boolean;
+};
+
+// Check one translation, and repair it once if that can help. `made` is the
+// first attempt, `original` the reading of what the sender said.
+async function settle(
+  step: WorkflowCtx,
+  request: Request,
+  original: Asked,
+  made: FunctionReturnType<typeof internal.llm.translateAndBack>,
+  sentOn: string,
+  noRepair: boolean | undefined,
+) {
+  const inline = { inline: true } as const;
+  const { messageId, toId, text, sourceLang, targetLang, glossary } = request;
+    // The reading of the original that the check is made against.
+    let reading = original.value.facts;
+    let unreadable = false;
+
+    // The original facts are read once and never change, so a repair cannot
+    // pass by rewriting what the sender said.
+    const judge = async (
+      attempt: typeof made,
+      extra: { costCents: number; repaired: boolean; mayReread: boolean },
+    ) => {
+      if (attempt.provider === "gemini" && original.provider === "gemini") {
+        throw new Error("one model family would be checking itself");
+      }
+      const { provider: _provider, costCents, ...result } = attempt;
+      return await step.runMutation(
+        internal.pipeline.judge,
+        {
+          messageId,
+          toId,
+          targetLang,
+          originalFacts: reading,
+          unreadable,
+          ...result,
+          ...extra,
+          costCents: costCents + extra.costCents,
+        },
+        inline,
+      );
+    };
+
+    let attempt = made;
+    let outcome = await judge(attempt, { costCents: original.costCents, repaired: false, mayReread: true });
+    // Before any repair, make sure the original itself was read correctly.
+    if (outcome.reread) {
+      const again = await step.runAction(internal.llm.secondReading, {
+        messageId,
+        text,
+        sourceLang,
+        glossary,
+        today: sentOn,
+        first: reading,
+      });
+      if (again) reading = again;
+      else unreadable = true;
+      outcome = await judge(attempt, { costCents: 0, repaired: false, mayReread: false });
+    }
+    // Retranslating cannot fix a back-translation in the wrong language, words
+    // nobody could check, or an original that no two readers agree on.
+    const fixable = unreadable || noRepair ? [] : outcome.failures.filter((f) => f.rule !== "language" && !f.notChecked);
+    if (fixable.length) {
+      await step.runMutation(internal.pipeline.reached, { messageId, stage: "repaired" }, inline);
+      attempt = await step.runAction(internal.llm.translateAndBack, {
+        ...request,
+        original: text,
+        repair: { translation: attempt.translation, failures: fixable },
+      });
+      outcome = await judge(attempt, { costCents: 0, repaired: true, mayReread: false });
+    }
+  return { failures: outcome.failures.map(heldReason), draftId: attempt.draftId };
+}
+
+// One language of a group message, beside the others.
+export const oneLanguage = workflow
+  .define({
+    args: { messageId: v.id("messages"), toId: v.id("members"), original: v.any(), planted: v.optional(v.string()) },
+    returns: v.object({ failures: v.array(v.string()), draftId: v.union(v.id("voiceDrafts"), v.null()) }),
+  })
+  .handler(async (step, { messageId, toId, original, planted }): Promise<{ failures: string[]; draftId: Id<"voiceDrafts"> | null }> => {
+    const inline = { inline: true } as const;
+    const { text, sourceLang, glossary, recipients, sentOn } = await step.runQuery(internal.pipeline.plan, { messageId }, inline);
+    const recipient = recipients.find((r) => r.toId === toId);
+    if (!recipient) return { failures: [], draftId: null };
+    // The sender's own language: nothing to translate, so nothing to check.
+    if (recipient.targetLang === sourceLang) {
+      return { failures: [], draftId: await step.runMutation(internal.pipeline.asSaid, { messageId, toId }, inline) };
+    }
+    const request = { ...recipient, messageId, text, sourceLang, glossary, polite: true };
+    const made = await step.runAction(internal.llm.translateAndBack, { ...request, text: planted ?? text, original: text });
+    const done = await settle(step, request, original as Asked, made, sentOn, planted !== undefined);
+    return { failures: done.failures, draftId: done.failures.length ? null : done.draftId };
+  });
+
+// Listeners who speak the sender's language get the words as said: their own
+// recording if there is one, and otherwise a voice made for them.
+export const asSaid = internalMutation({
+  args: { messageId: v.id("messages"), toId: v.id("members") },
+  handler: async (ctx, { messageId, toId }): Promise<Id<"voiceDrafts"> | null> => {
+    const message = (await ctx.db.get("messages", messageId))!;
+    const renderId = await ctx.db.insert("renders", {
+      messageId,
+      toId,
+      targetLang: message.sourceLang,
+      translation: message.transcript,
+      backTranslation: message.transcript,
+      deliveredAt: Date.now(),
+      costCents: 0,
+    });
+    if (message.audioInStorageId) return null;
+    const draftId = await ctx.db.insert("voiceDrafts", {
+      messageId,
+      toId,
+      targetLang: message.sourceLang,
+      translation: message.transcript,
+      state: "released",
+      renderId,
+      costCents: 0,
+    });
+    await ctx.scheduler.runAfter(0, internal.hedra.voiceOnly, { draftId });
+    return draftId;
+  },
+});
+
+export const plantedFor = internalQuery({
+  args: { messageId: v.id("messages") },
+  handler: async (ctx, { messageId }) => {
+    const language = (await ctx.db.get("messages", messageId))?.plantedLanguage;
+    return language ? { language } : null;
+  },
+});
+
+export const giveUp = internalMutation({
+  args: { messageId: v.id("messages"), toId: v.id("members") },
+  handler: async (ctx, { messageId, toId }) => discardAll(ctx, messageId, toId),
+});
+
 export const deliver = workflow
   .define({
     args: { messageId: v.id("messages"), plantedSource: v.optional(v.string()), noRepair: v.optional(v.boolean()) },
@@ -190,12 +343,14 @@ export const deliver = workflow
   })
   .handler(async (step, { messageId, plantedSource, noRepair }): Promise<null> => {
     const inline = { inline: true } as const;
-    const first: { text: string } = await step.runQuery(internal.pipeline.plan, { messageId }, inline);
+    const first: { text: string; group: boolean } = await step.runQuery(internal.pipeline.plan, { messageId }, inline);
     if (!first.text) {
       await step.runAction(internal.assemblyai.submit, { messageId });
       await step.awaitEvent({ name: TRANSCRIPT_EVENT });
       await step.runMutation(internal.pipeline.reached, { messageId, stage: "transcribed" }, inline);
     }
+    // A recording for a group may name someone: then the sender is asked first.
+    if (first.group && !(await step.runMutation(internal.groupPosts.route, { messageId }, inline))) return null;
     const { text, sourceLang, glossary, recipients, sentOn } = await step.runQuery(
       internal.pipeline.plan,
       { messageId },
@@ -204,76 +359,46 @@ export const deliver = workflow
 
     const passed: Id<"voiceDrafts">[] = [];
     const broken: string[] = [];
-    for (const { toId, targetLang, listenerRole, modelA, modelB } of recipients) {
-      const request = { messageId, toId, text, sourceLang, targetLang, listenerRole, glossary, modelA, modelB };
-
-      // Side by side: neither call sees the other's work.
-      const [original, made] = await Promise.all([
-        step.runAction(internal.llm.originalFacts, { messageId, text, sourceLang, model: modelB }),
-        step.runAction(internal.llm.translateAndBack, { ...request, text: plantedSource ?? text, original: text }),
-      ]);
-      // The reading of the original that the check is made against.
-      let reading = original.value.facts;
-      let unreadable = false;
-
-      // The original facts are read once and never change, so a repair cannot
-      // pass by rewriting what the sender said.
-      const judge = async (
-        attempt: typeof made,
-        extra: { costCents: number; repaired: boolean; mayReread: boolean },
-      ) => {
-        if (attempt.provider === "gemini" && original.provider === "gemini") {
-          throw new Error("one model family would be checking itself");
-        }
-        const { provider: _provider, costCents, ...result } = attempt;
-        return await step.runMutation(
-          internal.pipeline.judge,
-          {
-            messageId,
-            toId,
-            targetLang,
-            originalFacts: reading,
-            unreadable,
-            ...result,
-            ...extra,
-            costCents: costCents + extra.costCents,
-          },
-          inline,
-        );
-      };
-
-      let attempt = made;
-      let outcome = await judge(attempt, { costCents: original.costCents, repaired: false, mayReread: true });
-      // Before any repair, make sure the original itself was read correctly.
-      if (outcome.reread) {
-        const again = await step.runAction(internal.llm.secondReading, {
-          messageId,
-          text,
-          sourceLang,
-          glossary,
-          today: sentOn,
-          first: reading,
-        });
-        if (again) reading = again;
-        else unreadable = true;
-        outcome = await judge(attempt, { costCents: 0, repaired: false, mayReread: false });
+    if (first.group) {
+      // The original is read once, then every language goes at the same time.
+      const foreign = recipients.find((r) => r.targetLang !== sourceLang);
+      const original = foreign
+        ? await step.runAction(internal.llm.originalFacts, { messageId, text, sourceLang, model: foreign.modelB })
+        : null;
+      const planted = await step.runQuery(internal.pipeline.plantedFor, { messageId }, inline);
+      const done = await Promise.all(
+        recipients.map(async ({ toId, targetLang }) => {
+          try {
+            return await step.runWorkflow(internal.pipeline.oneLanguage, {
+              messageId,
+              toId,
+              original,
+              planted: planted?.language === targetLang ? plantedSource : undefined,
+            });
+          } catch (error) {
+            // One language failing does not stop the others.
+            console.error(`language ${targetLang} failed: ${String(error)}`);
+            await step.runMutation(internal.pipeline.giveUp, { messageId, toId }, inline);
+            return { failures: [`${targetLang} could not be checked`], draftId: null };
+          }
+        }),
+      );
+      for (const { failures, draftId } of done) {
+        broken.push(...failures);
+        if (draftId) passed.push(draftId);
       }
-      // Retranslating cannot fix a back-translation in the wrong language, words
-      // nobody could check, or an original that no two readers agree on.
-      const fixable = unreadable || noRepair ? [] : outcome.failures.filter((f) => f.rule !== "language" && !f.notChecked);
-      if (fixable.length) {
-        await step.runMutation(internal.pipeline.reached, { messageId, stage: "repaired" }, inline);
-        attempt = await step.runAction(internal.llm.translateAndBack, {
-          ...request,
-          original: text,
-          repair: { translation: attempt.translation, failures: fixable },
-        });
-        outcome = await judge(attempt, { costCents: 0, repaired: true, mayReread: false });
-      }
-      if (outcome.failures.length) {
-        broken.push(...outcome.failures.map(heldReason));
-      } else {
-        passed.push(attempt.draftId);
+    } else {
+      for (const { toId, targetLang, listenerRole, modelA, modelB } of recipients) {
+        const request = { messageId, toId, text, sourceLang, targetLang, listenerRole, glossary, modelA, modelB };
+
+        // Side by side: neither call sees the other's work.
+        const [original, made] = await Promise.all([
+          step.runAction(internal.llm.originalFacts, { messageId, text, sourceLang, model: modelB }),
+          step.runAction(internal.llm.translateAndBack, { ...request, text: plantedSource ?? text, original: text }),
+        ]);
+        const done = await settle(step, request, original, made, sentOn, noRepair);
+        if (done.failures.length) broken.push(...done.failures);
+        else passed.push(done.draftId);
       }
     }
     await step.runMutation(internal.pipeline.textDone, { messageId, failures: broken }, inline);

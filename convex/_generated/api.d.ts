@@ -8,6 +8,7 @@
  * @module
  */
 
+import type * as addressed from "../addressed.js";
 import type * as assemblyai from "../assemblyai.js";
 import type * as chat from "../chat.js";
 import type * as chatWords from "../chatWords.js";
@@ -19,6 +20,7 @@ import type * as demo from "../demo.js";
 import type * as glossary from "../glossary.js";
 import type * as groupAccess from "../groupAccess.js";
 import type * as groupCleanup from "../groupCleanup.js";
+import type * as groupPosts from "../groupPosts.js";
 import type * as groupRules from "../groupRules.js";
 import type * as groups from "../groups.js";
 import type * as hedra from "../hedra.js";
@@ -53,6 +55,7 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  addressed: typeof addressed;
   assemblyai: typeof assemblyai;
   chat: typeof chat;
   chatWords: typeof chatWords;
@@ -64,6 +67,7 @@ declare const fullApi: ApiFromModules<{
   glossary: typeof glossary;
   groupAccess: typeof groupAccess;
   groupCleanup: typeof groupCleanup;
+  groupPosts: typeof groupPosts;
   groupRules: typeof groupRules;
   groups: typeof groups;
   hedra: typeof hedra;

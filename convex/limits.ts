@@ -78,6 +78,10 @@ export async function requireBudget(ctx: MutationCtx, cents = 5) {
   if ((await today(ctx)).value < cents) throw new ConvexError(SPENT);
 }
 
+export async function budgetLeft(ctx: MutationCtx) {
+  return (await today(ctx)).value;
+}
+
 // For a cost the provider never reports, such as transcription: a fixed charge.
 export async function spend(ctx: MutationCtx, cents: number) {
   const { ok } = await limiter.limit(ctx, HEDRA, { count: cents, config: dailyCents() });

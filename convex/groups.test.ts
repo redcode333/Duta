@@ -80,6 +80,7 @@ describe("the permissions table", () => {
     seeActivity: [true, true, false],
     messageEveryone: [true, true, "switch"],
     messageChosen: [true, true, "switch"],
+    answerAdmin: [true, true, true],
     invite: [true, true, "switch"],
     seeList: [true, true, "switch"],
     openUnchosen: [false, false, false],
