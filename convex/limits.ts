@@ -10,7 +10,33 @@ const limiter = new RateLimiter(components.rateLimiter, {
   allMessages: { kind: "fixed window", rate: 30, period: MINUTE },
   newSessions: { kind: "fixed window", rate: 200, period: HOUR },
   sessionUploads: { kind: "fixed window", rate: 20, period: MINUTE },
+  // Registering a number costs one of a few places. The visitor is only what
+  // their browser says, so the hourly total is what really holds.
+  visitorRegistrations: { kind: "fixed window", rate: 3, period: DAY },
+  allRegistrations: { kind: "fixed window", rate: 10, period: HOUR },
+  phoneMessages: { kind: "fixed window", rate: 8, period: MINUTE },
+  phoneDaily: { kind: "fixed window", rate: 40, period: DAY },
 });
+
+// AssemblyAI does not say what a transcript cost, so each recording is charged
+// this much against the cap.
+export const TRANSCRIPTION_CENTS = 3;
+
+export async function takeRegistration(ctx: MutationCtx, visitor: string) {
+  const { ok } = await limiter.limit(ctx, "visitorRegistrations", { key: visitor });
+  if (!ok || !(await limiter.limit(ctx, "allRegistrations")).ok) {
+    throw new ConvexError("Too many numbers registered. Please try again later.");
+  }
+}
+
+// What one phone number may send. null while under it; over it, which limit was
+// passed and when it lifts.
+export async function takePhoneSlot(ctx: MutationCtx, linkId: string) {
+  const minute = await limiter.limit(ctx, "phoneMessages", { key: linkId });
+  if (!minute.ok) return { wait: "minute" as const, retryAfter: minute.retryAfter };
+  const day = await limiter.limit(ctx, "phoneDaily", { key: linkId });
+  return day.ok ? null : { wait: "day" as const, retryAfter: day.retryAfter };
+}
 
 // At most 10 new messages a minute for one demo session.
 export async function takeMessageSlot(ctx: MutationCtx, sessionKey: string) {

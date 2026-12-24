@@ -9,6 +9,8 @@
  */
 
 import type * as assemblyai from "../assemblyai.js";
+import type * as chat from "../chat.js";
+import type * as chatWords from "../chatWords.js";
 import type * as check from "../check.js";
 import type * as cleanup from "../cleanup.js";
 import type * as crons from "../crons.js";
@@ -23,6 +25,8 @@ import type * as limits from "../limits.js";
 import type * as llm from "../llm.js";
 import type * as models from "../models.js";
 import type * as names from "../names.js";
+import type * as photon from "../photon.js";
+import type * as photonWebhook from "../photonWebhook.js";
 import type * as phrases from "../phrases.js";
 import type * as pipeline from "../pipeline.js";
 import type * as prompts from "../prompts.js";
@@ -33,6 +37,7 @@ import type * as sentry from "../sentry.js";
 import type * as stages from "../stages.js";
 import type * as video from "../video.js";
 import type * as voice from "../voice.js";
+import type * as whatsappAudio from "../whatsappAudio.js";
 import type * as workflow from "../workflow.js";
 
 import type {
@@ -43,6 +48,8 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   assemblyai: typeof assemblyai;
+  chat: typeof chat;
+  chatWords: typeof chatWords;
   check: typeof check;
   cleanup: typeof cleanup;
   crons: typeof crons;
@@ -57,6 +64,8 @@ declare const fullApi: ApiFromModules<{
   llm: typeof llm;
   models: typeof models;
   names: typeof names;
+  photon: typeof photon;
+  photonWebhook: typeof photonWebhook;
   phrases: typeof phrases;
   pipeline: typeof pipeline;
   prompts: typeof prompts;
@@ -67,6 +76,7 @@ declare const fullApi: ApiFromModules<{
   stages: typeof stages;
   video: typeof video;
   voice: typeof voice;
+  whatsappAudio: typeof whatsappAudio;
   workflow: typeof workflow;
 }>;
 

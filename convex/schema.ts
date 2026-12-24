@@ -40,6 +40,41 @@ export const change = v.object({
 export const resolution = v.union(v.literal("540p"), v.literal("720p"));
 
 export default defineSchema({
+  // A phone number that joined through a chat app. The number is here and
+  // nowhere else, and the row is deleted on STOP or after a quiet week.
+  chatLinks: defineTable({
+    phone: v.string(),
+    // The app's place for this number, and the line it was told to text.
+    assignmentId: v.string(),
+    line: v.string(),
+    // Set by the first message: nothing can be sent before it.
+    chat: v.optional(v.object({ spaceId: v.string(), senderId: v.string() })),
+    heard: v.boolean(),
+    lastInboundAt: v.number(),
+    roomId: v.optional(v.id("chatRooms")),
+    side: v.optional(v.union(v.literal("a"), v.literal("b"))),
+    language: v.optional(v.string()),
+    // Until then this number has been told it is over its limit.
+    toldLimitUntil: v.optional(v.number()),
+  })
+    .index("by_phone", ["phone"])
+    .index("by_roomId", ["roomId"])
+    .index("by_heard_and_lastInboundAt", ["heard", "lastInboundAt"]),
+
+  // A join code, and the two-person session it leads to.
+  chatRooms: defineTable({
+    code: v.string(),
+    expiresAt: v.number(),
+    sessionId: v.id("sessions"),
+    // Armed by the planted-mistake test, for one message.
+    plant: v.optional(v.string()),
+  })
+    .index("by_code", ["code"])
+    .index("by_sessionId", ["sessionId"]),
+
+  // Messages already taken from a chat app, so a repeat does nothing.
+  chatDeliveries: defineTable({ eventId: v.string() }).index("by_eventId", ["eventId"]),
+
   // A group of people who talk to each other.
   spaces: defineTable({
     kind: spaceKind,
@@ -97,6 +132,10 @@ export default defineSchema({
     firstFailures: v.optional(v.array(v.string())),
     // The demo session it came from, if any.
     demoCode: v.optional(v.string()),
+    // Set when it came from a chat app, which is then told how it ended.
+    channel: v.optional(v.literal("whatsapp")),
+    // The translation was made from a planted mistake, on purpose, for a test.
+    planted: v.optional(v.boolean()),
     // Set while a transcript is awaited; the webhook must present it.
     transcribeToken: v.optional(v.string()),
   })

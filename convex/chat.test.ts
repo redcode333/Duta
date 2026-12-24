@@ -1,0 +1,322 @@
+// @vitest-environment edge-runtime
+/// <reference types="vite/client" />
+// Dūta inside WhatsApp: who may join, what a delivery from Photon can do, and
+// that nothing goes to the other person unless the check passed.
+import actionRetrier from "@convex-dev/action-retrier/test";
+import rateLimiter from "@convex-dev/rate-limiter/test";
+import workflow from "@convex-dev/workflow/test";
+import { convexTest } from "convex-test";
+import { Webhook } from "standardwebhooks";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { api, internal } from "./_generated/api";
+import schema from "./schema";
+
+const modules = import.meta.glob(["./**/*.{ts,js}", "!./**/*.test.ts"]);
+const SECRET = `whsec_${btoa("a secret only this test knows!!!")}`;
+const [ANA, BEN, CARA] = ["+15550000001", "+15550000002", "+15550000003"];
+const LINE = "+16280000000";
+
+let photonFull = false;
+let calls: string[] = [];
+beforeEach(() => {
+  // Nothing scheduled is run: the tests read what was asked for.
+  vi.useFakeTimers();
+  vi.stubEnv("HEDRA_DAILY_CAP_CENTS", "300");
+  vi.stubEnv("PHOTON_WEBHOOK_SECRET", SECRET);
+  vi.stubEnv("PHOTON_API_KEY", "test");
+  vi.stubEnv("PHOTON_PROJECT_ID", "pho_prj_test");
+  photonFull = false;
+  calls = [];
+  // Photon's answers, stubbed: its places cannot be filled for a test.
+  vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
+    const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
+    calls.push(`${init?.method ?? "GET"} ${url.split("pho_prj_test")[1]}`);
+    if (url.endsWith("/platforms/whatsapp")) return reply({ maxUserAssignments: 25 });
+    if (init?.method === "POST") {
+      if (photonFull) return reply({ title: "limit" }, 409);
+      return reply({ id: `asg-${JSON.parse(String(init.body)).handle}`, assignedPhoneNumber: LINE }, 201);
+    }
+    return reply({ assignments: photonFull ? Array.from({ length: 25 }, () => ({ handle: "x" })) : [] });
+  });
+});
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+});
+
+function setUp() {
+  const t = convexTest(schema, modules);
+  rateLimiter.register(t);
+  workflow.register(t);
+  actionRetrier.register(t);
+  return t;
+}
+type T = ReturnType<typeof setUp>;
+
+let count = 0;
+// convex-test serves the routes without the app's /api prefix.
+function deliver(t: T, from: string, content: object, { id = `msg_${++count}`, age = 0, secret = SECRET } = {}) {
+  const body = JSON.stringify({
+    type: "message.received",
+    data: {
+      object: {
+        id,
+        platform: "whatsapp",
+        content,
+        sentBy: { handle: from, details: { phoneNumber: from } },
+        receivedBy: { id: "usr_line" },
+        space: { id: `spc_${from.slice(-1)}` },
+      },
+    },
+  });
+  const at = new Date(Date.now() - age * 1000);
+  return t.fetch("/photon/webhook", {
+    method: "POST",
+    body,
+    headers: {
+      "webhook-id": `evt_${id}`,
+      "webhook-timestamp": String(Math.floor(at.getTime() / 1000)),
+      "webhook-signature": new Webhook(secret).sign(`evt_${id}`, at, body),
+    },
+  });
+}
+const text = (t: T, from: string, words: string) => deliver(t, from, { type: "text", text: words });
+
+async function join(t: T, phone: string, code?: string, visitor = phone) {
+  let done = false;
+  const asked = t.action(api.photon.join, { phone, consent: true, visitor, code }).finally(() => (done = true));
+  asked.catch(() => {});
+  while (!done) await vi.advanceTimersByTimeAsync(500);
+  return (await asked) as { number: string; code: string };
+}
+
+// Everything Dūta was asked to say to one phone, oldest first.
+async function said(t: T, to: string) {
+  const jobs = await t.run((ctx) => ctx.db.system.query("_scheduled_functions").collect());
+  return jobs
+    .filter((job) => /photon.*:(say|goodbye)$/.test(job.name))
+    .map((job) => job.args[0] as { chat: { spaceId: string }; text: string })
+    .filter((args) => args.chat.spaceId === `spc_${to.slice(-1)}`)
+    .map((args) => args.text);
+}
+const jobsNamed = async (t: T, name: RegExp) =>
+  (await t.run((ctx) => ctx.db.system.query("_scheduled_functions").collect())).filter((job) => name.test(job.name));
+const links = (t: T) => t.run((ctx) => ctx.db.query("chatLinks").collect());
+const messages = (t: T) => t.run((ctx) => ctx.db.query("messages").collect());
+
+// Ana (English) and Ben (Spanish), joined under one code.
+async function pair(t: T) {
+  const { code } = await join(t, ANA);
+  await text(t, ANA, `DUTA ${code}`);
+  await text(t, ANA, "1");
+  await join(t, BEN, code);
+  await text(t, BEN, `duta ${code!.toLowerCase()}`);
+  await text(t, BEN, "2");
+  return code!;
+}
+
+test("joining gives a number and a code, and says nothing until that number texts", async () => {
+  const t = setUp();
+  const joined = await join(t, "+1 (555) 000-0001");
+  expect(joined).toMatchObject({ number: LINE });
+  expect(joined.code).toMatch(/^[A-HJ-NP-Z2-9]{6}$/);
+  expect((await links(t))[0].phone).toBe(ANA);
+  expect(await jobsNamed(t, /say/)).toHaveLength(0);
+});
+
+test("without the tick, or with something that is not a number, nothing is registered", async () => {
+  const t = setUp();
+  await expect(t.action(api.photon.join, { phone: ANA, consent: false, visitor: "v" })).rejects.toThrow(/tick/i);
+  await expect(join(t, "555-0001")).rejects.toThrow(/country code/i);
+  expect(await links(t)).toHaveLength(0);
+});
+
+test("one visitor can register only a few numbers", async () => {
+  const t = setUp();
+  for (const n of [1, 2, 3]) await join(t, `+1555000010${n}`, undefined, "same");
+  await expect(join(t, "+15550000104", undefined, "same")).rejects.toThrow(/too many/i);
+});
+
+test("when Photon has no place left, it says so", async () => {
+  const t = setUp();
+  photonFull = true;
+  expect(await join(t, ANA)).toEqual({ full: true });
+});
+
+test("the code brings in two people, each asked for their language; a third is refused", async () => {
+  const t = setUp();
+  const code = await pair(t);
+  expect((await said(t, ANA))[0]).toContain("7. हिन्दी");
+  expect((await said(t, ANA)).at(-1)).toContain("connected");
+  expect((await said(t, BEN)).at(-1)).toContain("conectad");
+  const members = await t.run((ctx) => ctx.db.query("members").collect());
+  expect(members.map((m) => m.language).sort()).toEqual(["en", "es"]);
+
+  await join(t, CARA, code);
+  await text(t, CARA, `DUTA ${code}`);
+  expect((await said(t, CARA)).at(-1)).toMatch(/two people/i);
+  expect((await links(t)).find((l) => l.phone === CARA)?.roomId).toBeUndefined();
+});
+
+test("a code stops working after a day", async () => {
+  const t = setUp();
+  const { code } = await join(t, ANA);
+  vi.advanceTimersByTime(25 * 60 * 60 * 1000);
+  await expect(join(t, BEN, code)).rejects.toThrow(/expired/i);
+  await text(t, ANA, `DUTA ${code}`);
+  expect((await said(t, ANA)).at(-1)).toMatch(/expired/i);
+});
+
+test("a text from a joined person goes into the pipeline once, however often it is delivered", async () => {
+  const t = setUp();
+  await pair(t);
+  const same = { type: "text", text: "Delivery is Saturday." };
+  await deliver(t, ANA, same, { id: "twice" });
+  await deliver(t, ANA, same, { id: "twice" });
+  expect(await messages(t)).toMatchObject([{ transcript: "Delivery is Saturday.", sourceLang: "en", channel: "whatsapp" }]);
+});
+
+test("a wrong or old signature, or a number nobody registered, does nothing", async () => {
+  const t = setUp();
+  await pair(t);
+  const wrong = `whsec_${btoa("some other secret, also 32 bytes")}`;
+  expect((await deliver(t, ANA, { type: "text", text: "hi" }, { secret: wrong })).status).toBe(401);
+  expect((await deliver(t, ANA, { type: "text", text: "hi" }, { age: 6 * 60 })).status).toBe(401);
+  expect((await deliver(t, "+15550000009", { type: "text", text: "hi" })).status).toBe(200);
+  expect(await messages(t)).toHaveLength(0);
+  expect(await said(t, "+15550000009")).toHaveLength(0);
+});
+
+test("a voice note is fetched in the background", async () => {
+  const t = setUp();
+  await pair(t);
+  await deliver(t, BEN, { type: "voice", attachmentId: "att_1", mimeType: "audio/ogg" });
+  expect(await jobsNamed(t, /whatsappAudio.*hear/)).toHaveLength(1);
+});
+
+test("STOP, in the person's own words, deletes the number and leaves; HELP explains", async () => {
+  const t = setUp();
+  await pair(t);
+  await text(t, BEN, "Ayuda");
+  expect((await said(t, BEN)).at(-1)).toContain("PARAR");
+  await text(t, BEN, "parar.");
+  expect((await links(t)).map((l) => l.phone)).toEqual([ANA]);
+  expect((await said(t, BEN)).at(-1)).toContain("Dūta");
+  expect(await messages(t)).toHaveLength(0);
+});
+
+async function judged(t: T, verdict: "pass" | "fail") {
+  await pair(t);
+  await text(t, ANA, "We start at 6 am.");
+  const [message] = await messages(t);
+  await t.run(async (ctx) => {
+    await ctx.db.patch("messages", message._id, { verdict });
+    const renderId = await ctx.db.insert("renders", {
+      messageId: message._id, toId: message.toIds[0], targetLang: "es",
+      translation: "Empezamos a las 5.", backTranslation: "We start at 5 am.", costCents: 0,
+      deliveredAt: verdict === "pass" ? Date.now() : undefined,
+    });
+    await ctx.db.insert("checks", { renderId, rule: "times", expected: "06:00", found: "05:00", passed: false, note: "" });
+  });
+  const before = (await said(t, BEN)).length;
+  await t.mutation(internal.chat.report, { messageId: message._id });
+  return { before };
+}
+
+test("a held message tells only the sender what changed", async () => {
+  const t = setUp();
+  const { before } = await judged(t, "fail");
+  expect((await said(t, ANA)).at(-1)).toBe("Not sent. 06:00 came back as 05:00. Say it again?");
+  expect(await said(t, BEN)).toHaveLength(before);
+  expect(await jobsNamed(t, /whatsappAudio.*deliver/)).toHaveLength(0);
+});
+
+test("a passed message is sent on to the other person", async () => {
+  const t = setUp();
+  await judged(t, "pass");
+  expect(await jobsNamed(t, /whatsappAudio.*deliver/)).toHaveLength(1);
+});
+
+test("a number that has been quiet for a week, or never texted for a day, is deleted", async () => {
+  const t = setUp();
+  await pair(t);
+  await join(t, CARA);
+  vi.advanceTimersByTime(25 * 60 * 60 * 1000);
+  await t.mutation(internal.chat.sweep, {});
+  expect((await links(t)).map((l) => l.phone).sort()).toEqual([ANA, BEN]);
+  vi.advanceTimersByTime(7 * 24 * 60 * 60 * 1000);
+  await t.mutation(internal.chat.sweep, {});
+  expect(await links(t)).toHaveLength(0);
+  expect(await jobsNamed(t, /photon.*:release$/)).toHaveLength(3);
+});
+
+test("a stranger who enters a registered number learns nothing and changes nothing", async () => {
+  const t = setUp();
+  await pair(t);
+  const state = () =>
+    t.run(async (ctx) => ({
+      links: await ctx.db.query("chatLinks").collect(),
+      // The two people of this pair; a stranger only ever gets a pair of their own.
+      languages: (await ctx.db.query("members").take(2)).map((m) => m.language),
+    }));
+  const before = await state();
+  const heard = await said(t, ANA);
+
+  calls = [];
+  const known = await join(t, ANA, undefined, "stranger");
+  const forKnown = calls;
+  expect(await state()).toEqual(before);
+  expect(await said(t, ANA)).toEqual(heard);
+  calls = [];
+  const unknown = await join(t, CARA, undefined, "stranger");
+  // The same answer, after the same calls to Photon.
+  expect(Object.keys(known)).toEqual(Object.keys(unknown));
+  expect(known.number).toBe(unknown.number);
+  const registering = (made: string[]) => made.filter((call) => call.includes("/platforms/"));
+  expect(registering(forKnown)).toHaveLength(3);
+  expect(registering(forKnown)).toEqual(registering(calls));
+});
+
+test("when every place is taken, a registered number is told what anyone is told", async () => {
+  const t = setUp();
+  await pair(t);
+  photonFull = true;
+  expect(await join(t, ANA, undefined, "stranger")).toEqual({ full: true });
+  expect(await join(t, CARA, undefined, "stranger")).toEqual({ full: true });
+});
+
+test("over the limit, a person is told once, in their language", async () => {
+  const t = setUp();
+  await pair(t);
+  for (let i = 0; i < 12; i++) await text(t, BEN, `Hola ${i}`);
+  const notices = async () => (await said(t, BEN)).filter((line) => line.startsWith("Demasiados mensajes."));
+  expect(await notices()).toEqual(["Demasiados mensajes. Este no se envió. Inténtalo de nuevo en un minuto."]);
+  // A new minute, and passing it again is told again.
+  vi.advanceTimersByTime(61_000);
+  for (let i = 0; i < 12; i++) await text(t, BEN, `Otra ${i}`);
+  expect(await notices()).toHaveLength(2);
+});
+
+test("over the daily limit, the answer says tomorrow", async () => {
+  const t = setUp();
+  await pair(t);
+  for (let i = 0; i < 48; i++) {
+    if (i % 6 === 0) vi.advanceTimersByTime(61_000);
+    await text(t, ANA, `Hello ${i}`);
+  }
+  expect((await said(t, ANA)).filter((line) => line === "Too many messages. This one was not sent. Try again tomorrow.")).toHaveLength(1);
+});
+
+test("the planted-mistake switch works for one message, then is off", async () => {
+  const t = setUp();
+  const code = await pair(t);
+  await t.mutation(internal.chat.plantNext, { code, plantedSource: "We start at 5 am." });
+  await text(t, ANA, "We start at 6 am.");
+  await text(t, ANA, "We start at 6 am.");
+  expect((await messages(t)).map((m) => [m.transcript, m.planted ?? false])).toEqual([
+    ["We start at 6 am.", true],
+    ["We start at 6 am.", false],
+  ]);
+  expect((await t.run((ctx) => ctx.db.query("chatRooms").collect())).filter((r) => r.plant)).toHaveLength(0);
+});

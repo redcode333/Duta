@@ -4,14 +4,13 @@ import { ConvexError, v } from "convex/values";
 import { KEEP_MS } from "./cleanup";
 import type { Id } from "./_generated/dataModel";
 import { internalMutation, mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
-import { requireBudget, spend, takeMessageSlot, takeSessionSlot, takeUploadSlot } from "./limits";
+import { requireBudget, spend, takeMessageSlot, takeSessionSlot, takeUploadSlot, TRANSCRIPTION_CENTS } from "./limits";
 import { startDelivery } from "./pipeline";
 
 const MAX_CHARACTERS = 1000;
 // Half a minute of speech is far below this. AssemblyAI does not say what a
-// transcript cost, so each recording is charged this much against the cap.
+// transcript cost, so each recording is charged a fixed amount against the cap.
 const MAX_AUDIO_BYTES = 1_000_000;
-const TRANSCRIPTION_CENTS = 3;
 
 const MAX_PHOTO_BYTES = 8 * 1024 * 1024;
 const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -83,12 +82,13 @@ async function attachPhoto(ctx: MutationCtx, memberId: Id<"members">, given: Pho
 }
 
 // Side A speaks to side B, or the other way round.
-async function send(
+export async function send(
   ctx: MutationCtx,
   demoCode: string,
   from: "a" | "b",
   content: { transcript: string; audioInStorageId?: Id<"_storage"> },
-  { given, plantedSource, videoResolution }: { given?: Photo; plantedSource?: string; videoResolution?: "720p" } = {},
+  { given, plantedSource, videoResolution, channel }:
+    { given?: Photo; plantedSource?: string; videoResolution?: "720p"; channel?: "whatsapp" } = {},
 ) {
   const session = await findSession(ctx, demoCode);
   const [fromId, toId] = from === "a" ? [session.sideA, session.sideB] : [session.sideB, session.sideA];
@@ -109,10 +109,13 @@ async function send(
     photoStorageId: wantsVideo ? given?.storageId : undefined,
     videoResolution,
     demoCode,
+    channel,
+    planted: channel && plantedSource ? true : undefined,
   });
   // Every message gives the session's files another day.
   await ctx.db.patch("sessions", session._id, { expiresAt: Date.now() + KEEP_MS });
-  await startDelivery(ctx, messageId, plantedSource);
+  // In a chat a planted mistake is meant to be held, so it is not repaired.
+  await startDelivery(ctx, messageId, plantedSource, Boolean(channel && plantedSource));
   return messageId;
 }
 

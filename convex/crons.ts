@@ -5,4 +5,7 @@ const crons = cronJobs();
 
 crons.interval("delete old demo files", { hours: 1 }, internal.cleanup.run, {});
 
+// Numbers that have gone quiet are deleted and their places freed.
+crons.interval("free quiet chat places", { hours: 1 }, internal.chat.sweep, {});
+
 export default crons;

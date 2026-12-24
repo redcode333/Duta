@@ -1,0 +1,171 @@
+// What Dūta says itself inside a chat, in the seven languages it speaks. These
+// lines are fixed, so nothing here needs checking when a message is sent.
+
+export const LANGUAGES = ["en", "es", "tl", "ar", "zh", "ko", "hi"] as const;
+export type Language = (typeof LANGUAGES)[number];
+
+// Asked before we know the language: each line asks in its own words.
+export const CHOOSE = [
+  "Dūta",
+  "1. English: reply 1",
+  "2. Español: responde 2",
+  "3. Tagalog: i-reply ang 3",
+  "4. العربية: أرسل 4",
+  "5. 中文：回复 5",
+  "6. 한국어: 6을 보내 주세요",
+  "7. हिन्दी: 7 भेजें",
+].join("\n");
+
+type Words = {
+  stop: string[];
+  help: string[];
+  connected: string;
+  invite: string; // followed by the link
+  help1: string;
+  stopped: string;
+  notSent: (said: string, cameBack: string) => string;
+  notChecked: string;
+  waiting: string;
+  kinds: string;
+  busy: string;
+  tooMany: { minute: string; day: string };
+  lost: string;
+};
+
+export const WORDS: Record<Language, Words> = {
+  en: {
+    stop: ["stop"],
+    help: ["help"],
+    connected: "You are connected. Send a text or a voice note.",
+    invite: "Ready. Send this link to the other person:",
+    help1: "Dūta carries your texts and voice notes into the other person's language, only if the meaning survives a check. Send STOP to leave and have your number deleted from Dūta.",
+    stopped: "You have left Dūta. We delete your number from Dūta.",
+    notSent: (said, back) => `Not sent. ${said} came back as ${back}. Say it again?`,
+    notChecked: "Not sent: it could not be checked. Say it again?",
+    waiting: "The other person has not joined yet, so nothing was sent.",
+    kinds: "Only text and voice notes can be sent.",
+    busy: "Too many messages or today's budget is used up. Please try again later.",
+    tooMany: {
+      minute: "Too many messages. This one was not sent. Try again in a minute.",
+      day: "Too many messages. This one was not sent. Try again tomorrow.",
+    },
+    lost: "Your voice note did not arrive. Please send it again.",
+  },
+  es: {
+    stop: ["parar", "alto"],
+    help: ["ayuda"],
+    connected: "Ya estás conectado. Envía un texto o una nota de voz.",
+    invite: "Listo. Envía este enlace a la otra persona:",
+    help1: "Dūta lleva tus textos y notas de voz al idioma de la otra persona, solo si el significado pasa una revisión. Envía PARAR para salir; Dūta borrará el número de tu teléfono.",
+    stopped: "Has salido de Dūta. Borramos de Dūta el número de tu teléfono.",
+    notSent: (said, back) => `No enviado. ${said} volvió como ${back}. ¿Lo dices otra vez?`,
+    notChecked: "No enviado: no se pudo revisar. ¿Lo dices otra vez?",
+    waiting: "La otra persona todavía no se ha unido, así que no se envió nada.",
+    kinds: "Solo se pueden enviar textos y notas de voz.",
+    busy: "Demasiados mensajes o se agotó el presupuesto de hoy. Inténtalo más tarde.",
+    tooMany: {
+      minute: "Demasiados mensajes. Este no se envió. Inténtalo de nuevo en un minuto.",
+      day: "Demasiados mensajes. Este no se envió. Inténtalo de nuevo mañana.",
+    },
+    lost: "Tu nota de voz no llegó. Envíala otra vez, por favor.",
+  },
+  tl: {
+    stop: ["tigil", "hinto"],
+    help: ["tulong"],
+    connected: "Konektado na kayo. Magpadala ng text o voice note.",
+    invite: "Handa na. Ipadala ang link na ito sa kausap mo:",
+    help1: "Dinadala ng Dūta ang iyong text at voice note sa wika ng kausap, kung pumasa lang sa pagsusuri ang kahulugan. I-send ang TIGIL para umalis at burahin ang numero mo sa Dūta.",
+    stopped: "Umalis ka na sa Dūta. Binubura namin ang numero mo sa Dūta.",
+    notSent: (said, back) => `Hindi naipadala. Ang sinabi mong ${said} ay naging ${back} nang isalin pabalik. Pakiulit?`,
+    notChecked: "Hindi naipadala: hindi ito masuri. Pakiulit?",
+    waiting: "Hindi pa sumasali ang kausap mo, kaya walang naipadala.",
+    kinds: "Text at voice note lang ang maipapadala.",
+    busy: "Masyadong maraming mensahe o ubos na ang budget ngayong araw. Subukan ulit mamaya.",
+    tooMany: {
+      minute: "Masyadong maraming mensahe. Hindi naipadala ang isang ito. Subukan ulit pagkalipas ng isang minuto.",
+      day: "Masyadong maraming mensahe. Hindi naipadala ang isang ito. Subukan ulit bukas.",
+    },
+    lost: "Hindi dumating ang voice note mo. Pakipadala ulit.",
+  },
+  ar: {
+    stop: ["توقف", "قف"],
+    help: ["مساعدة"],
+    connected: "أنتما متصلان الآن. أرسل رسالة نصية أو صوتية.",
+    invite: "جاهز. أرسل هذا الرابط إلى الشخص الآخر:",
+    help1: "تنقل Dūta رسائلك النصية والصوتية إلى لغة الشخص الآخر، فقط إذا اجتاز المعنى الفحص. أرسل «توقف» للخروج وحذف رقمك من Dūta.",
+    stopped: "لقد خرجت من Dūta. نحن نحذف رقمك من Dūta.",
+    notSent: (said, back) => `لم تُرسل. ${said} عادت بصيغة ${back}. هل تعيدها؟`,
+    notChecked: "لم تُرسل: تعذر فحصها. هل تعيدها؟",
+    waiting: "لم ينضم الشخص الآخر بعد، لذلك لم يُرسل شيء.",
+    kinds: "يمكن إرسال النصوص والرسائل الصوتية فقط.",
+    busy: "رسائل كثيرة جدًا أو انتهت ميزانية اليوم. حاول لاحقًا.",
+    tooMany: {
+      minute: "رسائل كثيرة جدًا. لم تُرسل هذه الرسالة. حاول مرة أخرى بعد دقيقة.",
+      day: "رسائل كثيرة جدًا. لم تُرسل هذه الرسالة. حاول مرة أخرى غدًا.",
+    },
+    lost: "لم تصل رسالتك الصوتية. أرسلها مرة أخرى من فضلك.",
+  },
+  zh: {
+    stop: ["停止", "退订"],
+    help: ["帮助"],
+    connected: "你们已经连接。发送文字或语音消息即可。",
+    invite: "准备好了。把这个链接发给对方：",
+    help1: "Dūta 把你的文字和语音翻成对方的语言，意思经检查无误后才会发送。发送“停止”即可退出，并从 Dūta 删除你的号码。",
+    stopped: "你已退出 Dūta。我们从 Dūta 删除你的号码。",
+    notSent: (said, back) => `未发送。“${said}”回译成了“${back}”。请再说一遍？`,
+    notChecked: "未发送：无法检查。请再说一遍？",
+    waiting: "对方还没有加入，所以什么都没有发送。",
+    kinds: "只能发送文字和语音消息。",
+    busy: "消息太多或今天的额度已用完，请稍后再试。",
+    tooMany: {
+      minute: "消息太多。这一条没有发送。请一分钟后再试。",
+      day: "消息太多。这一条没有发送。请明天再试。",
+    },
+    lost: "你的语音消息没有送到。请重新发送。",
+  },
+  ko: {
+    stop: ["중지", "정지"],
+    help: ["도움말", "도움"],
+    connected: "연결되었습니다. 문자나 음성 메시지를 보내세요.",
+    invite: "준비됐습니다. 이 링크를 상대방에게 보내세요:",
+    help1: "Dūta는 문자와 음성 메시지를 상대방의 언어로 옮기며, 뜻이 검사를 통과할 때만 보냅니다. ‘중지’를 보내면 나가고 Dūta에서 회원님의 전화번호를 삭제합니다.",
+    stopped: "Dūta에서 나갔습니다. Dūta에서 회원님의 전화번호를 삭제합니다.",
+    notSent: (said, back) => `보내지 않았습니다. ${said}이(가) ${back}(으)로 돌아왔습니다. 다시 말해 주시겠어요?`,
+    notChecked: "보내지 않았습니다: 검사할 수 없었습니다. 다시 말해 주시겠어요?",
+    waiting: "상대방이 아직 참여하지 않아 아무것도 보내지 않았습니다.",
+    kinds: "문자와 음성 메시지만 보낼 수 있습니다.",
+    busy: "메시지가 너무 많거나 오늘 예산을 다 썼습니다. 나중에 다시 시도하세요.",
+    tooMany: {
+      minute: "메시지가 너무 많습니다. 이 메시지는 보내지 않았습니다. 1분 뒤에 다시 시도하세요.",
+      day: "메시지가 너무 많습니다. 이 메시지는 보내지 않았습니다. 내일 다시 시도하세요.",
+    },
+    lost: "음성 메시지가 도착하지 않았습니다. 다시 보내 주세요.",
+  },
+  hi: {
+    stop: ["रोकें", "स्टॉप"],
+    help: ["मदद"],
+    connected: "आप जुड़ गए हैं। टेक्स्ट या वॉइस नोट भेजें।",
+    invite: "तैयार। यह लिंक दूसरे व्यक्ति को भेजें:",
+    help1: "Dūta आपके टेक्स्ट और वॉइस नोट दूसरे व्यक्ति की भाषा में पहुँचाता है, तभी जब अर्थ जाँच में सही निकले। छोड़ने और Dūta से अपना नंबर मिटाने के लिए ‘रोकें’ भेजें।",
+    stopped: "आपने Dūta छोड़ दिया है। हम Dūta से आपका नंबर मिटा रहे हैं।",
+    notSent: (said, back) => `नहीं भेजा गया। ${said} लौटकर ${back} बन गया। फिर से कहेंगे?`,
+    notChecked: "नहीं भेजा गया: जाँच नहीं हो सकी। फिर से कहेंगे?",
+    waiting: "दूसरा व्यक्ति अभी नहीं जुड़ा है, इसलिए कुछ नहीं भेजा गया।",
+    kinds: "सिर्फ़ टेक्स्ट और वॉइस नोट भेजे जा सकते हैं।",
+    busy: "बहुत ज़्यादा संदेश या आज का बजट ख़त्म। बाद में कोशिश करें।",
+    tooMany: {
+      minute: "बहुत ज़्यादा संदेश। यह वाला नहीं भेजा गया। एक मिनट बाद फिर कोशिश करें।",
+      day: "बहुत ज़्यादा संदेश। यह वाला नहीं भेजा गया। कल फिर कोशिश करें।",
+    },
+    lost: "आपका वॉइस नोट नहीं पहुँचा। कृपया फिर से भेजें।",
+  },
+};
+
+// STOP and HELP, in English or the person's own language, as the whole message.
+export function command(text: string, language?: Language): "stop" | "help" | null {
+  const word = text.trim().toLowerCase().replace(/[\p{P}\p{S}]+$/u, "").trim();
+  const lists = language ? [WORDS.en, WORDS[language]] : Object.values(WORDS);
+  if (lists.some((w) => w.stop.includes(word))) return "stop";
+  if (lists.some((w) => w.help.includes(word))) return "help";
+  return null;
+}

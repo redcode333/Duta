@@ -20,12 +20,17 @@ import { workflow } from "./workflow";
 
 // plantedSource, used only to measure the check, is translated in place of the
 // real message. Everything is still checked against the real one.
-export async function startDelivery(ctx: MutationCtx, messageId: Id<"messages">, plantedSource?: string) {
+export async function startDelivery(
+  ctx: MutationCtx,
+  messageId: Id<"messages">,
+  plantedSource?: string,
+  noRepair?: boolean,
+) {
   await stamp(ctx, messageId, "received");
   const workflowId = await workflow.start(
     ctx,
     internal.pipeline.deliver,
-    { messageId, plantedSource },
+    { messageId, plantedSource, noRepair: noRepair || undefined },
     { onComplete: internal.pipeline.ended, context: { messageId } },
   );
   await ctx.db.patch("messages", messageId, { workflowId });
@@ -180,10 +185,10 @@ export const textDone = internalMutation({
 
 export const deliver = workflow
   .define({
-    args: { messageId: v.id("messages"), plantedSource: v.optional(v.string()) },
+    args: { messageId: v.id("messages"), plantedSource: v.optional(v.string()), noRepair: v.optional(v.boolean()) },
     returns: v.null(),
   })
-  .handler(async (step, { messageId, plantedSource }): Promise<null> => {
+  .handler(async (step, { messageId, plantedSource, noRepair }): Promise<null> => {
     const inline = { inline: true } as const;
     const first: { text: string } = await step.runQuery(internal.pipeline.plan, { messageId }, inline);
     if (!first.text) {
@@ -255,7 +260,7 @@ export const deliver = workflow
       }
       // Retranslating cannot fix a back-translation in the wrong language, words
       // nobody could check, or an original that no two readers agree on.
-      const fixable = unreadable ? [] : outcome.failures.filter((f) => f.rule !== "language" && !f.notChecked);
+      const fixable = unreadable || noRepair ? [] : outcome.failures.filter((f) => f.rule !== "language" && !f.notChecked);
       if (fixable.length) {
         await step.runMutation(internal.pipeline.reached, { messageId, stage: "repaired" }, inline);
         attempt = await step.runAction(internal.llm.translateAndBack, {
@@ -284,6 +289,11 @@ export const deliver = workflow
     return null;
   });
 
+// A message that came from a chat app is answered there once it is finished.
+async function tellChat(ctx: MutationCtx, messageId: Id<"messages">) {
+  await ctx.scheduler.runAfter(0, internal.chat.report, { messageId });
+}
+
 // If the workflow broke before a verdict, the message is not delivered.
 export const ended = internalMutation({
   args: {
@@ -295,7 +305,7 @@ export const ended = internalMutation({
     const error = result.kind === "success" ? undefined : result.kind === "failed" ? result.error : "canceled";
     // Stage times, and what broke, go to Sentry whatever happened.
     await ctx.scheduler.runAfter(0, internal.sentry.report, { messageId: context.messageId, error });
-    if (error === undefined) return;
+    if (error === undefined) return tellChat(ctx, context.messageId);
     const message = await ctx.db.get("messages", context.messageId);
     if (message?.verdict !== "pending") return;
     console.error(`delivery failed: ${error}`);
@@ -308,5 +318,6 @@ export const ended = internalMutation({
     });
     await discardAll(ctx, context.messageId);
     await stamp(ctx, context.messageId, "failed");
+    await tellChat(ctx, context.messageId);
   },
 });
