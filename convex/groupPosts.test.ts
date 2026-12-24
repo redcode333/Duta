@@ -330,3 +330,14 @@ test("files go after a day and words after seven", async () => {
     expect([table, await t.run((ctx) => ctx.db.query(table).collect())]).toEqual([table, []]);
   }
 });
+
+test("a deleted group leaves nothing behind", async () => {
+  const t = setUp();
+  await crew(t, [["Ravi", "hi"]]);
+  await send(t, "Asha", "Hello.");
+  await t.mutation(api.groups.deleteGroup, { secret: secretFor("Asha") });
+  await run(t);
+  for (const table of ["groups", "spaces", "members", "people", "invites", "activity", "posts", "messages", "renders", "feed", "groupPlants"] as const) {
+    expect([table, await t.run((ctx) => ctx.db.query(table).collect())]).toEqual([table, []]);
+  }
+});

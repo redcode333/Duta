@@ -87,21 +87,39 @@ export const old = internalMutation({
   },
 });
 
-// A deleted group, in batches.
+// A deleted group, in batches, and at last the group itself.
 export const group = internalMutation({
   args: { groupId: v.id("groups") },
   handler: async (ctx, { groupId }) => {
+    const found = await ctx.db.get("groups", groupId);
+    if (!found) return;
     const posts = await ctx.db
       .query("posts")
       .withIndex("by_groupId", (q) => q.eq("groupId", groupId))
       .take(POSTS);
     for (const post of posts) await deletePost(ctx, post);
+    const people = await ctx.db
+      .query("people")
+      .withIndex("by_groupId_and_status_and_nameKey", (q) => q.eq("groupId", groupId))
+      .take(BATCH);
+    for (const person of people) {
+      if (await ctx.db.get("members", person.memberId)) await ctx.db.delete("members", person.memberId);
+      await ctx.db.delete("people", person._id);
+    }
     const rows = [
-      ...(await ctx.db.query("people").withIndex("by_groupId_and_status_and_nameKey", (q) => q.eq("groupId", groupId)).take(BATCH)),
       ...(await ctx.db.query("invites").withIndex("by_groupId_and_kind_and_off", (q) => q.eq("groupId", groupId)).take(BATCH)),
       ...(await ctx.db.query("activity").withIndex("by_groupId", (q) => q.eq("groupId", groupId)).take(BATCH)),
+      ...(await ctx.db.query("groupPlants").withIndex("by_groupId", (q) => q.eq("groupId", groupId)).take(BATCH)),
     ];
     for (const row of rows) await ctx.db.delete(row._id);
-    if (rows.length || posts.length) await ctx.scheduler.runAfter(0, internal.groupCleanup.group, { groupId });
+    if (posts.length || people.length || rows.length) {
+      await ctx.scheduler.runAfter(0, internal.groupCleanup.group, { groupId });
+      return;
+    }
+    for (const memberId of Object.values(found.slots)) {
+      if (await ctx.db.get("members", memberId)) await ctx.db.delete("members", memberId);
+    }
+    await ctx.db.delete("spaces", found.spaceId);
+    await ctx.db.delete("groups", groupId);
   },
 });

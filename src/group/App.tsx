@@ -1,7 +1,7 @@
 // The group page: the groups this browser is in, the talk, and the details.
 import { useConvexConnectionState, useMutation, useQuery } from "convex/react";
 import { ConvexError } from "convex/values";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../../convex/_generated/api";
 import { plainError } from "../talk";
 import { Composer } from "./Composer";
@@ -134,7 +134,8 @@ function Suggestions({ ctx, onDraft }: { ctx: Ctx; onDraft: (d: Draft, text: str
 
 function Talk({ secret, me, t, lang, onBack }: { secret: string; me: Me; t: T; lang: Lang; onBack: () => void }) {
   const dir = lang === "ar" ? "rtl" : "ltr";
-  const ctx: Ctx = { secret, me, t, lang, dir };
+  // Kept the same from one keystroke to the next, so the messages are not redrawn.
+  const ctx: Ctx = useMemo(() => ({ secret, me, t, lang, dir }), [secret, me, t, lang, dir]);
   const [draft, setDraft] = useState<Draft>({});
   const [text, setText] = useState("");
   const [tab, setTab] = useState<Tab>("people");
@@ -149,16 +150,18 @@ function Talk({ secret, me, t, lang, onBack }: { secret: string; me: Me; t: T; l
     // Focus moves into the panel where it slides over, and back out on closing.
     setTimeout(() => document.querySelector<HTMLElement>(".side.open [role=tab][data-state=active]")?.focus(), 320);
   };
-  const close = () => {
+  const close = useCallback(() => {
     setSide(false);
     opener.current?.focus();
-  };
-  const take = (next: Draft, words?: string) => {
+  }, []);
+  const take = useCallback((next: Draft, words?: string) => {
     setDraft(next);
     if (words !== undefined) setText(words);
     setTimeout(() => document.querySelector<HTMLInputElement>(".write input")?.focus(), 0);
-  };
+  }, []);
   const sample = store.sample?.includes(secret) ? store.sample : undefined;
+  const suggest = sample?.[0] === secret;
+  const empty = useMemo(() => (suggest ? <Suggestions ctx={ctx} onDraft={take} /> : undefined), [suggest, ctx, take]);
 
   return (
     <>
@@ -186,7 +189,7 @@ function Talk({ secret, me, t, lang, onBack }: { secret: string; me: Me; t: T; l
             <span>{t("samples")}</span>
           </div>
         )}
-        <Log ctx={ctx} onDraft={take} empty={sample && secret === sample[0] ? <Suggestions ctx={ctx} onDraft={take} /> : undefined} />
+        <Log ctx={ctx} onDraft={take} empty={empty} />
         <Composer ctx={ctx} draft={draft} setDraft={setDraft} text={text} setText={setText} />
       </main>
       <Side ctx={ctx} tab={tab} setTab={setTab} open={side} onClose={close} />
@@ -203,7 +206,7 @@ export default function App({ tryIt }: { tryIt: boolean }) {
   const [making, setMaking] = useState(false);
   const own = found?.state === "active" ? found.me.language : undefined;
   const lang = (own ?? localStorage.getItem("duta-language") ?? "en") as Lang;
-  const t = words(lang);
+  const t = useMemo(() => words(lang), [lang]);
   useLanguage(lang);
   useEffect(() => {
     if (own) localStorage.setItem("duta-language", own);

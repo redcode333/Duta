@@ -155,9 +155,16 @@ export function words(language: Lang): T {
   return (key, values) => ROWS[key][at].replace(/\{(\w+)\}/g, (_, name) => String(values?.[name] ?? ""));
 }
 
+// Asking the browser for a language's name is slow, and every row asks, so each
+// answer is kept.
+const named = new Map<string, string>();
+
 export function languageName(code: string, inLanguage: Lang) {
   if (code === "tl") return "Tagalog";
-  return new Intl.DisplayNames([inLanguage], { type: "language" }).of(code) ?? code;
+  const key = `${inLanguage} ${code}`;
+  let name = named.get(key);
+  if (!name) named.set(key, (name = new Intl.DisplayNames([inLanguage], { type: "language" }).of(code) ?? code));
+  return name;
 }
 
 // What the server refuses, in the reader's language where there are words for it.

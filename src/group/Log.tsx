@@ -170,7 +170,7 @@ const Bubble = memo(function Bubble({ ctx, item, onDraft }: { ctx: Ctx; item: It
   );
 });
 
-export function Log({ ctx, onDraft, empty }: { ctx: Ctx; onDraft: (d: Draft, text?: string) => void; empty?: React.ReactNode }) {
+export const Log = memo(function Log({ ctx, onDraft, empty }: { ctx: Ctx; onDraft: (d: Draft, text?: string) => void; empty?: React.ReactNode }) {
   const { t, secret } = ctx;
   const { results, status, loadMore } = usePaginatedQuery(api.groupPosts.feed, { secret }, { initialNumItems: 30 });
   const items = [...results].reverse();
@@ -220,4 +220,4 @@ export function Log({ ctx, onDraft, empty }: { ctx: Ctx; onDraft: (d: Draft, tex
       )}
     </section>
   );
-}
+});

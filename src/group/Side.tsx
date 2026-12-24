@@ -4,7 +4,7 @@ import * as Switch from "@radix-ui/react-switch";
 import * as Tabs from "@radix-ui/react-tabs";
 import { useMutation, usePaginatedQuery, useQuery } from "convex/react";
 import { ConvexError } from "convex/values";
-import { useState } from "react";
+import { memo, useState } from "react";
 import { VList } from "virtua";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
@@ -257,7 +257,7 @@ function Invite({ ctx }: { ctx: Ctx }) {
   );
 }
 
-export function Side({ ctx, tab, setTab, open, onClose }: { ctx: Ctx; tab: Tab; setTab: (t: Tab) => void; open: boolean; onClose: () => void }) {
+export const Side = memo(function Side({ ctx, tab, setTab, open, onClose }: { ctx: Ctx; tab: Tab; setTab: (t: Tab) => void; open: boolean; onClose: () => void }) {
   const { t, dir } = ctx;
   return (
     <aside className={open ? "side open" : "side"} aria-label={t("people")} onKeyDown={(e) => e.key === "Escape" && onClose()}>
@@ -274,4 +274,4 @@ export function Side({ ctx, tab, setTab, open, onClose }: { ctx: Ctx; tab: Tab; 
       </Tabs.Root>
     </aside>
   );
-}
+});
