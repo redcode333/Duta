@@ -1,0 +1,33 @@
+/* The first screen: the letter, and the tools that come out of it. */
+.start{font-family:Inter,"Noto Sans Devanagari","Noto Sans SC","Noto Sans KR","Noto Sans Arabic",system-ui,sans-serif;--paper:#f3eeec}
+html:lang(ja) .start .dt,#duta[data-lang="ja"] .start .dt{font-family:Inter,"Noto Sans JP",system-ui,sans-serif}
+.letter{overflow:hidden}
+.skip{position:fixed;z-index:60;top:18px;right:24px;height:44px;padding:0 10px 0 18px;border-radius:22px;font-size:16px;font-weight:500;display:flex;align-items:center;gap:6px;color:inherit;text-decoration:none;opacity:0;visibility:hidden;transform:translateY(-10px);transition:opacity .35s,transform .5s var(--out),visibility 0s .35s}
+.letter .skip{opacity:1;visibility:visible;transform:none;transition-delay:.25s,.25s,0s}
+.leaving #duta{opacity:0;transition:opacity .28s}
+.start{
+/* Nothing is shown in its place until its place is known. */
+.hero:not([data-placed]) :is(.orbit,.dock,.gbtn),.ev,.bird{visibility:hidden}
+.hero#tools{--under:44px;min-height:calc(max(100dvh,610px) + var(--under))}.hero#tools:before{display:none}.hero .oh{top:clamp(80px,11vh,104px);right:clamp(16px,5vw,76px);z-index:3;pointer-events:none}.hero .oh h1{font-size:min(5.700vw,10.500vh,92px);font-weight:600;letter-spacing:-.055em;line-height:1;color:var(--ink)}.hero .oh p{margin-top:14px;font-size:19px;line-height:1.42;color:#54444c;max-width:58ch}
+.hero .side{margin-top:-198px;height:436px}.hero .dock{bottom:calc(24px + var(--under))}
+/* what waits for the letter */
+.oh h1,.oh p,.hero .side,.hero .dock{transition:opacity .5s,transform .8s var(--out),visibility 0s}
+.oh h1{transition-delay:.05s}.oh p{transition-delay:.16s}.hero .side{transition-delay:.12s}.hero .dock{transition-delay:.24s}
+.letter & .hero .oh h1,.letter & .hero .oh p{opacity:0;transform:translateY(26px)}.letter & .hero .side{opacity:0;transform:translateX(44px);visibility:hidden}.letter & .hero .dock{opacity:0;transform:translate(-50%,36px);visibility:hidden}
+/* ---------- the envelope ---------- */
+.ev{position:absolute;left:0;top:0;width:var(--ew);height:var(--eh);pointer-events:none;will-change:transform;transform-origin:50% 50%}.ev svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;display:block}
+.ev.bk{z-index:6}.ev.ft{z-index:160}.ev .sh{position:absolute;left:5%;right:5%;bottom:-13%;height:22%;border-radius:50%;background:radial-gradient(closest-side,rgba(70,36,50,.34),transparent);z-index:-1}
+.pk{position:absolute;inset:0;border-radius:0 0 26px 26px;-webkit-backdrop-filter:blur(15px) saturate(1.500);backdrop-filter:blur(15px) saturate(1.500);clip-path:url(#pkc);background:linear-gradient(170deg,rgba(255,255,255,.34),rgba(255,248,246,.6) 70%,rgba(255,255,255,.72))}
+.flp,.flb{position:absolute;left:0;right:0;top:0;height:62%;will-change:transform;transform-origin:50% 0}.flb{top:auto;bottom:100%;height:62%;transform-origin:50% 100%}
+.flp i{position:absolute;inset:0;clip-path:url(#flc);-webkit-backdrop-filter:blur(15px) saturate(1.400);backdrop-filter:blur(15px) saturate(1.400);background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,246,243,.78))}
+.seal{position:absolute;left:50%;top:100%;width:17%;aspect-ratio:1;margin:-11% 0 0 -8.500%;border-radius:50%;background:radial-gradient(circle at 34% 26%,#ffd9c8 0,#f08a68 26%,#d25634 62%,#a8371c 100%);box-shadow:inset 0 2px 3px rgba(255,255,255,.75),inset 0 -6px 12px rgba(110,24,8,.45),0 10px 20px -6px rgba(120,40,20,.6);display:grid;place-items:center;color:#fff3ec;font-size:calc(var(--ew)*.058);font-weight:600;letter-spacing:-.04em;text-shadow:0 1px 1px rgba(110,24,8,.6)}.seal:after{content:'';position:absolute;inset:13%;border-radius:50%;box-shadow:inset 0 0 0 1.500px rgba(255,235,225,.5),0 1px 0 rgba(110,24,8,.35)}
+.adr{position:absolute;left:0;right:0;bottom:9%;text-align:center;font-size:calc(var(--ew)*.034);color:#5d4650;letter-spacing:-.01em}
+/* ---------- the letter folds into the pigeon ---------- */
+.bird{position:absolute;left:0;top:0;width:var(--bw);height:var(--bw);pointer-events:none;overflow:hidden;will-change:transform;contain:strict}
+.bird i{position:absolute;left:0;top:0;width:800%;height:300%;background-size:100% 100%;will-change:transform}.bird.near .fold{background-image:url(/art/letter-fold.webp)}.bird.near .beat{background-image:url(/art/letter-beat.webp)}
+@media(max-width:1180px) and (min-width:901px){.hero .side{width:300px;right:20px}}
+@media(max-height:760px) and (min-width:901px){.hero .dock{bottom:calc(14px + var(--under))}.hero .oh p{margin-top:9px;font-size:17px}.hero .side{height:398px;margin-top:-172px}}
+@media(max-width:900px){.hero#tools{min-height:calc(max(100dvh,630px) + var(--under))}.hero .dock{bottom:calc(14px + var(--under))}.hero .side{bottom:calc(88px + var(--under))}.hero#tools.grid .dock{bottom:14px}.hero .oh{top:72px}.hero .oh h1{font-size:clamp(34px,10.400vw,60px);text-wrap:balance}.hero .oh p{font-size:16px;margin-top:10px;line-height:1.36}.hero .side p{display:none}.hero .side{margin:0;height:auto;padding:14px 18px 10px}.hero .side .ft{margin-top:8px;grid-row:2}.letter & .hero .dock{transform:translateY(36px)}.letter & .hero .side{transform:translateY(36px)}}
+html:lang(hi) & :is(h1,h2){line-height:1.24;letter-spacing:-.02em}html:lang(ja) & :is(h1,h2){letter-spacing:-.03em;line-height:1.14;word-break:keep-all;overflow-wrap:anywhere}
+}
+@media(max-width:900px){.skip{right:14px;top:14px}}

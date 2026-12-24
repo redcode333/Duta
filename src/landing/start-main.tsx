@@ -1,6 +1,6 @@
 import { hydrateRoot } from "react-dom/client";
-import { Site } from "./Site";
+import { Start } from "./Start";
 
 // The code has arrived, so the letter no longer needs its way out.
 clearTimeout((window as { letterWait?: number }).letterWait);
-hydrateRoot(document.getElementById("page")!, <Site />);
+hydrateRoot(document.getElementById("start")!, <Start />);

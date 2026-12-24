@@ -150,22 +150,18 @@ springs). Three cards, each showing saved real results.
   translation and the check passed it. Translator told to keep such
   sentences; 4 of 4 kept after.
 
-## New landing page (branch `app`, not live yet)
-`src/site`: a letter opens into the tools and closes at the end. Every result on
-it is saved from the live site (`scripts/siteExamples.ts`, 2026-12-24).
-
-- "Don't open the back door after 10.": right 3 of 3 delivered; without "don't",
-  with 11, with the front door: 3 of 3 held. "Don't lock..." was dropped: the
-  right translation was held in 1 of 2 runs.
-- Two harmless replies were held ("at 6" without am, "una hora"); reworded.
-- First view without fonts: 695 KB before, 246 KB now.
-- CPU slowed 4x, frames a second: desktop 60 to 103, uncurling 18 to 27; phone
-  111 to 118, uncurling 43.
-- 402 tests; replay 30 of 30.
+## Landing page (branch `app`, not live yet)
+A letter opens (`src/landing/Start.tsx`), its paper folds into the pigeon, and
+the tools come out of it onto their spiral. Under it is the page from the first
+day: the word, five scenes, who it is for, the journey over the globe. New: why it
+is needed, with 7,164 dots for the languages in use and three figures, each
+beside its source. Skip goes to the app. English, es, fr, hi, ja. 660 KB before
+scrolling (695 KB before). At 4x slowdown the letter takes about 10 ms a frame.
 
 ## Known limits
-- A sentence both readers skip can go missing without being held.
+- Words lost inside one sentence can still pass; a whole lost sentence is held.
 - A word with two meanings can pass: "indoor painting" became art in Chinese.
+- A right translation can be held: "Don't lock the back door" was, 1 run of 2.
 - An "am" can be dropped: "6 am" reached Korean once as "6시" and passed.
 - The morning-or-afternoon check reads English only.
 - No native speaker has checked the translations.

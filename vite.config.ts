@@ -4,16 +4,16 @@ import { defineConfig, runnerImport, type Plugin } from "vite";
 
 const file = (name: string) => resolve(import.meta.dirname, name);
 
-// The landing page's words are written into its HTML, so they are there before
+// The first screen's words are written into the HTML, so they are there before
 // any code is. They are drawn once, before the build itself starts.
 async function drawn(): Promise<Plugin> {
   // Styles are not needed to write the words, and cannot be read this early.
   const noStyles: Plugin = { name: "no-styles", enforce: "pre", resolveId: (id) => (id.endsWith(".css") ? "\0no-styles" : null), load: (id) => (id === "\0no-styles" ? "" : null) };
-  const { module } = await runnerImport<typeof import("./src/site/drawn")>(file("src/site/drawn.tsx"), { configFile: false, plugins: [noStyles] });
+  const { module } = await runnerImport<typeof import("./src/landing/drawn")>(file("src/landing/drawn.tsx"), { configFile: false, plugins: [noStyles] });
   const fonts = module.fonts.map((href) => `<link rel="stylesheet" href="${href.replaceAll("&", "&amp;")}" media="print" onload="this.media='all'">`);
   return {
     name: "drawn",
-    transformIndexHtml: { order: "post", handler: (html) => html.replace("<!--fonts-->", fonts.join("\n")).replace("<!--page-->", () => module.page()) },
+    transformIndexHtml: { order: "post", handler: (html) => html.replace("<!--fonts-->", fonts.join("\n")).replace("<!--start-->", () => module.page()) },
   };
 }
 

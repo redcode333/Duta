@@ -152,3 +152,32 @@ export function packed(i: number, inside: number, { count, width, y, card }: { c
   const Y = y - u * (card.h * 0.98 - Math.abs(e) * Math.abs(e) * card.w * 0.013);
   return `translate(${(X - card.w / 2).toFixed(1)}px,${(Y - card.h / 2).toFixed(1)}px) rotate(${(e * (5.2 * u + 0.4)).toFixed(2)}deg) scale(${(1 - 0.04 * (1 - u)).toFixed(3)})`;
 }
+
+// The letter's own paper, in seconds from the moment the cards begin to rise.
+// It comes up behind them, folds itself into a bird, and flies away over them.
+export const BIRD = { folds: 0.62, flies: 1.3, away: 3.1 };
+const FRAMES = 24;
+const ease = (p: number) => 1 - (1 - p) ** 3;
+export function birdAt(time: number, g: Layout) {
+  const size = g.card.w * (g.phone ? 1.08 : 0.94);
+  const { x: X, y: Y } = envelopeAt({ env: 1, gone: 0 }, g);
+  const top = Math.max(Y - g.card.h * 1.42, size * 0.3);
+  const up = ease(clamp(time / 0.95, 0, 1));
+  const fold = clamp((time - BIRD.folds) / (BIRD.flies - BIRD.folds), 0, 1);
+  const p = clamp((time - BIRD.flies) / (BIRD.away - BIRD.flies), 0, 1);
+  // Slow as it takes off, quick as it leaves. One curve: a dip to the left, then up and out.
+  const q = p ** 1.6;
+  const curve = (a: number, b: number, c: number, d: number) => (1 - q) ** 3 * a + 3 * (1 - q) ** 2 * q * b + 3 * (1 - q) * q * q * c + q ** 3 * d;
+  const x = curve(X, X - g.width * (g.phone ? 0.04 : 0.08), X + g.width * 0.18, g.width + size * 0.7);
+  const y = curve(Y + (top - Y) * up, top + size * (g.phone ? 0.04 : 0.2), top - size * 0.04, g.phone ? size * 0.1 : -size * 0.3);
+  const beat = Math.floor(((time - BIRD.flies) / 0.62) * FRAMES) % FRAMES;
+  const cell = p > 0 ? Math.max(beat, 0) : Math.round(fold * (FRAMES - 1));
+  return {
+    seen: time >= 0 && time < BIRD.away, flying: p > 0, size,
+    // Behind the cards until it is above them.
+    zIndex: time < 0.78 ? 12 : 170,
+    transform: `translate(${(x - size / 2).toFixed(1)}px,${(y - size / 2).toFixed(1)}px) rotate(${(-13 * Math.sin(Math.min(q * 1.5, 1) * Math.PI * 0.62)).toFixed(2)}deg) scale(${(0.86 + 0.14 * up - 0.3 * q).toFixed(3)})`,
+    // Which of the 8 by 3 pictures.
+    frame: `translate(${-(cell % 8) * 12.5}%,${(-Math.floor(cell / 8) * 100) / 3}%)`,
+  };
+}

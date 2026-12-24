@@ -7,7 +7,7 @@
 <meta name="description" content="Write it, say it or show it. Dūta carries it into their language, and stops it if the meaning changed.">
 <link rel="icon" href="/art/word.webp">
 <script>
-// The letter plays once per visit, and never for a link to a section or a tool.
+// The letter plays once per visit, and never for a link to a part of the page.
 // If the page's code has not arrived in six seconds, the words are shown without it.
 try {
   if (!location.hash && !sessionStorage.letter && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -19,12 +19,299 @@ try {
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&amp;display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400..600&amp;display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..600&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500&amp;family=Noto+Sans+Devanagari:wght@400;500&amp;family=Archivo:wght@700;800&amp;family=Gochi+Hand&amp;family=Kalam&amp;family=Yomogi&amp;display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@500&amp;text=%D8%8C%D8%9F%D8%9B&amp;display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@500&amp;text=%E3%80%82%E4%B8%8D%E4%BA%94%E4%BD%BF%E4%BF%A1%E5%8D%81%E5%8F%91%E6%98%AF%E7%AE%B1%E8%AF%B7%EF%BC%8C&amp;display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500&amp;text=%20.23%EA%B0%80%EB%8B%88%EB%8B%A4%EB%9D%BC%EB%A0%B9%EC%8B%9C%EC%95%84%EC%9D%80%EC%9D%B8%EC%9E%85%EC%A0%84%EC%B2%B4%ED%81%AC&amp;display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@500&amp;text=%20.%D8%8C%D8%A3%D8%A7%D8%A8%D8%A9%D8%AA%D8%AC%D8%AF%D8%B1%D8%B3%D8%B9%D9%81%D9%84%D9%85%D9%88%D9%8A%D9%8F&amp;display=swap" media="print" onload="this.media='all'">
+<noscript><style>.z-pv *{opacity:1!important;filter:none!important}</style></noscript>
 <!--fonts-->
-<script type="module" src="/src/site/main.tsx"></script>
+<script type="module" src="/src/landing/motion.js"></script>
+<script type="module" src="/src/landing/start-main.tsx"></script>
+<!-- Sentry is loaded after the page, so it does not slow it. -->
+<script type="module">addEventListener("load", () => import("/src/sentry.ts"));</script>
 </head>
 <body>
-<div id="page"><!--page--></div>
+<div id="duta" class="z-pv">
+<script>if (!matchMedia("(prefers-reduced-motion: reduce)").matches && innerHeight <= 2200) document.currentScript.parentNode.classList.add("live");</script>
+
+<header class="z-hd">
+  <div class="z-left z-lang" data-lang>
+    <a class="z-mark" href="#start">DŪTA</a>
+    <div class="z-lw">
+    <button class="z-chip" aria-expanded="false" aria-label="Change language" data-langbtn>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M2.8 12h18.4M12 2.8c2.6 2.7 3.9 5.8 3.9 9.2s-1.3 6.5-3.9 9.2c-2.6-2.7-3.9-5.8-3.9-9.2s1.3-6.5 3.9-9.2z"/></svg>
+      <span data-code>EN</span>
+    </button>
+    <svg class="z-buddy" viewBox="0 0 42 34" aria-hidden="true"><path d="M3 30 L21 4 L39 30 Q21 23 3 30Z" fill="#fdf0dc" stroke="#2e2428" stroke-width="1.6" stroke-linejoin="round"/><path d="M21 4 L21 25" stroke="#2e2428" stroke-width="1.1" opacity=".5"/><path d="M27 15 L33 9 L31 17" fill="#ee7f5c" stroke="#2e2428" stroke-width="1.2" stroke-linejoin="round"/><circle class="z-eye" cx="17" cy="18" r="1.9" fill="#2e2428"/><circle class="z-eye" cx="24" cy="18" r="1.9" fill="#2e2428"/></svg>
+    
+    <div class="z-morph" role="group" aria-label="Read this page in">
+      <span class="z-hl" aria-hidden="true"></span><h4 class="z-it">Read Dūta in</h4>
+      <button class="z-it" style="--d:.02s" data-pick="en" lang="en" aria-pressed="true">English <small>EN</small></button>
+      <button class="z-it" style="--d:.05s" data-pick="es" lang="es" aria-pressed="false">Español <small>ES</small></button>
+      <button class="z-it" style="--d:.08s" data-pick="fr" lang="fr" aria-pressed="false">Français <small>FR</small></button>
+      <button class="z-it" style="--d:.11s" data-pick="hi" lang="hi" aria-pressed="false">हिन्दी <small>HI</small></button>
+      <button class="z-it" style="--d:.14s" data-pick="ja" lang="ja" aria-pressed="false">日本語 <small>JA</small></button>
+    </div>
+    </div>
+  </div>
+
+  <div class="z-menu" data-menu>
+    <button class="z-pill" aria-expanded="false" data-menubtn><span class="z-lbl"><span>Menu</span><span>Close</span></span><span class="z-x" aria-hidden="true"><i></i><i></i></span></button>
+    <nav class="z-morph" aria-label="Page">
+      <span class="z-hl" aria-hidden="true"></span><small class="z-it">Dūta</small>
+      <a class="z-it" style="--d:0s" href="#start" data-t="nAll">Everything it can do</a>
+      <a class="z-it" style="--d:.01s" href="#features" data-t="nFeat">What it does</a>
+      <a class="z-it" style="--d:.03s" href="#when" data-t="nWhen">Who it's for</a>
+      <a class="z-it" style="--d:.045s" href="#why" data-t="nWhy">Why it matters</a>
+      <a class="z-it" style="--d:.06s" href="#how" data-t="nHow">How it works</a>
+      <a class="z-it" style="--d:.09s" href="#world" data-t="nWorld">The journey</a>
+      <div class="z-foot z-it" style="--d:.16s"><span>Built for <b>Build Break</b></span><button data-replay>Replay the letter</button></div>
+    </nav>
+  </div>
+
+  <a class="z-go" href="/app.html"><span data-w="send">Send a message</span></a>
+</header>
+
+<!-- THE LETTER, and the tools that come out of it. Drawn when the site is built, from src/landing/Start.tsx -->
+<div id="start"><!--start--></div>
+
+<section class="z-hero" id="top" data-hero>
+  <div class="z-pin">
+    <div class="z-mapbox" aria-hidden="true">
+      <canvas data-map></canvas>
+      <svg viewBox="0 0 1600 604" data-flights></svg>
+    </div>
+    <canvas class="z-rain" data-rain aria-hidden="true"></canvas>
+    <div class="z-stagez" data-z>
+      <p class="z-big" aria-hidden="true"><span style="--i:0">D</span><span style="--i:1">Ū</span><span data-tee style="--i:2">T</span><span style="--i:3">A</span></p>
+    </div>
+    <div class="z-copy">
+      <h2 class="z-h1" data-h1 aria-label="Talk in your language. They hear it in theirs."><span class="z-ln" aria-hidden="true">Talk in your language.</span><span class="z-ln z-m" aria-hidden="true">They hear it in theirs.</span></h2>
+      <div class="z-side">
+        <p data-w="side">Dūta carries your voice, your words and your photos. It translates them, checks that nothing changed, then plays them on their phone. No app. No account.</p>
+        <div class="z-cta">
+          <a class="z-btn z-solid" href="/app.html" style="--i:0"><span data-w="send">Send a message</span></a>
+          <a class="z-btn z-glass" href="#features" style="--i:1"><span class="z-pl" aria-hidden="true"><svg width="7" height="8" viewBox="0 0 7 8"><path d="M0 0 L7 4 L0 8Z" fill="#2a2024"/></svg></span><span data-w="demo">See what it does</span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="cover" aria-hidden="true"><div><div class="pigeon"></div></div></div>
+
+<!-- WHAT IT DOES: six real scenes -->
+<section id="features" class="sh" data-shots><div class="shpin">
+<article class="shot" data-shot="0"><div class="stg"><picture><source media="(max-aspect-ratio: 9/10) and (max-width: 1000px)" srcset="/art/scene-home-tall.webp"><img class="plc" src="/art/scene-home.webp" alt="" decoding="async"></picture><div class="scr" aria-hidden="true" style="--w:matrix3d(1.080677,-0.004681464,0,-3.178013e-05,-0.04294517,1.098242,0,-2.43745e-05,0,0,1,0,1060.22,107.68,0,1);--t:matrix3d(1.483899,-0.01177995,0,-2.32273e-05,-0.04319993,1.468327,0,-2.491138e-05,0,0,1,0,222.78,454.08,0,1)"><i class="isl" aria-hidden="true"></i><span class="clk" aria-hidden="true">9:41</span><div class="uh"><img class="av" src="/art/face-rosa.webp" alt="" width="46" height="46" loading="lazy"><div><b>Rosa</b><small>Speaks Tagalog</small></div></div><div class="umid"><div class="uw"><span class="fxbar" aria-hidden="true"><i style="--h:0.88"></i><i style="--h:0.57"></i><i style="--h:0.96"></i><i style="--h:0.39"></i><i style="--h:1.00"></i><i style="--h:0.31"></i><i style="--h:0.98"></i><i style="--h:0.50"></i><i style="--h:0.92"></i><i style="--h:0.67"></i><i style="--h:0.81"></i><i style="--h:0.81"></i><i style="--h:0.67"></i><i style="--h:0.92"></i><i style="--h:0.49"></i><i style="--h:0.98"></i><i style="--h:0.31"></i><i style="--h:1.00"></i><i style="--h:0.39"></i><i style="--h:0.96"></i><i style="--h:0.57"></i><i style="--h:0.88"></i><i style="--h:0.73"></i><i style="--h:0.76"></i><i style="--h:0.86"></i><i style="--h:0.60"></i></span></div><p class="usay"><span class="utype">Please don't wake him after eight.</span></p></div><div class="umicb"><span class="umic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><small>Listening. Let go to send.</small></div><div class="uinp">Or type it here</div><i class="gl"></i></div></div>
+<div class="stx"><h2 data-t="x0">Talk or type</h2><p data-t="x0d">Hold the button and speak your own language. That is all you do.</p></div></article>
+<article class="shot" data-shot="1"><div class="stg"><picture><source media="(max-aspect-ratio: 9/10) and (max-width: 1000px)" srcset="/art/scene-kitchen-tall.webp"><img class="plc" src="/art/scene-kitchen.webp" alt="" loading="lazy" decoding="async"></picture><div class="scr" aria-hidden="true" style="--w:matrix3d(1.080677,-0.004681464,0,-3.178013e-05,-0.04294517,1.098242,0,-2.43745e-05,0,0,1,0,1060.22,107.68,0,1);--t:matrix3d(1.483899,-0.01177995,0,-2.32273e-05,-0.04319993,1.468327,0,-2.491138e-05,0,0,1,0,222.78,454.08,0,1)"><i class="isl" aria-hidden="true"></i><span class="clk" aria-hidden="true">9:41</span><div class="uh"><img class="av" src="/art/face-claire.webp" alt="" width="46" height="46" loading="lazy"><div><b>Claire</b><small>Ngayon lang</small></div></div><div class="ub t late"><div class="ur"><span class="fxplay" aria-hidden="true"><svg width="11" height="12" viewBox="0 0 11 12"><path d="M1 0L11 6L1 12Z" fill="currentColor"/></svg></span><span class="fxbar" aria-hidden="true"><i style="--h:0.93"></i><i style="--h:0.65"></i><i style="--h:0.83"></i><i style="--h:0.80"></i><i style="--h:0.69"></i><i style="--h:0.91"></i><i style="--h:0.52"></i><i style="--h:0.98"></i><i style="--h:0.33"></i><i style="--h:1.00"></i><i style="--h:0.36"></i><i style="--h:0.97"></i><i style="--h:0.55"></i><i style="--h:0.89"></i><i style="--h:0.71"></i><i style="--h:0.77"></i><i style="--h:0.85"></i></span></div><p lang="tl">Pakiusap, huwag mo siyang gisingin pagkalipas ng alas-otso.</p></div><div class="umicb"><span class="umic q"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><small lang="tl">Pindutin para sumagot</small></div><i class="gl"></i></div></div>
+<div class="stx"><h2 data-t="x1">They hear it in theirs</h2><p data-t="x1d">It plays out loud on their phone. They scan a code once. No app, no account.</p></div></article>
+<article class="shot" data-shot="2"><div class="stg"><picture><source media="(max-aspect-ratio: 9/10) and (max-width: 1000px)" srcset="/art/scene-site-tall.webp"><img class="plc" src="/art/scene-site.webp" alt="" loading="lazy" decoding="async"></picture><div class="scr" aria-hidden="true" style="--w:matrix3d(1.080677,-0.004681464,0,-3.178013e-05,-0.04294517,1.098242,0,-2.43745e-05,0,0,1,0,1060.22,107.68,0,1);--t:matrix3d(1.483899,-0.01177995,0,-2.32273e-05,-0.04319993,1.468327,0,-2.491138e-05,0,0,1,0,222.78,454.08,0,1)"><i class="isl" aria-hidden="true"></i><span class="clk" aria-hidden="true">9:41</span><div class="uh"><img class="av" src="/art/face-crew.webp" alt="" width="46" height="46" loading="lazy"><div><b>Site crew</b><small>Speak Arabic</small></div></div><div class="ub m"><p>Wages are paid on Saturday, not Friday.</p></div><div class="ucks"><span class="uok">Saturday</span><span class="uok">not</span><span class="uok">Friday</span></div><small class="udone">Delivered in Arabic</small><div class="ub m late"><p>We start at <u>6 am</u>.</p></div><div class="uheld late2"><b>Not sent</b>6 am came back as 5 am. Say it again?</div><div class="ubot"><span>Hold to talk</span><i><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></i></div><i class="gl"></i></div></div>
+<div class="stx"><h2 data-t="x2">Checked before it leaves</h2><p data-t="x2d">Every name, number and “not” must match. If one changed, it stays with you.</p></div></article>
+<article class="shot" data-shot="3"><div class="stg"><picture><source media="(max-aspect-ratio: 9/10) and (max-width: 1000px)" srcset="/art/scene-venice-tall.webp"><img class="plc" src="/art/scene-venice.webp" alt="" loading="lazy" decoding="async"></picture><div class="scr" aria-hidden="true" style="--w:matrix3d(1.080677,-0.004681464,0,-3.178013e-05,-0.04294517,1.098242,0,-2.43745e-05,0,0,1,0,1060.22,107.68,0,1);--t:matrix3d(1.483899,-0.01177995,0,-2.32273e-05,-0.04319993,1.468327,0,-2.491138e-05,0,0,1,0,222.78,454.08,0,1)"><div class="uvid"><video data-clip src="/media/photo.mp4" poster="/art/photo-poster.webp" width="720" height="1280" muted loop playsinline preload="none"></video><i class="isl"></i><span class="clk">9:41</span><div class="ucap"><p lang="es" class="sub"><span data-at="0.1,0.52">Firmamos</span> <span data-at="0.52,0.7">el</span> <span data-at="0.7,1.28">jueves,</span> <span data-at="1.3,1.48">no</span> <span data-at="1.48,1.58">el</span> <span data-at="1.58,2.24">martes.</span></p><p class="orig">We sign on Thursday, not Tuesday.</p><i class="uprog" data-clipbar></i></div></div><i class="gl"></i></div></div>
+<div class="stx"><h2 data-t="x3">Your photo says it</h2><p data-t="x3d">Add one photo. They watch you say the message in their language, with subtitles.</p><button class="snd" data-sound aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.500l4.500 4v-13l-4.500 4z"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="no" d="M16 9.500l5 5M21 9.500l-5 5"/></svg><span data-t="x3s">Hear him say it</span></button></div></article>
+<article class="shot" data-shot="4"><div class="stg"><picture><source media="(max-aspect-ratio: 9/10) and (max-width: 1000px)" srcset="/art/scene-lobby-tall.webp"><img class="plc" src="/art/scene-lobby.webp" alt="" loading="lazy" decoding="async"></picture><div class="scr" aria-hidden="true" style="--w:matrix3d(1.080677,-0.004681464,0,-3.178013e-05,-0.04294517,1.098242,0,-2.43745e-05,0,0,1,0,1060.22,107.68,0,1);--t:matrix3d(1.483899,-0.01177995,0,-2.32273e-05,-0.04319993,1.468327,0,-2.491138e-05,0,0,1,0,222.78,454.08,0,1)"><i class="isl" aria-hidden="true"></i><span class="clk" aria-hidden="true">9:41</span><div class="uh"><img class="av" src="/art/face-minjun.webp" alt="" width="46" height="46" loading="lazy"><div><b>Min-jun, room 12</b><small>Speaks Korean</small></div></div><div class="ub t"><div class="ur"><span class="fxplay" aria-hidden="true"><svg width="11" height="12" viewBox="0 0 11 12"><path d="M1 0L11 6L1 12Z" fill="currentColor"/></svg></span><span class="fxbar" aria-hidden="true"><i style="--h:0.36"></i><i style="--h:1.00"></i><i style="--h:0.34"></i><i style="--h:0.98"></i><i style="--h:0.52"></i><i style="--h:0.91"></i><i style="--h:0.69"></i><i style="--h:0.79"></i><i style="--h:0.83"></i><i style="--h:0.64"></i><i style="--h:0.93"></i><i style="--h:0.47"></i><i style="--h:0.99"></i><i style="--h:0.27"></i><i style="--h:1.00"></i><i style="--h:0.42"></i><i style="--h:0.95"></i></span></div><p>Could we get two more towels?</p><p class="was" lang="ko">수건 두 장 더 받을 수 있을까요?</p></div><div class="ub m late"><p>On the way. Five minutes.</p></div><small class="udone late2">Delivered in Korean</small><div class="ubot"><span>Hold to talk</span><i><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></i></div><i class="gl"></i></div></div>
+<div class="stx"><h2 data-t="x4">They answer, you understand</h2><p data-t="x4d">They reply in their language. You hear it in yours, with their own words underneath.</p></div></article>
+<div class="snav" role="group" aria-label="What it does"><button data-goshot="0" aria-label="Talk or type"><i></i><span data-t="n0">Talk</span></button><button data-goshot="1" aria-label="They hear it in theirs"><i></i><span data-t="n1">Hear</span></button><button data-goshot="2" aria-label="Checked before it leaves"><i></i><span data-t="n2">Check</span></button><button data-goshot="3" aria-label="Your photo says it"><i></i><span data-t="n3">Photo</span></button><button data-goshot="4" aria-label="They answer, you understand"><i></i><span data-t="n4">Reply</span></button></div>
+</div></section>
+<div class="fxnow"><span><b data-t="xl">Ready to try in Spanish, Tagalog and Arabic.</b> <span data-t="xl2">Also tested with Hindi, Chinese and Korean.</span></span><span><b data-t="xt">About 4 seconds for a typed message.</b> <span data-t="xt2">About 12 for a spoken one, checking included.</span></span></div>
+<!-- WHO IT IS FOR -->
+<section id="when" class="when">
+  <div class="whenin">
+    <div class="ask">
+      <h2 data-t="k0">Who can't you talk to yet?</h2>
+      <p data-t="kq">Pick someone.</p>
+      <div class="people" role="group"><button data-case="1" aria-pressed="true"><img src="/art/face-chen.webp" alt="" width="42" height="42" loading="lazy"><span data-t="k1">A supplier in Shenzhen</span><small data-t="k1l">Mandarin</small></button><button data-case="2" aria-pressed="false"><img src="/art/face-luis.webp" alt="" width="42" height="42" loading="lazy"><span data-t="k2">The plumber at your door</span><small data-t="k2l">Spanish</small></button><button data-case="3" aria-pressed="false"><img src="/art/face-rosa.webp" alt="" width="42" height="42" loading="lazy"><span data-t="k3">The nanny, at home</span><small data-t="k3l">Tagalog</small></button><button data-case="4" aria-pressed="false"><img src="/art/face-crew.webp" alt="" width="42" height="42" loading="lazy"><span data-t="k4">The crew on site</span><small data-t="k4l">Arabic</small></button><button data-case="5" aria-pressed="false"><img src="/art/face-minjun.webp" alt="" width="42" height="42" loading="lazy"><span data-t="k5">Tonight's guest</span><small data-t="k5l">Korean</small></button><button data-case="6" aria-pressed="false"><img src="/art/face-verma.webp" alt="" width="42" height="42" loading="lazy"><span data-t="k6">A driver across town</span><small data-t="k6l">Hindi</small></button></div>
+    </div>
+    <div class="desk">
+      <article class="paper" aria-live="polite">
+        <img class="stamp" src="/art/face-chen.webp" alt="">
+        <p class="lab" data-t="ky">You say</p>
+        <p class="big1" data-say data-t="k1s">Send fifteen boxes, not fifty.</p>
+        <p class="lab"><span data-t="kh">They hear</span> <span class="wave small" aria-hidden="true"><i style="--h:0.5"></i><i style="--h:0.9"></i><i style="--h:0.4"></i><i style="--h:1"></i><i style="--h:0.7"></i><i style="--h:0.85"></i><i style="--h:0.45"></i><i style="--h:0.95"></i><i style="--h:0.6"></i><i style="--h:0.8"></i><i style="--h:0.35"></i><i style="--h:0.7"></i></span></p>
+        <p class="big1 hear" data-hear dir="auto" lang="zh">请发十五箱，不是五十箱。</p>
+        <p class="lab bad" data-t="kr">Unchecked, it could arrive as</p>
+        <p class="lost" data-risk data-t="k1r">Send fifty boxes.</p>
+        <a class="send" href="/app.html" data-t="kc">Send one like it</a>
+      </article>
+      <div class="post" aria-hidden="true"><div class="leaf"></div><div class="pigeon"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- PROLOGUE -->
+<section class="flow prologue" style="position:relative;height:clamp(660px, 50vw, 760px);max-width:1440px;margin:0 auto;font-family:'Inter', 'Inter Variable', 'Noto Sans JP', sans-serif;font-size:clamp(34px, 4.5vw, 66px);line-height:1.02">
+  <span class="stack" style="position:absolute;left:9%;top:12%"><span class="w" data-t="p1" data-dx="-120" data-dy="90">A price.</span></span>
+  <span class="stack" style="position:absolute;left:36%;top:19%"><span class="w" data-t="p2" data-dx="60" data-dy="120">A date.</span></span>
+  <span class="stack" style="position:absolute;left:61%;top:12%"><span class="w" data-t="p3" data-dx="160" data-dy="60">A promise.</span></span>
+  <span class="stack" style="position:absolute;left:14%;top:35%"><span class="w" data-t="p4" data-dx="-200" data-dy="140">Said in one language,</span></span>
+  <span class="stack" style="position:absolute;left:46%;top:48%"><span class="w" data-t="p5" data-dx="120" data-dy="200">heard in another.</span></span>
+  <span class="stack" style="position:absolute;left:9%;top:63%"><span class="w" data-t="p6" data-dx="-80" data-dy="120">On the way,</span></span>
+  <span class="stack" style="position:absolute;left:42%;top:65%"><span class="w" data-t="p7" data-dx="120" data-dy="190">one word</span></span>
+  <span class="stack" style="position:absolute;left:71%;top:73%;color:#ee7f5c"><span class="w" data-t="p8" data-dx="-60" data-dy="-190" data-r="-3" style="transform:rotate(11deg)" data-rot="11">falls.</span></span>
+  <p class="stack" style="position:absolute;left:9%;top:78%;margin:0;width:450px;max-width:100%;font-family:'Inter', 'Inter Variable', 'Noto Sans Devanagari', 'Noto Sans JP', sans-serif;font-size:18px;line-height:1.6;text-transform:none;color:#e6cdb6"><span data-t="pa" style="display:block;color:#fff1dc">“Delivery is Saturday, not Friday.”</span><span data-t="pb" style="display:block">Lose that one word and the truck leaves on the wrong day.</span></p>
+</section>
+
+<!-- WHY IT IS NEEDED: every number has its source beside it -->
+<section id="why" class="why" data-why>
+  <h2 data-t="q0">So many ways to say it.</h2>
+  <canvas data-tongues aria-hidden="true"></canvas>
+  <p class="whyone"><b>7,164</b> <span data-t="q1">languages are in use today, one dot each. The seven lit ones are the ones Dūta speaks.</span> <a href="https://www.ethnologue.com/insights/how-many-languages/" target="_blank" rel="noopener">Ethnologue</a></p>
+  <h3 data-t="q2">And why one lost word matters.</h3>
+  <div class="whys">
+    <article><span class="hund" aria-hidden="true" data-lit="4"></span><b><span data-t="q3n">304 million</span></b><p data-t="q3">people live outside the country they were born in. That is about 4 in every 100.</p><a href="https://www.un.org/en/global-issues/migration" target="_blank" rel="noopener" data-t="q3s">United Nations, 2024</a></article>
+    <article><span class="hund" aria-hidden="true" data-lit="25"></span><b><span data-t="q4n">1 in 4</span></b><p data-t="q4">accidents at work have a language barrier among the causes, the US safety agency estimates.</p><a href="https://www.shrm.org/topics-tools/news/risk-management/training-native-language-makes-workplaces-safer" target="_blank" rel="noopener" data-t="q4s">OSHA, reported by SHRM</a></article>
+    <article><span class="hund" aria-hidden="true" data-lit="49"></span><b><span data-t="q5n">49%</span></b><p data-t="q5">of reported hospital incidents hurt the patient when the patient spoke little English. For English speakers it was 30%.</p><a href="https://pubmed.ncbi.nlm.nih.gov/17277013/" target="_blank" rel="noopener" data-t="q5s">Study of six US hospitals, 2007</a></article>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how" data-flow class="behind" style="position:relative;scroll-margin-top:60px">
+  <img loading="lazy" decoding="async" src="/art/map.webp" alt="" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;opacity:.42">
+  <div style="position:relative;max-width:1240px;margin:0 auto;padding:60px clamp(20px, 4vw, 40px) 60px;box-sizing:border-box">
+    <div style="display:flex;flex-wrap:wrap;gap:20px 60px;align-items:flex-end;justify-content:space-between">
+      <h2 style="margin:0;font-family:'Inter', 'Inter Variable', 'Noto Sans JP', sans-serif;font-weight:400;font-size:clamp(42px, 6.5vw, 96px);line-height:.95;"><span class="w" data-t="f1" data-dx="-80" data-dy="50">How it</span> <span class="w" data-t="f2" data-dx="90" data-dy="80">crosses</span></h2>
+      <p data-t="fs" style="margin:0 0 8px;flex:0 1 380px;font-size:18px;line-height:1.55;color:#e6cdb6">You talk. Six quick steps. They listen. Tap any stop to see it.</p>
+    </div>
+    <div class="line" data-line>
+      <svg class="path widepath" viewBox="0 0 1240 430" aria-hidden="true"><path class="dots" d="M 215 215 C 290 215 300 300 375 300 S 480 120 565 120 S 660 300 750 300 S 850 120 935 120 S 1010 215 1062 215"/></svg><svg class="path widepath drawn" viewBox="0 0 1240 430" aria-hidden="true"><path class="trail" d="M 215 215 C 290 215 300 300 375 300 S 480 120 565 120 S 660 300 750 300 S 850 120 935 120 S 1010 215 1062 215"/></svg>
+      <svg class="path tallpath" viewBox="0 0 340 1040" aria-hidden="true"><path class="dots" d="M 170 150 C 170 200 80 200 80 262 S 260 350 260 410 S 80 500 80 560 S 260 650 260 706 S 170 775 170 818"/></svg><svg class="path tallpath drawn" viewBox="0 0 340 1040" aria-hidden="true"><path class="trail" d="M 170 150 C 170 200 80 200 80 262 S 260 350 260 410 S 80 500 80 560 S 260 650 260 706 S 170 775 170 818"/></svg>
+      <div class="dev laptop" data-laptop style="--x:8.9%;--y:50%;--mx:50%;--my:7.2%">
+        <div class="lid"><div style="font-family:'Inter', 'Inter Variable', sans-serif;font-size:21px;line-height:1.1">Delivery is Saturday, not Friday.</div><div class="wave" aria-hidden="true"><i style="--h:0.6"></i><i style="--h:0.95;animation-delay:.1s"></i><i style="--h:0.45;animation-delay:.22s"></i><i style="--h:1.0;animation-delay:.05s"></i><i style="--h:0.7;animation-delay:.3s"></i><i style="--h:0.88;animation-delay:.16s"></i><i style="--h:0.5;animation-delay:.26s"></i><i style="--h:0.96;animation-delay:.08s"></i><i style="--h:0.62;animation-delay:.2s"></i><i style="--h:0.84;animation-delay:.34s"></i></div></div><div class="deck"></div>
+      </div>
+      <button class="st" data-step="1" style="--x:30.2%;--y:69.8%;--mx:23.5%;--my:25.2%"><span class="ball"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg></span><span class="tag"><span data-t="s1">Heard</span><small>AssemblyAI</small></span></button>
+      <button class="st above" data-step="2" style="--x:45.6%;--y:27.9%;--mx:76.5%;--my:39.4%"><span class="ball"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h15l-4-4M21 16H6l4 4"/></svg></span><span class="tag"><span data-t="s2">Translated</span><small>Hedra</small></span></button>
+      <div class="proof" data-proof style="--x:60.5%;--y:21%;--mx:68%;--my:53.8%"><span>Saturday <b>&#10003;</b></span><span class="key">not <b>&#10003;</b></span><span>Friday <b>&#10003;</b></span></div>
+      <button class="st" data-step="3" style="--x:60.5%;--y:69.8%;--mx:23.5%;--my:53.8%"><span class="ball"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M7 20h10M5 7h14M5 7l-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z"/></svg></span><span class="tag"><span data-t="s3">Checked</span><small>Dūta on Convex</small></span></button>
+      <button class="st above" data-step="4" style="--x:75.4%;--y:27.9%;--mx:76.5%;--my:67.9%"><span class="ball"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l6 5V4L8 9zM17.5 8.5a5 5 0 0 1 0 7M20 6a9 9 0 0 1 0 12"/></svg></span><span class="tag"><span data-t="s4">Given a voice</span><small>Hedra</small></span></button>
+      <div class="dev phone" style="--x:91.3%;--y:50%;--mx:50%;--my:89.4%"><div class="note" data-note>La entrega es el sábado, no el viernes.<em aria-hidden="true"><svg width="12" height="13" viewBox="0 0 17 19"><path d="M1 1 L16 9.5 L1 18 Z" fill="currentColor"/></svg></em></div></div>
+      <div class="fbird" data-fbird><div class="pigeon"></div><div class="leaf" style="position:absolute;inset:0;visibility:hidden"></div></div>
+    </div>
+    <p data-cap data-t="c0" aria-live="polite" style="margin:14px auto 20px;max-width:940px;min-height:76px;text-align:center;font-family:'Inter', 'Inter Variable', 'Noto Sans JP', sans-serif;font-size:clamp(23px, 2.1vw, 30px);line-height:1.2;color:#fff1dc">Open the page and talk. No account, nothing to install.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center">
+      <button class="pill" data-flowgo="ok" style="height:52px;padding:0 28px;border:0;border-radius:999px;background:#f2c792;color:#2e2428;font:600 16px 'Inter', 'Inter Variable', sans-serif;cursor:pointer" data-t="go">Send it</button>
+      <button class="here" data-flowgo="bad" style="margin:0;height:52px;padding:0 26px;font-size:16px;border-color:#ee7f5c" data-t="lose">Lose the “not”</button>
+    </div>
+    <div class="base" aria-hidden="true" style="margin-top:44px"><i></i></div>
+    <p data-t="base" style="margin:14px 0 0;font-size:16px;line-height:1.5;color:#cdb29d;text-align:center">Convex runs every step and keeps both screens live. Sentry watches the clock.</p>
+    <div style="margin-top:54px;display:grid;grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));gap:26px 48px">
+      <div style="display:flex;gap:18px;align-items:center"><svg width="62" height="62" viewBox="0 0 48 48" fill="none" stroke="#f2c792" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="8" y="10" width="32" height="21" rx="3"/><path d="M4 37h40M20 18v5M24 15v11M28 18v5"/></svg><div><h3 data-t="e1" style="margin:0;font-family:'Inter', 'Inter Variable', 'Noto Sans JP', sans-serif;font-weight:400;font-size:30px;line-height:1.05">Open</h3><p data-t="e1b" style="margin:5px 0 0;font-size:16px;line-height:1.45;color:#e6cdb6">One page on your laptop. Start talking.</p></div></div>
+      <div style="display:flex;gap:18px;align-items:center;transition-delay:.12s"><svg width="62" height="62" viewBox="0 0 48 48" fill="none" stroke="#f2c792" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="14" y="5" width="20" height="38" rx="4"/><path d="M19 17v-3h3M29 17v-3h-3M19 26v3h3M29 26v3h-3M10 21.500h28"/></svg><div><h3 data-t="e2" style="margin:0;font-family:'Inter', 'Inter Variable', 'Noto Sans JP', sans-serif;font-weight:400;font-size:30px;line-height:1.05">Scan</h3><p data-t="e2b" style="margin:5px 0 0;font-size:16px;line-height:1.45;color:#e6cdb6">Their phone opens it from the code. No app, no account.</p></div></div>
+      <div style="display:flex;gap:18px;align-items:center;transition-delay:.24s"><svg width="62" height="62" viewBox="0 0 48 48" fill="none" stroke="#f2c792" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 9h24a4 4 0 0 1 4 4v9a4 4 0 0 1-4 4H16l-7 6v-6H6z"/><path d="M38 19h1a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4v5l-6-5h-9a4 4 0 0 1-3-2"/></svg><div><h3 data-t="e3" style="margin:0;font-family:'Inter', 'Inter Variable', 'Noto Sans JP', sans-serif;font-weight:400;font-size:30px;line-height:1.05">Then, your own chats</h3><p data-t="e3b" style="margin:5px 0 0;font-size:16px;line-height:1.45;color:#e6cdb6">iMessage and WhatsApp come next.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- THE WORLD: pinned scroll scene -->
+<section id="world" data-world style="position:relative;height:760px">
+  <div data-pin style="position:sticky;top:0;height:760px;overflow:hidden">
+    <div data-stems style="position:absolute;inset:0">
+      <p data-stemnote style="position:absolute;margin:0;width:230px;font-size:15px;line-height:1.5;color:#e6cdb6" data-t="wn">People in the US who speak another language at home, in millions</p>
+      <div data-year="1980" data-val="23.1" class="stem"><b>23.1</b><span>1980</span><i></i></div>
+      <div data-year="2007" data-val="55.4" class="stem"><b>55.4</b><span>2007</span><i></i></div>
+      <div data-year="2011" data-val="60.6" class="stem hide-s"><b>60.6</b><span>2011</span><i></i></div>
+      <div data-year="2015" data-val="64.7" class="stem hide-s"><b>64.7</b><span>2015</span><i></i></div>
+      <div data-year="2019" data-val="67.8" class="stem hide-s"><b>67.8</b><span>2019</span><i></i></div>
+      <div data-year="2024" data-val="74.1" class="stem last"><b>74.1</b><span>2024</span><i></i></div>
+    </div>
+    <img data-poster loading="lazy" decoding="async" src="/art/poster.webp" alt="" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover">
+    <canvas data-gl role="img" aria-label="The Earth at dusk, turning from the United States to France, India and Japan" style="position:absolute;inset:0;width:100%;height:100%"></canvas>
+    <canvas data-routes aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%"></canvas>
+    <div data-mon="1" class="mon"><img loading="lazy" decoding="async" src="/art/eiffel.webp" alt="The Eiffel Tower"></div>
+    <div data-mon="2" class="mon"><img loading="lazy" decoding="async" src="/art/taj.webp" alt="The Taj Mahal"></div>
+    <div data-mon="3" class="mon"><img loading="lazy" decoding="async" src="/art/pagoda.webp" alt="A five-storey pagoda among cherry trees"></div>
+    <div data-courier style="position:absolute;left:0;top:0;width:clamp(120px, 13vw, 200px)"><div class="pigeon"></div></div>
+
+    <div data-stage="0" class="stage">
+      <h2 class="big" aria-label="31.7 million homes in the United States"><span class="roll" data-digit="3"></span><span class="roll" data-digit="1"></span><span aria-hidden="true">.</span><span class="roll" data-digit="7"></span><span aria-hidden="true" style="font-size:.5em;margin-left:.24em" data-t="wm">million</span></h2>
+      <p class="say" data-t="w0">homes in the United States speak a language other than English.</p>
+      <p class="tell"><span data-t="w0b">Nearly one home in four.</span> <a href="https://data.census.gov/table/ACSSE2024.K201601" style="color:#f2c792" data-t="src">US Census Bureau, 2024</a></p>
+    </div>
+    <div data-stage="1" class="stage">
+      <h2 class="big" lang="fr">pas</h2>
+      <p class="say" lang="fr">Je ne viens <em>pas</em> demain.</p>
+      <p class="tell" data-t="w1">“I'm not coming tomorrow.” The not lands safely in Paris.</p>
+      <button class="here" data-tongue="fr" lang="fr">Lire la page en français</button>
+    </div>
+    <div data-stage="2" class="stage">
+      <h2 class="big" lang="hi" style="font-family:'Inter', 'Inter Variable', sans-serif">नहीं</h2>
+      <p class="say" lang="hi" style="font-family:'Inter', 'Inter Variable', sans-serif">मैं कल <em>नहीं</em> आ रही हूँ।</p>
+      <p class="tell" data-t="w2">The same letter, the same not, now in Agra.</p>
+      <button class="here" data-tongue="hi" lang="hi">यह पेज हिन्दी में पढ़ें</button>
+    </div>
+    <div data-stage="3" class="stage">
+      <h2 class="big" lang="ja" style="font-family:'Noto Sans JP', 'Inter', 'Inter Variable', sans-serif">ない</h2>
+      <p class="say" lang="ja" style="font-family:'Noto Sans JP', 'Inter', 'Inter Variable', sans-serif">明日は行か<em>ない</em>。</p>
+      <p class="tell" data-t="w3">In Kyoto it waits until the very end of the sentence. It still arrives.</p>
+      <button class="here" data-tongue="ja" lang="ja">日本語で読む</button>
+    </div>
+    <div data-stage="4" class="stage">
+      <h2 class="big" style="font-size:clamp(44px, 7.4vw, 110px);line-height:.94;text-transform:uppercase" ><span class="dtext" data-t="w4a">Their language.</span><br><span class="dtext" data-t="w4b">Any door.</span></h2>
+      <p class="tell" style="margin-top:20px" data-t="w4">However long the road, the small words arrive with the rest.</p>
+    </div>
+  </div>
+</section>
+
+<!-- MESSENGER -->
+<section id="messenger" class="flow behind" style="position:relative;height:clamp(840px, 59vw, 880px);max-width:1440px;margin:0 auto">
+  <div class="hide-s" aria-hidden="true" data-parx="0.12" data-par="-0.10" style="position:absolute;left:0;top:0;width:46%;height:560px">
+    <div class="flock" style="position:absolute;left:2%;top:72%;width:104px"></div>
+    <div class="flock" style="position:absolute;left:15%;top:55%;width:92px;animation-delay:-.31s"></div>
+    <div class="flock" style="position:absolute;left:27%;top:40%;width:82px;animation-delay:-.62s"></div>
+    <div class="flock" style="position:absolute;left:41%;top:26%;width:72px;animation-delay:-.15s"></div>
+    <div class="flock" style="position:absolute;left:56%;top:15%;width:64px;animation-delay:-.5s"></div>
+    <div class="flock" style="position:absolute;left:72%;top:7%;width:56px;animation-delay:-.77s"></div>
+  </div>
+  <h2 class="stack" style="position:absolute;right:7%;top:5%;margin:0;font-family:'Inter', 'Inter Variable', 'Noto Sans JP', sans-serif;font-weight:400;font-size:clamp(50px, 8.2vw, 122px);line-height:.92;"><span class="w" data-t="m1" data-dx="120" data-dy="60">The</span><br><span class="w" data-dx="60" data-dy="130" data-t="m2">Messenger</span></h2>
+  <div class="stack" style="position:absolute;left:29%;top:43%;width:27%">
+    <h3 style="margin:0 0 20px;font-family:'Inter', 'Inter Variable', 'Noto Sans JP', sans-serif;font-weight:400;font-size:37px;line-height:1"><span class="w" data-dx="0" data-dy="70" data-t="m3">The name</span></h3>
+    <p style="margin:0;font-size:18px;line-height:1.65;color:#e6cdb6" data-t="m4">Dūta is the old Sanskrit word for a messenger: the one you trusted to walk a long road, stand at a door you could not reach, and say exactly what you said.</p>
+    <a class="pill" href="/app.html" style="display:inline-block;margin-top:30px;background:#f2c792;color:#2e2428;text-decoration:none;border-radius:999px;padding:15px 26px;font-family:'Inter', 'Inter Variable', 'Noto Sans Devanagari', 'Noto Sans JP', sans-serif;font-size:12px" data-t="m5">Meet yours</a>
+  </div>
+  <div class="stack" style="position:absolute;left:62%;top:50%;width:29%">
+    <h3 style="margin:0 0 20px;font-family:'Inter', 'Inter Variable', 'Noto Sans JP', sans-serif;font-weight:400;font-size:37px;line-height:1"><span class="w" data-dx="0" data-dy="110" data-t="m6">The promise</span></h3>
+    <p style="margin:0;font-size:18px;line-height:1.65;color:#e6cdb6" data-t="m7">Before your words are delivered, Dūta carries them back into your own language and lays the two side by side. The nots, the days, the money, the names. If anything changed on the road, the letter stays with you.</p>
+  </div>
+  <figure class="stack" style="position:absolute;left:7%;top:52%;width:17%;margin:0">
+    <img loading="lazy" decoding="async" src="/art/st1.webp" alt="A paper bird gliding over an orange valley" style="display:block;width:100%;max-width:280px;border:1px solid #f2c792;outline:1px solid rgba(242,199,146,.4);outline-offset:7px">
+    <figcaption style="margin-top:22px;font-size:14px;color:#cdb29d" data-t="m8">Somewhere over the river, not far now.</figcaption>
+  </figure>
+</section>
+
+<!-- SLIT LANDSCAPE -->
+<section class="behind" style="position:relative">
+  <div class="slats"><div class="bars down" aria-hidden="true"><i style="left:0.000%;width:2.620%"></i><i style="left:2.500%;width:2.620%"></i><i style="left:5.000%;width:2.620%"></i><i style="left:7.500%;width:2.620%"></i><i style="left:10.000%;width:2.620%"></i><i style="left:12.500%;width:2.620%"></i><i style="left:15.000%;width:2.620%"></i><i style="left:17.500%;width:2.620%"></i><i style="left:20.000%;width:2.620%"></i><i style="left:22.500%;width:2.620%"></i><i style="left:25.000%;width:2.620%"></i><i style="left:27.500%;width:2.620%"></i><i style="left:30.000%;width:2.620%"></i><i style="left:32.500%;width:2.620%"></i><i style="left:35.000%;width:2.620%"></i><i style="left:37.500%;width:2.620%"></i><i style="left:40.000%;width:2.620%"></i><i style="left:42.500%;width:2.620%"></i><i style="left:45.000%;width:2.620%"></i><i style="left:47.500%;width:2.620%"></i><i style="left:50.000%;width:2.620%"></i><i style="left:52.500%;width:2.620%"></i><i style="left:55.000%;width:2.620%"></i><i style="left:57.500%;width:2.620%"></i><i style="left:60.000%;width:2.620%"></i><i style="left:62.500%;width:2.620%"></i><i style="left:65.000%;width:2.620%"></i><i style="left:67.500%;width:2.620%"></i><i style="left:70.000%;width:2.620%"></i><i style="left:72.500%;width:2.620%"></i><i style="left:75.000%;width:2.620%"></i><i style="left:77.500%;width:2.620%"></i><i style="left:80.000%;width:2.620%"></i><i style="left:82.500%;width:2.620%"></i><i style="left:85.000%;width:2.620%"></i><i style="left:87.500%;width:2.620%"></i><i style="left:90.000%;width:2.620%"></i><i style="left:92.500%;width:2.620%"></i><i style="left:95.000%;width:2.620%"></i><i style="left:97.500%;width:2.620%"></i></div><img loading="lazy" decoding="async" src="/art/slit.webp" alt="" style="display:block;width:100%;height:clamp(320px, 44vw, 760px);object-fit:fill"></div>
+  <h2 class="flow" style="position:relative;height:clamp(360px, 25.5vw, 440px);max-width:1440px;margin:-3vw auto 0;font-family:'Inter', 'Inter Variable', 'Noto Sans JP', sans-serif;font-weight:400;font-size:clamp(52px, 9.6vw, 144px);line-height:.95;;box-sizing:border-box">
+    <span class="stack" style="position:absolute;right:8%;top:0"><span class="w" data-dx="220" data-dy="80" data-t="o1">Only</span></span>
+    <span class="stack" style="position:absolute;left:7%;top:31%;"><span class="w" data-dx="-140" data-dy="130" data-t="o2">true words</span></span>
+    <span class="stack" style="position:absolute;left:38%;top:63%"><span class="w" data-dx="60" data-dy="190" data-t="o3">fly.</span></span>
+  </h2>
+</section>
+
+<!-- ENDING: the bird brings the missing word -->
+<section class="finale" data-last>
+  <div class="lastin">
+    <h2><span data-t="z1">Even the</span> <span class="slot"><span data-t="z2">not</span></span><br><span data-t="z3">gets there.</span></h2>
+    <p data-t="zz">Talk in your language. They hear it in theirs, once every yes, no, day and number has been checked.</p>
+    <a class="go big" href="/app.html" data-t="send">Send a message</a>
+  </div>
+  <div class="slats"><div class="bars down" aria-hidden="true"><i style="left:0.000%;width:2.620%"></i><i style="left:2.500%;width:2.620%"></i><i style="left:5.000%;width:2.620%"></i><i style="left:7.500%;width:2.620%"></i><i style="left:10.000%;width:2.620%"></i><i style="left:12.500%;width:2.620%"></i><i style="left:15.000%;width:2.620%"></i><i style="left:17.500%;width:2.620%"></i><i style="left:20.000%;width:2.620%"></i><i style="left:22.500%;width:2.620%"></i><i style="left:25.000%;width:2.620%"></i><i style="left:27.500%;width:2.620%"></i><i style="left:30.000%;width:2.620%"></i><i style="left:32.500%;width:2.620%"></i><i style="left:35.000%;width:2.620%"></i><i style="left:37.500%;width:2.620%"></i><i style="left:40.000%;width:2.620%"></i><i style="left:42.500%;width:2.620%"></i><i style="left:45.000%;width:2.620%"></i><i style="left:47.500%;width:2.620%"></i><i style="left:50.000%;width:2.620%"></i><i style="left:52.500%;width:2.620%"></i><i style="left:55.000%;width:2.620%"></i><i style="left:57.500%;width:2.620%"></i><i style="left:60.000%;width:2.620%"></i><i style="left:62.500%;width:2.620%"></i><i style="left:65.000%;width:2.620%"></i><i style="left:67.500%;width:2.620%"></i><i style="left:70.000%;width:2.620%"></i><i style="left:72.500%;width:2.620%"></i><i style="left:75.000%;width:2.620%"></i><i style="left:77.500%;width:2.620%"></i><i style="left:80.000%;width:2.620%"></i><i style="left:82.500%;width:2.620%"></i><i style="left:85.000%;width:2.620%"></i><i style="left:87.500%;width:2.620%"></i><i style="left:90.000%;width:2.620%"></i><i style="left:92.500%;width:2.620%"></i><i style="left:95.000%;width:2.620%"></i><i style="left:97.500%;width:2.620%"></i></div><img class="valley" loading="lazy" decoding="async" src="/art/end.webp" alt="A river valley drawn in thin vertical lines"></div>
+  <button class="carrier" aria-label="Fly it again"><span class="hover" style="display:block"><span class="pigeon" style="display:block"></span></span><span class="slip" data-t="z2">not</span></button>
+</section>
+
+<footer id="honest">
+  <div class="cant">
+    <h2 data-t="y1">What a paper bird can't do</h2>
+    <div><p data-t="y2">Dūta can tell when a fact goes missing. It can't yet hear a joke that landed flat, or a tone that came out colder than you meant.</p>
+    <p data-t="y3">On WhatsApp it will carry letters between two people, not whole groups. And when it isn't sure, it comes back to you before it knocks on their door.</p></div>
+  </div>
+  <div class="tape" aria-hidden="true"><div><span lang="en">messenger</span><span lang="es">mensajero</span><span lang="hi">दूत</span><span lang="fr">messager</span><span lang="ja">使者</span><span lang="ar">رسول</span><span lang="sw">mjumbe</span><span lang="ko">전령</span><span lang="de">Bote</span><span lang="zh">信使</span><span lang="tl">mensahero</span><span lang="tr">haberci</span><span lang="it">messaggero</span><span lang="en">messenger</span><span lang="es">mensajero</span><span lang="hi">दूत</span><span lang="fr">messager</span><span lang="ja">使者</span><span lang="ar">رسول</span><span lang="sw">mjumbe</span><span lang="ko">전령</span><span lang="de">Bote</span><span lang="zh">信使</span><span lang="tl">mensahero</span><span lang="tr">haberci</span><span lang="it">messaggero</span></div></div>
+  <div class="mark-big"><p class="inktext" aria-hidden="true">DŪTA</p><div class="flock perch"></div></div>
+  <canvas class="foot-rain" data-footrain aria-hidden="true"></canvas>
+</footer>
+
+</div>
 </body>
 </html>
