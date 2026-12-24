@@ -222,3 +222,61 @@ describe("nicknames", () => {
     ).rejects.toThrow(/taken/);
   });
 });
+
+describe("joining by code", () => {
+  const DAY = 24 * 60 * 60 * 1000;
+  const join = (t: T, code: string, name: string) =>
+    t.mutation(api.invites.join, { code, nickname: name, language: "es", secret: secretFor(name) });
+
+  test("new people wait for an admin, unless the switch is off", async () => {
+    const t = setUp();
+    const g = await crew(t);
+    expect(await t.query(api.invites.preview, { code: g.code })).toEqual({ name: "Harbour crew", waits: true, returning: null });
+    expect(await join(t, g.code, "Luis")).toEqual({ waiting: true });
+    expect(await t.query(api.groups.me, { secret: secretFor("Luis") })).toMatchObject({ state: "waiting" });
+    await expect(
+      t.query(api.groups.people, { secret: secretFor("Luis"), paginationOpts: { numItems: 5, cursor: null } }),
+    ).rejects.toThrow(/not let you in/);
+    await t.mutation(api.groups.setPermission, { secret: g.owner, key: "approval", value: false });
+    expect(await join(t, g.code, "Pilar")).toEqual({ waiting: false });
+  });
+
+  test("a replaced, turned off or expired code stops at once", async () => {
+    const t = setUp();
+    const g = await crew(t);
+    const next = await t.mutation(api.invites.newCode, { secret: g.ravi.secret });
+    expect(await t.query(api.invites.preview, { code: g.code })).toBeNull();
+    await expect(join(t, g.code, "Luis")).rejects.toThrow(/no longer works/);
+    await t.mutation(api.invites.turnOff, { secret: g.owner });
+    await expect(join(t, next, "Luis")).rejects.toThrow(/no longer works/);
+    const short = await t.mutation(api.invites.newCode, { secret: g.owner, days: 1 });
+    vi.setSystemTime(Date.now() + DAY + 1000);
+    await expect(join(t, short, "Luis")).rejects.toThrow(/no longer works/);
+  });
+
+  test("a personal code skips the waiting and works once", async () => {
+    const t = setUp();
+    const g = await crew(t);
+    const code = await t.mutation(api.invites.personalCode, { secret: g.mei.secret });
+    expect(await join(t, code, "Luis")).toEqual({ waiting: false });
+    await expect(join(t, code, "Pilar")).rejects.toThrow(/no longer works/);
+  });
+
+  test("a lost browser gets a new code, and the old secret stops working", async () => {
+    const t = setUp();
+    const g = await crew(t);
+    const code = await t.mutation(api.invites.personalCode, { secret: g.ravi.secret, personId: g.omar.id as never });
+    expect((await t.query(api.invites.preview, { code }))!.returning).toEqual({ nickname: "Omar", language: "ar" });
+    const fresh = secretFor("omar-new-phone");
+    await t.mutation(api.invites.join, { code, nickname: "ignored", language: "en", secret: fresh });
+    expect(await t.query(api.groups.me, { secret: g.omar.secret })).toBeNull();
+    expect((await t.query(api.groups.me, { secret: fresh }))!.me).toMatchObject({ nickname: "Omar", language: "ar" });
+    await expect(t.mutation(api.invites.personalCode, { secret: g.ravi.secret, personId: g.mei.id as never })).rejects.toThrow(/owner/);
+  });
+
+  test("a secret that is too short is not accepted", async () => {
+    const t = setUp();
+    const g = await crew(t);
+    await expect(t.mutation(api.invites.join, { code: g.code, nickname: "Luis", language: "es", secret: "short" })).rejects.toThrow(/sign-in/);
+  });
+});
