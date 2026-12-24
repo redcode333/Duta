@@ -16,7 +16,7 @@
   facts and back-translates, `nemotron-3.5-super-vl-120b-a12b` compares words. Backups:
   `openai/gpt-oss-120b` on Groq (also re-reads facts), then `gemini-helium`
 - **Started:** 2026-12-23T17:40:15+05:30
-- **Last updated:** 2026-12-24T13:22:00+05:30
+- **Last updated:** 2026-12-24T13:55:00+05:30
 
 ## Partner evidence
 - **convex:** `convex/convex.config.ts`, `convex/schema.ts`
@@ -30,14 +30,11 @@
   received: transcribed 5296, text delivered 9038, audio ready 12203; message
   `js790sge643cyate9h7zqpfeds8mnk94`, voice job
   `job_107a2d44-4542-41c5-9b41-2ec5a6aaba00`.
-- **hedra video:** `hedra-character-3`, see Talking photos below.
 - **photon:** TBD
 - **sentry:** `src/sentry.ts` (browser errors), `convex/sentry.ts` (one transaction
-  per message with a span for each stage, and an event for each failure). Ingest
-  answered 200: transaction `61e8686efae32c86546c041f2f647b75`, and for a silent
-  recording transaction `8b38f818b72752235fb4c7a3a69fc695` with error event
-  `932d4af214c8492d18ce6bbd474ad94c`. A test browser error was also accepted.
-  No message text is sent.
+  per message, a span per stage, an event per failure). Ingest answered 200 for
+  transaction `61e8686efae32c86546c041f2f647b75`, error event
+  `932d4af214c8492d18ce6bbd474ad94c` and a test browser error. No text is sent.
 
 ## Measured
 `npm run false-alarms` on the cloud: en into es, tl, ar, zh, ko, hi. Old set
@@ -107,27 +104,26 @@ Seconds from pressing send, or letting go.
 - Found and fixed: the nanny letter was held because Tagalog gave "him" back as
   "him/her".
 - Demo limits: 200 new sessions an hour, 30 messages a minute, Hedra 300 cents a
-  day; a recording holds 3 cents of that for AssemblyAI.
+  day, 3 of them for each recording's transcription.
 
 ## Talking photos (live since 2026-12-24)
-With the sender's tick, a video is made after the check passes; text and voice
-never wait. 3 per session, under the daily cap. If AssemblyAI's words don't match
-the translation, the subtitle is shown whole.
+`hedra-character-3` (deprecated for `hedra-avatar`) makes a video after the
+check, only with the sender's tick; 3 per session. It ignores `aspect_ratio`, so
+photos are cut to 9:16.
 
-One message through both screens in Chrome, en to es, 540p: message
-`js72x98c32ywsyq2w271c9s61h8mqead`, voice job
-`job_258965b2-866c-4c48-af5c-bcae43b71daf`, video job
-`job_898487ef-5f21-4b3c-8474-3b29dbbd53ef`. Text 4.1 s, voice 5.7 s, video 22.4 s
-after sending (16.5 s to make), 480x832, 7.1 cents. 8 of 8 words timed and lit.
-Also once each: Tagalog (10.7 cents, 20.9 s), Arabic (8.6 cents, 18.1 s), both timed.
+- Chrome, en to es, 540p: video job `job_898487ef-5f21-4b3c-8474-3b29dbbd53ef`;
+  text 4.1 s, voice 5.7 s, video 22.4 s, 7.1 cents, 8 of 8 words timed.
+- Live site: video job `job_3032b118-4ab1-472a-bc35-eba144b2e6fe`; voice 10.4 s,
+  video 33.7 s, 7.1 cents.
+- Website clip `public/media/photo.mp4` (CC0 AI-made face):
+  `job_8d63df8c-515a-490d-8106-a76f30f6f97f`, 720x1280, 11.4 cents.
 
-On the live site, same message once: video job `job_3032b118-4ab1-472a-bc35-eba144b2e6fe`,
-voice 10.4 s and video 33.7 s after sending (23.4 s to make), 7.1 cents.
-
-Website clip `public/media/photo.mp4` (CC0 AI-made face): video job
-`job_8d63df8c-515a-490d-8106-a76f30f6f97f`, 720x1280, 23.9 s, 11.4 cents, 705 KB.
-The model ignores `aspect_ratio`, so photos are cut to 9:16 first. Hedra marks
-it deprecated for `hedra-avatar`.
+## Caps, deletion and new landing page (live)
+Videos have their own cap, 120 of the 300 cents. A session's photos, videos,
+recordings and voices are deleted a day after its last message (hourly cron).
+Live check: letter, five scenes, clip and sound at 1440x900 and 390x780, no
+console errors; to Spanish, voice on the phone in 8.0 s; the reply came back in
+4.4 s (voice 5.7 s) with the original under it.
 
 ## Log
 - 9afbd19: Set up Vite, React, TypeScript, Convex, Vitest and four components.
@@ -177,5 +173,8 @@ it deprecated for `hedra-avatar`.
 - d540ce7: Send screen takes a photo; the phone plays it with timed subtitles.
 - e25c381: Tagalog subtitle timing uses the right language code.
 - 2237bcd: Website clip and its script.
-- Rebuilt the landing page: a letter, then five uses with the real talking photo.
-  Blender scenes and AI-made faces, all CC0.
+- 021c243, 7b438c7, 25c872f: New landing page: a letter, then five uses with the
+  real talking photo. Blender scenes, AI-made faces, all CC0.
+- 5c2207c: A reply shows its original words.
+- 0a49470: Videos get their own cap; money Hedra did not charge is returned.
+- 62bce82: A cron deletes demo files after a day.
