@@ -1,0 +1,61 @@
+// Times said without a half of the day, days a reader left out, and two names
+// for one action. The messages are the ones sent live on 24 December 2026.
+import { expect, test } from "vitest";
+import type { Facts } from "./check";
+import { leavesHalfOpen, saysHalf } from "./halfDay";
+import { judgeAttempt } from "./judge";
+
+const none: Facts = { negations: [], numbers: [], money: [], dates: [], times: [], names: [], sentenceCount: 1 };
+const items = (...values: string[]) => values.map((value) => ({ value, negated: false }));
+const not = (action: string) => ({ negations: [{ action, negated: true }] });
+
+function held(originalText: string, original: Partial<Facts>, backTranslation: string, back: Partial<Facts>) {
+  return judgeAttempt({
+    originalText, backTranslation, sourceLang: "en",
+    today: "2026-12-24", space: "work", listenerRole: "adult", targetLang: "es", glossary: [],
+    translation: "x", translationFormal: true,
+    originalFacts: { ...none, ...original }, backFacts: { ...none, ...back },
+    wording: [], repaired: false,
+  }).filter((r) => !r.passed).map((r) => r.rule);
+}
+
+const SHIFT = "The night shift ends at half past five tomorrow.";
+const tomorrow = { dates: items("tomorrow") };
+
+test("a guessed morning or afternoon is held, even when both readers guess alike", () => {
+  for (const back of ["The night shift ends at 17:30 tomorrow.", "The night shift ends tomorrow at 5:30 pm.", "The night shift ends at 5:30 in the afternoon tomorrow."]) {
+    expect(held(SHIFT, { ...tomorrow, times: items("17:30") }, back, { ...tomorrow, times: items("17:30") })).toEqual(["times"]);
+  }
+  expect(held("The client visits at 3.", { times: items("15:00") }, "The client will visit at 15:00.", { times: items("15:00") })).toEqual(["times"]);
+});
+
+test("a time that stays open passes, whichever half each reader guessed", () => {
+  expect(held(SHIFT, { ...tomorrow, times: items("17:30") }, "The night shift ends at 5:30 tomorrow.", { ...tomorrow, times: items("05:30") })).toEqual([]);
+  expect(held(SHIFT, { ...tomorrow, times: items("05:30") }, "The night shift ends at 6:30 tomorrow.", { ...tomorrow, times: items("06:30") })).toEqual(["times"]);
+});
+
+test("a time that was said in full is compared in full", () => {
+  expect(held("We start at 6 am.", { times: items("06:00") }, "We start at 6 in the evening.", { times: items("18:00") })).toEqual(["times"]);
+  expect(held("Lunch is at 1 pm.", { times: items("13:00") }, "Lunch is at 13:00.", { times: items("13:00") })).toEqual([]);
+  expect(held("Come tomorrow morning at 8.", { ...tomorrow, times: items("08:00") }, "Come tomorrow at 8 am.", { ...tomorrow, times: items("08:00") })).toEqual([]);
+});
+
+test("which words place a time", () => {
+  expect(leavesHalfOpen(SHIFT)).toBe(true);
+  for (const text of ["at 5pm", "at 5 p.m.", "at noon", "Monday evening at 7", "at 9 at night", "at 17:30", "8 in the morning"]) expect([text, saysHalf(text)]).toEqual([text, true]);
+  for (const text of ["I am here at 3", "13 people at 3", "on the 14th at 3"]) expect([text, leavesHalfOpen(text)]).toEqual([text, true]);
+});
+
+test("a day one reader left out is read from the words", () => {
+  const thanks = "Good work today, everyone.";
+  expect(held(thanks, {}, "Today everyone did good work.", { dates: items("today") })).toEqual([]);
+  expect(held(thanks, { dates: items("today") }, "Good work, everyone.", {})).toEqual(["dates"]);
+  expect(held("Come on Friday.", { dates: items("friday") }, "Come on Saturday.", {})).toEqual(["dates"]);
+  expect(held("Wages are paid Saturday, not Friday.", { dates: [{ value: "saturday", negated: false }, { value: "friday", negated: true }] }, "Wages are paid Friday, not Saturday.", { dates: [{ value: "friday", negated: false }, { value: "saturday", negated: true }] })).toEqual(["dates"]);
+});
+
+test("two names for one action are one action, and opposites are not", () => {
+  expect(held("Don't switch off the pump.", not("switch off"), "Do not turn off the pump.", not("turn off"))).toEqual([]);
+  expect(held("Don't switch off the pump.", not("switch off"), "Do not turn on the pump.", not("turn on"))).toEqual(["negation"]);
+  expect(held("Don't switch off the pump.", not("switch off"), "Turn off the pump.", {})).toEqual(["negation"]);
+});

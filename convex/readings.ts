@@ -50,12 +50,28 @@ export function withoutCountedTwice(text: string, lang: string, facts: Facts, ot
   return numbers.length === facts.numbers.length ? facts : { ...facts, numbers };
 }
 
+const DAY = /\b(today|tomorrow|yesterday|sunday|monday|tuesday|wednesday|thursday|friday|saturday)\b/gi;
+
+// A reader may leave "today" out of "good work today". A day that is plainly
+// written counts as read, and one said twice counts once. A day after "last",
+// "next" or a "not" needs more than its name, so it is left to the reader.
+function saidOnce(text: string, today: string, dates: Facts["dates"]): Facts["dates"] {
+  const all = [...dates];
+  for (const { 0: day, index } of text.matchAll(DAY)) {
+    if (/\b(?:last|next|not|never|no|nor)\b[^.,;:!?]{0,12}$/i.test(text.slice(Math.max(0, index - 20), index))) continue;
+    const value = resolveDate(day, today);
+    if (!all.some((d) => d.value === value)) all.push({ value, negated: false });
+  }
+  return all.filter((d, i) => all.findIndex((o) => o.value === d.value && o.negated === d.negated) === i);
+}
+
 // The same treatment for every reading: currencies as named, dates counted
 // from the day the message was sent, unclear phrases and contrasting "not"s
 // read from the text.
 export function prepare(text: string, today: string, facts: Facts, lang = "", other = text): Facts {
   const spoken = withSpokenCurrencies(text, facts);
-  const dates = spoken.dates.map((d) => ({ ...d, value: resolveDate(d.value, today) }));
+  const read = spoken.dates.map((d) => ({ ...d, value: resolveDate(d.value, today) }));
+  const dates = saidOnce(text, today, read);
   const once = withoutCountedTwice(text, lang, { ...spoken, dates }, other);
   return withoutContrastNegations(text, { ...once, dates: withoutUnclearDates(text, today, dates) });
 }

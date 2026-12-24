@@ -2,6 +2,7 @@
 // same code runs in the backend and in tests.
 
 import { mentions } from "./glossary";
+import { leavesHalfOpen, onTwelve, saysHalf } from "./halfDay";
 import { isWrittenIn } from "./language";
 import { sameName } from "./names";
 import { unclearPhrases } from "./phrases";
@@ -357,7 +358,13 @@ function sameItems(rule: Rule, a: Item<string>[], b: Item<string>[], failNote: s
 }
 
 // Readers name these differently for one act of coming to someone.
-const SAME_ACTION: Record<string, string> = { visit: "come", go: "come", attend: "come" };
+const SAME_ACTION: Record<string, string> = {
+  visit: "come", go: "come", attend: "come",
+  "switch off": "turn off", "shut off": "turn off", "power off": "turn off", "turn out": "turn off",
+  "switch on": "turn on", "power on": "turn on",
+  shut: "close", begin: "start", commence: "start", finish: "end", phone: "call", ring: "call", repair: "fix",
+  utilize: "use", utilise: "use", purchase: "buy", speak: "talk",
+};
 
 function negation(original: Facts, back: Facts): Result {
   const action = (verb: string) => SAME_ACTION[plain(verb)] ?? plain(verb);
@@ -393,13 +400,22 @@ function dates(original: Facts, back: Facts, context: Context): Result {
   return sameItems("dates", a, b, "dates changed");
 }
 
-function times(original: Facts, back: Facts): Result {
+function times(original: Facts, back: Facts, context: Context): Result {
   const read = (facts: Facts) =>
     facts.times.map((t) => ({ ...t, value: normalizeTime(t.value) ?? "unclear" }));
   const a = read(original);
   const b = read(back);
   if ([...a, ...b].some((t) => t.value === "unclear")) {
     return result("times", false, listed(original.times), listed(back.times), "time format unclear");
+  }
+  // Said without morning or afternoon: it must come back just as open, and
+  // whichever half a reader guessed does not count.
+  if (a.length && context.sourceLang.startsWith("en") && leavesHalfOpen(context.originalText)) {
+    const open = (items: Item<string>[]) => items.map((t) => ({ ...t, value: onTwelve(t.value) }));
+    if (saysHalf(context.backTranslation)) {
+      return result("times", false, listed(open(a)), listed(b), "you did not say morning or afternoon, and it was guessed");
+    }
+    return sameItems("times", open(a), open(b), "times changed");
   }
   return sameItems("times", a, b, "times changed");
 }
@@ -517,7 +533,7 @@ export function runRules(original: Facts, back: Facts, context: Context): Result
     ),
     money(original, back),
     dates(original, back, context),
-    times(original, back),
+    times(original, back, context),
     names(original, back, context),
     respect(context),
     coverage(original, back),
