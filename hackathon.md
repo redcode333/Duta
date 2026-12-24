@@ -16,7 +16,7 @@
   facts and back-translates, `nemotron-3.5-super-vl-120b-a12b` compares words. Backups:
   `openai/gpt-oss-120b` on Groq (also re-reads facts), then `gemini-helium`
 - **Started:** 2026-12-23T17:40:15+05:30
-- **Last updated:** 2026-12-24T18:30:00+05:30
+- **Last updated:** 2026-12-24T19:20:00+05:30
 
 ## Partner evidence
 - **convex:** `convex/convex.config.ts`, `convex/schema.ts`
@@ -60,20 +60,14 @@ same size was not tuned against. Both were written by the author. The planned
   messages whose original had to be read again.
 - **Without Groq it misses:** in a later round with 14 of 29 messages unchecked,
   1 of 9 planted mistakes got through ("lock" became "open").
-- Free tier: 100 requests a day per Groq model, three models.
 - The Gemini fallback worked for real: three 503s, then an answer, 24 s in all.
-- Smoke script: 3 of 3 passed. One original was first read with the days
-  swapped; the second and third readings fixed it (text 10.2 s).
 
 ### After the false-alarm fixes, word check on Hedra
-Saved replies from runs 1 and 2, checked again (`npm run replay`; the word
-checker was asked about all 102 saved messages):
+Saved replies from runs 1 and 2, checked again (`npm run replay`):
 
-- Wrongly blocked then, passing now: **11 of 12**. Still blocked: "proud of you"
-  against "proud". With only the old Groq answers it is 5 of 12.
-- Planted mistakes: **30 of 30** caught: 21 by code alone, and all **9 of 9** that
-  only the word check can catch.
-- Passed at once then: 56 of 56 still pass. Needed a repair then: 4 of 4.
+- Wrongly blocked then, passing now: **11 of 12** ("proud of you" is still held).
+- Planted mistakes: **30 of 30** caught, 20 by code alone and 10 only by the word
+  check. Passed then: 56 of 56 still pass; needed a repair: 4 of 4.
 
 One live run of a fresh set nothing was tuned against, Hedra only, Groq and
 Gemini switched off (`testdata/fresh-run.txt`):
@@ -125,28 +119,40 @@ Live check: letter, five scenes, clip and sound at 1440x900 and 390x780, no
 console errors; to Spanish, voice on the phone in 8.0 s; the reply came back in
 4.4 s (voice 5.7 s) with the original under it.
 
-## Groups (live, branch `groups`)
+## Groups (live)
 `group.html`: join by QR, one voice to everyone or to chosen people, each
 language checked on its own. `convex/groups.ts`, `groupRules.ts`,
 `groupPosts.ts`. Uses convex-helpers, Radix, virtua.
-Live site, visible Chrome, sample group, 2026-12-24. A second window joined by
-the QR code read off the screen. Seconds from send to all audio, about ±1.5.
+
+**False alarms, the honest number.** Ten messages to six languages on the live
+backend, committed before sending (`testdata/group-messages-*.json`, results in
+`group-run-*.json`, `scripts/groupRun.mjs`). No mistakes planted.
+
+| set | passed | messages with a held language | text median / slowest | voice |
+|---|---|---|---|---|
+| A, fixes then made from it | 54 of 60 | 3 of 10 | 8.2 / 18.5 s | 9.5 / 21.9 s |
+| **B, new, run once** | **48 of 60** | **3 of 10** | 8.2 / 39.4 s | 10.3 / 41.5 s |
+
+- Held in B, all correct translations: "switch off" read back as "turn off" (all
+  6); "today" in a thank-you read on one side only (5); "slip" as "receipt" (1).
+  Not fixed. A's fixes were not rerun live.
+- Hedra: 93 cents for both sets, over the 80 planned.
+
+Live site, visible Chrome, 2026-12-24. A second window joined by the QR code
+read off the screen. Seconds from send to all audio, about ±1.5.
 
 | run | seconds | cents | post |
 |---|---|---|---|
-| everyone, 6 languages (texts 6.6 to 10.8 s) | 12.4 | 2.08 | `nd7c2pvq5j8yhttez08jw7a1pn8mpm7k` |
+| everyone, 6 languages | 12.4 | 2.08 | `nd7c2pvq5j8yhttez08jw7a1pn8mpm7k` |
 | private, Ravi and Mei | 15.6 | 0.75 | `nd7fjyrscmyzkbajesxrhfy1h98mpfsj` |
 | **planted** mistake, Korean only held | 12.6 | 1.04 | `nd78f03mjj9qfkcawnhxye5n4x8mpg22` |
 | said again, to Korean only | 8.9 | 0.24 | `nd7f24f0sd67yh8f4x2ydt9a8s8mp343` |
 | spoken "Tell Rosa...", asked first | 9.5 | 0.42 | `nd76hjtamqxewbabjvdzv9y5wd8mqn75` |
 
-- **False alarm:** in another planted run ("6 am", `nd75yhwt19m98et9yrw5d23wmh8mq2r3`)
-  Hindi was held too, and again on retry: "six in the morning" was also read as
-  a plain number 6. Not fixed.
 - The other window saw no private words; once removed it was told so.
 - 500 people, 300 messages, CPU slowed 4x (local build): scrolling about 8 ms a
   frame, typing median 12 to 15 ms; Chrome stalls on a bare input too.
-- 351 tests. Not tried on a real phone.
+- 368 tests. Not tried on a real phone.
 
 ## Log
 - 9afbd19, 7a2d5d8, fe5df7f, 810433f, e63abbe, 8283280, 81028f2: setup, schema,
@@ -167,3 +173,7 @@ the QR code read off the screen. Seconds from send to all audio, about ±1.5.
 - 3dd2572, baab023, 6a183ff: Dūta in WhatsApp through Photon.
 - 2eaddac: WhatsApp retries. 4b43093, 9414550, a53d29a, 79d8432, 8dd15aa,
   3dd8ae2, ca46ee0, 4b37502, ab39a8e, cd52116, 914d158: groups.
+- db4730a, aeaddbf, 33cbc57: reviewed fixes (time counted twice, private words,
+  codes made by others). 5c56ea8, 3f97a3b, c8f8511, 903283c, 2625d3c, 5e37e10,
+  4546f19, 132a50b: false-alarm runs and fixes, old samples, names across
+  scripts, translations.
