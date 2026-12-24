@@ -8,6 +8,7 @@ import workflow from "@convex-dev/workflow/test";
 import { convexTest } from "convex-test";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { addressed } from "./addressed";
+import { shownFailure } from "./groupPosts";
 import { api, internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import schema from "./schema";
@@ -290,6 +291,20 @@ test("a message that may be private is never sent to everyone without asking", (
   ]) expect([text, kind(text)]).toEqual([text, "everyone"]);
 });
 
+test("a word that only looks private is not asked about", () => {
+  const people = [{ id: "Ravi", nickname: "Ravi" }];
+  for (const text of [
+    "تعال سريعًا إلى البوابة",
+    "게이트 비밀번호는 1234입니다",
+    "गुप्ता जी आ गए हैं",
+    "Don't let anyone in without a helmet.",
+    "Don't show up late.",
+  ]) expect([text, addressed(text, people).kind]).toEqual([text, "everyone"]);
+  for (const text of ["هذا سري", "이건 비밀이야", "यह बात गुप्त रखना", "Don't let Omar know.", "Do not show this to anyone."]) {
+    expect([text, addressed(text, people).kind]).toEqual([text, "ask"]);
+  }
+});
+
 test("a code made by someone else never opens a person's older private messages", async () => {
   const t = setUp();
   const { who } = await crew(t);
@@ -403,4 +418,13 @@ test("a deleted group leaves nothing behind", async () => {
   for (const table of ["groups", "spaces", "members", "people", "invites", "activity", "posts", "messages", "renders", "feed", "groupPlants"] as const) {
     expect([table, await t.run((ctx) => ctx.db.query(table).collect())]).toEqual([table, []]);
   }
+});
+
+test("the sender is shown the failure that names both sides", () => {
+  const checks = [
+    { rule: "numbers", passed: false, expected: "none", found: "5" },
+    { rule: "times", passed: false, expected: "06:00", found: "05:00" },
+  ];
+  expect(shownFailure(checks)?.rule).toBe("times");
+  expect(shownFailure(checks.slice(0, 1))?.rule).toBe("numbers");
 });

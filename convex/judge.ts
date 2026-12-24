@@ -37,8 +37,8 @@ export function judgeAttempt(a: Attempt): Result[] {
     back: a.backFacts,
   });
   const results = runRules(
-    prepare(a.originalText, a.today, both.original, a.sourceLang),
-    prepare(a.backTranslation, a.today, both.back, a.sourceLang),
+    prepare(a.originalText, a.today, both.original, a.sourceLang, a.backTranslation),
+    prepare(a.backTranslation, a.today, both.back, a.sourceLang, a.originalText),
     a,
   );
   if (a.unreadable) {

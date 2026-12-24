@@ -28,10 +28,14 @@ function written(text: string, lang: string) {
 // A reader may list the 6 of "six in the morning" as a time and again as a
 // number. A number is dropped only when every place it is written is already
 // taken by a time, a date or an amount, so in "6 people at 6 am" one 6 stays.
+// The other text (the back-translation, or the original) must also write it as
+// often: "25 people come tomorrow" delivered as "People come tomorrow" has lost
+// its 25, even though tomorrow is the 25th.
 // Where the number words of a language cannot be read, nothing is dropped.
-export function withoutCountedTwice(text: string, lang: string, facts: Facts): Facts {
+export function withoutCountedTwice(text: string, lang: string, facts: Facts, other = text): Facts {
   if (!facts.numbers.length || !READS_NUMBERS.includes(lang.split("-")[0])) return facts;
   const counts = written(text, lang);
+  const elsewhere = written(other, lang);
   const taken = (n: number) =>
     facts.times.filter(({ value }) => {
       const hour = Number(/^(\d{1,2}):/.exec(value)?.[1] ?? NaN);
@@ -41,7 +45,7 @@ export function withoutCountedTwice(text: string, lang: string, facts: Facts): F
     facts.money.filter(({ amount }) => amount === n).length;
   const numbers = facts.numbers.filter(({ value }) => {
     const places = counts.get(value) ?? 0;
-    return !(places > 0 && taken(value) >= places);
+    return !(places > 0 && taken(value) >= places && (elsewhere.get(value) ?? 0) >= places);
   });
   return numbers.length === facts.numbers.length ? facts : { ...facts, numbers };
 }
@@ -49,10 +53,10 @@ export function withoutCountedTwice(text: string, lang: string, facts: Facts): F
 // The same treatment for every reading: currencies as named, dates counted
 // from the day the message was sent, unclear phrases and contrasting "not"s
 // read from the text.
-export function prepare(text: string, today: string, facts: Facts, lang = ""): Facts {
+export function prepare(text: string, today: string, facts: Facts, lang = "", other = text): Facts {
   const spoken = withSpokenCurrencies(text, facts);
   const dates = spoken.dates.map((d) => ({ ...d, value: resolveDate(d.value, today) }));
-  const once = withoutCountedTwice(text, lang, { ...spoken, dates });
+  const once = withoutCountedTwice(text, lang, { ...spoken, dates }, other);
   return withoutContrastNegations(text, { ...once, dates: withoutUnclearDates(text, today, dates) });
 }
 

@@ -394,6 +394,12 @@ async function renderFor(ctx: QueryCtx, messageId: Id<"messages">, toId: Id<"mem
     .unique();
 }
 
+// The failure to tell the sender about: one that can say what became what, if any.
+export function shownFailure<C extends { passed: boolean; notChecked?: boolean; expected: string; found: string }>(checks: C[]) {
+  const failed = checks.filter((c) => !c.passed && !c.notChecked);
+  return failed.find((c) => c.expected !== "none" && c.found !== "none") ?? failed[0];
+}
+
 // How each language of a message fared. Only its sender is ever told.
 async function linesOf(ctx: QueryCtx, group: Doc<"groups">, post: Doc<"posts">, message: Doc<"messages">) {
   const lines = [];
@@ -406,7 +412,7 @@ async function linesOf(ctx: QueryCtx, group: Doc<"groups">, post: Doc<"posts">, 
       const checks = render
         ? await ctx.db.query("checks").withIndex("by_renderId", (q) => q.eq("renderId", render._id)).take(20)
         : [];
-      const failed = checks.find((c) => !c.passed && !c.notChecked);
+      const failed = shownFailure(checks);
       state = failed ? "held" : "unchecked";
       if (failed) broke = { rule: failed.rule, expected: failed.expected, found: failed.found };
     }

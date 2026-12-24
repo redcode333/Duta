@@ -27,11 +27,19 @@ describe("a time that is also listed as a number", () => {
   });
 
   test("still holds a changed time, count or amount", () => {
-    expect(held("We start at 6 am.", { times: at("06:00") }, "We start at five in the morning.", { times: at("05:00"), numbers: n(5) })).toEqual(["times"]);
+    expect(held("We start at 6 am.", { times: at("06:00") }, "We start at five in the morning.", { times: at("05:00"), numbers: n(5) })).toEqual(["numbers", "times"]);
     expect(held("6 people start at 6 am.", { times: at("06:00"), numbers: n(6) }, "5 people start at 6 am.", { times: at("06:00"), numbers: n(5) })).toEqual(["numbers"]);
     expect(held("6 people start at 6 am.", { times: at("06:00"), numbers: n(6) }, "People start at 6 am.", { times: at("06:00") })).toEqual(["numbers"]);
     expect(held("6 people start at 6 am.", { times: at("06:00"), numbers: n(6) }, "We start at 6 am.", { times: at("06:00"), numbers: n(6) })).toEqual(["numbers"]);
     expect(held("Bring 6 boxes.", { numbers: n(6) }, "Bring the boxes at 6.", { times: at("06:00"), numbers: n(6) })).toEqual(["numbers", "times"]);
+  });
+
+  test("still holds a count lost beside a time or date that was not written as that number", () => {
+    const tomorrow = { dates: at("tomorrow") };
+    expect(held("25 people come tomorrow.", { ...tomorrow, numbers: n(25) }, "People come tomorrow.", tomorrow)).toEqual(["numbers"]);
+    expect(held("12 workers start at noon.", { times: at("12:00"), numbers: n(12) }, "Workers start at noon.", { times: at("12:00") })).toEqual(["numbers"]);
+    expect(held("2 cranes arrive at 14:00.", { times: at("14:00"), numbers: n(2) }, "Cranes arrive at 14:00.", { times: at("14:00") })).toEqual(["numbers"]);
+    expect(held("Workers start at noon.", { times: at("12:00") }, "12 workers start at noon.", { times: at("12:00"), numbers: n(12) })).toEqual(["numbers"]);
   });
 
   test("drops nothing in a language whose number words cannot be read", () => {

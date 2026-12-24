@@ -39,10 +39,10 @@ const LET_KNOW = /^let\s+(.{1,60}?)\s+know\b/i;
 // Words that say a message is not for the whole group.
 const PRIVATE = new RegExp(
   [
-    "between (?:us|you and me)", "keep (?:it|this) (?:quiet|private|secret)", "(?:don['’]?t|do not) (?:tell|let|show)", "confidential", "in private", "privately", "a secret",
+    "between (?:us|you and me)", "keep (?:it|this) (?:quiet|private|secret)", "(?:don['’]?t|do not) (?:tell|let (?:\\S+ ){1,3}?(?:know|see|hear)|show (?:this|it)(?![\\p{L}]))", "confidential", "in private", "privately", "a secret",
     "entre nosotros", "no (?:le|les|se lo) (?:digas|cuentes)", "en secreto", "confidencial", "en privado",
     "sa atin lang", "h?uwag mong sabihin", "sikreto", "lihim", "kompidensyal",
-    "بيننا", "لا تخبر", "سري", "سرًا", "保密", "别告诉", "不要告诉", "私下", "비밀", "말하지 마", "우리끼리", "हमारे बीच", "मत बताना", "किसी को मत", "गुप्त",
+    "بيننا", "لا تخبر", "سري(?![\\p{L}])", "سرية", "سرًا", "保密", "别告诉", "不要告诉", "私下", "비밀(?!번호)", "말하지 마", "우리끼리", "हमारे बीच", "मत बताना", "किसी को मत", "गुप्त(?![\\p{L}\\p{M}])",
   ].join("|"),
   "iu",
 );
