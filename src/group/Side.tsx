@@ -212,7 +212,7 @@ function Invite({ ctx }: { ctx: Ctx }) {
   const [copied, setCopied] = useState(false);
   const [one, setOne] = useState<string>();
 
-  if (!me.can.invite) return <p className="state">{t("cannotSend") && t("listHidden")}</p>;
+  if (!me.can.invite) return <p className="state">{t("cannotInvite")}</p>;
   if (current === undefined) return <p className="state" role="status">{t("loading")}</p>;
   return (
     <>
