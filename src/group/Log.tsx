@@ -71,7 +71,7 @@ function Fared({ ctx, item, onAgain }: { ctx: Ctx; item: Item; onAgain: (languag
                       // "nothing came back as 7" says less than this.
                       l.broke.expected !== "none" &&
                       l.broke.found !== "none"
-                    ? t("cameBack", { said: clock(l.broke.expected), found: clock(l.broke.found) })
+                    ? t("cameBack", { said: readable(l.broke.expected, lang), found: readable(l.broke.found, lang) })
                     : t("meaningChanged")}
               </span>
               <small>{count(l.people)}</small>
@@ -89,7 +89,11 @@ function Fared({ ctx, item, onAgain }: { ctx: Ctx; item: Item; onAgain: (languag
 }
 
 // "06:00" reads as "6 am" to people.
-function clock(value: string) {
+// Times and dates as a person writes them, not as the check stores them.
+function readable(value: string, lang: string) {
+  if (/^\d{4}-\d\d-\d\d$/.test(value)) {
+    return new Intl.DateTimeFormat(lang, { day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(value));
+  }
   const time = value.match(/^(\d\d):(\d\d)$/);
   if (!time) return value;
   const hour = Number(time[1]);
