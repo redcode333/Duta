@@ -5,10 +5,11 @@
 import { v } from "convex/values";
 import type { Id } from "./_generated/dataModel";
 import { internalMutation, internalQuery } from "./_generated/server";
-import { held, settleBudget } from "./limits";
+import { settleBudget, takeVideoBudget } from "./limits";
 import { stamp } from "./stages";
 
 export const VIDEOS_PER_SESSION = 3;
+export const NO_MORE_VIDEOS = "No more videos today.";
 
 // Take the one video this render may have, or say why there is none.
 export const claim = internalMutation({
@@ -59,6 +60,8 @@ export const job = internalQuery({
     return {
       hedraJobId: found.hedraJobId,
       settled: render.videoStorageId !== undefined || render.videoError !== undefined,
+      // Money is still held: what the job cost is not yet known.
+      holding: found.held !== undefined,
     };
   },
 });
@@ -74,13 +77,25 @@ export const jobForHedra = internalQuery({
   },
 });
 
+// Held on the job before Hedra is asked, so every way of ending can find it.
+// false when today's videos are used up.
+export const hold = internalMutation({
+  args: { jobId: v.id("videoJobs"), cents: v.number() },
+  handler: async (ctx, { jobId, cents }): Promise<boolean> => {
+    const held = await takeVideoBudget(ctx, cents);
+    if (!held) return false;
+    await ctx.db.patch("videoJobs", jobId, { held });
+    return true;
+  },
+});
+
 export const started = internalMutation({
-  args: { jobId: v.id("videoJobs"), hedraJobId: v.string(), held },
-  handler: async (ctx, { jobId, hedraJobId, held }) => {
+  args: { jobId: v.id("videoJobs"), hedraJobId: v.string() },
+  handler: async (ctx, { jobId, hedraJobId }) => {
     const found = await ctx.db.get("videoJobs", jobId);
     const render = found && (await ctx.db.get("renders", found.renderId));
     if (!render) return;
-    await ctx.db.patch("videoJobs", jobId, { hedraJobId, held });
+    await ctx.db.patch("videoJobs", jobId, { hedraJobId });
     await stamp(ctx, render.messageId, "videoSubmitted");
   },
 });

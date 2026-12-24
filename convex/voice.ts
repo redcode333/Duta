@@ -102,6 +102,8 @@ export const job = internalQuery({
       hedraJobId: draft.hedraJobId,
       discarded: draft.state === "discarded",
       settled: draft.audioStorageId !== undefined || draft.error !== undefined,
+      // Money is still held: what the job cost is not yet known.
+      holding: draft.held !== undefined,
     };
   },
 });

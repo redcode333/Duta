@@ -118,8 +118,8 @@ test("voice is still delivered when the video fails, and the hold is returned", 
   const at = await voiced(t);
   const renderId = await pass(t, at);
   const job = (await claim(t, renderId))!;
-  const held = await t.mutation(internal.limits.reserve, { cents: 20 });
-  await t.mutation(internal.video.started, { jobId: job.jobId, hedraJobId: "job_x", held });
+  expect(await t.mutation(internal.video.hold, { jobId: job.jobId, cents: 20 })).toBe(true);
+  await t.mutation(internal.video.started, { jobId: job.jobId, hedraJobId: "job_x" });
   await t.mutation(internal.video.finished, { jobId: job.jobId, costCents: 0, chargedCents: 0, error: "video job FAILED" });
   const inbox = await t.query(api.demo.getInbox, { demoCode: at.demoCode, side: "b" });
   expect(inbox[0]).toMatchObject({ text: "Firmamos el jueves.", videoUrl: null, makingVideo: false });

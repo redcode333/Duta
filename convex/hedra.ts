@@ -9,6 +9,7 @@ import type { Id } from "./_generated/dataModel";
 import { internalAction, type ActionCtx } from "./_generated/server";
 import { finalCharge, HttpError, notCharged, takeBudget } from "./limits";
 import { VIDEO_MODEL, VIDEO_PROMPT, VOICE_MODEL, voiceCeilingCents } from "./models";
+import { NO_MORE_VIDEOS } from "./video";
 
 const API = "https://api.hedra.com/v3";
 const BACKSTOP_MS = 30_000;
@@ -40,6 +41,8 @@ export async function startVoice(ctx: ActionCtx, draftId: Id<"voiceDrafts">) {
   try {
     const job = await ctx.runQuery(internal.voice.job, { draftId });
     if (job.discarded || job.settled || job.hedraJobId) return;
+    // Fails here, before any money is held, if there is no key to ask with.
+    headers();
     const held = await takeBudget(ctx, voiceCeilingCents(job.text));
     const { job_id: hedraJobId } = await hedra(`/models/${VOICE_MODEL}`, {
       method: "POST",
@@ -54,6 +57,8 @@ export async function startVoice(ctx: ActionCtx, draftId: Id<"voiceDrafts">) {
         webhook: `${process.env.CONVEX_SITE_URL}/api/hedra`,
       }),
     }).catch(async (error) => {
+      // Only a refusal is certainly free. After no answer or a server error the
+      // job may exist and be charged, so the money stays held until tomorrow.
       if (notCharged(error)) await ctx.runMutation(internal.limits.settle, { held, actualCents: 0 });
       throw error;
     });
@@ -69,31 +74,46 @@ export async function startVoice(ctx: ActionCtx, draftId: Id<"voiceDrafts">) {
 export const collectVoice = internalAction({
   args: { draftId: v.id("voiceDrafts"), tries: v.optional(v.number()) },
   handler: async (ctx, { draftId, tries }) => {
-    const { hedraJobId, settled, discarded } = await ctx.runQuery(internal.voice.job, { draftId });
-    if (settled || !hedraJobId) return;
-    const result = await hedra(`/jobs/${hedraJobId}`);
-    const costCents = (result.cost ?? 0) * 100;
-    const chargedCents = finalCharge(result);
-    const output = result.outputs?.[0];
-
-    // Audio nobody may hear is not even downloaded.
-    if (result.status === "COMPLETED" && output?.url && !discarded) {
-      const file = await fetch(output.url, { signal: AbortSignal.timeout(60_000) });
-      if (!file.ok) throw new Error(`could not download the audio: ${file.status}`);
-      const audioStorageId = await ctx.storage.store(await file.blob());
-      await ctx.runMutation(internal.voice.finished, { draftId, audioStorageId, costCents, chargedCents });
-      return;
-    }
-    const over = ["COMPLETED", "FAILED", "CANCELLED"].includes(result.status);
-    if (over || (tries !== undefined && tries >= BACKSTOP_TRIES)) {
-      await ctx.runMutation(internal.voice.finished, {
-        draftId,
-        costCents,
-        chargedCents,
-        error: result.error?.message ?? `voice job ${result.status}`,
-      });
-    } else if (tries !== undefined) {
-      await ctx.scheduler.runAfter(BACKSTOP_MS, internal.hedra.collectVoice, { draftId, tries: tries + 1 });
+    const { hedraJobId, settled, holding, discarded } = await ctx.runQuery(internal.voice.job, { draftId });
+    if (!hedraJobId || (settled && !holding)) return;
+    const last = tries !== undefined && tries >= BACKSTOP_TRIES;
+    const again = async () => {
+      if (tries !== undefined && !last) {
+        await ctx.scheduler.runAfter(BACKSTOP_MS, internal.hedra.collectVoice, { draftId, tries: tries + 1 });
+      }
+    };
+    // Kept outside the try: a known charge is settled even if the rest fails.
+    let costCents = 0;
+    let chargedCents: number | undefined;
+    try {
+      const result = await hedra(`/jobs/${hedraJobId}`);
+      costCents = (result.cost ?? 0) * 100;
+      chargedCents = finalCharge(result);
+      const output = result.outputs?.[0];
+      // Given up on earlier, and only now is the charge known.
+      if (settled) {
+        if (chargedCents !== undefined) {
+          await ctx.runMutation(internal.voice.finished, { draftId, costCents, chargedCents });
+        }
+        return;
+      }
+      // Audio nobody may hear is not even downloaded.
+      if (result.status === "COMPLETED" && output?.url && !discarded) {
+        const file = await fetch(output.url, { signal: AbortSignal.timeout(60_000) });
+        if (!file.ok) throw new Error(`could not download the audio: ${file.status}`);
+        const audioStorageId = await ctx.storage.store(await file.blob());
+        await ctx.runMutation(internal.voice.finished, { draftId, audioStorageId, costCents, chargedCents });
+      } else if (["COMPLETED", "FAILED", "CANCELLED"].includes(result.status) || last) {
+        const error = result.error?.message ?? `voice job ${result.status}`;
+        await ctx.runMutation(internal.voice.finished, { draftId, costCents, chargedCents, error });
+      } else {
+        await again();
+      }
+    } catch (error) {
+      // If the charge is unknown here it stays held; a later webhook settles it.
+      if (last && !settled) {
+        await ctx.runMutation(internal.voice.finished, { draftId, costCents, chargedCents, error: String(error) });
+      } else await again();
     }
   },
 });
@@ -126,7 +146,7 @@ export const startVideo = internalAction({
     const job = await ctx.runMutation(internal.video.claim, { renderId });
     if (!job) return;
     const { jobId } = job;
-    await ctx.scheduler.runAfter(0, internal.assemblyai.timeWords, { jobId });
+    let refused = false;
     try {
       const input = {
         aspect_ratio: "9:16",
@@ -140,7 +160,10 @@ export const startVideo = internalAction({
         method: "POST",
         body: JSON.stringify({ input }),
       });
-      const held = await takeBudget(ctx, cost * 100);
+      if (!(await ctx.runMutation(internal.video.hold, { jobId, cents: cost * 100 }))) {
+        await ctx.runMutation(internal.video.finished, { jobId, costCents: 0, error: NO_MORE_VIDEOS });
+        return;
+      }
       const { job_id: hedraJobId } = await hedra(`/models/${VIDEO_MODEL}`, {
         method: "POST",
         body: JSON.stringify({
@@ -148,15 +171,20 @@ export const startVideo = internalAction({
           idempotency_key: `duta-video-${renderId}`,
           webhook: `${process.env.CONVEX_SITE_URL}/api/hedra`,
         }),
-      }).catch(async (error) => {
-        if (notCharged(error)) await ctx.runMutation(internal.limits.settle, { held, actualCents: 0 });
+      }).catch((error) => {
+        refused = notCharged(error);
         throw error;
       });
-      await ctx.runMutation(internal.video.started, { jobId, hedraJobId, held });
+      await ctx.runMutation(internal.video.started, { jobId, hedraJobId });
+      await ctx.scheduler.runAfter(0, internal.assemblyai.timeWords, { jobId });
       await ctx.scheduler.runAfter(BACKSTOP_MS, internal.hedra.collectVideo, { jobId, tries: 1 });
     } catch (error) {
       console.warn(`video failed: ${String(error)}`);
-      await ctx.runMutation(internal.video.finished, { jobId, costCents: 0, error: String(error) });
+      // Nothing is held if the upload or the price failed, and a refused job was
+      // not charged. After no answer or a server error to the submit itself it
+      // may have been, so that money stays held until tomorrow.
+      const chargedCents = refused ? 0 : undefined;
+      await ctx.runMutation(internal.video.finished, { jobId, costCents: 0, chargedCents, error: String(error) });
     }
   },
 });
@@ -165,18 +193,28 @@ export const collectVideo = internalAction({
   args: { jobId: v.id("videoJobs"), tries: v.optional(v.number()) },
   handler: async (ctx, { jobId, tries }) => {
     const job = await ctx.runQuery(internal.video.job, { jobId });
-    if (!job?.hedraJobId || job.settled) return;
+    if (!job?.hedraJobId || (job.settled && !job.holding)) return;
     const last = tries !== undefined && tries >= VIDEO_BACKSTOP_TRIES;
     const again = async () => {
       if (tries !== undefined && !last) {
         await ctx.scheduler.runAfter(BACKSTOP_MS, internal.hedra.collectVideo, { jobId, tries: tries + 1 });
       }
     };
+    // Kept outside the try: a known charge is settled even if the rest fails.
+    let costCents = 0;
+    let chargedCents: number | undefined;
     try {
       const result = await hedra(`/jobs/${job.hedraJobId}`);
-      const costCents = (result.cost ?? 0) * 100;
-      const chargedCents = finalCharge(result);
+      costCents = (result.cost ?? 0) * 100;
+      chargedCents = finalCharge(result);
       const output = result.outputs?.[0];
+      // Given up on earlier, and only now is the charge known.
+      if (job.settled) {
+        if (chargedCents !== undefined) {
+          await ctx.runMutation(internal.video.finished, { jobId, costCents, chargedCents });
+        }
+        return;
+      }
       if (result.status === "COMPLETED" && output?.url) {
         const file = await fetch(output.url, { signal: AbortSignal.timeout(120_000) });
         if (!file.ok) throw new Error(`could not download the video: ${file.status}`);
@@ -189,8 +227,10 @@ export const collectVideo = internalAction({
         await again();
       }
     } catch (error) {
-      if (last) await ctx.runMutation(internal.video.finished, { jobId, costCents: 0, error: String(error) });
-      else await again();
+      // If the charge is unknown here it stays held; a later webhook settles it.
+      if (last && !job.settled) {
+        await ctx.runMutation(internal.video.finished, { jobId, costCents, chargedCents, error: String(error) });
+      } else await again();
     }
   },
 });

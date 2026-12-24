@@ -64,6 +64,14 @@ export async function takeCall(ctx: ActionCtx, provider: keyof typeof PROVIDER_C
 // spending can never pass the cap, and what was not spent is returned after.
 const HEDRA = "hedraDailyCents";
 
+// Videos cost far more than text and voice, so they also have a cap of their own
+// inside the main one. They can never use up what the messages need.
+const VIDEO = "hedraVideoDailyCents";
+const VIDEO_CAP_CENTS = 120;
+
+const videoCap = () => Number(process.env.HEDRA_VIDEO_DAILY_CAP_CENTS || VIDEO_CAP_CENTS);
+const videoCents = () => ({ kind: "fixed window" as const, rate: videoCap(), period: DAY });
+
 function dailyCents() {
   const cap = Number(process.env.HEDRA_DAILY_CAP_CENTS);
   if (!(cap > 0)) throw new Error("HEDRA_DAILY_CAP_CENTS is not set");
@@ -71,14 +79,14 @@ function dailyCents() {
 }
 
 // When the current day's window began, and what is left of it.
-async function today(ctx: QueryCtx) {
-  const config = dailyCents();
-  const stored = await limiter.getValue(ctx, HEDRA, { config });
+async function today(ctx: QueryCtx, name = HEDRA, config = dailyCents()) {
+  const stored = await limiter.getValue(ctx, name, { config });
   const now = calculateRateLimit(stored, config);
   return { config, window: now.ts, value: now.value };
 }
 
-export const held = v.object({ cents: v.number(), window: v.number() });
+// videoWindow is set when the money is also held against the video cap.
+export const held = v.object({ cents: v.number(), window: v.number(), videoWindow: v.optional(v.number()) });
 export type Held = Infer<typeof held>;
 
 export const reserve = internalMutation({
@@ -90,15 +98,33 @@ export const reserve = internalMutation({
   },
 });
 
+// Hold a video's price against both caps, or against neither.
+export async function takeVideoBudget(ctx: MutationCtx, cents: number): Promise<Held | null> {
+  // The limiter throws, rather than saying no, for more than a whole day's cap.
+  if (!(cents <= videoCap() && cents <= dailyCents().rate)) return null;
+  const video = { count: cents, config: videoCents() };
+  const main = { count: cents, config: dailyCents() };
+  if (!(await limiter.check(ctx, VIDEO, video)).ok || !(await limiter.check(ctx, HEDRA, main)).ok) return null;
+  await limiter.limit(ctx, VIDEO, video);
+  await limiter.limit(ctx, HEDRA, main);
+  return { cents, window: (await today(ctx)).window, videoWindow: (await today(ctx, VIDEO, videoCents())).window };
+}
+
 // Swap a reservation for what the call really cost.
 export async function settleBudget(ctx: MutationCtx, reservation: Held, actualCents: number) {
-  const { config, window } = await today(ctx);
-  // Money held yesterday is not added to today, which already started full.
-  if (window !== reservation.window) return;
   const unused = reservation.cents - actualCents;
-  if (unused > 0) await limiter.credit(ctx, HEDRA, { count: unused, config });
-  // It should never cost more than was held. If it does, count it.
-  else if (unused < 0) await limiter.limit(ctx, HEDRA, { count: -unused, reserve: true, config });
+  const giveBack = async (name: string, of: ReturnType<typeof dailyCents>, heldIn: number) => {
+    const { config, window } = await today(ctx, name, of);
+    // Money held yesterday is not added to today, which already started full.
+    if (window !== heldIn) return;
+    if (unused > 0) await limiter.credit(ctx, name, { count: unused, config });
+    // It should never cost more than was held. If it does, count it.
+    else if (unused < 0) await limiter.limit(ctx, name, { count: -unused, reserve: true, config });
+  };
+  await giveBack(HEDRA, dailyCents(), reservation.window);
+  if (reservation.videoWindow !== undefined && videoCap() > 0) {
+    await giveBack(VIDEO, videoCents(), reservation.videoWindow);
+  }
 }
 
 export const settle = internalMutation({
@@ -110,6 +136,12 @@ export const settle = internalMutation({
 export const left = internalQuery({
   args: {},
   handler: async (ctx): Promise<number> => (await today(ctx)).value,
+});
+
+export const videoLeft = internalQuery({
+  args: {},
+  handler: async (ctx): Promise<number> =>
+    videoCap() > 0 ? (await today(ctx, VIDEO, videoCents())).value : 0,
 });
 
 export async function takeBudget(ctx: ActionCtx, cents: number): Promise<Held> {

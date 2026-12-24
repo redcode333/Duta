@@ -63,7 +63,8 @@ export default defineSchema({
     voiceConsent: v.boolean(),
   })
     .index("by_spaceId", ["spaceId"])
-    .index("by_phone", ["phone"]),
+    .index("by_phone", ["phone"])
+    .index("by_photoStorageId", ["photoStorageId"]),
 
   // Words a space wants carried over as they are, such as nicknames.
   glossary: defineTable({
@@ -83,6 +84,8 @@ export default defineSchema({
     stage: v.string(), // where the message is in the pipeline
     verdict: v.union(v.literal("pending"), v.literal("pass"), v.literal("fail")),
     wantsVideo: v.boolean(),
+    // The photo sent with this message, so it is deleted with it.
+    photoStorageId: v.optional(v.id("_storage")),
     // Set only by the internal sender that makes the website clip.
     videoResolution: v.optional(resolution),
     workflowId: v.optional(v.string()),
@@ -99,7 +102,9 @@ export default defineSchema({
   })
     .index("by_spaceId", ["spaceId"])
     .index("by_fromId", ["fromId"])
-    .index("by_demoCode", ["demoCode"]),
+    .index("by_demoCode", ["demoCode"])
+    .index("by_audioInStorageId", ["audioInStorageId"])
+    .index("by_photoStorageId", ["photoStorageId"]),
 
   // The version of a message made for one recipient.
   renders: defineTable({
@@ -124,7 +129,9 @@ export default defineSchema({
   })
     .index("by_messageId_and_toId", ["messageId", "toId"])
     .index("by_toId", ["toId"])
-    .index("by_hedraJobId", ["hedraJobId"]),
+    .index("by_hedraJobId", ["hedraJobId"])
+    .index("by_audioStorageId", ["audioStorageId"])
+    .index("by_videoStorageId", ["videoStorageId"]),
 
   // Audio being made before the verdict is in. No query reads this table: audio
   // moves to the render only when the check passes, and is deleted otherwise.
@@ -143,7 +150,8 @@ export default defineSchema({
     held: v.optional(v.object({ cents: v.number(), window: v.number() })),
   })
     .index("by_messageId_and_toId", ["messageId", "toId"])
-    .index("by_hedraJobId", ["hedraJobId"]),
+    .index("by_hedraJobId", ["hedraJobId"])
+    .index("by_audioStorageId", ["audioStorageId"]),
 
   // One talking photo, started only for audio that passed the check.
   videoJobs: defineTable({
@@ -152,7 +160,7 @@ export default defineSchema({
     resolution,
     hedraJobId: v.optional(v.string()),
     // What this job still holds of the daily cap, until its real cost is known.
-    held: v.optional(v.object({ cents: v.number(), window: v.number() })),
+    held: v.optional(v.object({ cents: v.number(), window: v.number(), videoWindow: v.optional(v.number()) })),
     // Set while word timings are awaited; the webhook must present it.
     wordsToken: v.optional(v.string()),
   })
@@ -190,7 +198,8 @@ export default defineSchema({
     sceneStorageId: v.optional(v.id("_storage")),
   })
     .index("by_spaceId", ["spaceId"])
-    .index("by_memberId", ["memberId"]),
+    .index("by_memberId", ["memberId"])
+    .index("by_sceneStorageId", ["sceneStorageId"]),
 
   // Words a member is picking up from the other language.
   wordJar: defineTable({
@@ -209,7 +218,11 @@ export default defineSchema({
     demoCode: v.string(),
     sideA: v.id("members"),
     sideB: v.id("members"),
-  }).index("by_demoCode", ["demoCode"]),
+    // When this session's files are due to be deleted. Unset once they are.
+    expiresAt: v.optional(v.number()),
+  })
+    .index("by_demoCode", ["demoCode"])
+    .index("by_expiresAt", ["expiresAt"]),
 
   // A photo turned into a short video to go with a message.
   postcards: defineTable({
@@ -220,7 +233,12 @@ export default defineSchema({
     costCents: v.number(),
   })
     .index("by_messageId", ["messageId"])
-    .index("by_hedraJobId", ["hedraJobId"]),
+    .index("by_hedraJobId", ["hedraJobId"])
+    .index("by_photoStorageId", ["photoStorageId"])
+    .index("by_videoStorageId", ["videoStorageId"]),
+
+  // How far the cleanup of unused uploads has got, by upload time.
+  sweeps: defineTable({ after: v.number() }),
 
   // Test messages with traps, used to compare Dūta with plain translation.
   evalCases: defineTable({
