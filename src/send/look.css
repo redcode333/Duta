@@ -1,0 +1,15 @@
+/* The look shared by the send screen, the phone and groups: Inter, the same
+   colours, buttons and spacing as group.css. */
+:root{--ink:#2a2024;--deep:#1f171a;--soft:#6d5d5b;--paper:#fbf1e0;--card:#fffaf1;--line:#e6d7c1;--coral:#c9502c;--coralsoft:#f7d9c8;--cream:#fdf0dc;--blue:#2f5c8f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.45 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+a{color:#8f3417}
+h1,h2{letter-spacing:-.02em;font-weight:600}
+small{font-size:14px;color:var(--soft)}
+.logo{font-size:22px;font-weight:600;letter-spacing:-.02em;text-decoration:none;color:var(--ink);display:inline-flex;min-height:44px;align-items:center}
+.pill,.btn{min-height:44px;padding:0 22px;border-radius:22px;border:1px solid var(--ink);background:var(--ink);color:var(--cream);font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.pill:hover{background:#40323a}a.pill{color:var(--cream)}
+.quiet{background:transparent;border-color:#cdb99f;color:var(--ink)}.quiet:hover{background:rgba(42,32,36,.05)}

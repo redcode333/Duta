@@ -54,7 +54,7 @@ export function WhatsApp({ invite }: { invite?: string }) {
               <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
               This is my number, and Dūta may text me here
             </label>
-            <button className="pill side" disabled={busy || !consent || !phone.trim()}>
+            <button className="pill" disabled={busy || !consent || !phone.trim()}>
               {busy ? "One moment" : "Get my number to text"}
             </button>
           </form>
@@ -66,7 +66,7 @@ export function WhatsApp({ invite }: { invite?: string }) {
         {joined && (
           <>
             <p>From your WhatsApp, send <strong>DUTA {joined.code}</strong> to <strong>{joined.number}</strong>. On a computer, scan the code with your phone.</p>
-            <p><a className="pill side" href={link} target="_blank" rel="noopener">Open WhatsApp</a></p>
+            <p><a className="pill" href={link} target="_blank" rel="noopener">Open WhatsApp</a></p>
             {!invite && (
               <p>For the other person, within 24 hours: <a href={`/try.html?join=${joined.code}`}>{`${location.origin}/try.html?join=${joined.code}`}</a></p>
             )}

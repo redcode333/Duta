@@ -97,3 +97,4 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;ba
 @media print{html,body{height:auto;background:#fff}.noprint{display:none}.poster{min-height:0;height:296mm;page-break-after:avoid}}
 
 [dir=rtl] .top .phone svg{transform:scaleX(-1)}
+.stat{min-height:44px}button.stat.plain{cursor:default}.search input{height:44px}

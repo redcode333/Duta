@@ -159,8 +159,6 @@ export default function Send() {
   // No tick, no video: an unticked photo never leaves this device.
   const ticked = consent ? photo : undefined;
   const messageId = sent[active.id];
-  const latest = useQuery(api.demo.getMessage, code && messageId ? { demoCode: code, messageId } : "skip");
-  const delivered = latest?.message.verdict === "pass";
 
   async function post(make: () => Promise<Id<"messages">>) {
     setSending(true);
@@ -192,21 +190,20 @@ export default function Send() {
 
   return (
     <main className="page">
-      <div className="sky">
-        <img className="slit" src="/art/slit.webp" alt="" />
-        <div className="carry" style={{ transform: `translateX(${delivered ? 70 : 16}%)` }}>
-          <div>
-            <div className="pigeon" role="img" aria-label="A letter folded into a paper bird" />
-          </div>
-        </div>
-        <a className="home" href="/">
-          <img src="/art/word.webp" alt="Dūta, back to the start" />
-        </a>
-      </div>
+      <header>
+        <a className="logo" href="/" aria-label="Dūta, back to the start">DŪTA</a>
+      </header>
 
       <div className="body">
         <h1>Who needs to understand you?</h1>
         {invite && <WhatsApp invite={invite} />}
+        <section className="group">
+          <div>
+            <h2>One voice, a whole crew</h2>
+            <p>Open a group with six sample people in six languages. Speak once and each of them hears it in their own.</p>
+          </div>
+          <a className="pill" href="/group.html#try">Try a group</a>
+        </section>
         <div className="cards">
           {LETTERS.map((letter, i) => (
             <button key={letter.who} className="pick" aria-pressed={i === picked} onClick={() => { setPicked(i); setText(letter.message); setError(undefined); }}>
@@ -234,7 +231,7 @@ export default function Send() {
               {photo && !consent && <p>Not ticked, so no video. Your letter still goes as voice.</p>}
             </div>
             <div className="actions">
-              <button className="pill go" onClick={() => void post(() => send.text(text, ticked))} disabled={!code || sending || !text.trim()}>
+              <button className="pill" onClick={() => void post(() => send.text(text, ticked))} disabled={!code || sending || !text.trim()}>
                 {sending ? "On its way" : "Let it go"}
               </button>
               <button className="own" data-recording={talk.recording} disabled={!code || sending} {...talk.button}>
@@ -261,7 +258,7 @@ export default function Send() {
             <h2>Now stand at the other door</h2>
             <p>Scan this and your phone becomes {active.phone}. Hear the letter arrive, answer out loud, and watch your reply fly back here.</p>
           </div>
-          {phone && <a className="pill side" href={phone} target="_blank" rel="noopener">See their side</a>}
+          {phone && <a className="pill" href={phone} target="_blank" rel="noopener">See their side</a>}
         </section>
 
         {!invite && <WhatsApp />}

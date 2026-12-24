@@ -125,11 +125,9 @@ export default function Phone() {
 
   return (
     <main className="page">
-      <picture>
-        <source media="(max-width: 859.98px)" srcSet="/art/hero-phone.webp" />
-        <img className="valley" src="/art/hero.webp" alt="" />
-      </picture>
-      <div className="bird" aria-hidden="true"><div className="pigeon" /></div>
+      <header>
+        <a className="logo" href="/" aria-label="Dūta, back to the start">DŪTA</a>
+      </header>
       {!demoCode || session === null ? (
         <div className="letters">
           <p className="card">This phone needs a session. <a href="/try.html">Open the send screen</a> and scan its code.</p>
