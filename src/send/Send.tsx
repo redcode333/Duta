@@ -1,12 +1,13 @@
 // The send screen, from design/Try.dc.html. Everything shown after sending is
 // what the backend recorded for that message.
 import { useMutation, useQuery } from "convex/react";
-import qrcode from "qrcode-generator";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
 import { MAX_PHOTO_BYTES, PHOTO_TYPES, plainError, useHold, useSender } from "../talk";
 import { heldBecause, RULES, timeline } from "../view";
+import { Code } from "./Code";
+import { WhatsApp } from "./WhatsApp";
 
 const LETTERS = [
   { id: "client", who: "A client", place: "Mexico City, in Spanish", stamp: "/art/st1.webp", phone: "theirs", message: "Delivery is Saturday, not Friday." },
@@ -144,16 +145,6 @@ function Replies({ demoCode }: { demoCode: string }) {
   );
 }
 
-function Code({ url }: { url: string }) {
-  const image = useMemo(() => {
-    const qr = qrcode(0, "M");
-    qr.addData(url);
-    qr.make();
-    return qr.createDataURL(5, 12);
-  }, [url]);
-  return <img className="qr" src={image} alt="QR code that opens their phone for this session" />;
-}
-
 export default function Send() {
   const [picked, setPicked] = useState(0);
   const active = LETTERS[picked];
@@ -196,6 +187,8 @@ export default function Send() {
   }
 
   const phone = code ? `${location.origin}/phone.html?code=${code}` : undefined;
+  // Someone following an invite came to join, so that is shown first.
+  const invite = new URLSearchParams(location.search).get("join") ?? undefined;
 
   return (
     <main className="page">
@@ -213,6 +206,7 @@ export default function Send() {
 
       <div className="body">
         <h1>Who needs to understand you?</h1>
+        {invite && <WhatsApp invite={invite} />}
         <div className="cards">
           {LETTERS.map((letter, i) => (
             <button key={letter.who} className="pick" aria-pressed={i === picked} onClick={() => { setPicked(i); setText(letter.message); setError(undefined); }}>
@@ -262,13 +256,15 @@ export default function Send() {
         {code && <Replies demoCode={code} />}
 
         <section className="other">
-          {phone ? <Code url={phone} /> : <div className="qr">Opening a session</div>}
+          {phone ? <Code url={phone} label="QR code that opens their phone for this session" /> : <div className="qr">Opening a session</div>}
           <div>
             <h2>Now stand at the other door</h2>
             <p>Scan this and your phone becomes {active.phone}. Hear the letter arrive, answer out loud, and watch your reply fly back here.</p>
           </div>
           {phone && <a className="pill side" href={phone} target="_blank" rel="noopener">See their side</a>}
         </section>
+
+        {!invite && <WhatsApp />}
       </div>
     </main>
   );

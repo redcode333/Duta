@@ -49,3 +49,7 @@ img.qr{padding:10px;background:#fff6e6;image-rendering:pixelated}
 .photo{margin-top:18px;display:flex;flex-direction:column;gap:8px;font-size:15px}.photo input[type="file"]{font:inherit;max-width:100%}
 .photo .tick{display:flex;gap:8px;align-items:flex-start}.letter .photo p{margin:0;min-height:0;font:14px/1.4 Archivo,sans-serif;color:#8f2f10}
 .result video{display:block;width:100%;max-width:270px;margin-top:12px}
+.whatsapp form{display:flex;flex-direction:column;gap:10px;align-items:flex-start;max-width:600px}.whatsapp form p{margin:14px 0 4px}
+.whatsapp input[type="tel"]{font:inherit;width:100%;max-width:320px;box-sizing:border-box;padding:12px 14px;border:0;background:#f8e4c4;color:#33262a}
+.whatsapp .tick{display:flex;gap:8px;align-items:flex-start}.whatsapp .side{border:0;display:inline-block}.whatsapp .side:disabled{opacity:.55;cursor:default}
+.other .small{font-size:14px}.whatsapp a:not(.pill){overflow-wrap:anywhere}
