@@ -16,7 +16,7 @@
   facts and back-translates, `nemotron-3.5-super-vl-120b-a12b` compares words. Backups:
   `openai/gpt-oss-120b` on Groq (also re-reads facts), then `gemini-helium`
 - **Started:** 2026-12-23T17:40:15+05:30
-- **Last updated:** 2026-12-23T23:58:00+05:30
+- **Last updated:** 2026-12-24T13:15:00+05:30
 
 ## Partner evidence
 - **convex:** `convex/convex.config.ts`, `convex/schema.ts`
@@ -30,6 +30,7 @@
   received: transcribed 5296, text delivered 9038, audio ready 12203; message
   `js790sge643cyate9h7zqpfeds8mnk94`, voice job
   `job_107a2d44-4542-41c5-9b41-2ec5a6aaba00`.
+- **hedra video:** `hedra-character-3`, see Talking photos below.
 - **photon:** TBD
 - **sentry:** `src/sentry.ts` (browser errors), `convex/sentry.ts` (one transaction
   per message with a span for each stage, and an event for each failure). Ingest
@@ -108,6 +109,26 @@ Seconds from pressing send, or letting go.
 - Demo limits: 200 new sessions an hour, 30 messages a minute, Hedra 300 cents a
   day; a recording holds 3 cents of that for AssemblyAI.
 
+## Talking photos (built and run on a test deployment, not yet live)
+A sender adds a photo and ticks that it is theirs or used with permission. Only
+after the check passes and the audio exists does Hedra make a video; text and
+voice never wait. 3 videos per session, held against the same daily cap.
+AssemblyAI times the words of the generated audio; if they don't match the
+translation, the line is shown whole.
+
+One message through both screens in Chrome, en to es, 540p: message
+`js72x98c32ywsyq2w271c9s61h8mqead`, voice job
+`job_258965b2-866c-4c48-af5c-bcae43b71daf`, video job
+`job_898487ef-5f21-4b3c-8474-3b29dbbd53ef`. Text 4.1 s, voice 5.7 s, video 22.4 s
+after sending (16.5 s to make), 480x832, 7.1 cents. 8 of 8 words timed and lit.
+Also run once each: Tagalog (10.7 cents, 20.9 s) and Arabic (8.6 cents, 18.1 s),
+both with word timings.
+
+Website clip `public/media/photo.mp4` (CC0 AI-made face): video job
+`job_8d63df8c-515a-490d-8106-a76f30f6f97f`, 720x1280, 23.9 s, 11.4 cents, 705 KB.
+The model takes the photo's shape and ignores `aspect_ratio`, so photos are cut
+to 9:16 first. Hedra marks it deprecated for `hedra-avatar` (same input).
+
 ## Log
 - 9afbd19: Set up Vite, React, TypeScript, Convex, Vitest and four components.
 - 7a2d5d8: Started this log.
@@ -152,3 +173,7 @@ Seconds from pressing send, or letting go.
 - e43b70a: A pronoun that comes back as either one is not a change.
 - 6c63d3b: Both screens use the real backend, with a QR code and voice.
 - 74d3b9d: Phone-sized hero picture, readable faded text, honest phone line.
+- daaf4d7: A photo becomes a talking video, only after the check passes.
+- d540ce7: Send screen takes a photo; the phone plays it with timed subtitles.
+- e25c381: Tagalog subtitle timing uses the right language code.
+- 2237bcd: Added the website clip and its script.
