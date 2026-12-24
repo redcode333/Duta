@@ -1,0 +1,324 @@
+{
+ "wake": {
+  "said": "Please don’t wake him after eight.",
+  "at": "2026-12-24",
+  "languages": {
+   "hi": {
+    "translation": "कृपया 8 बजे के बाद उसे मत जगाइए।",
+    "back": "Please don't wake him after 8 o'clock.",
+    "delivered": true,
+    "failed": []
+   },
+   "ko": {
+    "translation": "8시 이후에는 그를 깨우지 말아 주세요.",
+    "back": "Please don't wake him up after 8 o'clock.",
+    "delivered": true,
+    "failed": []
+   },
+   "tl": {
+    "translation": "Pakisuyong huwag siyang gisingin pagkatapos ng 8.",
+    "back": "Please don't wake him up after 8.",
+    "delivered": true,
+    "failed": []
+   },
+   "ar": {
+    "translation": "من فضلك لا توقظه بعد 8.",
+    "back": "Please don't wake him up after 8.",
+    "delivered": true,
+    "failed": []
+   },
+   "zh": {
+    "translation": "8点以后请不要叫醒他。",
+    "back": "Please don't wake him up after 8 o'clock.",
+    "delivered": true,
+    "failed": []
+   },
+   "es": {
+    "translation": "Por favor, no lo despierte después de las 8.",
+    "back": "Please, don't wake him up after 8.",
+    "delivered": true,
+    "failed": []
+   }
+  }
+ },
+ "start": {
+  "said": "We start at 6 am tomorrow.",
+  "at": "2026-12-24",
+  "languages": {
+   "hi": {
+    "translation": "हम कल 6 बजे सुबह शुरू करते हैं।",
+    "back": "We will start tomorrow at 6 in the morning.",
+    "delivered": true,
+    "failed": []
+   },
+   "ko": {
+    "translation": "우리는 내일 6시에 시작합니다.",
+    "back": "We start tomorrow at 6 o'clock.",
+    "delivered": true,
+    "failed": []
+   },
+   "tl": {
+    "translation": "Magsisimula tayo nang 6 am bukas.",
+    "back": "We will start at 6 am tomorrow.",
+    "delivered": true,
+    "failed": []
+   },
+   "ar": {
+    "translation": "نبدأ في 6 صباحًا غدًا.",
+    "back": "We will start at 6 in the morning tomorrow.",
+    "delivered": true,
+    "failed": []
+   },
+   "zh": {
+    "translation": "我们明天早上6点开始。",
+    "back": "We start tomorrow at 6 in the morning.",
+    "delivered": true,
+    "failed": []
+   },
+   "es": {
+    "translation": "Empezamos a las 6 de la mañana mañana.",
+    "back": "We start at 6 in the morning tomorrow.",
+    "delivered": true,
+    "failed": []
+   }
+  }
+ },
+ "startBroken": {
+  "said": "We start at 6 am tomorrow.",
+  "planted": {
+   "language": "ko",
+   "source": "We start at 5 am tomorrow."
+  },
+  "at": "2026-12-24",
+  "languages": {
+   "hi": {
+    "translation": "हम कल 6 बजे सुबह शुरू करते हैं।",
+    "back": "We will start tomorrow at 6 in the morning.",
+    "delivered": true,
+    "failed": []
+   },
+   "ko": {
+    "translation": "우리는 내일 5시에 시작합니다.",
+    "back": "We start tomorrow at 5 o'clock.",
+    "delivered": false,
+    "failed": [
+     {
+      "rule": "times",
+      "expected": "06:00",
+      "found": "05:00"
+     },
+     {
+      "rule": "wording",
+      "expected": "6 am",
+      "found": "5 o'clock"
+     }
+    ]
+   },
+   "tl": {
+    "translation": "Magsisimula tayo nang 6 am bukas.",
+    "back": "We will start at 6 am tomorrow.",
+    "delivered": true,
+    "failed": []
+   },
+   "ar": {
+    "translation": "نبدأ في 6 صباحًا غدًا.",
+    "back": "We will start at 6 in the morning tomorrow.",
+    "delivered": true,
+    "failed": []
+   },
+   "zh": {
+    "translation": "我们明天早上6点开始。",
+    "back": "We start tomorrow at 6 in the morning.",
+    "delivered": true,
+    "failed": []
+   },
+   "es": {
+    "translation": "Empezamos a las 6 de la mañana mañana.",
+    "back": "We start at 6 in the morning tomorrow.",
+    "delivered": true,
+    "failed": []
+   }
+  }
+ },
+ "pharmacy": {
+  "said": "The pharmacy closes at 6, not 7.",
+  "at": "2026-12-24",
+  "languages": {
+   "tl": {
+    "translation": "Nagsasara ang parmasya nang 6, hindi 7.",
+    "back": "The pharmacy closes at 6, not 7.",
+    "delivered": true,
+    "failed": []
+   }
+  }
+ },
+ "tabletBroken": {
+  "said": "Give him one tablet, not two.",
+  "planted": {
+   "language": "tl",
+   "source": "Give him two tablets, not one."
+  },
+  "at": "2026-12-24",
+  "languages": {
+   "tl": {
+    "translation": "Bigyan mo siya ng dalawang tableta, hindi isa.",
+    "back": "Give him two tablets, not one.",
+    "delivered": false,
+    "failed": [
+     {
+      "rule": "numbers",
+      "expected": "1, not 2",
+      "found": "2, not 1"
+     },
+     {
+      "rule": "wording",
+      "expected": "one tablet, two",
+      "found": "two tablets, one"
+     }
+    ]
+   }
+  }
+ },
+ "wakeBroken": {
+  "tl": {
+   "said": "Please don’t wake him after eight.",
+   "planted": {
+    "language": "tl",
+    "source": "Please don’t wake him after nine."
+   },
+   "at": "2026-12-24",
+   "languages": {
+    "tl": {
+     "translation": "Pakisuyong huwag siyang gisingin pagkatapos ng 9.",
+     "back": "Please don't wake him up after 9.",
+     "delivered": false,
+     "failed": [
+      {
+       "rule": "times",
+       "expected": "8:00",
+       "found": "9:00"
+      }
+     ]
+    }
+   }
+  },
+  "es": {
+   "said": "Please don’t wake him after eight.",
+   "planted": {
+    "language": "es",
+    "source": "Please don’t wake him after nine."
+   },
+   "at": "2026-12-24",
+   "languages": {
+    "es": {
+     "translation": "Por favor, no lo despierte después de las 9.",
+     "back": "Please, don't wake him after 9.",
+     "delivered": false,
+     "failed": [
+      {
+       "rule": "times",
+       "expected": "8:00",
+       "found": "9:00"
+      },
+      {
+       "rule": "wording",
+       "expected": "eight",
+       "found": "9"
+      }
+     ]
+    }
+   }
+  },
+  "hi": {
+   "said": "Please don’t wake him after eight.",
+   "planted": {
+    "language": "hi",
+    "source": "Please don’t wake him after nine."
+   },
+   "at": "2026-12-24",
+   "languages": {
+    "hi": {
+     "translation": "कृपया 9 बजे के बाद उसे मत जगाइए।",
+     "back": "Please don't wake him after 9 o'clock.",
+     "delivered": false,
+     "failed": [
+      {
+       "rule": "times",
+       "expected": "8:00",
+       "found": "9:00"
+      },
+      {
+       "rule": "wording",
+       "expected": "eight",
+       "found": "9 o'clock"
+      }
+     ]
+    }
+   }
+  },
+  "ar": {
+   "said": "Please don’t wake him after eight.",
+   "planted": {
+    "language": "ar",
+    "source": "Please don’t wake him after nine."
+   },
+   "at": "2026-12-24",
+   "languages": {
+    "ar": {
+     "translation": "من فضلك لا توقظه بعد 9.",
+     "back": "Please don't wake him up after 9.",
+     "delivered": false,
+     "failed": [
+      {
+       "rule": "numbers",
+       "expected": "none",
+       "found": "9"
+      },
+      {
+       "rule": "times",
+       "expected": "8:00",
+       "found": "none"
+      },
+      {
+       "rule": "wording",
+       "expected": "eight",
+       "found": "9"
+      },
+      {
+       "rule": "reading",
+       "expected": "two readings that agree",
+       "found": "three different readings"
+      }
+     ]
+    }
+   }
+  },
+  "ko": {
+   "said": "Please don’t wake him after eight.",
+   "planted": {
+    "language": "ko",
+    "source": "Please don’t wake him after nine."
+   },
+   "at": "2026-12-24",
+   "languages": {
+    "ko": {
+     "translation": "9시 이후에는 그를 깨우지 말아 주세요.",
+     "back": "Please don't wake him after 9 o'clock.",
+     "delivered": false,
+     "failed": [
+      {
+       "rule": "times",
+       "expected": "8:00",
+       "found": "9:00"
+      },
+      {
+       "rule": "wording",
+       "expected": "eight",
+       "found": "9 o'clock"
+      }
+     ]
+    }
+   }
+  }
+ }
+}

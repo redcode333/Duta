@@ -1,0 +1,73 @@
+{
+ "es": {
+  "said": "I will arrive on Monday.",
+  "translation": "Llegaré el lunes.",
+  "back": "I will arrive on Monday.",
+  "words": [
+   {
+    "text": "Llegaré",
+    "start": 106,
+    "end": 477
+   },
+   {
+    "text": "el",
+    "start": 477,
+    "end": 583
+   },
+   {
+    "text": "lunes.",
+    "start": 636,
+    "end": 1043
+   }
+  ]
+ },
+ "tl": {
+  "said": "I will arrive on Monday.",
+  "translation": "Darating ako sa Lunes.",
+  "back": "I will arrive on Monday.",
+  "words": [
+   {
+    "text": "Darating",
+    "start": 31,
+    "end": 451
+   },
+   {
+    "text": "ako",
+    "start": 451,
+    "end": 691
+   },
+   {
+    "text": "sa",
+    "start": 691,
+    "end": 891
+   },
+   {
+    "text": "Lunes.",
+    "start": 891,
+    "end": 1391
+   }
+  ]
+ },
+ "ar": {
+  "said": "I will arrive on Monday.",
+  "translation": "سأصل يوم الاثنين.",
+  "back": "I will arrive on Monday.",
+  "words": [
+   {
+    "text": "سأصل",
+    "start": 0,
+    "end": 540
+   },
+   {
+    "text": "يوم",
+    "start": 540,
+    "end": 900
+   },
+   {
+    "text": "الاثنين.",
+    "start": 900,
+    "end": 1760
+   }
+  ]
+ }
+}

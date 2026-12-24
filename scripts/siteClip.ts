@@ -1,18 +1,18 @@
 // Makes the website's talking photo through the same path as anyone's message,
 // with the video at 720p. Spends Hedra money.
-//   node scripts/siteClip.ts <photo.jpg> <deployment url> <deployment name> <out.mp4>
+//   node scripts/siteClip.ts <photo.jpg> <deployment url> <deployment name> <out.mp4> [client|nanny|crew] [text]
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { ConvexHttpClient } from "convex/browser";
 import { api } from "../convex/_generated/api.js";
 
-const [photo, url, deployment, out] = process.argv.slice(2);
+const [photo, url, deployment, out, letter = "client", text] = process.argv.slice(2);
 if (!out) throw new Error("usage: siteClip.ts <photo.jpg> <url> <deployment> <out.mp4>");
 const client = new ConvexHttpClient(url);
 // The translation of this is the line the clip should say.
-const TEXT = "We sign on Thursday, not Tuesday.";
+const TEXT = text ?? "We sign on Thursday, not Tuesday.";
 
-const { demoCode } = await client.mutation(api.demo.createSession, { letter: "client" });
+const { demoCode } = await client.mutation(api.demo.createSession, { letter: letter as "client" | "nanny" | "crew" });
 const uploadTo = await client.mutation(api.demo.uploadUrl, { demoCode });
 const uploaded = await fetch(uploadTo, { method: "POST", headers: { "Content-Type": "image/jpeg" }, body: readFileSync(photo) });
 const { storageId } = (await uploaded.json()) as { storageId: string };
@@ -39,6 +39,7 @@ for (;;) {
       messageId,
       verdict: message.verdict,
       translation: render?.translation,
+      back: render?.backTranslation,
       voiceJob: render?.hedraJobId,
       videoCents: render?.videoCents,
       videoMs: render?.videoMs,
