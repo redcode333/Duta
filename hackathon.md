@@ -31,8 +31,8 @@
   `js790sge643cyate9h7zqpfeds8mnk94`, voice job
   `job_107a2d44-4542-41c5-9b41-2ec5a6aaba00`.
 - **photon:** Photon 2.0, WhatsApp: `convex/photon.ts`, `convex/photonWebhook.ts`.
-  Built and tested with one phone; two-phone test not done yet. That test's held
-  mistake will be planted (`chat:plantNext`), with repair off for that message.
+  Built and tested with one phone. The two-phone test will plant its held mistake
+  (`chat:plantNext`), with repair off for that message.
 - **sentry:** `src/sentry.ts` (browser errors), `convex/sentry.ts` (one transaction
   per message, a span per stage, an event per failure). Ingest answered 200 for
   transaction `61e8686efae32c86546c041f2f647b75`, error event
@@ -120,8 +120,8 @@ language checked on its own. `convex/groups.ts`, `groupRules.ts`,
 
 **False alarms and wrong deliveries.** Three sets of 10 messages to six
 languages on the live backend, each committed before sending
-(`testdata/group-*.json`). No mistakes planted. Every translation was then read
-by Claude, not by a native speaker.
+(`testdata/group-*.json`). No mistakes planted. Claude then read every
+translation.
 
 | set | delivered | of those, wrong | held, all correct | text median / slowest |
 |---|---|---|---|---|
@@ -136,7 +136,8 @@ by Claude, not by a native speaker.
   "Morning or afternoon?". C had two such messages; none was guessed.
 - C's wrong ones, not fixed: "late crew" as "team that arrives late" (es),
   "indoor painting" as indoor art (zh). The check passed both.
-- C's held: "moves from 14 to 21 January", one date read as "not". Not fixed.
+- C's held: "moves from 14 to 21 January", one date read as "not". Fixed later;
+  sent once again, delivered in all six.
 - Left out: a second look by another model for doubted words. It held the 10
   planted word mistakes (30 of 30 asks) but cleared "don't open" sent as "don't
   close" 3 of 3 times. Branch `second-look`, local.
@@ -156,7 +157,14 @@ read off the screen. Seconds from send to all audio, about ±1.5.
 - The other window saw no private words; once removed it was told so.
 - 500 people, 300 messages, CPU slowed 4x (local build): scrolling about 8 ms a
   frame, typing median 12 to 15 ms; Chrome stalls on a bare input too.
-- 379 tests. Not tried on a real phone.
+- 384 tests. Not tried on a real phone.
+
+## Known limits
+- A word with two meanings can pass: "indoor painting" became art in Chinese.
+- An "am" can be dropped: "6 am" reached Korean once as "6시" and passed.
+- The morning-or-afternoon check reads English only.
+- No native speaker has checked the translations.
+- The two-phone WhatsApp test is not done yet.
 
 ## Log
 Every commit, oldest first; each message says what it did:
@@ -168,4 +176,4 @@ Every commit, oldest first; each message says what it did:
 5c2207c 0a49470 62bce82 3dd2572 baab023 6a183ff 2eaddac 4b43093 9414550 a53d29a
 79d8432 8dd15aa 3dd8ae2 ca46ee0 4b37502 ab39a8e cd52116 914d158 db4730a aeaddbf
 33cbc57 5c56ea8 3f97a3b c8f8511 903283c 2625d3c 5e37e10 4546f19 132a50b b9820e6
-7eb809b 673acf6 667e33e.
+7eb809b 673acf6 667e33e cccad26 62d5051 e585ebf.
