@@ -2,7 +2,7 @@
 // one ("17:30") has guessed, and both readers may make the same guess, so this
 // is read from the words themselves. English only; others match nothing here.
 const HALF =
-  /(?<!\bi )\b(?:am|pm|a\.m|p\.m|noon|midnight|tonight|midday)\b|\b(?:in the|this|tomorrow|yesterday|every|each|early|late|monday|tuesday|wednesday|thursday|friday|saturday|sunday)[- ](?:morning|afternoon|evening|night)\b|\bat night\b|\d(?:am|pm)\b|\b(?:1[3-9]|2[0-3])(?::[0-5]\d| ?h\b| o['’]?clock)|\b00:[0-5]\d/i;
+  /(?<!\bi )\bam\b(?!\s+i\b)|(?<=(?:\d|clock|past \w+|to \w+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve) ?)\bpm\b|\b(?:a\.m|p\.m|noon|midnight|tonight|midday)\b|\b(?:in the|this|tomorrow|yesterday|every|each|early|late|monday|tuesday|wednesday|thursday|friday|saturday|sunday)[- ](?:morning|afternoon|evening|night)\b|\bat night\b|\d(?:am|pm)\b|\b(?:1[3-9]|2[0-3])(?::[0-5]\d| ?h\b| o['’]?clock)|\b00:[0-5]\d/i;
 
 // Whether the words place a time in one half of the day.
 export const saysHalf = (text: string) => HALF.test(text);

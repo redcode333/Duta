@@ -78,3 +78,24 @@ describe("the question for a time with no half of the day", () => {
     for (const text of ["Work from 3 to 5.", "Come at 3 or at 4.", "Lunch is at 12.", "Come at 3 pm.", "Bring 3 boxes."]) expect([text, openTime(text)]).toEqual([text, null]);
   });
 });
+
+test("a date that moves is read from the words, whatever each reader denied", () => {
+  const said = "The inspection moves from 14 January to 21 January.";
+  const read = (first: boolean, second: boolean) => ({ dates: [{ value: "--01-14", negated: first }, { value: "--01-21", negated: second }] });
+  const same = "The inspection was moved from January 14 to January 21.";
+  for (const [a, b] of [[read(false, true), read(true, false)], [read(false, false), read(true, false)], [read(true, false), read(false, false)]]) {
+    expect(held(said, a, same, b)).toEqual([]);
+  }
+  expect(held(said, read(true, false), "The inspection was moved to January 21 from January 14.", read(false, false))).toEqual([]);
+  // The two swapped, one changed, or a real contradiction.
+  expect(held(said, read(false, false), "The inspection was moved from January 21 to January 14.", read(false, false))).toEqual(["dates"]);
+  expect(held(said, read(false, true), "The inspection was moved from January 14 to January 22.", { dates: [{ value: "--01-14", negated: true }, { value: "--01-22", negated: false }] })).toEqual(["dates"]);
+  expect(held(said, read(false, true), "The inspection is moved from January 14 to January 21, not January 21.", { dates: [...read(false, false).dates, { value: "--01-21", negated: true }] })).toEqual(["dates"]);
+});
+
+test("the am of a question and a PM who is a person are not times", () => {
+  expect(leavesHalfOpen("Am I needed at 3?")).toBe(true);
+  expect(leavesHalfOpen("The PM comes at 3.")).toBe(true);
+  expect(saysHalf("Come at 3 PM.")).toBe(true);
+  expect(saysHalf("Come at half past three pm.")).toBe(true);
+});

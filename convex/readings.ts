@@ -50,6 +50,40 @@ export function withoutCountedTwice(text: string, lang: string, facts: Facts, ot
   return numbers.length === facts.numbers.length ? facts : { ...facts, numbers };
 }
 
+const MONTH = "january|february|march|april|may|june|july|august|september|october|november|december";
+const WHEN = `(?:(?:${MONTH}) \\d{1,2}(?:st|nd|rd|th)?|(?:the )?\\d{1,2}(?:st|nd|rd|th)?(?: (?:of )?(?:${MONTH}))?|sunday|monday|tuesday|wednesday|thursday|friday|saturday|today|tomorrow)`;
+const MOVED = /\b(?:mov|chang|shift|postpon|reschedul|transferr?|brought forward|push|goe?s|went)/i;
+const FROM_TO = new RegExp(`\\bfrom (${WHEN}) (?:on )?to (${WHEN})\\b`, "i");
+const TO_FROM = new RegExp(`\\bto (${WHEN}),? (?:instead of )?from (${WHEN})\\b`, "i");
+
+// A date as written, "14 January" or "the 21st", in the form resolveDate takes.
+function dayOf(written: string, other: string): string {
+  const day = /\d{1,2}/.exec(written)?.[0];
+  if (!day) return written.toLowerCase();
+  // In "from 14 to 21 January" the month belongs to both.
+  const month = new RegExp(MONTH, "i").exec(written)?.[0] ?? new RegExp(MONTH, "i").exec(other)?.[0];
+  if (!month) return `day ${day}`;
+  return `--${String(MONTH.split("|").indexOf(month.toLowerCase()) + 1).padStart(2, "0")}-${day.padStart(2, "0")}`;
+}
+
+// "Moves from the 14th to the 21st": which is the old day and which the new is
+// read from the words. Readers mark the old one as denied, or the new, or
+// neither, and disagree about one and the same sentence.
+function withMove(text: string, today: string, dates: Facts["dates"]): Facts["dates"] {
+  if (!MOVED.test(text)) return dates;
+  const forward = FROM_TO.exec(text);
+  const backward = forward ? null : TO_FROM.exec(text);
+  const [old, next] = forward ? [forward[1], forward[2]] : backward ? [backward[2], backward[1]] : [];
+  if (!old || !next) return dates;
+  const was = resolveDate(dayOf(old, next), today);
+  const is = resolveDate(dayOf(next, old), today);
+  if (was === "ambiguous" || is === "ambiguous" || was === is) return dates;
+  // A "not" on the new day is a real contradiction and stays.
+  const denied = new RegExp(`\\bnot (?:on |until )?${WHEN}`, "i").test(text);
+  if (denied) return dates;
+  return [...dates.filter((d) => d.value !== was && d.value !== is), { value: was, negated: true }, { value: is, negated: false }];
+}
+
 const DAY = /\b(today|tomorrow|yesterday|sunday|monday|tuesday|wednesday|thursday|friday|saturday)\b/gi;
 
 // A reader may leave "today" out of "good work today". A day that is plainly
@@ -71,7 +105,7 @@ function saidOnce(text: string, today: string, dates: Facts["dates"]): Facts["da
 export function prepare(text: string, today: string, facts: Facts, lang = "", other = text): Facts {
   const spoken = withSpokenCurrencies(text, facts);
   const read = spoken.dates.map((d) => ({ ...d, value: resolveDate(d.value, today) }));
-  const dates = saidOnce(text, today, read);
+  const dates = withMove(text, today, saidOnce(text, today, read));
   const once = withoutCountedTwice(text, lang, { ...spoken, dates }, other);
   return withoutContrastNegations(text, { ...once, dates: withoutUnclearDates(text, today, dates) });
 }
