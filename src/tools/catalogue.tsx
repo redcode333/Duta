@@ -3,10 +3,11 @@
 // (scripts/toolExamples.ts and scripts/siteClip.ts). A tool is added here only
 // once it works there.
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import spoken from "../app/examples.json";
 import clips from "./clips.json";
 import saved from "./examples.json";
 
-export const CATEGORIES = ["Be heard", "Say it", "Understand"] as const;
+export const CATEGORIES = ["Say it", "Be heard", "Understand"] as const;
 
 // What has been changed in an opened tool: which option, and whether it is broken.
 export type Changed = { option: number; broken: boolean };
@@ -19,8 +20,12 @@ export type Control =
 
 type Box = { label: string; text: ReactNode; good?: boolean };
 
+// The parts of the app a tool can open.
+export type Place = "send" | "group" | "talk";
+
 export type Tool = {
-  id: "talk" | "send" | "group";
+  id: "say" | "send" | "talk" | "group" | "answer" | "check";
+  place: Place;
   category: 0 | 1 | 2;
   name: string;
   line: string;
@@ -102,27 +107,45 @@ export const WHEN = { ar: "6 صباحًا", hi: "6 बजे सुबह", tl: 
 export const WHEN_BROKEN = "내일 5시";
 const AT = [[5, 5], [60, 4], [4, 47], [68, 47], [5, 17.5], [67, 17]];
 
+// The two messages whose voices were saved.
+const SPOKEN = ["pharmacy", "wake"].map((id) => spoken.find((one) => one.id === id)!);
+const WAVE = [38, 72, 54, 96, 44, 82, 100, 60, 88, 40, 70, 92, 50, 78, 34, 64, 90, 46, 74, 56, 84, 42];
+const WRONG = ["", "Not sent. The “not” is gone.", "Not sent. 10 became 11.", "Not sent. Wrong door."];
+
 export const TOOLS: Tool[] = [
   {
-    id: "talk", category: 0, name: "Make a photo talk", line: "Type it, and your photo says it.",
-    colors: ["#f3bfcb", "#ffe3e6", "#e58ba4", "#c45c80"],
-    facts: ["One photo, no camera needed", "Each word lights up as it is said", "You confirm it is you, or allowed"],
-    picture: (c, live) => <Clip lang={TALKS[c.option]} live={live} />,
-    controls: [{ kind: "options", label: "He speaks", options: names(TALKS) }, { kind: "sound", label: "Hear him" }],
+    id: "say", place: "send", category: 0, name: "Say it out loud", line: "You talk. They hear a voice in their language.",
+    colors: ["#f3c594", "#ffecd2", "#ee9560", "#c9502c"],
+    facts: ["Hold the button and talk", "It plays aloud on their phone", "No app or account for them"],
+    picture: (c) => {
+      const { said, translation, id } = SPOKEN[c.option];
+      return (
+        <>
+          <div className="bit dk" style={{ left: "24cqw", right: "6cqw", top: "6cqw" }}>{said}</div>
+          <img className="face" style={{ position: "absolute", left: "5cqw", top: "37cqw", width: "12cqw", height: "12cqw", boxShadow: "0 0 0 .7cqw #fff" }} src="/art/face-rosa.webp" alt="" />
+          <div className="bit pop" style={{ left: "20cqw", right: "6cqw", top: "30cqw" }}>
+            <span className="wv">{WAVE.map((h, i) => <i key={i} style={css({ "--h": `${h}%`, "--t": `${-i * 0.13}s` })} />)}</span>
+            <In lang="tl">{translation}</In>
+          </div>
+          <audio src={`/media/tools/rosa-${id}.mp3`} preload="none" />
+        </>
+      );
+    },
+    controls: [{ kind: "options", label: "You say", options: ["Pharmacy", "Bedtime"] }, { kind: "sound", label: "Hear what Rosa hears" }],
     saw: (c) => {
-      const lang = TALKS[c.option];
+      const { said, translation, back } = SPOKEN[c.option];
       return [
-        { label: "He typed", text: clips[lang].said },
-        { label: "They hear", text: <In lang={lang}>{clips[lang].translation}</In> },
-        { label: "Read back", text: clips[lang].back },
-        { label: "Result", text: "Meaning kept. Sent.", good: true },
+        { label: "You said", text: said },
+        { label: "Rosa hears", text: <In lang="tl">{translation}</In> },
+        { label: "Read back", text: back },
+        { label: "Result", text: "Meaning kept. Delivered.", good: true },
       ];
     },
   },
   {
-    id: "send", category: 1, name: "Send a message", line: "They hear it in their language.",
-    colors: ["#bcd8f0", "#e4f1ff", "#7fb0e6", "#4a78c4"],
-    facts: ["Talk or type in your language", "Read back and checked first", "Not sent if a number or “not” changed"],
+    id: "send", place: "send", category: 0, name: "Write a message", line: "They hear it in their language.",
+    colors: ["#a9c3dc", "#e6eff8", "#6b97c4", "#2c5687"],
+    facts: ["Type in your own language", "Read back and checked first", "Not sent if a number or “not” changed"],
     picture: (c) => {
       const { lang, translation } = wake(c);
       return (
@@ -155,8 +178,24 @@ export const TOOLS: Tool[] = [
     },
   },
   {
-    id: "group", category: 1, name: "Tell a group", line: "Say it once. Everyone gets their own language.",
-    colors: ["#cbc2f4", "#ece6ff", "#9a86e8", "#6a55c0"],
+    id: "talk", place: "talk", category: 1, name: "Make a photo talk", line: "Type it, and your photo says it.",
+    colors: ["#f0b7a0", "#ffe3d5", "#e5825f", "#b8431f"],
+    facts: ["One photo, no camera needed", "Each word lights up as it is said", "You confirm it is you, or allowed"],
+    picture: (c, live) => <Clip lang={TALKS[c.option]} live={live} />,
+    controls: [{ kind: "options", label: "He speaks", options: names(TALKS) }, { kind: "sound", label: "Hear him" }],
+    saw: (c) => {
+      const lang = TALKS[c.option];
+      return [
+        { label: "He typed", text: clips[lang].said },
+        { label: "They hear", text: <In lang={lang}>{clips[lang].translation}</In> },
+        { label: "Read back", text: clips[lang].back },
+        { label: "Result", text: "Meaning kept. Sent.", good: true },
+      ];
+    },
+  },
+  {
+    id: "group", place: "group", category: 1, name: "Tell a group", line: "Say it once. Everyone gets their own language.",
+    colors: ["#d9b3ae", "#f8e4dd", "#b0717a", "#6d404e"],
     facts: ["One message, every language", "A wrong one is held, the rest go", "Admins, nicknames, hidden numbers"],
     picture: (c) => (
       <>
@@ -188,6 +227,60 @@ export const TOOLS: Tool[] = [
         { label: "Korean", text: <In lang="ko">{korean.translation}</In> },
         { label: "Read back", text: korean.back },
         { label: "Result", text: c.broken ? "Korean held. The other five are sent." : "All six are sent.", good: !c.broken },
+      ];
+    },
+  },
+  {
+    id: "answer", place: "send", category: 2, name: "Hear their answer", line: "They reply in their language. You get it in yours.",
+    colors: ["#b9c8a6", "#eaf1dd", "#7f9f74", "#41684a"],
+    facts: ["They tap once and talk", "Their own words stay underneath", "Checked on the way back too"],
+    picture: (c) => {
+      const { language, sent, reply } = saved.talks[c.option];
+      return (
+        <>
+          <div className="bit dk" style={{ left: "26cqw", right: "6cqw", top: "6cqw", fontSize: "4.8cqw" }}>{sent.said}</div>
+          <div className="bit pop" style={{ left: "6cqw", right: "16cqw", top: "29cqw", padding: "4.4cqw 5cqw", fontSize: "6cqw" }}>
+            {reply.translation}
+            <small style={{ marginTop: "2cqw" }}><In lang={language}>{reply.said}</In></small>
+          </div>
+        </>
+      );
+    },
+    controls: [{ kind: "options", label: "They speak", options: names(saved.talks.map((one) => one.language)) }],
+    saw: (c) => {
+      const { language, reply } = saved.talks[c.option];
+      return [
+        { label: "They said", text: <In lang={language}>{reply.said}</In> },
+        { label: "You read", text: reply.translation },
+        { label: "Read back", text: <In lang={language}>{reply.back}</In> },
+        { label: "Result", text: "Meaning kept. Delivered.", good: true },
+      ];
+    },
+  },
+  {
+    id: "check", place: "send", category: 2, name: "Catch a wrong word", line: "If the meaning changed, it is not sent.",
+    colors: ["#ecd29c", "#fdf1d3", "#dba548", "#94631b"],
+    facts: ["Every “not”, number and name", "Read back by a second model", "Only you are told, never them"],
+    picture: (c) => {
+      const { said, back, delivered } = saved.wrong[c.option];
+      return (
+        <>
+          <div className="bit dk" style={{ left: "6cqw", right: "6cqw", top: "6cqw" }}>{said}</div>
+          <div style={{ position: "absolute", left: "6cqw", right: "6cqw", top: "31cqw", display: "flex", flexDirection: "column", alignItems: "flex-start", gap: "3cqw" }}>
+            <div className="bit pop" style={{ position: "relative" }}><span className={delivered ? "" : "gone"}>{back}</span></div>
+            <span className={`tg ${delivered ? "ok" : "no"} pop`} style={css({ position: "relative", "--dl": ".3s" })}>{delivered ? "✓ Meaning checked" : WRONG[c.option]}</span>
+          </div>
+        </>
+      );
+    },
+    controls: [{ kind: "options", label: "Try to break it", options: ["As you said it", "Lose the “not”", "10 becomes 11", "Back becomes front"] }],
+    saw: (c) => {
+      const { said, translation, back, delivered } = saved.wrong[c.option];
+      return [
+        { label: "You said", text: said },
+        { label: delivered ? "They hear" : "They would hear", text: <In lang="es">{translation}</In> },
+        { label: "Read back", text: back },
+        { label: "Result", text: delivered ? "Meaning kept. Delivered." : "The meaning changed. They get nothing.", good: delivered },
       ];
     },
   },

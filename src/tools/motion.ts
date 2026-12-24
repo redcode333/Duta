@@ -26,13 +26,16 @@ export function layout({ count, width, height, card, hero }: {
   count: number; width: number; height: number; card: { w: number; h: number }; hero?: { height: number; under: number };
 }) {
   const phone = isPhone(width);
-  const columns = Math.min(count, phone ? 2 : 5);
+  // Six stand better as two rows of three.
+  const columns = phone ? Math.min(count, 2) : count === 6 ? 3 : Math.min(count, 5);
   const pad = phone ? 14 : Math.max(28, width * 0.05);
   const gap = phone ? 10 : 18;
   const cell = (width - 2 * pad - gap * (columns - 1)) / columns;
-  const scale = Math.min(cell / card.w, phone ? 9 : (height - 300 - gap) / 2 / card.h);
-  const rowHeight = card.h * scale + gap;
   const rows = Math.ceil(count / columns);
+  // On the landing page the rows stand between the words and the bar.
+  const room = hero ? (hero.height - hero.under - 104) / rows - gap : (height - 300 - gap) / 2;
+  const scale = Math.min(cell / card.w, phone ? 9 : room / card.h);
+  const rowHeight = card.h * scale + gap;
   const wide = columns * card.w * scale + (columns - 1) * gap;
   const top = phone ? 128 : Math.max(150, (height - rows * rowHeight) / 2 + 14);
   const letter = Math.min(card.w * 1.72, width * 0.86);
@@ -44,7 +47,7 @@ export function layout({ count, width, height, card, hero }: {
       ? phone ? hero.under + card.w * 0.4 : hero.height * 0.5 + 60
       : phone ? card.w * 0.42 + 172 : Math.max(height, 680) * 0.5 + 6,
     x: (width - wide) / 2,
-    y: hero ? Math.max(top, hero.under + 6) : top,
+    y: hero ? (phone ? Math.max(top, hero.under + 6) : hero.under + 6) : top,
     envelope: { w: letter, h: letter * 0.66, y: Math.min(height, hero?.height ?? height) * 0.56, far: hero?.height ?? height },
     gridHeight: rows * rowHeight,
   };

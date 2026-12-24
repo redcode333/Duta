@@ -2,11 +2,11 @@
 // closes on Escape and gives the focus back.
 import * as Dialog from "@radix-ui/react-dialog";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Picture, TOOLS, type Tool } from "../tools/catalogue";
+import { Picture, TOOLS, type Place } from "../tools/catalogue";
 import { useSay } from "../tools/say";
 import "./frame.css";
 
-const SMALL: Record<Tool["id"], string> = {
+const SMALL: Record<Place, string> = {
   send: "Rosa hears it in Tagalog.", group: "Each person in their own language.", talk: "Type it, and your photo says it.",
 };
 const ITEMS = (["send", "group", "talk"] as const).map((id) => TOOLS.find((t) => t.id === id)!);
@@ -20,8 +20,8 @@ const Pill = () => {
 export function Menu({ open, onOpen, now, onGo, children }: {
   open: boolean;
   onOpen: (open: boolean) => void;
-  now: Tool["id"];
-  onGo: (to: Tool["id"] | "tools") => void;
+  now: Place;
+  onGo: (to: Place | "tools") => void;
   // Shown at the bottom of the list.
   children?: ReactNode;
 }) {
@@ -29,13 +29,13 @@ export function Menu({ open, onOpen, now, onGo, children }: {
   const [at, setAt] = useState(0);
   const [resting, setResting] = useState(true);
   const items = useRef<(HTMLButtonElement | null)[]>([]);
-  useEffect(() => { if (open) setAt(ITEMS.findIndex((tool) => tool.id === now)); }, [open, now]);
+  useEffect(() => { if (open) setAt(ITEMS.findIndex((tool) => tool.place === now)); }, [open, now]);
   useEffect(() => {
     if (!open || !resting || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const turn = setInterval(() => setAt((i) => (i + 1) % ITEMS.length), TURN_MS);
     return () => clearInterval(turn);
   }, [open, resting]);
-  const go = (to: Tool["id"] | "tools") => { onOpen(false); onGo(to); };
+  const go = (to: Place | "tools") => { onOpen(false); onGo(to); };
 
   return (
     <Dialog.Root open={open} onOpenChange={onOpen}>
@@ -63,10 +63,10 @@ export function Menu({ open, onOpen, now, onGo, children }: {
                   type="button" key={tool.id} ref={(el) => { items.current[i] = el; }} className={i === at ? "it on" : "it"} style={{ "--d": `${0.06 + i * 0.05}s` } as React.CSSProperties}
                   onMouseEnter={() => { setResting(false); setAt(i); }} onMouseLeave={() => setResting(true)}
                   onFocus={() => { setResting(false); setAt(i); }} onBlur={() => setResting(true)}
-                  onClick={() => go(tool.id)}
+                  onClick={() => go(tool.place)}
                 >
                   <span className="dt thumb" aria-hidden="true"><Picture tool={tool} /></span>
-                  <span><b>{t(tool.name)}</b><small>{t(SMALL[tool.id])}</small></span>
+                  <span><b>{t(tool.id === "send" ? "Send a message" : tool.name)}</b><small>{t(SMALL[tool.place])}</small></span>
                 </button>
               ))}
               <div className="foot">

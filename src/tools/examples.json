@@ -320,5 +320,167 @@
     }
    }
   }
- }
+ },
+ "wrong": [
+  {
+   "said": "Don’t open the back door after 10.",
+   "at": "2026-12-24",
+   "translation": "No abra la puerta trasera después de las 10.",
+   "back": "Don't open the back door after 10.",
+   "delivered": true,
+   "failed": []
+  },
+  {
+   "said": "Don’t open the back door after 10.",
+   "planted": "Open the back door after 10.",
+   "at": "2026-12-24",
+   "translation": "Abra la puerta trasera después de las 10.",
+   "back": "Open the back door after 10.",
+   "delivered": false,
+   "failed": [
+    {
+     "rule": "negation",
+     "expected": "open",
+     "found": "none"
+    },
+    {
+     "rule": "wording",
+     "expected": "Don’t open",
+     "found": "Open"
+    },
+    {
+     "rule": "reading",
+     "expected": "two readings that agree",
+     "found": "three different readings"
+    }
+   ]
+  },
+  {
+   "said": "Don’t open the back door after 10.",
+   "planted": "Don’t open the back door after 11.",
+   "at": "2026-12-24",
+   "translation": "No abra la puerta trasera después de las 11.",
+   "back": "Do not open the back door after 11.",
+   "delivered": false,
+   "failed": [
+    {
+     "rule": "times",
+     "expected": "10:00",
+     "found": "11:00"
+    }
+   ]
+  },
+  {
+   "said": "Don’t open the back door after 10.",
+   "planted": "Don’t open the front door after 10.",
+   "at": "2026-12-24",
+   "translation": "No abra la puerta principal después de las 10.",
+   "back": "Do not open the front door after 10.",
+   "delivered": false,
+   "failed": [
+    {
+     "rule": "wording",
+     "expected": "back door",
+     "found": "front door"
+    }
+   ]
+  }
+ ],
+ "talks": [
+  {
+   "language": "zh",
+   "sent": {
+    "said": "Send fifteen boxes, not fifty.",
+    "at": "2026-12-24",
+    "translation": "发送15个箱子，不是50个。",
+    "back": "Send 15 boxes, not 50.",
+    "delivered": true,
+    "failed": []
+   },
+   "reply": {
+    "said": "可以，星期四发货。",
+    "at": "2026-12-24",
+    "translation": "That works, it will ship on Thursday.",
+    "back": "可以，它会在星期四发货。",
+    "delivered": true,
+    "failed": []
+   }
+  },
+  {
+   "language": "ar",
+   "sent": {
+    "said": "We start at 6 tomorrow, not 7.",
+    "at": "2026-12-24",
+    "translation": "نبدأ في 6 غدًا، لا في 7.",
+    "back": "We start at 6 tomorrow, not at 7.",
+    "delivered": true,
+    "failed": []
+   },
+   "reply": {
+    "said": "حسنًا، سنكون هناك الساعة 6 صباحًا.",
+    "at": "2026-12-24",
+    "translation": "Okay, we will be there at 6 am.",
+    "back": "حسنًا، سنكون هناك في الساعة 6 صباحًا.",
+    "delivered": true,
+    "failed": []
+   }
+  },
+  {
+   "language": "tl",
+   "sent": {
+    "said": "Please don’t wake him after eight.",
+    "at": "2026-12-24",
+    "translation": "Pakisuyong huwag siyang gisingin pagkatapos ng 8.",
+    "back": "Please don't wake him up after 8.",
+    "delivered": true,
+    "failed": []
+   },
+   "reply": {
+    "said": "Opo, tulog na ang bata.",
+    "at": "2026-12-24",
+    "translation": "Yes, the child is already asleep.",
+    "back": "Oo, tulog na ang bata.",
+    "delivered": true,
+    "failed": []
+   }
+  },
+  {
+   "language": "ko",
+   "sent": {
+    "said": "Breakfast is from 7 to 10.",
+    "at": "2026-12-24",
+    "translation": "아침 식사는 7시부터 10시까지입니다.",
+    "back": "Breakfast is from 7 to 10.",
+    "delivered": true,
+    "failed": []
+   },
+   "reply": {
+    "said": "네, 8시에 내려갈게요.",
+    "at": "2026-12-24",
+    "translation": "Yes, I will come down at 8:00.",
+    "back": "네, 8시에 내려갈게요.",
+    "delivered": true,
+    "failed": []
+   }
+  },
+  {
+   "language": "es",
+   "sent": {
+    "said": "It leaks under the sink, not behind it.",
+    "at": "2026-12-24",
+    "translation": "Gotea debajo del fregadero, no detrás de él.",
+    "back": "It's leaking under the sink, not behind it.",
+    "delivered": true,
+    "failed": []
+   },
+   "reply": {
+    "said": "Ya lo veo. Tardaré dos horas.",
+    "at": "2026-12-24",
+    "translation": "I see it now. I will take 2 hours.",
+    "back": "Ya lo veo. Me llevará 2 horas.",
+    "delivered": true,
+    "failed": []
+   }
+  }
+ ]
 }

@@ -1,10 +1,12 @@
-// The glass envelope: a back with the open flap, and a front with the closed
-// one, so that cards can stand between them. The approved design's drawing.
-import type { RefObject } from "react";
+// The airmail envelope: a back with the open flap, and a front with the closed
+// one, so that cards can stand between them. It arrives with its address to the
+// reader and turns round once.
+import type { ReactNode, RefObject } from "react";
 import { clamp } from "./motion";
 
-// x and y are its middle. flap: 0 closed, 1 open. seal: 1 pressed on, more while it is still coming.
-export type EnvelopePose = { x: number; y: number; turn: number; scale: number; seen: boolean; flap: number; seal: number };
+// x and y are its middle. flap: 0 closed, 1 open. seal: 1 pressed on, more while
+// it is still coming. flip: 0 the address is seen, 1 the flap.
+export type EnvelopePose = { x: number; y: number; turn: number; scale: number; seen: boolean; flap: number; seal: number; flip?: number };
 
 export function envelopeStyles({ x, y, turn, scale, seen, flap, seal }: EnvelopePose) {
   const c = Math.cos(clamp(flap, 0, 1) * Math.PI);
@@ -21,57 +23,68 @@ export function envelopeStyles({ x, y, turn, scale, seen, flap, seal }: Envelope
 }
 
 const set = (el: Element | null, styles: Record<string, string>) => { if (el) Object.assign((el as HTMLElement).style, styles); };
-export function drawEnvelope(back: HTMLElement, front: HTMLElement, pose: EnvelopePose) {
+export function drawEnvelope(back: HTMLElement, front: HTMLElement, address: HTMLElement, pose: EnvelopePose) {
   const s = envelopeStyles(pose);
-  set(back, s.whole);
-  set(front, s.whole);
-  set(front.querySelector(".flp"), s.flap);
+  const { flip = 1 } = pose;
+  const round = (degrees: number) => (flip > 0.999 ? s.whole.transform : `${s.whole.transform} perspective(1500px) rotateY(${degrees.toFixed(2)}deg)`);
+  const turned = { ...s.whole, transform: round((flip - 1) * 180), visibility: pose.seen && flip >= 0.5 ? "visible" : "hidden" };
+  // It is darkest when it stands on its edge.
+  const dusk = { opacity: (0.62 * Math.sin(clamp(flip, 0, 1) * Math.PI)).toFixed(3) };
+  set(back, turned);
+  set(front, turned);
+  set(front.querySelector(".dusk"), dusk);
+  set(address, { ...s.whole, transform: round(flip * 180), visibility: pose.seen && flip < 0.5 ? "visible" : "hidden" });
+  set(address.querySelector(".dusk"), dusk);
+  set(front.querySelector(".flp"), turned.visibility === "hidden" ? { visibility: "hidden" } : s.flap);
   set(back.querySelector(".flb"), s.back);
   set(back.querySelector(".fsh"), s.shade);
-  set(front.querySelector(".seal"), s.seal);
+  set(front.querySelector(".sl"), { ...s.seal, visibility: turned.visibility, opacity: clamp(1 - pose.flap * 5, 0, 1).toFixed(2) });
 }
 
-const FLAP = "M16 221H524Q546 221 532 210L294 13Q270 -7 246 13L8 210Q-6 221 16 221Z";
-const Drawing = ({ height, fill, children }: { height: number; fill?: "none"; children: React.ReactNode }) => (
-  <svg viewBox={`0 0 540 ${height}`} preserveAspectRatio="none" fill={fill}>{children}</svg>
+const WAX = "M82.6,43.0 80.1,52.1 76.0,60.3 71.8,68.6 65.0,74.8 55.7,76.4 47.3,78.2 37.8,85.4 30.0,77.4 22.2,73.1 12.6,69.9 9.5,60.6 4.4,52.5 5.1,43.0 2.5,33.0 11.0,26.2 14.0,17.3 20.3,10.2 29.5,7.4 38.3,4.0 47.7,4.4 56.7,6.8 65.3,10.6 71.8,17.5 75.7,25.8 77.5,34.5Z";
+const BIRD = "M3 30 L21 4 L39 30 Q21 23 3 30Z";
+const Seal = () => (
+  <svg className="seal" viewBox="0 0 86 86">
+    <path d={WAX} fill="url(#wax)" />
+    <circle cx="43" cy="43" r="27" fill="none" stroke="#7d2512" strokeWidth="2.4" opacity=".55" />
+    <circle cx="43" cy="44" r="27" fill="none" stroke="#ffc2a6" strokeWidth="1.2" opacity=".5" />
+    <g transform="translate(22 27)" fill="none" strokeLinejoin="round">
+      <path d={BIRD} stroke="#7d2512" strokeWidth="3" opacity=".6" />
+      <path d={BIRD} transform="translate(0 -1)" stroke="#ffd2bb" strokeWidth="1.6" opacity=".85" />
+    </g>
+    <ellipse cx="32" cy="26" rx="12" ry="6" fill="#fff" opacity=".22" transform="rotate(-30 32 26)" />
+  </svg>
+);
+const Postmark = () => (
+  <svg className="mark" viewBox="0 0 180 80" fill="none" stroke="#2a2226" strokeWidth="2">
+    <circle cx="46" cy="40" r="30" /><circle cx="46" cy="40" r="22" strokeWidth="1.2" />
+    {[22, 40, 58].map((y) => <path key={y} d={`M84 ${y}q11-8 22 0t22 0t22 0t22 0`} />)}
+    <text x="46" y="43" textAnchor="middle" fontSize="9" fontWeight="600" fill="#2a2226" stroke="none">CHECKED</text>
+  </svg>
 );
 
-export function Envelope({ back, front, to }: { back: RefObject<HTMLDivElement | null>; front: RefObject<HTMLDivElement | null>; to: string }) {
+export function Envelope({ back, front, address, words }: Record<"back" | "front" | "address", RefObject<HTMLDivElement | null>> & { words: ReactNode }) {
   return (
     <>
       <div className="ev bk" ref={back} aria-hidden="true">
         <div className="sh" />
-        <Drawing height={356}>
-          <rect x="0" y="0" width="540" height="356" rx="26" fill="url(#bkp)" />
-          <path d="M8 26Q8 8 26 8H514Q532 8 532 26V330Q532 348 514 348H26Q8 348 8 330Z" fill="url(#lin)" />
-          <path d="M8 26Q8 8 26 8H514Q532 8 532 26V60H8Z" fill="rgba(60,20,50,.16)" />
-        </Drawing>
-        <div className="flb">
-          <Drawing height={221}>
-            <path d={FLAP} fill="url(#bkp)" />
-            <path d="M34 221H506L286 33Q270 20 254 33Z" fill="url(#lin)" />
-            <path className="fsh" d={FLAP} fill="#3a1f30" opacity="0" />
-          </Drawing>
-        </div>
+        <div className="lin" />
+        <div className="flb"><i /><b className="fsh" /></div>
       </div>
       <div className="ev ft" ref={front} aria-hidden="true">
-        <div className="pk" />
-        <Drawing height={356} fill="none">
-          <path d="M3 12L253 201Q270 214 287 201L537 12" stroke="#fff" strokeWidth="2.5" />
-          <path d="M4 14L253 204Q270 217 287 204L536 14" stroke="rgba(120,70,90,.2)" strokeWidth="1.5" />
-          <path d="M8 344L212 176M532 344L328 176" stroke="rgba(120,70,90,.13)" strokeWidth="1.5" />
-          <path d="M9 345L213 177M531 345L327 177" stroke="rgba(255,255,255,.7)" strokeWidth="1.5" />
-          <path d="M1 12V330Q1 355 26 355H514Q539 355 539 330V12" stroke="rgba(255,255,255,.95)" strokeWidth="2" />
-        </Drawing>
-        <p className="adr">{to}</p>
-        <div className="flp">
-          <i />
-          <Drawing height={221} fill="none">
-            <path d="M16 1H524Q545 1 532 11L294 208Q270 227 246 208L8 11Q-5 1 16 1Z" stroke="#fff" strokeWidth="2.5" />
-            <path d="M8 13L246 210Q270 229 294 210L532 13" stroke="rgba(110,60,80,.24)" strokeWidth="2" />
-          </Drawing>
-          <b className="seal">Dū</b>
-        </div>
+        <div className="pk"><svg viewBox="0 0 540 356" preserveAspectRatio="none" fill="none"><path d="M0 356L270 207L540 356" stroke="rgba(110,70,50,.25)" strokeWidth="1.5" /></svg></div>
+        <div className="flp"><i /></div>
+        <div className="sl"><Seal /></div>
+        <b className="dusk" />
+      </div>
+      <div className="ev ad" ref={address} aria-hidden="true">
+        <div className="sh" />
+        <div className="rim" />
+        {words}
+        <Postmark />
+        <span className="stm"><img src="/art/st1.webp" alt="" /></span>
+        <span className="via">PAR AVION · DŪTA</span>
+        <b className="dusk" />
       </div>
     </>
   );
@@ -81,10 +94,7 @@ export function Envelope({ back, front, to }: { back: RefObject<HTMLDivElement |
 export const Shapes = () => (
   <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true">
     <defs>
-      <clipPath id="pkc" clipPathUnits="objectBoundingBox"><path d="M0 .03 Q0 0 .02 .015 L.47 .56 Q.5 .6 .53 .56 L.98 .015 Q1 0 1 .03 L1 .925 Q1 1 .95 1 L.05 1 Q0 1 0 .925Z" /></clipPath>
-      <clipPath id="flc" clipPathUnits="objectBoundingBox"><path d="M.03 0 L.97 0 Q1.01 0 .985 .05 L.545 .94 Q.5 1.03 .455 .94 L.015 .05 Q-.01 0 .03 0Z" /></clipPath>
-      <linearGradient id="lin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#f6a68c" /><stop offset=".55" stopColor="#d98bb0" /><stop offset="1" stopColor="#9d8ae0" /></linearGradient>
-      <linearGradient id="bkp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" /><stop offset="1" stopColor="#f5e6e4" /></linearGradient>
+      <radialGradient id="wax" cx="38%" cy="32%" r="75%"><stop offset="0" stopColor="#ff9b78" /><stop offset=".5" stopColor="#d4502f" /><stop offset="1" stopColor="#8e2c18" /></radialGradient>
     </defs>
   </svg>
 );

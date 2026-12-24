@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import spoken from "../app/examples.json";
 import clips from "./clips.json";
 import saved from "./examples.json";
 import { WHEN, WHEN_BROKEN } from "./catalogue";
@@ -17,6 +18,14 @@ test("every example shown as delivered was delivered, and every broken one was h
   expect(ko.back).toMatch(/\b5\b/);
   expect(Object.values(rest).every((l) => l.delivered)).toBe(true);
   expect(saved.tabletBroken.languages.tl.delivered).toBe(false);
+});
+
+test("every answer shown was delivered, and each planted mistake was stopped for what the card says", () => {
+  for (const { sent, reply } of saved.talks) expect([sent.delivered, reply.delivered]).toEqual([true, true]);
+  const [right, ...wrong] = saved.wrong;
+  expect(right).toMatchObject({ delivered: true, failed: [] });
+  expect(wrong.map((one) => [one.delivered, one.failed[0].rule])).toEqual([[false, "negation"], [false, "times"], [false, "wording"]]);
+  for (const one of spoken) expect(one.delivered && one.voiced).toBe(true);
 });
 
 test("the times on the group card are words of the saved translations", () => {

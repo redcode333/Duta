@@ -2,7 +2,7 @@
 // blurs; Escape or the cross puts it back.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Mark } from "./icons";
-import { CATEGORIES, Picture, UNCHANGED, type Tool } from "./catalogue";
+import { CATEGORIES, Picture, UNCHANGED, type Place, type Tool } from "./catalogue";
 import { useSay } from "./say";
 
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -22,7 +22,7 @@ function Page({ tools, at, start, stage, onShut, onPick, onUse }: {
   stage: React.RefObject<HTMLDivElement | null>;
   onShut: () => void;
   onPick: (at: number, from: DOMRect) => void;
-  onUse: (tool: Tool["id"]) => void;
+  onUse: (place: Place) => void;
 }) {
   const tool = tools[at];
   const t = useSay();
@@ -44,13 +44,15 @@ function Page({ tools, at, start, stage, onShut, onPick, onUse }: {
 
   // The clip is a new element after each change, so its sound is set again.
   useEffect(() => {
-    const video = stage.current?.querySelector("video");
-    if (!video) return;
-    video.muted = !sound;
-    if (sound) {
-      video.currentTime = 0;
-      void video.play().catch(() => setSound(false));
-    }
+    const clip = stage.current?.querySelector<HTMLMediaElement>("video,audio");
+    if (!clip) return;
+    clip.muted = !sound;
+    if (!sound) return clip.localName === "audio" ? clip.pause() : undefined;
+    const done = () => setSound(false);
+    clip.addEventListener("ended", done);
+    clip.currentTime = 0;
+    clip.play().catch(done);
+    return () => clip.removeEventListener("ended", done);
   }, [stage, sound, changed.option]);
 
   const others = Array.from({ length: Math.min(3, tools.length - 1) }, (_, n) => (at + n + 1) % tools.length);
@@ -87,7 +89,7 @@ function Page({ tools, at, start, stage, onShut, onPick, onUse }: {
             ),
           )}
         </div>
-        <button type="button" className="gbtn try" onClick={() => onUse(tool.id)}>{t("Use it now")}</button>
+        <button type="button" className="gbtn try" onClick={() => onUse(tool.place)}>{t("Use it now")}</button>
         <div className="rel">
           {others.map((j) => (
             <button type="button" className="glass" key={tools[j].id} onClick={(e) => onPick(j, e.currentTarget.querySelector(".a")!.getBoundingClientRect())}>
@@ -112,7 +114,7 @@ export function Opened({ tools, first, card, onFront, onClosed, onUse }: {
   card: (at: number) => HTMLElement;
   onFront: (at: number) => void;
   onClosed: (at: number) => void;
-  onUse: (tool: Tool["id"]) => void;
+  onUse: (place: Place) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -166,7 +168,7 @@ export function Opened({ tools, first, card, onFront, onClosed, onUse }: {
           dialog.current!.scrollTop = 0;
           setNow({ at, start });
         }}
-        onUse={(tool) => shut(() => onUse(tool))}
+        onUse={(place) => shut(() => onUse(place))}
       />
     </dialog>
   );

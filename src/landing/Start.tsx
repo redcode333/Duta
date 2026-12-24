@@ -6,15 +6,15 @@ import { Shapes } from "../tools/Envelope";
 import { Mark } from "../tools/icons";
 import { Saying, type Say } from "../tools/say";
 import { Tools, type LetterHandle } from "../tools/Tools";
-import type { Tool } from "../tools/catalogue";
+import type { Place, Tool } from "../tools/catalogue";
 import "./start.css";
 
 const COLUMN: Record<string, number> = { es: 0, fr: 1, hi: 2, ja: 3 };
 const english: Say = (words) => words;
-const PLACES: Record<Tool["id"], string> = { send: "send", group: "group", talk: "photo" };
-const toApp = (tool: Tool["id"]) => { location.href = `/app.html#/${PLACES[tool]}`; };
+const PLACES: Record<Place, string> = { send: "send", group: "group", talk: "photo" };
+const toApp = (place: Place) => { location.href = `/app.html#/${PLACES[place]}`; };
 // A link to a tool opens it.
-const TOOL_LINKS: Record<string, Tool["id"]> = { send: "send", group: "group", talk: "talk", photo: "talk" };
+const TOOL_LINKS: Record<string, Tool["id"]> = { say: "say", send: "send", photo: "talk", talk: "talk", group: "group", answer: "answer", check: "check" };
 
 export function Start() {
   const [say, setSay] = useState<{ t: Say }>({ t: english });
@@ -69,7 +69,7 @@ export function Start() {
         <Tools
           onUse={toApp}
           hero={{
-            ref: letter, to: t("To someone who says it differently"),
+            ref: letter, front: <><p className="to">{t("to anyone, anywhere")}</p><p className="from"><small>{t("From")}</small>{t("you, in your language")}</p></>,
             words: (
               <>
                 <h1 id="tools-title">{t("Be yourself in another language.")}</h1>

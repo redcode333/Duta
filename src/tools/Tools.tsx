@@ -8,7 +8,7 @@ import { bend } from "./glass";
 import { BIRD, birdAt, envelopeAt, layout, mix, place, spring, step, wrap, type Layout } from "./motion";
 import { Opened } from "./Opened";
 import { Side } from "./Side";
-import { CATEGORIES, TOOLS, type Tool } from "./catalogue";
+import { CATEGORIES, TOOLS, type Place, type Tool } from "./catalogue";
 import { useSay } from "./say";
 import { warm } from "./warm";
 import "./tools.css";
@@ -26,7 +26,7 @@ export type Hero = {
   // The page's title and what it says.
   words: ReactNode;
   // What is written on the envelope.
-  to: string;
+  front: ReactNode;
   ref: Ref<LetterHandle>;
 };
 
@@ -36,7 +36,7 @@ export function Tools({ tools = TOOLS, paused = false, hero, onUse }: {
   paused?: boolean;
   // The top of the landing page, where the cards come out of a letter.
   hero?: Hero;
-  onUse: (tool: Tool["id"]) => void;
+  onUse: (place: Place) => void;
 }) {
   const N = tools.length;
   const isHero = !!hero;
@@ -44,6 +44,7 @@ export function Tools({ tools = TOOLS, paused = false, hero, onUse }: {
   const root = useRef<HTMLElement>(null);
   const back = useRef<HTMLDivElement>(null);
   const pocket = useRef<HTMLDivElement>(null);
+  const address = useRef<HTMLDivElement>(null);
   const bird = useRef<HTMLDivElement>(null);
   const ring = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLElement>(null);
@@ -67,8 +68,8 @@ export function Tools({ tools = TOOLS, paused = false, hero, onUse }: {
   // Everything that moves, kept out of React.
   const [m] = useState(() => ({
     pos: spring(0), row: spring(0, 8), fan: hero ? spring(letter ? 1 : 0, 6.2) : spring(1, 6.5), grid: tools.map(() => spring(0, 8)),
-    // The letter: it comes up, its flap opens, the cards rise, leave it, and it goes.
-    env: spring(letter ? 0 : 1, 5.6), flap: spring(letter ? 0 : 1, 8), rise: spring(letter ? 0 : 1, 6.4),
+    // The letter: it comes up, turns round, its flap opens, the cards rise, leave it, and it goes.
+    env: spring(letter ? 0 : 1, 5.6), flip: spring(letter ? 0 : 1, 6), flap: spring(letter ? 0 : 1, 8), rise: spring(letter ? 0 : 1, 6.4),
     pack: spring(letter ? 1 : 0, 6), gone: spring(letter ? 0 : 1, 4.6), letter, cues: [] as number[], away: false,
     // Seconds since the letter's paper left it, or null while there is none.
     bird: null as number | null,
@@ -85,7 +86,9 @@ export function Tools({ tools = TOOLS, paused = false, hero, onUse }: {
       card.style.transform = p.transform;
       (card.children[1].firstChild as HTMLElement).style.transform = p.sheen;
       if (card.style.opacity !== String(Number(p.opacity))) card.style.opacity = p.opacity;
-      if (card.style.visibility !== p.visibility) card.style.visibility = p.visibility;
+      // Until the envelope has turned round, nothing in it can be seen.
+      const shown = m.flip.x < 0.985 && m.pack.x > 0.5 ? "hidden" : p.visibility;
+      if (card.style.visibility !== shown) card.style.visibility = shown;
       if (card.style.zIndex !== String(p.zIndex)) card.style.zIndex = String(p.zIndex);
     });
     if (m.bird !== null && bird.current) {
@@ -99,11 +102,11 @@ export function Tools({ tools = TOOLS, paused = false, hero, onUse }: {
       beat.style.visibility = b.seen && b.flying ? "visible" : "hidden";
       (b.flying ? beat : fold).style.transform = b.frame;
     }
-    if (!back.current || !pocket.current) return;
+    if (!back.current || !pocket.current || !address.current) return;
     const at = envelopeAt({ env: m.env.x, gone: m.gone.x }, m.g);
     if (!at.seen && m.away) return;
     m.away = !at.seen;
-    drawEnvelope(back.current, pocket.current, { ...at, scale: 1, flap: m.flap.x, seal: 1 });
+    drawEnvelope(back.current, pocket.current, address.current, { ...at, scale: 1, flap: m.flap.x, seal: 1, flip: m.flip.x });
   }, [m]);
 
   const frame = useCallback((now: number) => {
@@ -116,7 +119,7 @@ export function Tools({ tools = TOOLS, paused = false, hero, onUse }: {
       m.slow += passed;
       if (m.frames === 24 && m.slow / 24 > 0.03) setPlain(true);
     }
-    const all = [m.pos, m.row, m.fan, m.env, m.flap, m.rise, m.pack, m.gone, ...m.grid];
+    const all = [m.pos, m.row, m.fan, m.env, m.flip, m.flap, m.rise, m.pack, m.gone, ...m.grid];
     let moving = false;
     for (let i = 0; i < parts; i++) {
       moving = false;
@@ -150,7 +153,7 @@ export function Tools({ tools = TOOLS, paused = false, hero, onUse }: {
     m.g = layout({
       count: N, width: root.current.clientWidth, height: innerHeight, // A name that takes two lines makes its own card longer, and moves no other.
       card: { w: card.offsetWidth, h: Math.min(...cards.current.map((c) => c!.offsetHeight)) },
-      hero: isHero ? { height: root.current.clientHeight - parseFloat(getComputedStyle(root.current).getPropertyValue("--under") || "0"), under: words.offsetTop + words.offsetHeight + 14 + card.offsetWidth * 0.06 } : undefined,
+      hero: isHero ? { height: root.current.clientHeight - parseFloat(getComputedStyle(root.current).getPropertyValue("--under") || "0"), under: words.offsetTop + words.offsetHeight + (innerWidth <= 900 ? 26 : 14) + card.offsetWidth * 0.06 } : undefined,
     });
     const { style } = root.current;
     // How far down the last row ends when all are shown, with room for the bar.
@@ -190,7 +193,7 @@ export function Tools({ tools = TOOLS, paused = false, hero, onUse }: {
     wake();
   }, [m, calm, wake]);
 
-  // The opening is one movement of about three seconds: each cue only gives the
+  // The opening is one movement of about four seconds: each cue only gives the
   // springs a new place to go, so it can be finished or turned round at any moment.
   const cue = useCallback((ms: number, change: () => void) => { m.cues.push(window.setTimeout(() => { change(); wake(); }, ms)); }, [m, wake]);
   const clear = useCallback(() => { m.cues.forEach(clearTimeout); m.cues = []; }, [m]);
@@ -199,11 +202,11 @@ export function Tools({ tools = TOOLS, paused = false, hero, onUse }: {
     clear();
     // A bird already in the air flies on; a letter not yet folded is put away.
     if (m.bird !== null && m.bird < BIRD.flies) m.bird = BIRD.away;
-    m.env.t = m.flap.t = m.rise.t = m.gone.t = 1;
+    m.env.t = m.flip.t = m.flap.t = m.rise.t = m.gone.t = 1;
     m.pack.t = m.fan.t = 0;
     onPage().remove(LETTER);
     over();
-    if (calm) for (const s of [m.env, m.flap, m.rise, m.gone, m.pack, m.fan]) s.x = s.t;
+    if (calm) for (const s of [m.env, m.flip, m.flap, m.rise, m.gone, m.pack, m.fan]) s.x = s.t;
     wake();
   }, [m, calm, clear, over, wake]);
   const again = useCallback(() => {
@@ -220,11 +223,13 @@ export function Tools({ tools = TOOLS, paused = false, hero, onUse }: {
     cue(260, () => { m.pack.t = 1; m.gone.t = 0; });
     cue(760, () => { m.rise.t = 0; });
     cue(1150, () => { m.flap.t = 0; });
-    cue(2300, () => { m.flap.t = 1; });
-    cue(2620, () => { m.rise.t = 1; m.bird = 0; });
-    cue(3200, () => { m.gone.t = 1; m.pack.t = 0; });
-    cue(3500, () => { m.fan.t = 0; });
-    cue(3600, () => { onPage().remove(LETTER); over(); });
+    cue(1620, () => { m.flip.t = 0; });
+    cue(2900, () => { m.flip.t = 1; });
+    cue(3560, () => { m.flap.t = 1; });
+    cue(3880, () => { m.rise.t = 1; m.bird = 0; });
+    cue(4460, () => { m.gone.t = 1; m.pack.t = 0; });
+    cue(4760, () => { m.fan.t = 0; });
+    cue(4860, () => { onPage().remove(LETTER); over(); });
     wake();
   }, [m, calm, clear, cue, finish, over, show, wake]);
 
@@ -238,12 +243,13 @@ export function Tools({ tools = TOOLS, paused = false, hero, onUse }: {
       if (begun || !m.letter) return;
       begun = true;
       cue(60, () => { m.env.t = 1; });
-      cue(900, () => { m.flap.t = 1; });
-      cue(1220, () => { m.rise.t = 1; m.bird = 0; });
-      cue(1800, () => { m.gone.t = 1; m.pack.t = 0; });
-      cue(2080, () => { m.fan.t = 0; });
-      cue(2160, () => onPage().remove(LETTER));
-      cue(3000, over);
+      cue(1150, () => { m.flip.t = 1; });
+      cue(1820, () => { m.flap.t = 1; });
+      cue(2140, () => { m.rise.t = 1; m.bird = 0; });
+      cue(2720, () => { m.gone.t = 1; m.pack.t = 0; });
+      cue(3000, () => { m.fan.t = 0; });
+      cue(3080, () => onPage().remove(LETTER));
+      cue(3900, over);
     };
     // A font that arrives while the letter moves stops it for a moment, because
     // every word is measured again. So it waits for them, but not for long.
@@ -495,7 +501,7 @@ export function Tools({ tools = TOOLS, paused = false, hero, onUse }: {
           }}
           onView={(v) => { hands(); show(v); }} onStop={hands}
         />
-        {hero && <Envelope back={back} front={pocket} to={hero.to} />}
+        {hero && <Envelope back={back} front={pocket} address={address} words={hero.front} />}
         {hero && <div className="bird" ref={bird} aria-hidden="true"><i className="fold" /><i className="beat" /></div>}
       </section>
       {opened !== null && <Opened tools={tools} first={opened} card={card} onFront={bringFront} onClosed={closed} onUse={onUse} />}

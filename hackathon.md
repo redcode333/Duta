@@ -16,7 +16,7 @@
   facts and back-translates, `nemotron-3.5-super-vl-120b-a12b` compares words. Backups:
   `openai/gpt-oss-120b` on Groq (also re-reads facts), then `gemini-helium`
 - **Started:** 2026-12-23T17:40:15+05:30
-- **Last updated:** 2026-12-24T21:52:00+05:30
+- **Last updated:** 2026-12-24T22:45:00+05:30
 
 ## Partner evidence
 - **convex:** `convex/convex.config.ts`, `convex/schema.ts`
@@ -151,12 +151,12 @@ springs). Three cards, each showing saved real results.
   sentences; 4 of 4 kept after.
 
 ## Landing page (branch `app`, not live yet)
-A letter opens (`src/landing/Start.tsx`), its paper folds into the pigeon, and
-the tools come out of it onto their spiral. Under it is the page from the first
-day: the word, five scenes, who it is for, the journey over the globe. New: why it
-is needed, with 7,164 dots for the languages in use and three figures, each
-beside its source. Skip goes to the app. English, es, fr, hi, ja. 660 KB before
-scrolling (695 KB before). At 4x slowdown the letter takes about 10 ms a frame.
+One story: the word "not" falls out of a sentence, a pigeon catches it and
+carries it to the end. An airmail letter turns round and opens
+(`src/landing/Start.tsx`), six tools come out, and its paper folds into the
+pigeon. Every message on the six cards is a saved live result. Then how it
+crosses, five phones, who it is for, the globe. Skip goes to the app. English,
+es, fr, hi, ja. 541 KB before scrolling. At 4x slowdown 7 to 14 ms a frame.
 
 ## Known limits
 - Words lost inside one sentence can still pass; a whole lost sentence is held.

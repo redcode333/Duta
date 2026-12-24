@@ -1,14 +1,14 @@
 // The app: writing first, everything else one scroll below or in the menu.
 import { useCallback, useEffect, useState } from "react";
 import { useStore } from "../group/store";
-import type { Tool } from "../tools/catalogue";
+import type { Place as Home } from "../tools/catalogue";
 import { Tools } from "../tools/Tools";
 import { Icon } from "./icons";
 import { Menu } from "./Menu";
 import type { Target } from "./To";
 import { Write } from "./Write";
 
-type Place = Tool["id"] | "tools";
+type Place = Home | "tools";
 const placeIn = (hash: string): Place => {
   const [, name] = hash.match(/^#\/(\w+)/) ?? [];
   return name === "group" || name === "tools" ? name : name === "photo" ? "talk" : "send";

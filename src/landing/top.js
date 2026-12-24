@@ -9,7 +9,7 @@ export class Top {
     this.tall = window.innerHeight > 2200;
     r.classList.toggle('z-tall', this.tall);
     this.n = { hero: q('[data-hero]'), pin: q('.z-pin'), z: q('[data-z]'), big: q('.z-big'), t: q('[data-tee]'), rain: q('[data-rain]'), map: q('.z-mapbox'), copy: q('.z-copy'), h1: q('[data-h1]'), hd: q('.z-hd'), lang: q('[data-lang]'), chip: q('[data-langbtn]'), menu: q('[data-menu]'), pill: q('[data-menubtn]') };
-    this.shotsEl = q('#features'); this.cream = [q('#when'), q('#honest')]; this.ptr = { x: 0, y: 0, vx: 0, vy: 0, on: false, t: 0 };
+    this.shotsEl = q('[data-fall]'); this.cream = [q('#when'), q('#honest')]; this.ptr = { x: 0, y: 0, vx: 0, vy: 0, on: false, t: 0 };
     this.g = this.n.rain.getContext('2d');
     this.still0 = this.tall || this.mq.matches;
     this.drawMap(); this.drawRoutes(); this.glyphs(); this.words('en');
@@ -244,7 +244,7 @@ export class Top {
       const p = this.still0 ? 0 : Math.max(0, Math.min(1, -top / this.track)), z = Math.max(0, Math.min(1, (p - 0.04) / 0.74));
       this.zz = z;
       const past = top < -n.hero.offsetHeight + 60 || this.shotsEl.getBoundingClientRect().top < 42, under = past ? this.cream.findIndex((c) => { const b = c.getBoundingClientRect(); return b.top < 42 && b.bottom > 42; }) : -1;
-      const over = top > 42; n.hd.classList.toggle('z-over', over); n.hd.classList.toggle('z-past', past); n.hd.classList.toggle('z-sand', under === 1); n.hd.classList.toggle('z-light', over || (past ? under >= 0 : p > 0.73));
+      const over = top > 42; n.hd.classList.toggle('z-over', over); n.hd.classList.toggle('z-past', past); n.hd.classList.toggle('z-sand', under === 1); n.hd.classList.toggle('z-light', !over && (past ? under >= 0 : p > 0.73));
       n.hd.classList.toggle('z-mid', z > 0.5 && p <= 0.73);
       n.z.style.visibility = z ? 'hidden' : ''; if (z && !this.raining) this.draw();
       n.map.style.transform = z ? 'scale(' + (1 + 0.5 * z).toFixed(4) + ')' : ''; n.map.style.opacity = (1 - z * 0.8).toFixed(2);

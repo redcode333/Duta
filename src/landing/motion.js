@@ -4,7 +4,6 @@ import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import "./landing.css";
 import { Top } from "./top.js";
-import { why } from "./why.js";
 
 const cell = (i) => "translate(" + -(i % 8) * 12.5 + "%," + -Math.floor(i / 8) * (100 / 3) + "%)";
 
@@ -27,6 +26,8 @@ class Duta {
     this.sizer.observe(this.el);
     this.onMq();
     this.setupTop(); this.setupClip();
+    // The path the pigeon takes is worked out while nothing else happens, well before it is seen.
+    (window.requestIdleCallback || setTimeout)(() => { const F = this.flow, k = this.vw <= 860 ? 1 : 0; if (F && !F.paths[k]) F.paths[k] = this.trace(F.svgs[k]); }, { timeout: 6000 });
     this.onView = () => { if (window.innerHeight !== this.vh) this.measure(); if (this.mq.matches) this.drawWorld(0); };
     window.addEventListener('scroll', this.onView, { passive: true, capture: true });
     window.addEventListener('resize', this.onView);
@@ -63,9 +64,40 @@ class Duta {
     this.pars = all('[data-par],[data-parx]').map((e) => { const s = e.closest('section') || e; return { e, y: y(s), h: s.offsetHeight, x: Number(e.dataset.parx || 0), v: Number(e.dataset.par || 0), at: null }; });
     if (this.page) this.page.waits.forEach((e) => { e._y = y(e); });
     if (this.flow) { const F = this.flow; F.y = y(F.line); F.W = F.line.offsetWidth; F.H = F.line.offsetHeight; F.bw = F.bird.offsetWidth; F.sig = null; }
+    this.sizeFall(y);
     this.words.forEach((w) => { w.e.dataset.g = w.e.textContent; });
     this.slats = all('.bars').map((e) => ({ e, i: [...e.children], y: y(e.parentElement), h: e.parentElement.offsetHeight, up: e.classList.contains('up'), at: null }));
     this.last = null; this.sizeShots();
+  }
+  // The word that falls: where it leaves its sentence, and the laptop it is carried to.
+  sizeFall(y) {
+    const root = this.el, q = (s) => root.querySelector(s), box = q('[data-fall]'); if (!box || !this.flow) return;
+    const x = (e) => { let s = 0; while (e && e !== root) { s += e.offsetLeft; e = e.offsetParent; } return s; };
+    const word = q('.nt'), tag = q('[data-fallen]'), bird = q('[data-catcher]'), lap = this.flow.lap, X = x(box), Y = y(box);
+    // The laptop is placed by its middle.
+    this.fall = { word, tag, bird, line: q('[data-whole]'), w: box.offsetWidth, bw: bird.offsetWidth, q: this.fall ? this.fall.q : 0, sig: null,
+      a: [x(word) + word.offsetWidth / 2 - X, y(word) + word.offsetHeight / 2 - Y], b: [x(lap) - X, y(lap) - Y - lap.offsetHeight * 0.2], mid: y(q('#how')) - Y, from: y(word) - this.vh * 0.6, to: y(lap) - this.vh * 0.5 };
+  }
+  // It drops as the page is scrolled; a pigeon comes in from the right, takes it, and brings it to the first stop.
+  fallTick(top) {
+    const f = this.fall; if (!f) return;
+    const one = (v) => Math.max(0, Math.min(1, v)), soft = (v) => v * v * (3 - 2 * v), mix = (a, b, k) => a + (b - a) * k;
+    const want = this.mq.matches || this.tall ? 0 : one((-top - f.from) / (f.to - f.from));
+    f.q += Math.abs(want - f.q) < 0.0006 ? want - f.q : (want - f.q) * 0.14;
+    const q = f.q, sig = q.toFixed(4); if (sig === f.sig) return; f.sig = sig;
+    const out = q > 0.02 && q < 0.995, CATCH = 0.5, [ax, ay] = f.a, [bx, by] = f.b;
+    f.line.classList.toggle('gap', q > 0.02);
+    f.tag.style.visibility = out ? 'visible' : 'hidden'; f.bird.style.visibility = q > 0.16 && q < 0.995 ? 'visible' : 'hidden';
+    if (!out) return;
+    // Where the tag is: straight down with a sway, then along with the bird.
+    const cx = f.w > 860 ? f.w * 0.56 : f.w * 0.5, cy = mix(ay, f.mid, 0.62), d = one((q - 0.02) / (CATCH - 0.02)), c = soft(one((q - CATCH) / (1 - CATCH)));
+    const at = c > 0 ? [(1 - c) * (1 - c) * cx + 2 * c * (1 - c) * cx * 1.06 + c * c * bx, (1 - c) * (1 - c) * cy + 2 * c * (1 - c) * by * 0.96 + c * c * by] : [mix(ax, cx, d ** 2.6) + Math.sin(d * 9) * 14 * (1 - d), mix(ay, cy, d ** 1.5)];
+    const turn = c > 0 ? Math.sin(c * 7) * 7 : Math.sin(d * 8) * 24 * (1 - d * 0.7), end = one((1 - q) / 0.06);
+    f.tag.style.transform = 'translate3d(' + at[0].toFixed(1) + 'px,' + at[1].toFixed(1) + 'px,0) rotate(' + turn.toFixed(1) + 'deg)'; f.tag.style.opacity = end.toFixed(2);
+    const near = soft(one((q - 0.16) / (CATCH - 0.16))), hold = f.bw * 0.52, sx = f.w + f.bw, sy = cy - f.bw * 1.5;
+    const px = c > 0 ? at[0] : mix(sx, cx, near), py = c > 0 ? at[1] - hold : mix(sy, cy - hold, near) + Math.sin(near * Math.PI) * 30;
+    // The pictures fly to the right, so it is turned round.
+    f.bird.style.transform = 'translate3d(' + (px - f.bw / 2).toFixed(1) + 'px,' + (py - f.bw / 2).toFixed(1) + 'px,0) scaleX(-1) rotate(' + (-8 + 12 * near - 6 * Math.sin(c * Math.PI)).toFixed(1) + 'deg)'; f.bird.style.opacity = end.toFixed(2);
   }
   // Scrolling pulls the camera back out of the valley, then the picture falls into strips.
   pull(top) {
@@ -103,7 +135,7 @@ class Duta {
     const q = (s) => this.el.querySelector(s), all = (s) => [...this.el.querySelectorAll(s)];
     const sec = q('[data-world]');
     if (!sec) return;
-    const w = this.w = { sec, pin: q('[data-pin]'), gl: q('[data-gl]'), poster: q('[data-poster]'), rt: q('[data-routes]'), mons: all('[data-mon]'), stages: all('[data-stage]'), stems: all('.stem'), note: q('[data-stemnote]'), courier: q('[data-courier]'), rolls: all('.roll'), ready: 0 };
+    const w = this.w = { sec, pin: q('[data-pin]'), gl: q('[data-gl]'), poster: q('[data-poster]'), rt: q('[data-routes]'), mons: all('[data-mon]'), stages: all('[data-stage]'), stems: all('.stem'), note: q('[data-stemnote]'), courier: q('[data-courier]'), carried: q('[data-carried]'), rolls: all('.roll'), ready: 0 };
     w.rolls.forEach((r) => {
       if (r.firstChild) return;
       const s = document.createElement('span');
@@ -253,6 +285,7 @@ void main(){
     const perch = small ? 0.27 : 0.255, start = small ? -0.155 : -0.075, home = start + (perch - start) * clamp(s);
     const bx = cx + W * (home - (s < 1 ? 0.12 : small ? 0.2 : 0.3) * bump) - (1 - ease(enter)) * W * 0.9, by = H * ((small ? 0.17 + 0.10 * clamp(1 - s * 2) : 0.20) + 0.06 * bump) + (still ? 0 : Math.sin(now / 900) * 7);
     w.courier.style.transform = 'translate(' + (bx - cw / 2).toFixed(1) + 'px,' + (by - cw / 2).toFixed(1) + 'px) scale(' + (1 + 0.55 * bump).toFixed(3) + ') rotate(' + (-7 * bump).toFixed(1) + 'deg)';
+    const n1 = Math.round(s); if (n1 !== w.said) { w.said = n1; w.carried.textContent = ['not', 'pas', 'नहीं', 'ない', 'not'][n1]; }
     // words
     w.stages.forEach((e) => { const n = Number(e.dataset.stage), d = s - n, v = clamp(1 - Math.abs(d) * 2.6) * (n ? 1 : ease(intro * 1.5)); e.style.opacity = v.toFixed(3); e.style.visibility = v > 0.01 ? 'visible' : 'hidden'; e.style.transform = 'translateY(' + (-d * 130).toFixed(1) + 'px)'; });
     // numbers roll, bars climb
@@ -271,74 +304,70 @@ void main(){
   }
   static words() {
     return {
-      es: { nAll: "Todo lo que hace", nWhy: "Por qué importa", q0: "Tantas maneras de decirlo.", q1: "lenguas se usan hoy, un punto por cada una. Las siete encendidas son las que habla Dūta.", q2: "Y por qué importa una palabra perdida.", q3n: "304 millones", q3: "de personas viven fuera del país donde nacieron. Son unas 4 de cada 100.", q3s: "Naciones Unidas, 2024", q4n: "1 de cada 4", q4: "accidentes laborales tiene entre sus causas una barrera de idioma, según estima la agencia de seguridad de EE. UU.", q4s: "OSHA, citada por SHRM", q5n: "49 %", q5: "de los incidentes hospitalarios notificados dañó al paciente cuando este hablaba poco inglés. Entre quienes hablaban inglés fue el 30 %.", q5s: "Estudio en seis hospitales de EE. UU., 2007", xl: "Listo para probar en español, tagalo y árabe.", xl2: "También probado con hindi, chino y coreano.", xt: "Unos 4 segundos para un mensaje escrito.", xt2: "Unos 12 para uno hablado, con la comprobación incluida.", nFeat: "Qué hace", n0: "Hablar", n1: "Oír", n2: "Comprobar", n3: "Foto", n4: "Responder", x0: "Habla o escribe", x0d: "Mantén pulsado el botón y habla en tu idioma. Nada más.", x1: "Lo oyen en el suyo", x1d: "Suena en voz alta en su teléfono. Escanean un código una vez. Sin app, sin cuenta.", x2: "Comprobado antes de salir", x2d: "Compara cada nombre, número, día y «no». Si algo cambió, se queda contigo.", x3: "Tu foto lo dice", x3d: "Añade una foto. Te ven decir el mensaje en su idioma, con subtítulos.", x4: "Responden y los entiendes", x4d: "Contestan en su idioma. Lo oyes en el tuyo, con sus propias palabras debajo.", x3s: "Escúchalo decirlo",
+      es: { pa1: "La entrega es el sábado,", pa2: "no", pa3: "el viernes.", b1: "Ahora dilo", b2: "a tu manera.", nAll: "Todo lo que hace", nFeat: "Qué hace", n0: "Hablar", n1: "Oír", n2: "Grupo", n3: "Foto", n4: "Responder", x0: "Habla o escribe", x0d: "Mantén pulsado el botón y habla en tu idioma. Nada más.", x1: "Lo oyen en el suyo", x1d: "Suena en voz alta en su teléfono. Escanean un código una vez. Sin app, sin cuenta.", x2: "Díselo a todos a la vez", x2d: "Un mensaje, y cada persona lo recibe en su idioma. Si uno sale mal, solo ese se detiene.", x3: "Tu foto lo dice", x3d: "Añade una foto. Te ven decir el mensaje en su idioma, con subtítulos.", x4: "Responden y los entiendes", x4d: "Contestan en su idioma. Lo oyes en el tuyo, con sus propias palabras debajo.", x3s: "Escúchalo decirlo",
         nWhen: 'Para quién', h3: 'Dūta es un mensajero de voz para dos personas que no comparten idioma. Tú hablas en el tuyo. Te oyen en el suyo, pero solo después de comprobar el sentido.', k0: '¿Con quién no puedes hablar aún?', kq: 'Elige a alguien.', ky: 'Tú dices', kh: 'Oyen', kr: 'Sin comprobar, podría llegar como', kc: 'Enviar uno así', z1: 'Hasta el', z2: 'no', z3: 'llega.', zz: 'Habla en tu idioma. Te oyen en el suyo, cuando cada sí, cada no, cada día y cada número se ha comprobado.', k1: 'Un proveedor en Shenzhen', k1l: 'mandarín', k1s: 'Envíe quince cajas, no cincuenta.', k1r: 'Envíe cincuenta cajas.', k2: 'El fontanero en tu puerta', k2l: 'inglés', k2s: 'No abra el agua antes de las seis.', k2r: 'Abra el agua antes de las seis.', k3: 'La niñera, en casa', k3l: 'tagalo', k3s: 'No le des cacahuetes.', k3r: 'Dale cacahuetes.', k4: 'La cuadrilla en la obra', k4l: 'árabe', k4s: 'Se paga el sábado, no el viernes.', k4r: 'Se paga el viernes.', k5: 'El huésped de esta noche', k5l: 'coreano', k5s: 'La entrada es a las tres, no a las dos.', k5r: 'La entrada es a las dos.', k6: 'Un conductor al otro lado de la ciudad', k6l: 'hindi', k6s: 'Venga a las seis, no a las siete.', k6r: 'Venga a las siete.', 
         nHow: 'Cómo funciona', nWorld: 'El viaje', send: 'Enviar un mensaje', langs: 'Leer esta página en',
         h1: 'Dilo una vez.', h2: 'Oirán lo que quisiste decir.', 
         p1: 'Un precio.', p2: 'Una fecha.', p3: 'Una promesa.', p4: 'Dicho en un idioma,', p5: 'oído en otro.', p6: 'Por el camino,', p7: 'una palabra', p8: 'se cae.',
-        pa: '«La entrega es el sábado, no el viernes».', pb: 'Pierde esa palabra y el camión sale el día equivocado.',
+        pb: 'Pierde esa palabra y el camión sale el día equivocado.',
         wn: 'Personas en EE. UU. que hablan otro idioma en casa, en millones', wm: 'millones', w0: 'de hogares en Estados Unidos hablan un idioma distinto del inglés.', w0b: 'Casi uno de cada cuatro.', src: 'Oficina del Censo de EE. UU., 2024',
         w1: '«Mañana no voy». El no llega a salvo a París.', w2: 'La misma carta, el mismo no, ahora en Agra.', w3: 'En Kioto espera hasta el final de la frase. Aun así, llega.', w4a: 'Su idioma.', w4b: 'Cualquier puerta.', w4: 'Por largo que sea el camino, las palabras pequeñas llegan con las demás.',
-        f1: 'Así cruza', f2: 'un mensaje', fs: 'Tú hablas. Seis pasos rápidos. Ellos escuchan. Pulsa cualquier parada.',
+        f1: 'Así cruza', f2: 'un mensaje', fs: "Un mensajero la recoge, y nada se entrega hasta que cada palabra sigue ahí. Pulsa cualquier parada.",
         s0: 'Tú hablas', s1: 'Se escucha', s2: 'Se traduce', s3: 'Se comprueba', s4: 'Toma voz', s5: 'Lo reciben',
         c0: 'Abre la página y habla. Sin cuenta, sin instalar nada.', c1: 'AssemblyAI convierte tu voz en palabras.', c2: 'Un modelo en Hedra lo pasa a su idioma.', c3: 'Otro modelo lo trae de vuelta y el código compara los hechos.', c4: 'Hedra lo lee en voz alta, en su idioma.', c5: 'Llega a su teléfono, listo para escuchar.', cb: 'Falta el no. Se detiene aquí y solo tú te enteras.',
         base: 'Convex mueve cada paso y mantiene las dos pantallas en directo. Sentry vigila el tiempo.', go: 'Enviarlo', lose: 'Perder el «no»',
-        e1: 'Abre', e1b: 'Una página en el portátil. Empiezas a hablar.', e2: 'Escanea', e2b: 'Su teléfono lo abre con el código. Sin app ni cuenta.', e3: 'Sigue en tus chats', e3b: 'iMessage y WhatsApp son lo siguiente.',
-       
+               
         m1: 'El', m2: 'mensajero', m3: 'El nombre', m4: 'Dūta es la antigua palabra sánscrita para mensajero: alguien de confianza que recorría un largo camino, se paraba ante una puerta lejana y decía exactamente lo que dijiste.', m5: 'Conoce al tuyo', m6: 'La promesa', m7: 'Antes de entregar tus palabras, Dūta las trae de vuelta a tu idioma y pone las dos versiones lado a lado. Los no, los días, el dinero, los nombres. Si algo cambió por el camino, la carta se queda contigo.', m8: 'En algún lugar sobre el río, ya cerca.',
         o1: 'Solo', o2: 'lo cierto', o3: 'vuela.',
         
         y1: 'Lo que un pájaro de papel no puede', y2: 'Dūta nota cuando falta un hecho. Todavía no oye un chiste que no hizo gracia ni un tono que sonó más frío de lo que querías.', y3: 'En WhatsApp llevará cartas entre dos personas, no a grupos enteros. Y cuando no está segura, vuelve a ti antes de llamar a su puerta.', },
-      fr: { nAll: "Tout ce qu’elle fait", nWhy: "Pourquoi c’est utile", q0: "Tant de façons de le dire.", q1: "langues sont parlées aujourd’hui, un point pour chacune. Les sept allumées sont celles de Dūta.", q2: "Et pourquoi un seul mot perdu compte.", q3n: "304 millions", q3: "de personnes vivent hors du pays où elles sont nées. C’est environ 4 sur 100.", q3s: "Nations unies, 2024", q4n: "1 sur 4", q4: "accidents du travail a la barrière de la langue parmi ses causes, estime l’agence américaine de sécurité.", q4s: "OSHA, citée par SHRM", q5n: "49 %", q5: "des incidents signalés à l’hôpital ont blessé le patient quand il parlait peu anglais. Pour les anglophones, c’était 30 %.", q5s: "Étude dans six hôpitaux américains, 2007", xl: "Prêt à essayer en espagnol, tagalog et arabe.", xl2: "Testé aussi avec le hindi, le chinois et le coréen.", xt: "Environ 4 secondes pour un message écrit.", xt2: "Environ 12 pour un message parlé, vérification comprise.", nFeat: "Ce que ça fait", n0: "Parler", n1: "Entendre", n2: "Vérifier", n3: "Photo", n4: "Répondre", x0: "Parlez ou écrivez", x0d: "Maintenez le bouton et parlez votre langue. Rien de plus.", x1: "On l'entend dans la sienne", x1d: "Lu à voix haute sur son téléphone. Un code à scanner, sans appli ni compte.", x2: "Vérifié avant de partir", x2d: "Chaque nom, nombre, jour et « pas » est comparé. Si un seul a changé, il reste chez vous.", x3: "Votre photo le dit", x3d: "Ajoutez une photo. On vous voit dire le message dans sa langue, avec des sous-titres.", x4: "On répond, vous comprenez", x4d: "L'autre répond dans sa langue. Vous l'entendez dans la vôtre, avec ses propres mots dessous.", x3s: "Écoutez-le le dire",
+      fr: { pa1: "La livraison est samedi,", pa2: "pas", pa3: "vendredi.", b1: "Maintenant, dites-le", b2: "à votre façon.", nAll: "Tout ce qu’elle fait", nFeat: "Ce que ça fait", n0: "Parler", n1: "Entendre", n2: "Groupe", n3: "Photo", n4: "Répondre", x0: "Parlez ou écrivez", x0d: "Maintenez le bouton et parlez votre langue. Rien de plus.", x1: "On l'entend dans la sienne", x1d: "Lu à voix haute sur son téléphone. Un code à scanner, sans appli ni compte.", x2: "Dites-le à tous d’un coup", x2d: "Un message, et chacun le reçoit dans sa langue. Si l’un sort faux, lui seul est retenu.", x3: "Votre photo le dit", x3d: "Ajoutez une photo. On vous voit dire le message dans sa langue, avec des sous-titres.", x4: "On répond, vous comprenez", x4d: "L'autre répond dans sa langue. Vous l'entendez dans la vôtre, avec ses propres mots dessous.", x3s: "Écoutez-le le dire",
         nWhen: 'Pour qui', h3: 'Dūta est une messagerie vocale pour deux personnes qui ne partagent aucune langue. Vous parlez la vôtre. L\'autre vous entend dans la sienne, mais seulement une fois le sens vérifié.', k0: 'À qui ne pouvez-vous pas encore parler ?', kq: 'Choisissez quelqu\'un.', ky: 'Vous dites', kh: 'On entend', kr: 'Sans vérification, cela pourrait donner', kc: 'En envoyer un', z1: 'Même le', z2: 'pas', z3: 'arrive.', zz: 'Parlez votre langue. On vous entend dans la sienne, une fois chaque oui, non, jour et nombre vérifié.', k1: 'Un fournisseur à Shenzhen', k1l: 'mandarin', k1s: 'Envoyez quinze cartons, pas cinquante.', k1r: 'Envoyez cinquante cartons.', k2: 'Le plombier à votre porte', k2l: 'espagnol', k2s: 'N\'ouvrez pas l\'eau avant six heures.', k2r: 'Ouvrez l\'eau avant six heures.', k3: 'La nounou, à la maison', k3l: 'tagalog', k3s: 'Ne lui donnez pas de cacahuètes.', k3r: 'Donnez-lui des cacahuètes.', k4: 'L\'équipe sur le chantier', k4l: 'arabe', k4s: 'La paie tombe samedi, pas vendredi.', k4r: 'La paie tombe vendredi.', k5: 'L\'invité de ce soir', k5l: 'coréen', k5s: 'L\'arrivée est à trois heures, pas à deux.', k5r: 'L\'arrivée est à deux heures.', k6: 'Un chauffeur à l\'autre bout de la ville', k6l: 'hindi', k6s: 'Venez à six heures, pas à sept.', k6r: 'Venez à sept heures.', 
         nHow: 'Comment ça marche', nWorld: 'Le voyage', send: 'Envoyer un message', langs: 'Lire cette page en',
         h1: 'Dites-le une fois.', h2: 'Ils entendent ce que vous vouliez dire.', 
         p1: 'Un prix.', p2: 'Une date.', p3: 'Une promesse.', p4: 'Dit dans une langue,', p5: 'entendu dans une autre.', p6: 'En chemin,', p7: 'un mot', p8: 'tombe.',
-        pa: '« La livraison est samedi, pas vendredi. »', pb: 'Perdez ce seul mot et le camion part le mauvais jour.',
+        pb: 'Perdez ce seul mot et le camion part le mauvais jour.',
         wn: 'Personnes aux États-Unis qui parlent une autre langue à la maison, en millions', wm: 'millions', w0: 'de foyers aux États-Unis parlent une autre langue que l\'anglais.', w0b: 'Presque un foyer sur quatre.', src: 'Bureau du recensement américain, 2024',
         w1: '« Je ne viens pas demain. » Le pas arrive intact à Paris.', w2: 'La même lettre, le même mot, maintenant à Agra.', w3: 'À Kyoto, il attend la toute fin de la phrase. Il arrive quand même.', w4a: 'Leur langue.', w4b: 'Toutes les portes.', w4: 'Aussi longue que soit la route, les petits mots arrivent avec les autres.',
-        f1: 'Comment', f2: 'il traverse', fs: 'Vous parlez. Six étapes rapides. Ils écoutent. Touchez une étape.',
+        f1: 'Comment', f2: 'il traverse', fs: "Un messager le ramasse, et rien n’est remis tant qu’un seul mot manque. Touchez une étape.",
         s0: 'Vous parlez', s1: 'Écouté', s2: 'Traduit', s3: 'Vérifié', s4: 'Mis en voix', s5: 'Reçu',
         c0: 'Ouvrez la page et parlez. Sans compte, sans rien installer.', c1: 'AssemblyAI transforme votre voix en mots.', c2: 'Un modèle sur Hedra le met dans leur langue.', c3: 'Un autre modèle le ramène, puis le code compare les faits.', c4: 'Hedra le lit à voix haute, dans leur langue.', c5: 'Il arrive sur leur téléphone, prêt à écouter.', cb: 'Le pas a disparu. Tout s\'arrête ici, et vous seul êtes prévenu.',
         base: 'Convex enchaîne chaque étape et garde les deux écrans en direct. Sentry surveille le chrono.', go: 'L\'envoyer', lose: 'Perdre le « pas »',
-        e1: 'Ouvrez', e1b: 'Une page sur votre ordinateur. Vous parlez.', e2: 'Scannez', e2b: 'Leur téléphone l\'ouvre avec le code. Sans appli ni compte.', e3: 'Bientôt dans vos chats', e3b: 'iMessage et WhatsApp arrivent ensuite.',
-       
+               
         m1: 'Le', m2: 'messager', m3: 'Le nom', m4: 'Dūta est le vieux mot sanskrit pour messager : une personne de confiance qui faisait une longue route, se tenait devant une porte lointaine et disait exactement ce que vous aviez dit.', m5: 'Rencontrez le vôtre', m6: 'La promesse', m7: 'Avant de livrer vos mots, Dūta les ramène dans votre langue et place les deux versions côte à côte. Les négations, les jours, l\'argent, les noms. Si quelque chose a changé en route, la lettre reste avec vous.', m8: 'Quelque part au-dessus du fleuve, plus très loin.',
         o1: 'Seuls', o2: 'les mots vrais', o3: 'volent.',
         
         y1: 'Ce qu\'un oiseau de papier ne sait pas faire', y2: 'Dūta remarque quand un fait disparaît. Elle n\'entend pas encore une blague qui tombe à plat, ni un ton plus froid que voulu.', y3: 'Sur WhatsApp, elle portera des lettres entre deux personnes, pas à des groupes entiers. Et quand elle doute, elle revient vers vous avant de frapper à leur porte.', },
-      hi: { nAll: "यह सब कुछ कर सकता है", nWhy: "यह क्यों ज़रूरी है", q0: "कहने के कितने तरीक़े।", q1: "भाषाएँ आज बोली जाती हैं, हर एक के लिए एक बिंदु। जो सात जल रहे हैं, वे Dūta बोलता है।", q2: "और एक खोया शब्द क्यों मायने रखता है।", q3n: "30.4 करोड़", q3: "लोग उस देश से बाहर रहते हैं जहाँ वे पैदा हुए। यानी हर 100 में लगभग 4।", q3s: "संयुक्त राष्ट्र, 2024", q4n: "4 में से 1", q4: "काम पर होने वाली दुर्घटना के कारणों में भाषा की रुकावट होती है, अमेरिकी सुरक्षा एजेंसी का अनुमान।", q4s: "OSHA, SHRM के अनुसार", q5n: "49%", q5: "अस्पतालों में दर्ज घटनाओं में मरीज़ को चोट पहुँची, जब वह कम अंग्रेज़ी बोलता था। अंग्रेज़ी बोलने वालों में यह 30% था।", q5s: "छह अमेरिकी अस्पतालों का अध्ययन, 2007", xl: "स्पैनिश, टागालोग और अरबी में अभी आज़माइए।", xl2: "हिन्दी, चीनी और कोरियाई में भी परखा गया।", xt: "लिखे संदेश में लगभग 4 सेकंड।", xt2: "बोले संदेश में लगभग 12, जाँच समेत।", nFeat: "यह क्या करता है", n0: "बोलना", n1: "सुनना", n2: "जाँच", n3: "फ़ोटो", n4: "जवाब", x0: "बोलिए या लिखिए", x0d: "बटन दबाकर अपनी भाषा में बोलिए। बस इतना ही।", x1: "वे अपनी भाषा में सुनते हैं", x1d: "संदेश उनके फ़ोन पर बोलकर सुनाया जाता है। बस एक बार कोड स्कैन। न ऐप, न अकाउंट।", x2: "जाने से पहले जाँच", x2d: "हर नाम, संख्या, दिन और “नहीं” मिलाया जाता है। कुछ बदला तो संदेश आपके पास रहता है।", x3: "आपकी फ़ोटो बोलती है", x3d: "एक फ़ोटो जोड़िए। वे आपको अपनी भाषा में बोलते देखते हैं, सबटाइटल के साथ।", x4: "वे जवाब दें, आप समझें", x4d: "वे अपनी भाषा में जवाब देते हैं। आप अपनी में सुनते हैं, नीचे उनके अपने शब्द।", x3s: "उसे बोलते सुनिए",
+      hi: { pa1: "डिलीवरी शनिवार को है, शुक्रवार को", pa2: "नहीं", pa3: "।", b1: "अब कहिए", b2: "अपने ढंग से।", nAll: "यह सब कुछ कर सकता है", nFeat: "यह क्या करता है", n0: "बोलना", n1: "सुनना", n2: "समूह", n3: "फ़ोटो", n4: "जवाब", x0: "बोलिए या लिखिए", x0d: "बटन दबाकर अपनी भाषा में बोलिए। बस इतना ही।", x1: "वे अपनी भाषा में सुनते हैं", x1d: "संदेश उनके फ़ोन पर बोलकर सुनाया जाता है। बस एक बार कोड स्कैन। न ऐप, न अकाउंट।", x2: "सबको एक साथ बताइए", x2d: "एक संदेश, और हर किसी को अपनी भाषा में मिलता है। एक गलत निकले तो सिर्फ़ वही रुकता है।", x3: "आपकी फ़ोटो बोलती है", x3d: "एक फ़ोटो जोड़िए। वे आपको अपनी भाषा में बोलते देखते हैं, सबटाइटल के साथ।", x4: "वे जवाब दें, आप समझें", x4d: "वे अपनी भाषा में जवाब देते हैं। आप अपनी में सुनते हैं, नीचे उनके अपने शब्द।", x3s: "उसे बोलते सुनिए",
         nWhen: 'किसके लिए', h3: 'Dūta उन दो लोगों के लिए आवाज़ का संदेशवाहक है जिनकी भाषा एक नहीं। आप अपनी भाषा में बोलते हैं। वे अपनी भाषा में सुनते हैं, पर मतलब की जाँच के बाद ही।', k0: 'आप किससे बात नहीं कर पाते?', kq: 'किसी को चुनिए।', ky: 'आप कहते हैं', kh: 'वे सुनते हैं', kr: 'बिना जाँच के यह पहुँच सकता था', kc: 'ऐसा ही संदेश भेजें', z1: '', z2: 'नहीं', z3: 'भी पहुँचता है।', zz: 'अपनी भाषा में बोलिए। हर हाँ, हर नहीं, हर दिन और हर संख्या की जाँच के बाद वे अपनी भाषा में सुनते हैं।', k1: 'शेनझेन का सप्लायर', k1l: 'मंदारिन', k1s: 'पंद्रह डिब्बे भेजिए, पचास नहीं।', k1r: 'पचास डिब्बे भेजिए।', k2: 'दरवाज़े पर आया प्लंबर', k2l: 'स्पैनिश', k2s: 'छह बजे से पहले पानी मत खोलिए।', k2r: 'छह बजे से पहले पानी खोल दीजिए।', k3: 'घर पर बच्चे की नैनी', k3l: 'टैगालोग', k3s: 'उसे मूँगफली मत देना।', k3r: 'उसे मूँगफली दे देना।', k4: 'साइट पर काम करती टीम', k4l: 'अरबी', k4s: 'मज़दूरी शनिवार को मिलेगी, शुक्रवार को नहीं।', k4r: 'मज़दूरी शुक्रवार को मिलेगी।', k5: 'आज रात का मेहमान', k5l: 'कोरियाई', k5s: 'चेक-इन तीन बजे है, दो बजे नहीं।', k5r: 'चेक-इन दो बजे है।', k6: 'शहर के उस पार ड्राइवर', k6l: 'अंग्रेज़ी', k6s: 'कृपया छह बजे आइए, सात बजे नहीं।', k6r: 'कृपया सात बजे आइए।', 
         nHow: 'कैसे काम करता है', nWorld: 'सफ़र', send: 'संदेश भेजें', langs: 'यह पेज पढ़ें',
         h1: 'एक बार कहिए।', h2: 'वे वही सुनेंगे जो आपका मतलब था।', 
         p1: 'एक दाम।', p2: 'एक तारीख़।', p3: 'एक वादा।', p4: 'एक भाषा में कहा,', p5: 'दूसरी में सुना।', p6: 'रास्ते में', p7: 'एक शब्द', p8: 'गिर जाता है।',
-        pa: '“डिलीवरी शनिवार को है, शुक्रवार को नहीं।”', pb: 'वह एक शब्द खोया, और ट्रक ग़लत दिन निकल गया।',
+        pb: 'वह एक शब्द खोया, और ट्रक ग़लत दिन निकल गया।',
         wn: 'अमेरिका में घर पर दूसरी भाषा बोलने वाले लोग, मिलियन में', wm: 'मिलियन', w0: 'अमेरिकी घरों में अंग्रेज़ी के अलावा दूसरी भाषा बोली जाती है।', w0b: 'लगभग हर चौथा घर।', src: 'अमेरिकी जनगणना ब्यूरो, 2024',
         w1: '“मैं कल नहीं आ रही।” ‘नहीं’ सही-सलामत पेरिस पहुँचा।', w2: 'वही चिट्ठी, वही ‘नहीं’, अब आगरा में।', w3: 'क्योटो में वह वाक्य के बिल्कुल अंत तक रुकता है। फिर भी पहुँचता है।', w4a: 'उनकी भाषा।', w4b: 'कोई भी दरवाज़ा।', w4: 'रास्ता कितना भी लंबा हो, छोटे शब्द भी बाक़ी के साथ पहुँचते हैं।',
-        f1: 'संदेश कैसे', f2: 'पार जाता है', fs: 'आप बोलते हैं। छह छोटे क़दम। वे सुनते हैं। किसी भी पड़ाव को छुएँ।',
+        f1: 'संदेश कैसे', f2: 'पार जाता है', fs: "एक दूत उसे उठाता है, और जब तक हर शब्द सलामत न हो, कुछ नहीं पहुँचता। किसी भी पड़ाव को छूकर देखें।",
         s0: 'आप बोलें', s1: 'सुना गया', s2: 'अनुवाद', s3: 'जाँच', s4: 'आवाज़', s5: 'उन्हें मिला',
         c0: 'पेज खोलिए और बोलिए। न खाता, न कोई ऐप।', c1: 'AssemblyAI आपकी आवाज़ को शब्दों में बदलता है।', c2: 'Hedra पर एक मॉडल इसे उनकी भाषा में लाता है।', c3: 'दूसरा मॉडल इसे वापस लाता है, फिर कोड तथ्य मिलाता है।', c4: 'Hedra इसे उनकी भाषा में बोलता है।', c5: 'उनके फ़ोन पर पहुँचा, सुनने के लिए तैयार।', cb: '‘नहीं’ ग़ायब है। संदेश यहीं रुक गया, और सिर्फ़ आपको बताया गया।',
         base: 'Convex हर क़दम चलाता है और दोनों स्क्रीन लाइव रखता है। Sentry समय पर नज़र रखता है।', go: 'भेजिए', lose: '‘नहीं’ गिरा दें',
-        e1: 'खोलिए', e1b: 'लैपटॉप पर एक पेज। बस बोलना शुरू।', e2: 'स्कैन कीजिए', e2b: 'उनका फ़ोन कोड से इसे खोल लेता है। न ऐप, न खाता।', e3: 'आगे, आपकी चैट में', e3b: 'iMessage और WhatsApp अगला क़दम हैं।',
-       
+               
         m1: 'यह है', m2: 'दूत', m3: 'नाम', m4: 'दूत संस्कृत का पुराना शब्द है: वह भरोसेमंद इंसान जो लंबा रास्ता तय करके किसी दूर के दरवाज़े पर खड़ा होता और ठीक वही कहता जो आपने कहा था।', m5: 'अपने दूत से मिलिए', m6: 'वादा', m7: 'आपके शब्द पहुँचाने से पहले Dūta उन्हें आपकी भाषा में वापस लाता है और दोनों को साथ रखता है। ‘नहीं’, दिन, पैसे, नाम। रास्ते में कुछ भी बदला, तो चिट्ठी आपके पास ही रहती है।', m8: 'नदी के ऊपर कहीं, अब ज़्यादा दूर नहीं।',
         o1: 'सिर्फ़', o2: 'सच्चे शब्द', o3: 'उड़ते हैं।',
         
         y1: 'काग़ज़ की चिड़िया क्या नहीं कर सकती', y2: 'कोई तथ्य छूटे तो Dūta पहचान लेता है। पर जो मज़ाक़ जमा नहीं, या जो लहजा ज़्यादा ठंडा लगा, वह अभी नहीं सुन पाता।', y3: 'WhatsApp पर यह दो लोगों के बीच चिट्ठी ले जाएगा, पूरे ग्रुप में नहीं। और जब पक्का न हो, तो उनके दरवाज़े से पहले आपके पास लौटता है।', },
-      ja: { nAll: "できることすべて", nWhy: "なぜ必要か", q0: "言い方は、こんなにある。", q1: "の言語が今日使われています。点ひとつが一言語。灯っている七つが、Dūta の話す言葉です。", q2: "だから、一言が大切です。", q3n: "3億400万人", q3: "が、生まれた国の外で暮らしています。100人のうち約4人です。", q3s: "国際連合、2024年", q4n: "4件に1件", q4: "の労働災害で、言葉の壁が原因のひとつだと、米国の安全当局は推定しています。", q4s: "OSHA(SHRM による)", q5n: "49%", q5: "の院内の事故で、患者が傷つきました。英語が苦手な患者の場合です。英語を話す患者では30%でした。", q5s: "米国6病院の調査、2007年", xl: "スペイン語、タガログ語、アラビア語ですぐ試せます。", xl2: "ヒンディー語、中国語、韓国語でも試験済み。", xt: "文字のメッセージは約4秒。", xt2: "声のメッセージは確認こみで約12秒。", nFeat: "できること", n0: "話す", n1: "聞く", n2: "確認", n3: "写真", n4: "返事", x0: "話しても、打っても", x0d: "ボタンを押して、自分の言葉で話すだけ。", x1: "相手は自分の言葉で聞く", x1d: "相手の電話で読み上げます。コードを一度読みとるだけ。アプリも登録も不要。", x2: "送る前に確認", x2d: "名前、数字、曜日、「ない」をすべて比べます。一つでも違えば手元に残します。", x3: "写真が話す", x3d: "写真を一枚。あなたが相手の言葉で話す姿が、字幕つきで届きます。", x4: "返事もわかる", x4d: "相手は自分の言葉で返事。あなたは自分の言葉で聞き、下に元の言葉も見えます。", x3s: "声を聞く",
+      ja: { pa1: "納品は土曜日です。金曜日では", pa2: "ありません", pa3: "。", b1: "今度は", b2: "あなたの形で。", nAll: "できることすべて", nFeat: "できること", n0: "話す", n1: "聞く", n2: "グループ", n3: "写真", n4: "返事", x0: "話しても、打っても", x0d: "ボタンを押して、自分の言葉で話すだけ。", x1: "相手は自分の言葉で聞く", x1d: "相手の電話で読み上げます。コードを一度読みとるだけ。アプリも登録も不要。", x2: "みんなに、一度で", x2d: "一つのメッセージを、それぞれの言語で。間違いが出たら、その一つだけを止めます。", x3: "写真が話す", x3d: "写真を一枚。あなたが相手の言葉で話す姿が、字幕つきで届きます。", x4: "返事もわかる", x4d: "相手は自分の言葉で返事。あなたは自分の言葉で聞き、下に元の言葉も見えます。", x3s: "声を聞く",
         nWhen: 'だれのため', h3: 'Dūta は、同じ言葉を話さない二人のための音声メッセンジャーです。あなたは自分の言葉で話し、相手は自分の言葉で聞きます。届くのは、意味を確かめたあとだけです。', k0: 'まだ話せない相手は、だれですか？', kq: '一人えらんでください。', ky: 'あなたの言葉', kh: '相手に聞こえる言葉', kr: '確かめなければ、こう届くかも', kc: '似たものを送る', z1: '', z2: 'ない', z3: 'も、ちゃんと届く。', zz: '自分の言葉で話してください。はい、いいえ、日付、数字をすべて確かめてから、相手の言葉で届きます。', k1: '深圳の取引先', k1l: '中国語', k1s: '五十箱ではなく、十五箱送ってください。', k1r: '五十箱送ってください。', k2: '玄関に来た配管工', k2l: 'スペイン語', k2s: '六時までは水を出さないでください。', k2r: '六時までに水を出してください。', k3: '家にいるベビーシッター', k3l: 'タガログ語', k3s: 'ピーナッツはあげないでください。', k3r: 'ピーナッツをあげてください。', k4: '現場のみんな', k4l: 'アラビア語', k4s: '給料日は金曜ではなく、土曜です。', k4r: '給料日は金曜です。', k5: '今夜のお客さま', k5l: '韓国語', k5s: 'チェックインは二時ではなく、三時です。', k5r: 'チェックインは二時です。', k6: '町の向こうの運転手', k6l: 'ヒンディー語', k6s: '七時ではなく、六時に来てください。', k6r: '七時に来てください。', 
         nHow: 'しくみ', nWorld: '旅', send: 'メッセージを送る', langs: 'このページを読む',
         h1: '一度、話すだけ。', h2: '伝えたかったことが、そのまま届く。', 
         p1: '値段。', p2: '日付。', p3: '約束。', p4: 'ある言葉で話し、', p5: '別の言葉で聞く。', p6: 'その途中で', p7: 'ひとつの言葉が', p8: '落ちる。',
-        pa: '「納品は土曜日です。金曜日ではありません。」', pb: 'そのひと言が消えると、トラックは違う日に出てしまう。',
+        pb: 'そのひと言が消えると、トラックは違う日に出てしまう。',
         wn: '家で英語以外を話すアメリカの人々（百万人）', wm: '百万', w0: '世帯が、アメリカの家で英語以外の言葉を話しています。', w0b: 'ほぼ四世帯に一世帯。', src: '米国国勢調査局、2024年',
         w1: '「明日は行かない。」その「ない」は、無事パリに着きました。', w2: '同じ手紙、同じ「ない」が、今度はアグラへ。', w3: '京都では文のいちばん最後まで待ちます。それでも、ちゃんと届く。', w4a: '相手の言葉で。', w4b: 'どんな扉でも。', w4: '道がどれほど長くても、小さな言葉も一緒に届きます。',
-        f1: '言葉は', f2: 'こう渡る', fs: 'あなたが話す。六つの短い段階。相手が聞く。好きな場所を押してみてください。',
+        f1: '言葉は', f2: 'こう渡る', fs: "使者がそれを拾い、すべての言葉がそろうまで何も届けません。好きな場所を押してみてください。",
         s0: '話す', s1: '聞きとる', s2: '訳す', s3: '確かめる', s4: '声にする', s5: '届く',
         c0: 'ページを開いて話すだけ。登録もインストールもいりません。', c1: 'AssemblyAI が声を文字にします。', c2: 'Hedra 上のモデルが相手の言葉に訳します。', c3: '別のモデルが元の言葉に戻し、コードが事実を照らし合わせます。', c4: 'Hedra が相手の言葉で読み上げます。', c5: '相手のスマホに届き、すぐ聞けます。', cb: '「ない」が消えています。ここで止まり、あなただけに知らせます。',
         base: 'Convex がすべての段階を動かし、二つの画面をつなぎ続けます。Sentry が時間を見守ります。', go: '送る', lose: '「ない」を落とす',
-        e1: '開く', e1b: 'パソコンで一ページ。あとは話すだけ。', e2: '読みとる', e2b: '相手の電話はコードから開きます。アプリもアカウントも不要です。', e3: '次はいつものチャットへ', e3b: 'iMessage と WhatsApp はこれから対応します。',
-       
+               
         m1: '言葉の', m2: '使者', m3: '名前', m4: 'Dūta は「使者」を意味する古いサンスクリット語。長い道を歩き、あなたの行けない扉の前に立ち、あなたの言葉をそのまま伝える、信頼された人のことです。', m5: '会ってみる', m6: '約束', m7: '届ける前に、Dūta はあなたの言葉を元の言語に戻し、二つを並べて比べます。「ない」、日付、お金、名前。途中でひとつでも変わっていたら、手紙はあなたの手元に残ります。', m8: '川の上のどこか。もうすぐです。',
         o1: '本当の', o2: '言葉だけが', o3: '飛ぶ。',
         
@@ -442,12 +471,17 @@ void main(){
   }
   // One unbroken flight. The pigeon never waits at a stop; the stops light up as it passes.
   trace(s) {
-    const p = s.querySelector('.trail'), len = p.getTotalLength(), v = s.viewBox.baseVal; const pts = v.width > 600 ? [[375, 300], [565, 120], [750, 300], [935, 120]] : [[80, 262], [260, 410], [80, 560], [260, 706]]; const near = pts.map(([x, y]) => { let b = 0, d = 1e9; for (let i = 0; i <= 400; i++) { const a = p.getPointAtLength(len * i / 400), e = (a.x - x) ** 2 + (a.y - y) ** 2; if (e < d) { d = e; b = len * i / 400; } } return b; }); const line = []; for (let i = 0; i <= 300; i++) { const a = p.getPointAtLength(len * i / 300); line.push([a.x, a.y]); } return { s, p, len, w: v.width, h: v.height, pts: line, at: [0, ...near, len] };
+    const p = s.querySelector('.trail'), len = p.getTotalLength(), v = s.viewBox.baseVal, stops = v.width > 600 ? [[375, 300], [565, 120], [750, 300], [935, 120]] : [[80, 262], [260, 410], [80, 560], [260, 706]];
+    // Asking for a point is slow, so each is asked for once.
+    const line = Array.from({ length: 301 }, (_, i) => { const a = p.getPointAtLength(len * i / 300); return [a.x, a.y]; });
+    const near = stops.map(([x, y]) => { let b = 0, d = 1e9; line.forEach((a, i) => { const e = (a[0] - x) ** 2 + (a[1] - y) ** 2; if (e < d) { d = e; b = len * i / 300; } }); return b; });
+    return { s, p, len, w: v.width, h: v.height, pts: line, at: [0, ...near, len] };
   }
   flowTick(now, top, fixed) {
     const F = this.flow; if (!F || !F.W) return;
     const dt = Math.min(0.05, (now - F.last) / 1000 || 0); F.last = now;
-    if (!fixed && (top + F.y + F.H < 0 || top + F.y > this.vh * 0.9)) return;
+    // The first flight waits until the word has been brought.
+    if (!fixed && (top + F.y + F.H < 0 || top + F.y > this.vh * 0.9 || (this.fall && this.fall.q < 0.93 && !this.tall))) return;
     const k = this.vw <= 860 ? 1 : 0, P = F.paths[k] || (F.paths[k] = this.trace(F.svgs[k])), at = P.at, v = P.len / 9.5;
     if (P !== F.P) { F.P = P; F.p = 0; F.sig = null; }
     if (fixed) { F.p = P.len; F.phase = 'rest'; }
@@ -477,9 +511,9 @@ void main(){
   pageTick(now, top, moved) {
     const p = this.page; if (!p) return;
     if (moved && p.waits.length) p.waits = p.waits.filter((e) => { if (!this.tall && e._y + top > this.vh * 0.86) return true; e.classList.remove('wait'); return false; });
-    this.flowTick(now, top);
+    this.fallTick(top); this.flowTick(now, top);
   }
-  // Six places, one at a time. The picture fills the screen and the app is pinned to the phone in it.
+  // Five places, one at a time. The picture fills the screen and the app is pinned to the phone in it.
   sizeShots() {
     const sec = this.el.querySelector('[data-shots]'); if (!sec) return; const pin = sec.firstElementChild, all = [...sec.querySelectorAll('[data-shot]')], W = pin.offsetWidth, H = all[0].offsetHeight, up = window.matchMedia('(max-aspect-ratio: 9/10) and (max-width: 1000px)').matches;
     const iw = up ? 900 : 1760, ih = up ? 1560 : 1100, s = Math.max(W / iw, H / ih), sx = up ? (W - iw * s) / 2 : Math.max(W - iw * s, Math.min(0, W * (W < 1100 ? 0.74 : 0.7065) - 0.7065 * iw * s));
@@ -515,7 +549,6 @@ void main(){
   // The letter, the header, the hero and the falling marks.
   setupTop() {
     const T = this.top = new Top(); T.el = this.el; T.go = (e) => { let y = this.rootY; while (e && e !== this.el) { y += e.offsetTop; e = e.offsetParent; } this.glide(y); }; T.top = () => { if (this.lenis) this.lenis.scrollTo(0, { immediate: true, force: true }); else window.scrollTo(0, 0); }; T.mount(); T.onPick = (code) => { this.speak(code); window.dispatchEvent(new CustomEvent('duta:speak', { detail: code })); }; T.onReplay = () => { T.top(); window.dispatchEvent(new Event('duta:letter')); };
-    why(this.el.querySelector('[data-why]'));
     const box = this.el.querySelector('#honest'), rain = this.rain = T.foot(this.el.querySelector('[data-footrain]'), box, ['#ee7f5c', '#fdf0dc', '#fdf0dc', '#ee7f5c', '#2c5687']);
     this.rainSee = new IntersectionObserver((es) => { rain.seen = es[0].isIntersecting; if (rain.seen) rain.fit(); rain.run(); }); this.rainSee.observe(box);
   }

@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
-import { TOOLS, UNCHANGED, type Changed } from "../tools/catalogue";
+import { TOOLS, type Changed } from "../tools/catalogue";
 import { BIRD, birdAt, layout } from "../tools/motion";
 import { page } from "./drawn";
 import words from "./words.json";
@@ -10,11 +10,12 @@ const dictionary = words as Record<string, string[]>;
 test("every sentence of the first screen and the tools has all four other languages", () => {
   const files = ["landing/Start", "tools/Tools", "tools/Dock", "tools/Side", "tools/Opened"];
   const used = files.flatMap((f) => [...readFileSync(`src/${f}.tsx`, "utf8").matchAll(/\bt\("([^"]+)"\)/g)].map((m) => m[1]));
-  const options: Changed[] = [UNCHANGED, { option: 0, broken: true }];
   for (const tool of TOOLS) {
     used.push(tool.name, tool.line, ...tool.facts);
     for (const c of tool.controls) used.push(c.label, ...(c.kind === "options" ? c.options : []));
-    for (const changed of options) for (const box of tool.saw(changed)) used.push(box.label, ...(box.good === undefined ? [] : [box.text as string]));
+    const count = tool.controls.reduce((most, c) => (c.kind === "options" ? c.options.length : most), 1);
+    const all: Changed[] = Array.from({ length: count }, (_, option) => ({ option, broken: false }));
+    for (const changed of [...all, { option: 0, broken: true }]) for (const box of tool.saw(changed)) used.push(box.label, ...(box.good === undefined ? [] : [box.text as string]));
   }
   expect([...new Set(used)].filter((e) => !dictionary[e])).toEqual([]);
   for (const [english, others] of Object.entries(dictionary)) {
