@@ -31,7 +31,7 @@
   `js790sge643cyate9h7zqpfeds8mnk94`, voice job
   `job_107a2d44-4542-41c5-9b41-2ec5a6aaba00`.
 - **photon:** Photon 2.0, WhatsApp: `convex/photon.ts`, `convex/photonWebhook.ts`.
-  Built and tested with one phone. The two-phone test will plant its held mistake
+  Tested with one phone. The two-phone test will plant its held mistake
   (`chat:plantNext`), with repair off for that message.
 - **sentry:** `src/sentry.ts` (browser errors), `convex/sentry.ts` (one transaction
   per message, a span per stage, an event per failure). Ingest answered 200 for
@@ -73,7 +73,6 @@ Gemini switched off (`testdata/fresh-run.txt`):
 
 - The 4 wrong blocks: "don't leave" and "don't feed" read with other verbs,
   Yusuf as Youssef, "in March" read as 1 March on one side only.
-- If no model can compare the words, the message is now held, not delivered.
 
 ### The live site, two browser windows
 Spanish, `try.html` to `phone.html` and back, real speech through Chrome's fake
