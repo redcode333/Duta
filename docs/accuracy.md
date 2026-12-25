@@ -64,7 +64,7 @@ The files are `testdata/new-languages-messages.json` and `testdata/new-languages
 
 ### After the two fixes
 
-Two causes were then fixed: who can and who can't is read from the words beside each name, and "no." ends a sentence unless a number follows. The same fix catches two people changing places, which could pass when the readers marked neither name. Six new messages, committed first and sent once to each language: **20 of 24 arrived, none of them wrong. The 4 held were all correct translations.** Text 4.8 s median, voice 6.9 s.
+Two causes were then fixed: who can and who can't is read from the words beside each name, and "no." ends a sentence unless a number follows. The same fix catches two people changing places, which could pass when the readers marked neither name. Six new messages, committed first and sent once to each language: **20 of 24 arrived, none of them wrong. The 4 held were all correct translations.** Text 5.0 s median and 10.8 s slowest, voice 6.9 s and 12.5 s.
 
 - Both fixed causes were tried again in new words. No message was held for a name, and "Answer with yes or no. Is the front door locked?" arrived in all four.
 - **Held, though right, in French and German:** "Priya can't open the shop on Saturday, but Daniel can." The readers did not agree on whether Saturday was denied.

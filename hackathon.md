@@ -21,7 +21,7 @@
   `openai/gpt-oss-120b` on Groq (also re-reads facts), then `gemini-helium`. Voice:
   `elevenlabs-v3`. Video: `hedra-character-3`. Speech: `assemblyai-stt-3-7`
 - **Started:** 2026-12-23T12:10:15Z
-- **Last updated:** 2026-12-25T05:00:00Z
+- **Last updated:** 2026-12-25T08:23:35Z
 
 ## Partner evidence
 
@@ -72,6 +72,9 @@ Live site, visible Chrome, 2026-12-24. Seconds from send to all audio, about ±1
 - Talking photo, `hedra-character-3`, only with the sender's tick: video job
   `job_898487ef-5f21-4b3c-8474-3b29dbbd53ef`; text 4.1 s, voice 5.7 s, video 22.4 s,
   7.1 cents, 8 of 8 words timed.
+- 2026-12-25, new app page, sample face, Hindi to Spanish, typed: "Firmaremos el
+  jueves, no el martes." Text 4.0 s, voice 5.1 s, video 21.5 s, 6.8 cents, 6 of 6
+  words timed: video job `job_f4fc2655-4ce3-445f-ba02-3fdb26f8e29f`.
 - 500 people and 300 messages in a group, CPU slowed 4x: scrolling about 8 ms a
   frame, typing 12 to 15 ms. Landing page, same slowdown: 7 to 14 ms a frame.
 - Limits: 30 messages a minute, 300 cents a day on Hedra, 120 of them for video.
@@ -84,7 +87,9 @@ Live site, visible Chrome, 2026-12-24. Seconds from send to all audio, about ±1
 - A right translation can be held: "Don't lock the back door" was, 1 run of 2.
 - The morning-or-afternoon check reads English only.
 - French, German, Portuguese and Japanese: 34 of 40 arrived, none wrong; 5 of the 6
-  held were right. No planted mistakes measured there.
+  held were right. After two fixes, new messages: 20 of 24, none wrong, 4 right ones
+  held. No planted mistakes measured there.
+- "This evening" said in French or Portuguese can hold a right translation.
 - No native speaker has checked the translations.
 - The two-phone tests, WhatsApp and iMessage, are not done yet.
 
@@ -142,3 +147,13 @@ Live site, visible Chrome, 2026-12-24. Seconds from send to all audio, about ±1
 - The app page rebuilt as one stage for all five tools (`src/app/stage/`): talk,
   photo, group, chats and catch a mistake, each with a live phone in the picture.
   A bird stops at each stage the server reports, with its time and who did it.
+
+### 2026-12-25 - bf28395
+- Two causes of wrong holds fixed (`convex/phrases.ts`, `convex/sentences.ts`):
+  "Thomas can't, but Clara can", and a sentence ending in "no.". Two people changing
+  places is now caught even when no reader marks a name. Replay still 30 of 30.
+- First live tests of the new app page at 1440 and 390 wide. Both phones showed a
+  message within 25 ms of each other; all three planted mistakes stopped, twice; in
+  the group only the Korean was held, and only the Korean got the repeat.
+- With the cap set to 1 cent, the ready messages showed a dated saved run and
+  everything else said the budget was used up (`convex/show.ts`).
