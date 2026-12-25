@@ -223,7 +223,7 @@ export const getMessage = query({
           .take(20)),
       );
     }
-    return { message, renders, checks, stageTimes: stageTimes ?? {} };
+    return { message, renders, checks, stageTimes: found.recordedOn ? {} : (stageTimes ?? {}) };
   },
 });
 

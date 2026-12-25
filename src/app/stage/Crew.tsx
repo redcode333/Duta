@@ -14,7 +14,7 @@ import { useHold } from "../../shared/talk";
 import { readable } from "../facts";
 import { Icon } from "../icons";
 import { Voice } from "../Voice";
-import { said, savedOn } from "./Pair";
+import { said, savedOn, spent } from "./Pair";
 
 const KEY = "duta-crew-stage";
 const SAMPLES: Record<string, string | undefined> = { Rosa: "/art/face-rosa.webp", Omar: "/art/face-crew.webp", Mei: undefined, Ravi: "/art/face-verma.webp", "Min-jun": "/art/face-minjun.webp", "Lucía": "/art/face-claire.webp" };
@@ -167,6 +167,7 @@ export function CrewTool({ title, line, crew }: { title: string; line: string; c
           {me?.sample && <button type="button" className="text" disabled={!ready} onClick={() => { setText(BREAK); void run(async () => { setBroken(true); return tell({ secret: secret!, step: "break" }); }); }}>Break one on purpose</button>}
         </div>
         {(sent.error ?? crew.error) && <p className="problem" role="alert">{sent.error ?? crew.error}</p>}
+        {me?.sample && spent(sent.error) && <button type="button" className="btn" disabled={!ready} onClick={() => { setText(ALL); void run(async () => { setBroken(false); return tell({ secret: secret!, step: "all" }); }); }}>Play the ready-made one</button>}
         {stuck && <p className="problem">Only some people can write to everyone here.</p>}
         {maybe && (
           <div className="ask">

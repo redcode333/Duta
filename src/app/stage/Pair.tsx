@@ -2,7 +2,7 @@
 // that must not reach them. All three share one conversation and one phone.
 import { useMutation, useQuery } from "convex/react";
 import { ConvexError } from "convex/values";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { openTime, GUESSED } from "../../../convex/meaning/halfDay";
@@ -27,7 +27,9 @@ const KNOWN: Person[] = [
 export const personFor = (theirs: Lang): Person => KNOWN.find((p) => p.code === theirs) ?? { letter: "someone", name: "", code: theirs };
 
 const DAY = new Intl.DateTimeFormat("en", { day: "numeric", month: "long", timeZone: "UTC" });
-export const savedOn = (on?: string | null) => (on ? `A saved run from ${DAY.format(new Date(on))}. Today’s live budget is used up.` : undefined);
+export const savedOn = (on?: string | null) => (on ? `A saved run from ${DAY.format(new Date(on))}. A live one was not possible just now.` : undefined);
+// The refusals that only a new day ends. A ready-made message still has something to show.
+export const spent = (problem?: string) => /demo budget/i.test(problem ?? "");
 export const said = (failure: unknown) => (failure instanceof ConvexError ? String(failure.data) : plainError(failure));
 
 const MISTAKES = [
@@ -36,6 +38,9 @@ const MISTAKES = [
   { step: "not", name: "Lose the “not”", text: "Don’t open the back door after ten." },
 ] as const;
 const FIRST = { talk: "Please don’t wake him after eight.", photo: "I will arrive on Monday." };
+
+// Set when the ready-made message waits for the languages to change.
+let readyNext = false;
 
 export type Kind = "talk" | "photo" | "catch";
 
@@ -117,6 +122,22 @@ export function PairTool({ kind, title, line, pair, choose, person, code, closed
     };
   const time = verdict === "fail" && failedOnly.some((c) => c.note === GUESSED) ? openTime(message?.transcript ?? "") : null;
   const problem = error ?? closed;
+  const stuck = spent(problem) || (message?.stage === "failed" && !found?.checks.length);
+  // Its saved run is from English to Tagalog, so any other pair changes first.
+  const playReady = () => {
+    if (mine !== "en" || person.code !== "tl") {
+      readyNext = true;
+      return choose({ mine: "en", theirs: "tl" });
+    }
+    setText(FIRST.talk);
+    go(() => run({ demoCode: code!, step: "send", recorded: true }));
+  };
+  useEffect(() => {
+    if (!readyNext || !code || kind === "catch" || mine !== "en" || person.code !== "tl") return;
+    // After the page has taken in the new pair.
+    const soon = setTimeout(() => { readyNext = false; playReady(); });
+    return () => clearTimeout(soon);
+  });
   const waiting = verdict === "pass" && message?.wantsVideo && !render?.videoUrl;
 
   return (
@@ -170,6 +191,7 @@ export function PairTool({ kind, title, line, pair, choose, person, code, closed
           <input ref={file} type="file" hidden accept={PHOTO_TYPES.join(",")} onChange={(e) => { take(e.target.files?.[0]); e.target.value = ""; }} />
         </div>
         {problem && <p className="problem" role="alert">{refusal(problem, mine)}</p>}
+        {stuck && kind !== "catch" && <button type="button" className="btn" disabled={busy} onClick={playReady}>{say.ready}</button>}
         <Crossing way={way} mine={mine} name={person.name || languageName(person.code, mine)} />
         {time && (
           <div className="ask">

@@ -256,6 +256,8 @@ export default defineSchema({
     planted: v.optional(v.boolean()),
     // Not sent just now: the saved result of a real run on this day.
     recordedOn: v.optional(v.string()),
+    // Which ready-made message this is, so a saved run can stand in for it.
+    ready: v.optional(v.string()),
     // In a group only one language gets the planted mistake.
     plantedLanguage: v.optional(v.string()),
     // Set while a transcript is awaited; the webhook must present it.

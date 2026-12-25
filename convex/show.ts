@@ -1,8 +1,9 @@
 // Set messages for the app to offer: a first one to try, mistakes to plant and
 // an answer. They go through the real pipeline. When today's budget is used up,
-// the saved result of an earlier real run is shown in its place, and says so.
+// or the models cannot be reached or paid, the saved result of an earlier real
+// run is shown in its place, and says so.
 import { ConvexError, v } from "convex/values";
-import { mutation, type MutationCtx } from "./_generated/server";
+import { internalMutation, mutation, type MutationCtx } from "./_generated/server";
 import { KEEP_MS } from "./cleanup";
 import { send, sessionOf } from "./demo";
 import { NOT_ALLOWED } from "./groupAccess";
@@ -71,7 +72,9 @@ export const run = mutation({
     const saved = b?.language === "tl" ? tagalog : undefined;
     if (!recorded) {
       try {
-        return await send(ctx, demoCode, side, { transcript: text }, { plantedSource: planted, keepPlanted: true });
+        const messageId = await send(ctx, demoCode, side, { transcript: text }, { plantedSource: planted, keepPlanted: true });
+        await ctx.db.patch("messages", messageId, { ready: step });
+        return messageId;
       } catch (refused) {
         // Only a limit is answered with the saved run. Anything else is a fault.
         if (!(refused instanceof ConvexError) || !saved) throw refused;
@@ -87,21 +90,55 @@ async function replay(ctx: MutationCtx, demoCode: string, side: "a" | "b", text:
   await takeUploadSlot(ctx, demoCode);
   const [fromId, toId] = side === "a" ? [session.sideA, session.sideB] : [session.sideB, session.sideA];
   const sender = (await ctx.db.get("members", fromId)) as Doc<"members">;
-  const listener = (await ctx.db.get("members", toId)) as Doc<"members">;
-  const passed = saved.checks.every((c) => c.passed);
   const messageId = await ctx.db.insert("messages", {
     spaceId: sender.spaceId, fromId, toIds: [toId], transcript: text, sourceLang: sender.language,
-    stage: passed ? "textDelivered" : "checkFailed", verdict: passed ? "pass" : "fail", wantsVideo: false,
-    demoCode, planted: passed ? undefined : true, recordedOn: saved.on,
+    stage: "received", verdict: "pending", wantsVideo: false, demoCode,
+  });
+  await fill(ctx, messageId, toId, saved);
+  await ctx.db.patch("sessions", session._id, { expiresAt: Date.now() + KEEP_MS });
+  return messageId;
+}
+
+// Give a message the saved result, marked with the day it is from.
+async function fill(ctx: MutationCtx, messageId: Id<"messages">, toId: Id<"members">, saved: Saved) {
+  const listener = (await ctx.db.get("members", toId)) as Doc<"members">;
+  const passed = saved.checks.every((c) => c.passed);
+  await ctx.db.patch("messages", messageId, {
+    stage: passed ? "textDelivered" : "checkFailed", verdict: passed ? "pass" : "fail",
+    planted: passed ? undefined : true, recordedOn: saved.on,
   });
   const renderId = await ctx.db.insert("renders", {
     messageId, toId, targetLang: listener.language, translation: saved.translation, backTranslation: saved.back,
     costCents: 0, savedAudio: passed ? saved.audio : undefined, ...(passed ? { deliveredAt: Date.now() } : {}),
   });
   for (const c of saved.checks) await ctx.db.insert("checks", { renderId, ...c, note: "" });
-  await ctx.db.patch("sessions", session._id, { expiresAt: Date.now() + KEEP_MS });
-  return messageId;
 }
+
+// A ready-made message broke before it could be checked: the wallet is empty, or
+// the models cannot be reached. Its saved run takes its place. Never when
+// someone already has the live one. false when there is nothing to show.
+export const instead = internalMutation({
+  args: { messageId: v.id("messages") },
+  handler: async (ctx, { messageId }): Promise<boolean> => {
+    const message = await ctx.db.get("messages", messageId);
+    if (!message?.ready || message.verdict !== "pending") return false;
+    const renders = await ctx.db.query("renders").withIndex("by_messageId_and_toId", (q) => q.eq("messageId", messageId)).take(20);
+    if (renders.some((r) => r.deliveredAt !== undefined)) return false;
+    const post = await ctx.db.query("posts").withIndex("by_messageId", (q) => q.eq("messageId", messageId)).unique();
+    const crew = post ? SAVED[message.ready as keyof typeof CREW] : undefined;
+    const one = post ? undefined : STEPS[message.ready as keyof typeof STEPS]?.saved;
+    const listener = one && (await ctx.db.get("members", message.toIds[0]));
+    if (!crew && listener?.language !== "tl") return false;
+    for (const render of renders) {
+      const checks = await ctx.db.query("checks").withIndex("by_renderId", (q) => q.eq("renderId", render._id)).take(20);
+      for (const check of checks) await ctx.db.delete("checks", check._id);
+      await ctx.db.delete("renders", render._id);
+    }
+    if (one) await fill(ctx, messageId, message.toIds[0], one);
+    else if (crew) await fillCrew(ctx, post!, crew);
+    return true;
+  },
+});
 
 // The other person's phone has opened. The first screen then says so.
 export const phoneHere = mutation({
@@ -141,7 +178,10 @@ export const tell = mutation({
     if (planted) await ctx.db.insert("groupPlants", { groupId: group._id, ...planted });
     try {
       await takeMessageSlot(ctx, caller.person._id);
-      return await sendTo(ctx, caller, { kind: "everyone" }, { transcript: text });
+      const postId = await sendTo(ctx, caller, { kind: "everyone" }, { transcript: text });
+      const { messageId } = (await ctx.db.get("posts", postId))!;
+      await ctx.db.patch("messages", messageId, { ready: step });
+      return postId;
     } catch (refused) {
       await clear();
       const saved = SAVED[step];
@@ -158,6 +198,13 @@ async function replayCrew(ctx: MutationCtx, caller: Awaited<ReturnType<typeof se
   const languages = Object.entries(saved.languages).filter(([l]) => group.counts[l]);
   const post = await newPost(ctx, caller, { transcript: saved.said });
   await address(ctx, post, undefined, Object.fromEntries(languages.map(([l]) => [l, group.counts[l]])));
+  await fillCrew(ctx, (await ctx.db.get("posts", post._id))!, saved);
+  return post._id;
+}
+
+async function fillCrew(ctx: MutationCtx, post: Doc<"posts">, saved: SavedRun) {
+  const group = (await ctx.db.get("groups", post.groupId))!;
+  const languages = Object.entries(saved.languages).filter(([l]) => post.audience[l]);
   const wrong = languages.find(([, l]) => !l.delivered);
   await ctx.db.patch("messages", post.messageId, {
     stage: wrong ? "checkFailed" : "textDelivered", verdict: wrong ? "fail" : "pass", recordedOn: saved.at,
@@ -170,5 +217,4 @@ async function replayCrew(ctx: MutationCtx, caller: Awaited<ReturnType<typeof se
     });
     for (const f of l.failed) await ctx.db.insert("checks", { renderId, ...f, passed: false, note: "" });
   }
-  return post._id;
 }

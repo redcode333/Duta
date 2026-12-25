@@ -238,6 +238,9 @@ export class HttpError extends Error {
 export const notCharged = (error: unknown) =>
   error instanceof HttpError && error.status >= 400 && error.status < 500;
 
+// Hedra's wallet is empty: 402 INSUFFICIENT_BALANCE. Trying again cannot help.
+export const walletEmpty = (error: unknown) => error instanceof HttpError && error.status === 402;
+
 // What a voice job finally cost, or undefined while that is not known.
 export function finalCharge(job: { status: string; cost?: number | null }): number | undefined {
   if (!["COMPLETED", "FAILED", "CANCELLED"].includes(job.status)) return undefined;

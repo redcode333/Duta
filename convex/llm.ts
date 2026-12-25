@@ -9,7 +9,7 @@ import type { Id } from "./_generated/dataModel";
 import { internalAction, type ActionCtx } from "./_generated/server";
 import type { Change, Facts } from "./meaning/check";
 import { startVoice } from "./hedra";
-import { HttpError, notCharged, takeBudget, takeCall, untilThrough } from "./limits";
+import { HttpError, notCharged, takeBudget, takeCall, untilThrough, walletEmpty } from "./limits";
 import { isWrittenIn } from "./meaning/language";
 import {
   backTranslatorMessages,
@@ -93,9 +93,10 @@ export const geminiChat = internalAction({
 });
 
 // Runs the Gemini call through the action retrier and waits for it.
-async function geminiWithRetries(ctx: ActionCtx, messages: ChatMessage[]): Promise<Reply> {
+async function geminiWithRetries(ctx: ActionCtx, messages: ChatMessage[], waitMs = 90_000, begun?: (run: RunId) => void): Promise<Reply> {
   const runId: RunId = await retrier.run(ctx, internal.llm.geminiChat, { messages });
-  for (let waited = 0; waited < 90_000; waited += 500) {
+  begun?.(runId);
+  for (let waited = 0; waited < waitMs; waited += 500) {
     const status = await retrier.status(ctx, runId);
     if (status.type === "completed") {
       if (status.result.type === "success") return status.result.returnValue as Reply;
@@ -108,11 +109,16 @@ async function geminiWithRetries(ctx: ActionCtx, messages: ChatMessage[]): Promi
 
 // Groq only ever adds a check, so when it cannot answer the caller gets null and
 // carries on without it.
-async function askGroq<T>(ctx: ActionCtx, messages: ChatMessage[], parse: (content: string) => T): Promise<T | null> {
+async function askGroq<T>(
+  ctx: ActionCtx,
+  messages: ChatMessage[],
+  parse: (content: string) => T,
+  models: string[] = GROQ_MODELS,
+): Promise<{ value: T; model: string } | null> {
   const key = process.env.GROQ_API_KEY;
   // One question is one call of our daily limit, whichever model answers it.
   if (!key || !(await takeCall(ctx, "groq"))) return null;
-  for (const model of GROQ_MODELS) {
+  for (const model of models) {
     try {
       const reply = await complete(
         "https://api.groq.com/openai/v1/chat/completions",
@@ -128,7 +134,7 @@ async function askGroq<T>(ctx: ActionCtx, messages: ChatMessage[], parse: (conte
       );
       const value = parse(reply.content);
       console.log(`Groq answered with ${model}`);
-      return value;
+      return { value, model };
     } catch (error) {
       console.warn(`Groq ${model} failed: ${String(error)}`);
     }
@@ -144,7 +150,9 @@ async function ask<T>(
   model: string,
   messages: ChatMessage[],
   parse: (content: string) => T,
-  allowGemini: boolean,
+  // "unlessEmpty": not when Hedra's wallet is empty. Gemini would then have to
+  // translate and check its own work, so the message could only fail later.
+  allowGemini: boolean | "unlessEmpty",
   timeoutMs?: number,
 ): Promise<Asked<T>> {
   let costCents = 0;
@@ -170,7 +178,7 @@ async function ask<T>(
     }
   }
   console.warn(`Hedra ${model} failed: ${String(problem)}`);
-  if (!allowGemini || !process.env.GEMINI_API_KEY) {
+  if (!allowGemini || (allowGemini === "unlessEmpty" && walletEmpty(problem)) || !process.env.GEMINI_API_KEY) {
     throw new Error(`No usable reply from ${model} and no fallback: ${String(problem)}`);
   }
   const reply = await geminiWithRetries(ctx, messages);
@@ -207,7 +215,7 @@ export async function compareWords(
   }
   const messages = wordingMessages(texts);
   const words = await askGroq(ctx, messages, parseWording);
-  if (words) return { changes: words.changes, costCents: 0 };
+  if (words) return { changes: words.value.changes, costCents: 0 };
   if (geminiAllowed && process.env.GEMINI_API_KEY) {
     try {
       return { changes: parseWording((await geminiWithRetries(ctx, messages)).content).changes, costCents: 0 };
@@ -252,8 +260,39 @@ export const originalFacts = internalAction({
   },
 });
 
-// A check failed, so the original is read again: by Groq, and by Gemini too if
-// Groq disagrees with the first reading. Returns the reading two of them share,
+// Gemini usually gives a third reading in 5 to 10 seconds, but under heavy load
+// it once took 23. So Groq is asked as well as soon as Gemini fails or is late,
+// and the first usable reading counts, whatever it says. The Groq model is never
+// of the family that gave the second reading: it would agree with itself.
+const GEMINI_LATE_MS = 7_000;
+const THIRD_READING_MS = 15_000;
+
+async function thirdReading(ctx: ActionCtx, messages: ChatMessage[], second: string): Promise<Facts | null> {
+  const family = (model: string) => model.split("/")[0];
+  let late: ReturnType<typeof setTimeout> | undefined;
+  let run: RunId | undefined;
+  const gemini = geminiWithRetries(ctx, messages, THIRD_READING_MS, (id) => { run = id; }).then((reply) => parseOriginalFacts(reply.content).facts);
+  const waited = new Promise<void>((resolve) => { late = setTimeout(resolve, GEMINI_LATE_MS); });
+  const groq = Promise.race([waited, gemini.then(() => new Promise<never>(() => {}), () => undefined)]).then(async () => {
+    const others = GROQ_MODELS.filter((m) => family(m) !== family(second));
+    const reply = await askGroq(ctx, messages, parseOriginalFacts, others);
+    if (!reply) throw new Error("Groq had no third reading either");
+    return reply.value.facts;
+  });
+  try {
+    return await Promise.any([gemini, groq]);
+  } catch (error) {
+    console.warn(`Nobody could give a third reading: ${(error as AggregateError).errors.map(String).join("; ")}`);
+    return null;
+  } finally {
+    clearTimeout(late);
+    // Nobody waits for Gemini any more. If it has already ended, this says so.
+    if (run) await retrier.cancel(ctx, run).catch(() => null);
+  }
+}
+
+// A check failed, so the original is read again: by Groq, and by a third model
+// too if Groq disagrees with the first reading. Returns the reading two of them share,
 // or null when none agree. If Groq cannot be reached the first reading stands.
 export const secondReading = internalAction({
   args: {
@@ -269,16 +308,9 @@ export const secondReading = internalAction({
     const second = await askGroq(ctx, messages, parseOriginalFacts);
     if (!second) return first;
     const same = (a: Facts, b: Facts) => agree(a, b, { originalText: text, today, sourceLang, glossary });
-    let third: Facts | null = null;
-    if (!same(first, second.facts)) {
-      try {
-        third = parseOriginalFacts((await geminiWithRetries(ctx, messages)).content).facts;
-      } catch (error) {
-        console.warn(`Gemini could not give a third reading: ${String(error)}`);
-      }
-    }
+    const third = same(first, second.value.facts) ? null : await thirdReading(ctx, messages, second.model);
     await ctx.runMutation(internal.pipeline.reached, { messageId, stage: "readAgain" });
-    return pickReading(first, second.facts, third, same);
+    return pickReading(first, second.value.facts, third, same);
   },
 });
 
@@ -315,7 +347,7 @@ export const translateAndBack = internalAction({
   handler: async (ctx, args): Promise<Made> => {
     const { messageId, toId, modelA, modelB, original, ...input } = args;
     const { sourceLang, targetLang } = input;
-    const a = await ask(ctx, modelA, translatorMessages(input), parseTranslation, true);
+    const a = await ask(ctx, modelA, translatorMessages(input), parseTranslation, "unlessEmpty");
     const { translation } = a.value;
     const draftId: Id<"voiceDrafts"> = await ctx.runMutation(internal.voice.draft, {
       messageId,

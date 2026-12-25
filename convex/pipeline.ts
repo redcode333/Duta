@@ -380,10 +380,12 @@ export const deliver = workflow
             // One language failing does not stop the others.
             console.error(`language ${targetLang} failed: ${String(error)}`);
             await step.runMutation(internal.pipeline.giveUp, { messageId, toId }, inline);
-            return { failures: [`${targetLang} could not be checked`], draftId: null };
+            return { failures: [`${targetLang} could not be checked`], draftId: null, broke: true };
           }
         }),
       );
+      // A ready-made message that reached nobody shows its saved run.
+      if (done.some((d) => "broke" in d) && (await step.runMutation(internal.show.instead, { messageId }, inline))) return null;
       for (const { failures, draftId } of done) {
         broken.push(...failures);
         if (draftId) passed.push(draftId);
@@ -435,6 +437,9 @@ export const ended = internalMutation({
     const message = await ctx.db.get("messages", context.messageId);
     if (message?.verdict !== "pending") return;
     console.error(`delivery failed: ${error}`);
+    await discardAll(ctx, context.messageId);
+    // The saved run of a ready-made message, if this was one.
+    if (await ctx.runMutation(internal.show.instead, { messageId: context.messageId })) return;
     await ctx.db.patch("messages", context.messageId, {
       verdict: "fail",
       senderNote:
@@ -442,7 +447,6 @@ export const ended = internalMutation({
           ? "Not delivered: no words could be heard in the recording. Please try again."
           : "Not delivered: the message could not be checked. Please try again.",
     });
-    await discardAll(ctx, context.messageId);
     await stamp(ctx, context.messageId, "failed");
     await tellChat(ctx, context.messageId);
   },
