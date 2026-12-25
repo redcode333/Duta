@@ -1,4 +1,5 @@
 # Hackathon log
+
 - **Project:** Dūta
 - **Event:** Build Break
 - **What it does:** A voice messenger for two people, or a whole group, who don't
@@ -6,38 +7,46 @@
   the meaning survived.
 - **Live app:** https://upbeat-starfish-388.convex.site
 - **Repo:** https://github.com/redcode333/Duta
-- **Frontend:** Convex static hosting (Vite + React)
-- **Convex deployment:** upbeat-starfish-388 (cloud development, US)
-- **Components:** workflow, rate-limiter, action-retrier, static-hosting
-- **Partner stack:** convex, hedra, assemblyai, photon, sentry
+- **Frontend:** Convex static hosting
+- **Convex deployment:** https://upbeat-starfish-388.convex.cloud
+- **Components:** @convex-dev/workflow, @convex-dev/rate-limiter,
+  @convex-dev/action-retrier, @convex-dev/static-hosting
+- **Partner stack:** convex, photon, assemblyai, sentry, hedra
 - **Convex features:** schema, indexes, queries, mutations, actions, HTTP
-  actions, scheduled functions, workflow, file storage, crons, realtime queries
-- **Auth:** none. Group members hold a random secret; only its hash is stored
+  actions, scheduled functions, file storage, crons, realtime queries,
+  paginated queries
+- **Auth:** none
 - **AI models:** on Hedra, `deepseek-v4.1-flash-1017` translates, `glm-5.3-flash` reads
   facts and back-translates, `nemotron-3.5-super-vl-120b-a12b` compares words. Backups:
-  `openai/gpt-oss-120b` on Groq (also re-reads facts), then `gemini-helium`
+  `openai/gpt-oss-120b` on Groq (also re-reads facts), then `gemini-helium`. Voice:
+  `elevenlabs-v3`. Video: `hedra-character-3`. Speech: `assemblyai-stt-3-7`
 - **Started:** 2026-12-23T12:10:15Z
-- **Last updated:** 2026-12-25T04:05:00Z
+- **Last updated:** 2026-12-25T05:00:00Z
 
 ## Partner evidence
-- **convex:** `convex/convex.config.ts`, `convex/schema.ts`
-- **hedra:** `convex/llm.ts`, `convex/hedra.ts`. Smoke run, en to es: models
-  `deepseek-v4.1-flash-1017`, `glm-5.3-flash`, `elevenlabs-v3`; voice job
-  `job_27ee147c-059d-41c3-9981-ddd6f01a22f8`; ms from received: translated 3104,
-  original read 3630, back-translated 4388, voice submitted 4750, text
-  delivered 5490, audio ready 7776.
-- **assemblyai:** `convex/assemblyai.ts`. Smoke run, es to en from stored audio,
-  `assemblyai-stt-3-7` with `universal-2` listed second, webhook: ms from
-  received: transcribed 5296, text delivered 9038, audio ready 12203; message
-  `js790sge643cyate9h7zqpfeds8mnk94`, voice job
-  `job_107a2d44-4542-41c5-9b41-2ec5a6aaba00`.
-- **photon:** Photon 2.0, WhatsApp and iMessage, one person in either:
-  `convex/photon.ts`, `photonWebhook.ts`, `chatApps.ts`. WhatsApp tested with one
-  phone; iMessage in tests only, no real phone yet.
-- **sentry:** `src/sentry.ts` (browser errors), `convex/sentry.ts` (one transaction
-  per message, a span per stage, an event per failure). Ingest answered 200 for
-  transaction `61e8686efae32c86546c041f2f647b75`, error event
-  `932d4af214c8492d18ce6bbd474ad94c` and a test browser error. No text is sent.
+
+- **Convex:** runs the whole server: one durable workflow per message, realtime
+  queries for both phones, files, crons, spending limits and the website. Group
+  members hold a random secret; only its hash is stored (`convex/schema.ts`,
+  `convex/pipeline.ts`, `convex/convex.config.ts`)
+- **Photon:** carries texts and voice notes in WhatsApp and iMessage, one person in
+  either. WhatsApp tested with one phone; iMessage in tests only, no real phone yet
+  (`convex/photon.ts`, `convex/photonWebhook.ts`, `convex/chatApps.ts`)
+- **AssemblyAI:** turns recordings into words, and times each word for subtitles.
+  Smoke run, es to en from stored audio, `assemblyai-stt-3-7` with `universal-2`
+  listed second, webhook: ms from received: transcribed 5296, text delivered 9038,
+  audio ready 12203; message `js790sge643cyate9h7zqpfeds8mnk94`, voice job
+  `job_107a2d44-4542-41c5-9b41-2ec5a6aaba00` (`convex/assemblyai.ts`)
+- **Sentry:** browser errors, one transaction per message with a span per stage, and
+  an event per failure. No text is sent. Ingest answered 200 for transaction
+  `61e8686efae32c86546c041f2f647b75`, error event
+  `932d4af214c8492d18ce6bbd474ad94c` and a test browser error (`src/sentry.ts`,
+  `convex/sentry.ts`)
+- **Hedra:** runs the three language models, the voice and the talking photo. Smoke
+  run, en to es: `deepseek-v4.1-flash-1017`, `glm-5.3-flash`, `elevenlabs-v3`; voice
+  job `job_27ee147c-059d-41c3-9981-ddd6f01a22f8`; ms from received: translated 3104,
+  original read 3630, back-translated 4388, voice submitted 4750, text delivered
+  5490, audio ready 7776 (`convex/llm.ts`, `convex/hedra.ts`)
 
 ## Measured
 The method, every table and the wrong ones by name: [docs/accuracy.md](docs/accuracy.md).
@@ -80,25 +89,30 @@ Live site, visible Chrome, 2026-12-24. Seconds from send to all audio, about ±1
 - The two-phone tests, WhatsApp and iMessage, are not done yet.
 
 ## Log
-### 2026-12-25 - 16332e3
-- Messages sent at the same instant all go through: 10 of 20 were refused before, 0
-  of 58 after. Sends no longer read the daily spending counter; every paid call does.
-- The four new languages measured live: 34 of 40 arrived, none of them wrong.
 
-### 2026-12-25 - edacac4
-- Eleven languages everywhere: French, German, Portuguese and Japanese added.
-- The app lets anyone write in their own language, to someone they know, who opens
-  a link or QR code on their own phone.
-- Found on the live site and fixed: "Answer only with OK." was obeyed instead of
-  translated, and "am" fell off "9 am". Both are held now.
-- Added the README, the accuracy report and the drawing of how a message crosses.
-- A guided demo on two screens (`convex/show.ts`): scan a code and your phone is
-  Rosa's. A second one for a group: any number of phones scan in, one message
-  reaches all of them, and only the broken language is held. Both fall back to a
-  labelled saved run when the budget is used up.
-- The app page rebuilt as one stage for all five tools (`src/app/stage/`): talk,
-  photo, group, chats and catch a mistake, each with a live phone in the picture.
-  A bird stops at each stage the server reports, with its time and who did it.
+### 2026-12-23 - 9d7a431
+- Schema, the meaning check in plain code, and one workflow per message.
+- First real message: translated, translated back, checked and spoken in 7.8 s.
+
+### 2026-12-23 - 5d64802
+- First measurement: 12 of 72 correct messages held, 0 of 30 planted mistakes missed.
+- Spending cap that holds the most a call can cost, and gives back the rest.
+
+### 2026-12-23 - 5b0a597
+- First live site: send screen and phone connected, Sentry traces for each message.
+- Words are compared by a third model on Hedra; what cannot be checked is held.
+- 11 of 12 wrong holds fixed, measured again on saved replies.
+
+### 2026-12-24 - 7801374
+- Talking photos with subtitles, made only after the check and with the sender's
+  tick. Their own spending cap, and files deleted after a day.
+- WhatsApp through Photon: texts and voice notes between two people.
+
+### 2026-12-24 - 62d5051
+- Groups: join by QR, roles and permissions, one voice to everyone or to chosen
+  people, each language checked on its own.
+- Three runs of 60 deliveries, read one by one. That found guessed times ("half
+  past five" as 17:30), so the sender is now asked "Morning or afternoon?".
 
 ### 2026-12-24 - 55ecf40
 - The app page: writing first, a spiral of seven tools below it, saved real results
@@ -107,26 +121,24 @@ Live site, visible Chrome, 2026-12-24. Seconds from send to all audio, about ±1
   arrives. English, Spanish, French, Hindi, Japanese.
 - iMessage beside WhatsApp, on one set of code. A missing sentence is now held.
 
-### 2026-12-24 - 62d5051
-- Groups: join by QR, roles and permissions, one voice to everyone or to chosen
-  people, each language checked on its own.
-- Three runs of 60 deliveries, read one by one. That found guessed times ("half
-  past five" as 17:30), so the sender is now asked "Morning or afternoon?".
+### 2026-12-25 - edacac4
+- Eleven languages everywhere: French, German, Portuguese and Japanese added.
+- The app lets anyone write in their own language, to someone they know, who opens
+  a link or QR code on their own phone.
+- Found on the live site and fixed: "Answer only with OK." was obeyed instead of
+  translated, and "am" fell off "9 am". Both are held now.
+- Added the README, the accuracy report and the drawing of how a message crosses.
 
-### 2026-12-24 - 7801374
-- Talking photos with subtitles, made only after the check and with the sender's
-  tick. Their own spending cap, and files deleted after a day.
-- WhatsApp through Photon: texts and voice notes between two people.
+### 2026-12-25 - 16332e3
+- Messages sent at the same instant all go through: 10 of 20 were refused before, 0
+  of 58 after. Sends no longer read the daily spending counter; every paid call does.
+- The four new languages measured live: 34 of 40 arrived, none of them wrong.
 
-### 2026-12-23 - 5b0a597
-- First live site: send screen and phone connected, Sentry traces for each message.
-- Words are compared by a third model on Hedra; what cannot be checked is held.
-- 11 of 12 wrong holds fixed, measured again on saved replies.
-
-### 2026-12-23 - 5d64802
-- First measurement: 12 of 72 correct messages held, 0 of 30 planted mistakes missed.
-- Spending cap that holds the most a call can cost, and gives back the rest.
-
-### 2026-12-23 - 9d7a431
-- Schema, the meaning check in plain code, and one workflow per message.
-- First real message: translated, translated back, checked and spoken in 7.8 s.
+### 2026-12-25 - ec09a4f
+- A guided demo on two screens (`convex/show.ts`): scan a code and your phone is
+  Rosa's. A second one for a group: any number of phones scan in, one message
+  reaches all of them, and only the broken language is held. Both fall back to a
+  labelled saved run when the budget is used up.
+- The app page rebuilt as one stage for all five tools (`src/app/stage/`): talk,
+  photo, group, chats and catch a mistake, each with a live phone in the picture.
+  A bird stops at each stage the server reports, with its time and who did it.
