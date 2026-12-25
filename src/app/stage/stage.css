@@ -85,3 +85,6 @@
 .reply,.came{scroll-margin-block:80px 112px}.under small .text{min-height:32px}
 .tool:has(.scenes) :is(.portrait,.portrait img){width:68px;height:86px;border-radius:16px}.tool[data-live=true]:has(.scenes){.across{margin-top:14px}.write{margin:12px 0 10px}.words{font-size:24px}.under{margin-bottom:6px}}
 @media(max-width:900px){.tool:has(.scenes)~.came,.tool:has(.scenes) .came{padding:13px 16px;gap:12px}.tool:has(.scenes) .came .v span{display:none}.tool:has(.scenes) .came .big{font-size:21px}}
+.crowd [data-out=true]{opacity:.42}.crowd [data-out=false] :is(img,.initial){box-shadow:0 0 0 2px #2b1f24,0 0 0 5px #fdf0dc}.crowd+.wait{margin-top:10px}.crowd+.wait .text{min-height:32px}.letter small{display:block;margin-bottom:6px}
+@media(max-width:900px){.tongues .wrongs{flex-wrap:nowrap}.tongues .wrongs button{padding:0 14px;white-space:nowrap}.tongues>.text,.hold,.send{white-space:nowrap}}
+@media(max-width:900px){.tool:has(.scenes) .acts{gap:8px}.tool:has(.scenes) .acts :is(.hold,.send){padding:0 12px;font-size:16px;gap:6px}}

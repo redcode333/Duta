@@ -30,6 +30,7 @@ export const LINES: Line[] = [
     in: { es: "El presupuesto es de 15 000 dólares, no de 50 000.", hi: "बजट 15,000 डॉलर है, 50,000 नहीं।", fr: "Le budget est de 15 000 dollars, pas 50 000.", ko: "예산은 50,000달러가 아니라 15,000달러입니다.", pt: "O orçamento é de 15.000 dólares, não 50.000." },
   },
   { said: "The budget is 50,000 dollars, not 15,000.", facts: euros(50000, 15000, "USD"), in: { ja: "予算は15,000ドルではなく50,000ドルです。" } },
+  { said: "Your promotion is approved. Please keep it between us.", in: { hi: "आपका प्रमोशन मंज़ूर हो गया है। कृपया इसे हमारे बीच रखें।" } },
   { said: "Understood. I’ll bring the slides.", in: { ja: "わかりました。スライドを持っていきます。" } },
   { said: "Perfect. Should I bring the March numbers too?", in: { es: "Perfecto. ¿Llevo también los números de marzo?" } },
 ];

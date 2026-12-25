@@ -84,6 +84,15 @@ test("the team: six juniors, one language held on purpose, and answers only the 
   expect((await feed(secrets[0]))[0]).toMatchObject({ mine: false, text: "Understood. I’ll bring the slides.", from: { nickname: "Yuki" } });
   expect(await feed(secrets[2])).toHaveLength(1);
 
+  // To one person only: nobody else has it, and nobody is told that it exists.
+  const people = (await t.query(api.groups.people, { secret: secrets[0], paginationOpts: { numItems: 9, cursor: null } })).page;
+  const before = await Promise.all(secrets.slice(1).map(async (s) => (await feed(s)).length));
+  await t.mutation(api.groupPosts.send, { secret: secrets[0], text: "Your promotion is approved. Please keep it between us.", to: { kind: "people", people: [people.find((p) => p.nickname === "Priya")!.id] } });
+  await settled();
+  const after = await Promise.all(secrets.slice(1).map(async (s) => (await feed(s)).length));
+  expect(after.map((n, i) => n - before[i])).toEqual([0, 0, 1, 0, 0, 0]);
+  expect((await feed(secrets[3]))[0]).toMatchObject({ private: true, with: [], text: expect.stringContaining("प्रमोशन") });
+
   await t.mutation(api.show.tell, { secret: secrets[0], step: "officeBreak" });
   await settled();
   const [broken] = await feed(secrets[0]);

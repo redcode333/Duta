@@ -47,6 +47,8 @@ Open [the app](https://upbeat-starfish-388.convex.site/app.html#/try). Three peo
 | **[Your team](https://upbeat-starfish-388.convex.site/app.html#/try/office)**, six juniors | "The client call is at 4 pm, not 3 pm. Please bring your slides." | Each their own language: Japanese, Spanish, Hindi, French, Korean, Portuguese | "Understood. I'll bring the slides." |
 | **[Your grandma](https://upbeat-starfish-388.convex.site/app.html#/try/grandma)**, Spanish | "Grandma, I am coming home on Sunday.", with a photo or a short video of you | A video of you saying it in Spanish | "What a joy! I'll be waiting for you on Sunday with your favorite soup." |
 
+In the team, choose **Only some** and tell just Priya about her promotion. Then tap anyone else: it is not on their phone, and nothing says that it exists.
+
 Every answer is checked on its way back too. Then press **Make it go wrong** and watch the same person's phone stay empty. The messages are only a start: change the words, choose your own language, or hold the button and talk.
 
 The phone in the picture is live. Scan the code beside it and the phone in your hand is that person's too: both show the same moment, and either can answer.
@@ -96,6 +98,7 @@ What we have not found together anywhere else:
 
 - **A stop, not a warning.** [Eleven rules in plain code](convex/meaning/check.ts) decide, not a model and not you.
 - **Each language on its own.** In a group of six languages, a mistake in one holds only that one.
+- **A group that does not give you away.** You join with a nickname, never a number or an account, and the others see only that and your language. For each message you choose who may hear it. Nobody else can open it, not even the owner, and the owner decides who may write, invite and see who is there.
 - **The answer is checked too.** What comes back to you passed the same rules.
 - **The same check everywhere:** text, voice, a photo that speaks, groups, WhatsApp and iMessage.
 

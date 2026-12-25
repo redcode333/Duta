@@ -23,6 +23,8 @@ import { bringUp } from "./Scenes";
 type Kind = "site" | "office";
 const SITE: Record<string, string | undefined> = { Rosa: "/art/face-rosa.webp", Omar: "/art/face-crew.webp", Mei: undefined, Ravi: "/art/face-verma.webp", "Min-jun": "/art/face-minjun.webp", "Lucía": "/art/face-claire.webp" };
 const JUNIORS = ["Yuki", "Diego", "Priya", "Léa", "Joon", "Bruno"];
+// Those a visitor meets first, so that they are in sight on a phone too.
+const FRONT = ["Priya", "Yuki", "Diego"];
 const KINDS: Record<Kind, {
   key: string; faces: Record<string, string | undefined>; all: string; wrong: string; note: string;
   steps: { all: "all" | "office"; wrong: "break" | "officeBreak" }; answers: Record<string, { text: string; means: string }>;
@@ -43,7 +45,7 @@ const KINDS: Record<Kind, {
 };
 const PAGE = { numItems: 60, cursor: null };
 
-type Heard = { id: string; nickname: string; language: string; real: boolean; face?: string; posts: { at: number; text: string; audioUrl: string | null }[]; now?: Item["lines"][number] };
+type Heard = { id: Id<"people">; nickname: string; language: string; real: boolean; face?: string; posts: { at: number; text: string; audioUrl: string | null }[]; now?: Item["lines"][number]; left: boolean };
 
 // The group being spoken to: one of this browser's own, or a sample one, made
 // when this tool is first opened.
@@ -89,20 +91,26 @@ export function useCrew(open: boolean, kind: Kind = "site") {
   const own = posts.filter((p) => p.mine);
   const everyone: Heard[] = people.filter((p) => !p.you).map((p) => {
     const real = !me?.sample || !(p.nickname in SAMPLES);
-    const theirs = own.filter((m) => m.at >= p.joinedAt).flatMap((m) => m.lines.filter((l) => l.language === p.language).map((l) => ({ at: m.at, l })));
+    const theirs = own.filter((m) => m.at >= p.joinedAt && reached(m, p.nickname)).flatMap((m) => m.lines.filter((l) => l.language === p.language).map((l) => ({ at: m.at, l })));
     return {
-      id: p.id, nickname: p.nickname, language: p.language, real, face: real ? undefined : SAMPLES[p.nickname], now: theirs[0]?.l,
+      id: p.id, nickname: p.nickname, language: p.language, real, face: real ? undefined : SAMPLES[p.nickname], now: theirs[0]?.l, left: Boolean(own[0] && !reached(own[0], p.nickname)),
       posts: theirs.filter(({ l }) => l.state === "delivered").map(({ at, l }) => ({ at, text: l.text ?? "", audioUrl: l.audioUrl })),
     };
   });
   // Real people first: they are the ones in the room.
-  everyone.sort((a, b) => Number(b.real) - Number(a.real));
+  const place = (p: Heard) => (p.real ? -1 : kind === "office" ? FRONT.indexOf(p.nickname) + 1 || 9 : 0);
+  everyone.sort((a, b) => place(a) - place(b));
   const held = everyone.find((p) => p.now?.state === "held" || p.now?.state === "unchecked");
   const shown = everyone.find((p) => p.id === who) ?? held ?? everyone[0];
   const again = () => { sessionStorage.removeItem(KEY); setSample(undefined); setPicked(undefined); setWho(undefined); asked.current = false; };
   return { kind, all, secret, sample, me, invite, everyone, posts, shown, error, setPicked, setWho, again };
 }
 export type Crew = ReturnType<typeof useCrew>;
+
+// Said to only the people chosen for it.
+const PRIVATE = "Your promotion is approved. Please keep it between us.";
+// Whether a message of the sender's was for this person. Only two names come back.
+const reached = (m: Item, nickname: string) => !m.private || m.with.includes(nickname) || m.withMore > 0;
 
 type Sent = { id?: Id<"posts">; busy: boolean; error?: string };
 
@@ -119,25 +127,37 @@ export function CrewTool({ title, line, crew, children }: { title?: string; line
   const [sent, setSent] = useState<Sent>({ busy: false });
   const [broken, setBroken] = useState(false);
   const [maybe, setMaybe] = useState<string>();
+  // Unset: for everyone. Otherwise only for these people.
+  const [some, setSome] = useState<Id<"people">[]>();
   const [replying, setReplying] = useState<{ name: string; error?: string }>();
   const mine = (me?.me.language ?? "en") as Lang;
   const stuck = me && (me.me.muted || !me.can.messageEveryone);
   const ready = Boolean(me) && !sent.busy && !stuck;
 
-  const run = async (work: () => Promise<Id<"posts"> | undefined>) => {
+  const run = async (work: () => Promise<Id<"posts"> | undefined>, all = !some) => {
     setSent({ busy: true });
     setMaybe(undefined);
-    setWho(undefined);
+    setWho(all ? undefined : some?.[0]);
     try {
       setSent({ busy: false, id: await work() });
     } catch (failure) {
       setSent({ busy: false, error: said(failure) });
     }
   };
+  const picked = everyone.filter((p) => some?.includes(p.id));
+  const to = some ? { kind: "people" as const, people: picked.map((p) => p.id) } : { kind: "everyone" as const };
+  const aim = (only: boolean) => {
+    const first = everyone.find((p) => !p.real) ?? everyone[0];
+    setSome(only && first ? [first.id] : undefined);
+    setWho(only ? first?.id : undefined);
+    setText((old) => (only ? (old === ALL || old === BREAK ? PRIVATE : old) : old === PRIVATE ? ALL : old));
+    setSent({ busy: false });
+    setBroken(false);
+  };
   const send = (confirmed?: boolean) => run(async () => {
     setBroken(false);
-    if (me?.sample && text === ALL) return tell({ secret: secret!, step: steps.all });
-    const result = await sendText({ secret: secret!, text, to: { kind: "everyone" }, confirmed });
+    if (me?.sample && !some && text === ALL) return tell({ secret: secret!, step: steps.all });
+    const result = await sendText({ secret: secret!, text, to, confirmed });
     if (!result.sent) setMaybe(result.confirm?.map((p) => p.nickname).join(", ") ?? result.ask?.name ?? "one person");
     return result.sent;
   });
@@ -147,12 +167,13 @@ export function CrewTool({ title, line, crew, children }: { title?: string; line
       const response = await fetch(await uploadUrl({ secret: secret! }), { method: "POST", headers: { "Content-Type": blob.type }, body: blob });
       if (!response.ok) throw new Error(`upload failed: ${response.status}`);
       const { storageId } = (await response.json()) as { storageId: Id<"_storage"> };
-      return sendAudio({ secret: secret!, storageId, to: { kind: "everyone" } });
+      return sendAudio({ secret: secret!, storageId, to });
     }),
     useCallback((why) => setSent({ busy: false, error: WORDS.en[why === "short" ? "short" : "mic"] }), []),
   );
 
   const post = posts.find((p) => p.id === sent.id);
+  const choosing = Boolean(some) && !sent.busy && !sent.id;
   const going = sent.busy || post?.state === "sending";
   const bad = post?.lines.filter((l) => l.state === "held" || l.state === "unchecked") ?? [];
   const good = post?.lines.filter((l) => l.state === "delivered") ?? [];
@@ -183,15 +204,21 @@ export function CrewTool({ title, line, crew, children }: { title?: string; line
             <label className="speak pick"><small>To</small>
               <select value={secret} onChange={(e) => crew.setPicked(e.target.value)}>{store.secrets.map((s) => <Name key={s} secret={s} />)}</select>
             </label>
+          ) : crew.kind === "office" ? (
+            <div className="wrongs" role="radiogroup" aria-label="Who hears it">
+              <button type="button" role="radio" aria-checked={!some} disabled={!me || sent.busy} onClick={() => aim(false)}>Everyone</button>
+              <button type="button" role="radio" aria-checked={Boolean(some)} disabled={!me || sent.busy} onClick={() => aim(true)}>Only some</button>
+            </div>
           ) : <span className="speak"><small>To</small> <bdi>{me?.name ?? "…"}</bdi></span>}
           <a className="text" href="/group.html" onClick={() => secret && change((old) => ({ ...old, current: secret }))}>Open group</a>
         </div>
         <ul className="crowd" aria-label="Everyone in the group">
           {everyone.map((p) => {
-            const state = p.now && post?.lines.some((l) => l.language === p.language) ? p.now.state : undefined;
+            const chosen = some?.includes(p.id);
+            const state = p.now && !p.left && post?.lines.some((l) => l.language === p.language) ? p.now.state : undefined;
             return (
               <li key={p.id}>
-                <button type="button" aria-pressed={p.id === shown?.id} data-state={state} onClick={() => setWho(p.id)}>
+                <button type="button" aria-pressed={p.id === shown?.id} data-state={state} data-out={some ? !chosen : undefined} onClick={() => { setWho(p.id); if (choosing) setSome((old) => (chosen ? old!.filter((id) => id !== p.id) : [...old!, p.id])); }}>
                   {p.face ? <img src={p.face} alt="" /> : <span className="initial" aria-hidden="true">{[...p.nickname][0]?.toUpperCase()}</span>}
                   <b><bdi>{p.nickname}</bdi></b><small>{languageName(p.language, "en")}</small>
                 </button>
@@ -199,13 +226,14 @@ export function CrewTool({ title, line, crew, children }: { title?: string; line
             );
           })}
         </ul>
+        {some && <p className="wait">{choosing ? "Tap who may hear it. Nobody else can open it, not even an admin." : <>Only {picked.map((p) => p.nickname).join(", ")} got it. Tap anyone else and look at their phone. <button type="button" className="text" onClick={() => setSent({ busy: false })}>Choose again</button></>}</p>}
         <div className="write">
           <textarea className="words" aria-label="Your message" placeholder={words(mine)("write", { language: languageName(mine, mine) })} spellCheck={false} maxLength={1000} dir="auto" disabled={stuck} value={text} onChange={(e) => { setText(e.target.value); setMaybe(undefined); }} />
         </div>
         <div className="acts">
           <button type="button" className="hold" data-recording={talk.recording} disabled={!ready} {...talk.button}><Icon name="mic" />{talk.recording ? "Let go to send" : "Hold to talk"}</button>
-          <button className="send" disabled={!ready || !text.trim()}>Send to all<Icon name="up" size={20} /></button>
-          {me?.sample && <button type="button" className="text" disabled={!ready} onClick={() => { setText(BREAK); void run(async () => { setBroken(true); return tell({ secret: secret!, step: steps.wrong }); }); }}>Break one on purpose</button>}
+          <button className="send" disabled={!ready || !text.trim() || picked.length < (some ? 1 : 0)}>{!some ? "Send to all" : picked.length === 1 ? `Send to ${picked[0].nickname}` : `Send to ${picked.length}`}<Icon name="up" size={20} /></button>
+          {me?.sample && <button type="button" className="text" disabled={!ready} onClick={() => { aim(false); setText(BREAK); void run(async () => { setBroken(true); return tell({ secret: secret!, step: steps.wrong }); }, true); }}>Break one on purpose</button>}
         </div>
         {(sent.error ?? crew.error) && <p className="problem" role="alert">{sent.error ?? crew.error}</p>}
         {me?.sample && spent(sent.error) && <button type="button" className="btn" disabled={!ready} onClick={() => { setText(ALL); void run(async () => { setBroken(false); return tell({ secret: secret!, step: steps.all }); }); }}>Play the ready-made one</button>}
@@ -260,17 +288,21 @@ function Name({ secret }: { secret: string }) {
 // The chosen person's phone, as they would see it.
 export function CrewScreen({ crew }: { crew: Crew }) {
   const { shown } = crew;
+  // A junior's phone is read with the junior's own secret: what is shown is all they can open.
+  const own = crew.kind === "office" && shown && !shown.real ? crew.all[JUNIORS.indexOf(shown.nickname) + 1] : undefined;
+  const theirs = useQuery(api.groupPosts.feed, own ? { secret: own, paginationOpts: { numItems: 9, cursor: null } } : "skip")?.page.filter((p) => !p.mine);
   if (!shown) return <div className="sample" />;
   const stopped = shown.now?.state === "held" || shown.now?.state === "unchecked";
   return (
     <div className="sample" key={shown.id}>
       <div className="from">{shown.face ? <img src={shown.face} alt="" /> : <span>{[...shown.nickname][0]?.toUpperCase()}</span>}<div><b><bdi>{shown.nickname}</bdi></b><small>{languageName(shown.language, "en")}</small></div></div>
-      {shown.now?.state === "sending" && <p className="quiet">…</p>}
-      {shown.posts.slice(0, 3).map((p) => (
-        <div className="letter" key={p.at}><p lang={shown.language} dir="auto">{p.text}</p>{p.audioUrl && <Voice src={p.audioUrl} />}</div>
+      {shown.now?.state === "sending" && !shown.left && <p className="quiet">…</p>}
+      {(own ? (theirs ?? []) : shown.posts).slice(0, 3).map((p) => (
+        <div className="letter" key={p.at}>{"private" in p && Boolean(p.private) && <small>Only for you</small>}<p lang={shown.language} dir="auto">{p.text}</p>{p.audioUrl && <Voice src={p.audioUrl} />}</div>
       ))}
-      {!shown.posts.length && !shown.now && <p className="quiet" lang={shown.language}>{WORDS[shown.language as Lang].empty}</p>}
-      {stopped && <span className="tag no">The last one was held. It is not here.</span>}
+      {!(own ? theirs : shown.posts)?.length && (!shown.now || shown.left) && <p className="quiet" lang={shown.language}>{WORDS[shown.language as Lang].empty}</p>}
+      {shown.left && <span className="tag no">The last one was not for {shown.nickname}. It is not here.</span>}
+      {stopped && !shown.left && <span className="tag no">The last one was held. It is not here.</span>}
     </div>
   );
 }
@@ -286,7 +318,7 @@ export function BringPhones({ crew }: { crew: Crew }) {
       <Qr url={url} label="Code that joins this group" />
       <div>
         <b>{real ? <><Icon name="tick" size={18} /> {real} {real === 1 ? "phone" : "phones"} joined</> : crew.kind === "office" ? "Bring your own team" : "Bring your own crew"}</b>
-        <p>Every phone that scans picks a language and is in. No app.</p>
+        <p>Scan, pick a nickname and a language, and you are in. No number is asked for.</p>
         <button type="button" className="text" onClick={() => void navigator.clipboard.writeText(url).then(() => setCopied(true), () => prompt("Join link", url))}>{copied ? "Copied" : "Copy the link"}</button>
       </div>
     </div>

@@ -184,3 +184,6 @@ Live site, visible Chrome, 2026-12-24. Seconds from send to all audio, about ±1
   stand-ins for the models only (`tests/server/scenes.test.ts`).
 - The README compares Dūta with six products people already use, from their own pages,
   with what each does better.
+- In the team, a message can go to only the people you tap. Everyone else's phone in
+  the demo is read with that person's own secret, so what is shown is all they can
+  open. Tested: one feed grew by one, five did not (`tests/server/scenes.test.ts`).
