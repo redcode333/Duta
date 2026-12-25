@@ -48,8 +48,8 @@ Every arrow into the workflow is a step in [`convex/pipeline.ts`](../convex/pipe
 
 No model has the last word. Models translate, write down facts and compare words. The verdict is made in [`convex/meaning/judge.ts`](../convex/meaning/judge.ts), with the eleven rules of [`check.ts`](../convex/meaning/check.ts). It has no database and no network, so the very same code runs live, in the tests, and in `npm run replay` over saved replies.
 
-- The translator and the reader are from different model families, so one is not marking its own work. The workflow refuses to run if they are ever the same.
-- The facts of the original are read once and never change, so a repair cannot pass by rewriting what the sender said.
+- The translator and the reader are from different model families, so one is not marking its own work. When Gemini stands in for one of them, it may not be the other as well: the message is held instead.
+- The facts of the original are settled before any repair and never change after it, so a repair cannot pass by rewriting what the sender said.
 - What could not be checked is held. A missing answer is never a pass.
 
 ## What Convex does here
@@ -67,7 +67,7 @@ No model has the last word. Models translate, write down facts and compare words
 
 ## Money
 
-The demo is open to everyone, so spending is held before it happens. The most a call can cost is taken from the day's budget first, and what was not spent is given back. Videos have a smaller cap of their own inside it, so they can never use up what the messages need. When the budget is gone, ready-made sentences show a saved real run with its date.
+The demo is open to everyone, so spending is held before it happens. The most a call can cost is taken from the day's budget first, and what was not spent is given back. Videos have a smaller cap of their own inside it, so they can never use up what the messages need. When the budget is gone, ready-made sentences show a saved real run with its date, and anyone who wrote their own is offered one.
 
 ## When something fails
 
@@ -76,6 +76,8 @@ The demo is open to everyone, so spending is held before it happens. The most a 
 | The translator or the reader does not answer | Gemini stands in, for one side only: a family never marks its own work |
 | The word comparison does not answer | Groq is asked, then Gemini. If none can, the message is held |
 | A check fails | Groq reads the original again. If the first reading was wrong, that is found before the sender is told anything |
+| Those two readings disagree | Gemini gives a third. After 7 seconds a Groq model of another family is asked as well, and the first usable answer counts. If none comes within about 15 seconds, or it agrees with neither, the message is held |
+| Hedra's wallet is empty, or no model answers | The message is held. A ready-made one shows its saved run, unless someone already has the live one |
 | The voice or the video fails | The text is still delivered |
 | A webhook from Hedra does not come | The job is looked up after 30 seconds, and again |
 | A chat message is delivered twice | The second one does nothing |

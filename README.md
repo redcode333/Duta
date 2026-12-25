@@ -2,11 +2,11 @@
 
 **Talk to anyone, in their language. Nothing arrives until code has checked that the meaning survived.**
 
-[![Dūta. Say it your way, they hear it in theirs. Click to watch the 90-second demo](docs/images/cover.jpg)](https://youtu.be/38MxCI1MrYw)
+[![Dūta. Say it your way, they hear it in theirs. Click to watch the 76-second demo](docs/images/cover.jpg)](https://youtu.be/38MxCI1MrYw)
 
 [![Checks](https://github.com/redcode333/duta/actions/workflows/checks.yml/badge.svg)](https://github.com/redcode333/duta/actions/workflows/checks.yml)
 
-**[▶ Watch the demo](https://youtu.be/38MxCI1MrYw)** (90 seconds) · **[Try it live](https://upbeat-starfish-388.convex.site/app.html#/send)** · [The site](https://upbeat-starfish-388.convex.site) · [How it is built](docs/architecture.md) · [What was measured](docs/accuracy.md) · [Build log](hackathon.md)
+**[▶ Watch the demo](https://youtu.be/38MxCI1MrYw)** (76 seconds) · **[Try it live](https://upbeat-starfish-388.convex.site/app.html#/send)** · [The site](https://upbeat-starfish-388.convex.site) · [How it is built](docs/architecture.md) · [What was measured](docs/accuracy.md) · [Build log](hackathon.md)
 
 A landlord, a new boss, a supplier, a neighbour. When you do not share a language you smile, nod and say less than you mean. Dūta (दूत, Sanskrit for messenger) lets you talk. You speak yours, they hear theirs, on their own phone, with no app and no account. It reads every message back first, and keeps it if anything changed.
 
@@ -53,7 +53,7 @@ Open [the app](https://upbeat-starfish-388.convex.site/app.html#/send). The phon
 
 <img src="docs/images/held.jpg" width="560" alt="The hour changed from 8 to 9 on the way. The message says: Not sent. A time changed. 8:00 became 9:00">
 
-The bird stops where the message really is: under each stop is who did that part and how long it took. If the day's budget is used up, ready-made sentences show a saved real run and say which day it is from. Anything that is only an example is marked "Example".
+The bird stops where the message really is: under each stop is who did that part and how long it took. If the day's budget is used up, or the models cannot be reached or paid, ready-made sentences show a saved real run and say which day it is from. Anything that is only an example is marked "Example".
 
 ## A group, without giving out your number
 
@@ -112,7 +112,7 @@ The steps, the tables, the limits and what happens when a service fails are in [
 | [`convex/meaning/`](convex/meaning) | The check: plain code, no network, no database |
 | [`convex/lib/`](convex/lib) | Helpers: group rules, nicknames, the words Dūta says in a chat |
 | [`src/landing/`](src/landing), [`src/app/`](src/app), [`src/phone/`](src/phone), [`src/group/`](src/group) | The site, the app, the other person's phone, and groups |
-| [`tests/`](tests) | The rules in `meaning/`, the server in `server/`. The site's own tests sit beside its code |
+| [`tests/`](tests) | The rules in `meaning/`, the server in `server/`, the link to the film in `site/`. The site's other tests sit beside its code |
 | [`scripts/`](scripts), [`testdata/`](testdata) | The measurements and what they returned |
 | [`docs/`](docs) | [Architecture](docs/architecture.md), [accuracy](docs/accuracy.md), and [the fixed chat lines translated back](docs/whatsapp-messages.md) |
 | [`hackathon.md`](hackathon.md) | The build log, with a job id for each partner |
@@ -124,7 +124,7 @@ The steps, the tables, the limits and what happens when a service fails are in [
 - **No native speaker has checked** the translations or the app's own words.
 - **The chats have not been tried between two real phones.** WhatsApp has been tested with one phone, iMessage only in tests.
 - **The headings, the menu and the tour of tools are in English.** The writing screen, the other person's phone, groups and chats speak all eleven.
-- **The demo has a daily budget** that everyone shares. When it is used up, it says so.
+- **The demo has a daily budget** that everyone shares. When it is used up, it says so and offers a saved run.
 
 ## Run it yourself
 
@@ -144,7 +144,7 @@ Set the keys on the backend, never in the code: `npx convex env set HEDRA_API_KE
 |---|---|
 | `HEDRA_API_KEY`, `HEDRA_DAILY_CAP_CENTS` | Anything at all. The cap is in US cents a day, for example `300` |
 | `ASSEMBLYAI_API_KEY` | Speaking, and subtitles |
-| `GROQ_API_KEY`, `GEMINI_API_KEY` | Optional. Stand-ins when a model on Hedra does not answer |
+| `GROQ_API_KEY`, `GEMINI_API_KEY` | Optional. They read the original again when a check fails, and stand in when a model on Hedra does not answer |
 | `SENTRY_DSN`, and `VITE_SENTRY_DSN` in `.env.local` | Optional. Error reports |
 | `PHOTON_API_KEY`, `PHOTON_PROJECT_ID`, `PHOTON_WEBHOOK_SECRET` | Optional. WhatsApp and iMessage. Point the webhook at `https://<your deployment>.convex.site/api/photon/webhook` |
 
@@ -158,7 +158,7 @@ Without an account it runs a backend on your machine only. That is enough to ope
 ## Checks
 
 ```
-npm test              # 505 tests: the rules, the languages, groups and permissions, chats, limits, deletion
+npm test              # 517 tests: the rules, the languages, groups and permissions, chats, limits, deletion
 npm run typecheck
 npm run replay        # runs the check again over saved model replies. No key, no cost
 npm run smoke         # sends real messages through your backend and prints every rule

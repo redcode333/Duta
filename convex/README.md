@@ -10,7 +10,7 @@ Every file in this folder is a live part of the app: functions, tables, webhooks
 | [`llm.ts`](llm.ts) | The language model calls on Hedra, with Groq and Gemini standing in |
 | [`voice.ts`](voice.ts), [`video.ts`](video.ts), [`hedra.ts`](hedra.ts) | The voice and the talking photo: the database side, and the calls and signed webhooks |
 | [`assemblyai.ts`](assemblyai.ts) | Speech to words, by webhook, never by polling |
-| [`demo.ts`](demo.ts), [`show.ts`](show.ts) | Sessions for two people, and the ready-made messages and planted mistakes |
+| [`demo.ts`](demo.ts), [`show.ts`](show.ts) | Sessions for two people, and the ready-made messages, planted mistakes and saved runs |
 | [`groups.ts`](groups.ts), [`groupPosts.ts`](groupPosts.ts), [`groupAccess.ts`](groupAccess.ts), [`invites.ts`](invites.ts) | Groups: people, messages, who is asking, and joining by QR code |
 | [`chat.ts`](chat.ts), [`photon.ts`](photon.ts), [`photonWebhook.ts`](photonWebhook.ts), [`chatAudio.ts`](chatAudio.ts) | WhatsApp and iMessage through Photon |
 | [`limits.ts`](limits.ts) | Rate limits and the daily spending cap, held before a paid call is made |
@@ -33,4 +33,4 @@ The same files run in the workflow, in the tests and in `npm run replay`.
 
 ## `lib/`: helpers
 
-[`groupRules.ts`](lib/groupRules.ts) is the only place that says who may do what in a group. [`nicknames.ts`](lib/nicknames.ts) keeps two people from looking alike. [`addressed.ts`](lib/addressed.ts) reads "Tell Ravi..." and offers it back to the sender. [`models.ts`](lib/models.ts) has the model ids and prices. [`chatApps.ts`](lib/chatApps.ts) and [`chatWords.ts`](lib/chatWords.ts) hold what differs between the chat apps and what Dūta says in them. [`stages.ts`](lib/stages.ts) stamps the time of each stage.
+[`groupRules.ts`](lib/groupRules.ts) is the only place that says who may do what in a group. [`nicknames.ts`](lib/nicknames.ts) keeps two people from looking alike. [`addressed.ts`](lib/addressed.ts) reads "Tell Ravi..." and offers it back to the sender. [`models.ts`](lib/models.ts) has the model ids and prices. [`chatApps.ts`](lib/chatApps.ts) and [`chatWords.ts`](lib/chatWords.ts) hold what differs between the chat apps and what Dūta says in them. [`stages.ts`](lib/stages.ts) stamps the time of each stage. [`showSaved.json`](lib/showSaved.json) is the saved run of the two ready-made group messages.
