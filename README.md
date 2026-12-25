@@ -46,7 +46,7 @@ Measured on the live backend, with the misses counted. The method, every table a
 | Time to checked text, one person | 3.9 s median |
 | Time until all six languages of a group can be played | 12.4 s |
 
-These are for English into Spanish, Tagalog, Arabic, Chinese, Korean and Hindi. French, German, Portuguese and Japanese were added on 25 December and are covered by tests, but not by a measured live run yet.
+These are for English into Spanish, Tagalog, Arabic, Chinese, Korean and Hindi. French, German, Portuguese and Japanese were added on 25 December and measured once, with ten new messages each: 34 of 40 arrived and none of those was wrong. Of the 6 held, 5 were correct translations held by mistake. No mistakes were planted in these four.
 
 ## What each partner does
 
@@ -95,7 +95,7 @@ AssemblyAI and Hedra call back to your deployment, so those two need one on the 
 ## Checks
 
 ```
-npm test              # 472 tests: the rules, the languages, groups and permissions, chats, limits, deletion
+npm test              # 476 tests: the rules, the languages, groups and permissions, chats, limits, deletion
 npm run typecheck
 npm run replay        # runs the check again over saved model replies. No key, no cost
 npm run smoke         # sends real messages through your backend and prints every rule

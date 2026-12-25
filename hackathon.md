@@ -17,7 +17,7 @@
   facts and back-translates, `nemotron-3.5-super-vl-120b-a12b` compares words. Backups:
   `openai/gpt-oss-120b` on Groq (also re-reads facts), then `gemini-helium`
 - **Started:** 2026-12-23T12:10:15Z
-- **Last updated:** 2026-12-25T03:45:00Z
+- **Last updated:** 2026-12-25T04:05:00Z
 
 ## Partner evidence
 - **convex:** `convex/convex.config.ts`, `convex/schema.ts`
@@ -47,7 +47,7 @@ The method, every table and the wrong ones by name: [docs/accuracy.md](docs/accu
 - Groups, three sets of 10 messages to six languages, each committed before it was
   sent: 156 of 180 delivered, **9 of those wrong**, 24 correct ones held.
 - One person: text 3.9 s median, 5.1 s slowest; voice 6.1 s and 7.2 s.
-- 472 tests, 36 files.
+- 476 tests, 36 files.
 
 ## Live runs
 Live site, visible Chrome, 2026-12-24. Seconds from send to all audio, about ±1.5.
@@ -74,11 +74,17 @@ Live site, visible Chrome, 2026-12-24. Seconds from send to all audio, about ±1
 - A word with two meanings can pass: "indoor painting" became art in Chinese.
 - A right translation can be held: "Don't lock the back door" was, 1 run of 2.
 - The morning-or-afternoon check reads English only.
-- French, German, Portuguese and Japanese are tested but not measured live yet.
+- French, German, Portuguese and Japanese: 34 of 40 arrived, none wrong; 5 of the 6
+  held were right. No planted mistakes measured there.
 - No native speaker has checked the translations.
 - The two-phone tests, WhatsApp and iMessage, are not done yet.
 
 ## Log
+### 2026-12-25 - 16332e3
+- Messages sent at the same instant all go through: 10 of 20 were refused before, 0
+  of 58 after. Sends no longer read the daily spending counter; every paid call does.
+- The four new languages measured live: 34 of 40 arrived, none of them wrong.
+
 ### 2026-12-25 - edacac4
 - Eleven languages everywhere: French, German, Portuguese and Japanese added.
 - The app lets anyone write in their own language, to someone they know, who opens

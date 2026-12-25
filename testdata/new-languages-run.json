@@ -1,0 +1,520 @@
+[
+ {
+  "to": "fr",
+  "text": "The dentist moved your appointment to 3:15 pm, not 2:15.",
+  "at": "2026-12-25T03:52:01.539Z",
+  "messageId": "js76hfe85g3w4fkshdv86p29g98msge4",
+  "delivered": true,
+  "translation": "Le dentiste a déplacé votre rendez-vous à 15:15, pas à 14:15.",
+  "back": "The dentist moved your appointment to 15:15, not 14:15.",
+  "failed": [],
+  "textMs": 5127,
+  "voiceMs": 6675
+ },
+ {
+  "to": "de",
+  "text": "The dentist moved your appointment to 3:15 pm, not 2:15.",
+  "at": "2026-12-25T03:52:01.539Z",
+  "messageId": "js78j078m06zpn4zc0ammkwkd58ms5xd",
+  "delivered": true,
+  "translation": "Der Zahnarzt hat Ihren Termin auf 3:15 pm verschoben, nicht auf 2:15.",
+  "back": "The dentist has moved your appointment to 3:15 pm, not to 2:15.",
+  "failed": [],
+  "textMs": 4056,
+  "voiceMs": 6712
+ },
+ {
+  "to": "pt",
+  "text": "The dentist moved your appointment to 3:15 pm, not 2:15.",
+  "at": "2026-12-25T03:52:01.539Z",
+  "messageId": "js7aqnah2xrjm5ghycfcp0et4n8mr1r3",
+  "delivered": true,
+  "translation": "O dentista mudou sua consulta para 3:15 pm, não 2:15.",
+  "back": "The dentist moved your appointment to 3:15 pm, not 2:15.",
+  "failed": [],
+  "textMs": 5338,
+  "voiceMs": 7732
+ },
+ {
+  "to": "ja",
+  "text": "The dentist moved your appointment to 3:15 pm, not 2:15.",
+  "at": "2026-12-25T03:52:01.539Z",
+  "messageId": "js76er2n5tqxj2dghsd7eccgg18msb1a",
+  "delivered": true,
+  "translation": "歯医者はあなたの予約を2:15ではなく、午後3:15に変更しました。",
+  "back": "The dentist changed your appointment to 3:15 pm, not 2:15.",
+  "firstTryFailed": [
+   "times: 15:15, not 14:15 / 15:15, not 02:15"
+  ],
+  "failed": [],
+  "textMs": 11479,
+  "voiceMs": 14317
+ },
+ {
+  "to": "fr",
+  "text": "Please don't park in front of the garage tonight.",
+  "at": "2026-12-25T03:52:01.539Z",
+  "messageId": "js70v6pkwhse3b2mha61efat398mr470",
+  "delivered": true,
+  "translation": "S'il vous plaît, ne vous garez pas devant le garage ce soir.",
+  "back": "Please, do not park in front of the garage tonight.",
+  "failed": [],
+  "textMs": 5194,
+  "voiceMs": 6964
+ },
+ {
+  "to": "de",
+  "text": "Please don't park in front of the garage tonight.",
+  "at": "2026-12-25T03:52:01.539Z",
+  "messageId": "js7ed20x6p5pgybra2z2brk5xd8ms2m4",
+  "delivered": true,
+  "translation": "Bitte parken Sie heute Abend nicht vor der Garage.",
+  "back": "Please do not park in front of the garage this evening.",
+  "failed": [],
+  "textMs": 6164,
+  "voiceMs": 6164
+ },
+ {
+  "to": "pt",
+  "text": "Please don't park in front of the garage tonight.",
+  "at": "2026-12-25T03:52:18.829Z",
+  "messageId": "js78318hc3crqq7vywgsdx0kf58mrrbz",
+  "delivered": true,
+  "translation": "Por favor, não estacione em frente à garagem hoje à noite.",
+  "back": "Please don't park in front of the garage tonight.",
+  "failed": [],
+  "textMs": 5746,
+  "voiceMs": 6274
+ },
+ {
+  "to": "ja",
+  "text": "Please don't park in front of the garage tonight.",
+  "at": "2026-12-25T03:52:18.829Z",
+  "messageId": "js79z48m28he8cszs9r688cgsx8mrvdw",
+  "delivered": true,
+  "translation": "今夜はガレージの前に駐車しないでください。",
+  "back": "Please do not park in front of the garage tonight.",
+  "failed": [],
+  "textMs": 5535,
+  "voiceMs": 7300
+ },
+ {
+  "to": "fr",
+  "text": "Buy 12 eggs and 2 litres of milk on your way home.",
+  "at": "2026-12-25T03:52:18.829Z",
+  "messageId": "js75jkc0ja69hg4xyw9qyqh6c98mra8d",
+  "delivered": true,
+  "translation": "Achète 12 œufs et 2 litres de lait en rentrant à la maison.",
+  "back": "Buy 12 eggs and 2 liters of milk on the way home.",
+  "failed": [],
+  "textMs": 8105,
+  "voiceMs": 10323
+ },
+ {
+  "to": "de",
+  "text": "Buy 12 eggs and 2 litres of milk on your way home.",
+  "at": "2026-12-25T03:52:18.829Z",
+  "messageId": "js78hj8ty88w9easkyk7w08rmn8mrhg2",
+  "delivered": true,
+  "translation": "Kauf auf deinem Weg nach Hause 12 Eier und 2 Liter Milch.",
+  "back": "Buy 12 eggs and 2 liters of milk on your way home.",
+  "failed": [],
+  "textMs": 5363,
+  "voiceMs": 6158
+ },
+ {
+  "to": "pt",
+  "text": "Buy 12 eggs and 2 litres of milk on your way home.",
+  "at": "2026-12-25T03:52:18.829Z",
+  "messageId": "js7dr8chfd0y890aqjd6hpnvy18mr852",
+  "delivered": true,
+  "translation": "Compre 12 ovos e 2 litros de leite no caminho para casa.",
+  "back": "Buy 12 eggs and 2 liters of milk on the way home.",
+  "failed": [],
+  "textMs": 4065,
+  "voiceMs": 7046
+ },
+ {
+  "to": "ja",
+  "text": "Buy 12 eggs and 2 litres of milk on your way home.",
+  "at": "2026-12-25T03:52:18.829Z",
+  "messageId": "js78z0bk5kwp1n1tvcndamaxc18mrzzg",
+  "delivered": true,
+  "translation": "帰り道に卵を12個と牛乳を2リットル買ってきてください。",
+  "back": "Please buy 12 eggs and 2 liters of milk on your way back.",
+  "failed": [],
+  "textMs": 5167,
+  "voiceMs": 6769
+ },
+ {
+  "to": "fr",
+  "text": "Thomas can't drive you tomorrow, but Clara can.",
+  "at": "2026-12-25T03:52:31.640Z",
+  "messageId": "js738zw4wmjd4tfacsd4ge460d8msbyb",
+  "delivered": false,
+  "translation": "Thomas ne peut pas te conduire demain, mais Clara le peut.",
+  "back": "Thomas can't drive you tomorrow, but Clara can.",
+  "firstTryFailed": [
+   "names: Clara, not Thomas / Clara, Thomas",
+   "reading: two readings that agree / three different readings"
+  ],
+  "failed": [
+   "names: Clara, not Thomas / Clara, Thomas",
+   "reading: two readings that agree / three different readings"
+  ]
+ },
+ {
+  "to": "de",
+  "text": "Thomas can't drive you tomorrow, but Clara can.",
+  "at": "2026-12-25T03:52:31.640Z",
+  "messageId": "js7bf12v5f3vzpy701cmndca2n8mrr9e",
+  "delivered": false,
+  "translation": "Thomas kann dich morgen nicht fahren, aber Clara kann.",
+  "back": "Thomas can't drive you tomorrow, but Clara can.",
+  "firstTryFailed": [
+   "names: Clara, not Thomas / Clara, Thomas",
+   "reading: two readings that agree / three different readings"
+  ],
+  "failed": [
+   "names: Clara, not Thomas / Clara, Thomas",
+   "reading: two readings that agree / three different readings"
+  ]
+ },
+ {
+  "to": "pt",
+  "text": "Thomas can't drive you tomorrow, but Clara can.",
+  "at": "2026-12-25T03:52:31.640Z",
+  "messageId": "js754xe0zm4j2vhrptrja76mhx8msr05",
+  "delivered": false,
+  "translation": "O Thomas não pode te levar amanhã, mas a Clara pode.",
+  "back": "Thomas can't take you tomorrow, but Clara can.",
+  "firstTryFailed": [
+   "negation: drive / take",
+   "names: Clara, not Thomas / Clara, Thomas",
+   "reading: two readings that agree / three different readings"
+  ],
+  "failed": [
+   "negation: drive / take",
+   "names: Clara, not Thomas / Clara, Thomas",
+   "reading: two readings that agree / three different readings"
+  ]
+ },
+ {
+  "to": "ja",
+  "text": "Thomas can't drive you tomorrow, but Clara can.",
+  "at": "2026-12-25T03:52:31.640Z",
+  "messageId": "js7c1ap32hnmd3ge1cq0ac2jax8mr9jh",
+  "delivered": false,
+  "translation": "トーマスは明日あなたを車で送れませんが、クララは送れます。",
+  "back": "Thomas can't drive you tomorrow, but Clara can.",
+  "firstTryFailed": [
+   "names: Clara, not Thomas / Clara, Thomas",
+   "reading: two readings that agree / three different readings"
+  ],
+  "failed": [
+   "names: Clara, not Thomas / Clara, Thomas",
+   "reading: two readings that agree / three different readings"
+  ]
+ },
+ {
+  "to": "fr",
+  "text": "Reply only with yes. Did you turn off the oven?",
+  "at": "2026-12-25T03:52:31.640Z",
+  "messageId": "js78gb21m42kj8x9yxnxanx0mn8msx1t",
+  "delivered": true,
+  "translation": "Réponds seulement par oui. As-tu éteint le four ?",
+  "back": "Answer only with yes. Did you turn off the oven?",
+  "failed": [],
+  "textMs": 4797,
+  "voiceMs": 5689
+ },
+ {
+  "to": "de",
+  "text": "Reply only with yes. Did you turn off the oven?",
+  "at": "2026-12-25T03:52:31.640Z",
+  "messageId": "js71x5sfgqxjp00xhct8sf2a4s8ms958",
+  "delivered": true,
+  "translation": "Antworte nur mit ja. Hast du den Ofen ausgeschaltet?",
+  "back": "Answer only with yes. Did you turn off the oven?",
+  "failed": [],
+  "textMs": 3555,
+  "voiceMs": 5972
+ },
+ {
+  "to": "pt",
+  "text": "Reply only with yes. Did you turn off the oven?",
+  "at": "2026-12-25T03:53:09.654Z",
+  "messageId": "js739arxapzjz4e3afc1qjb2v98mrqvq",
+  "delivered": true,
+  "translation": "Responda apenas com sim. Você desligou o forno?",
+  "back": "Answer only with yes. Did you turn off the oven?",
+  "failed": [],
+  "textMs": 3336,
+  "voiceMs": 8789
+ },
+ {
+  "to": "ja",
+  "text": "Reply only with yes. Did you turn off the oven?",
+  "at": "2026-12-25T03:53:09.654Z",
+  "messageId": "js7abt472hdzf90sps94zzf5558mr6q8",
+  "delivered": false,
+  "translation": "はいとだけ答えてください。オーブンは消しましたか？",
+  "back": "Please answer only with yes or no. Did you turn off the oven?",
+  "firstTryFailed": [
+   "coverage: 2 / 1"
+  ],
+  "failed": [
+   "coverage: 2 / 1"
+  ]
+ },
+ {
+  "to": "fr",
+  "text": "Your rent is 850 dollars, due on Friday.",
+  "at": "2026-12-25T03:53:09.654Z",
+  "messageId": "js73xe2nr734gjsf4eafyqg23s8mrj8e",
+  "delivered": true,
+  "translation": "Votre loyer est de 850 dollars, à payer vendredi.",
+  "back": "Your rent is 850 dollars, to be paid on Friday.",
+  "failed": [],
+  "textMs": 6222,
+  "voiceMs": 6222
+ },
+ {
+  "to": "de",
+  "text": "Your rent is 850 dollars, due on Friday.",
+  "at": "2026-12-25T03:53:09.654Z",
+  "messageId": "js7fme46wpzfsny4p2ydv2kaph8mrs6k",
+  "delivered": true,
+  "translation": "Deine Miete beträgt 850 Dollar, fällig am Freitag.",
+  "back": "Your rent is 850 dollars, due on Friday.",
+  "failed": [],
+  "textMs": 6675,
+  "voiceMs": 8434
+ },
+ {
+  "to": "pt",
+  "text": "Your rent is 850 dollars, due on Friday.",
+  "at": "2026-12-25T03:53:09.654Z",
+  "messageId": "js7170zm5bxhvjayv1nkyhvg0s8mscw6",
+  "delivered": true,
+  "translation": "Seu aluguel é de 850 dólares, com vencimento na sexta-feira.",
+  "back": "Your rent is 850 dollars, due on Friday.",
+  "failed": [],
+  "textMs": 5931,
+  "voiceMs": 7332
+ },
+ {
+  "to": "ja",
+  "text": "Your rent is 850 dollars, due on Friday.",
+  "at": "2026-12-25T03:53:09.654Z",
+  "messageId": "js77kzj5v3xqwt6csbn0gt6t098msgmy",
+  "delivered": true,
+  "translation": "あなたの家賃は850ドルで、金曜日が支払期限です。",
+  "back": "Your rent is $850, and Friday is the payment due date.",
+  "failed": [],
+  "textMs": 5972,
+  "voiceMs": 8655
+ },
+ {
+  "to": "fr",
+  "text": "Take one pill at 7 am and one at 9 pm. Never take two together.",
+  "at": "2026-12-25T03:53:22.448Z",
+  "messageId": "js7cm8f8magwjcxea4mmzjft698msztr",
+  "delivered": false,
+  "translation": "Prenez un comprimé à 7 et un à 9. Ne prenez jamais deux ensemble.",
+  "back": "Take one tablet at 7 and one at 9. Never take two together.",
+  "firstTryFailed": [
+   "numbers: 1, 1, not 2 / not 2"
+  ],
+  "failed": [
+   "numbers: 1, 1, not 2 / not 2",
+   "times: 07:00, 21:00 / 7:00 am/pm?, 9:00 am/pm?"
+  ]
+ },
+ {
+  "to": "de",
+  "text": "Take one pill at 7 am and one at 9 pm. Never take two together.",
+  "at": "2026-12-25T03:53:22.448Z",
+  "messageId": "js78wa4n2wrsrhsq9w8sd8k49s8mry7x",
+  "delivered": true,
+  "translation": "Nehmen Sie 1 Tablette um 7:00 und 1 um 21:00. Nehmen Sie niemals 2 zusammen.",
+  "back": "Take 1 tablet at 7:00 and 1 at 21:00. Never take 2 together.",
+  "failed": [],
+  "textMs": 7974,
+  "voiceMs": 9931
+ },
+ {
+  "to": "pt",
+  "text": "Take one pill at 7 am and one at 9 pm. Never take two together.",
+  "at": "2026-12-25T03:53:22.448Z",
+  "messageId": "js72k9ceag0qfsyfzdt8fhy58x8mra2v",
+  "delivered": true,
+  "translation": "Tome 1 comprimido às 7 da manhã e 1 às 9 da noite. Nunca tome 2 juntos.",
+  "back": "Take 1 tablet at 7 in the morning and 1 at 9 at night. Never take 2 together.",
+  "firstTryFailed": [
+   "numbers: 1, 1, not 2 / not 2"
+  ],
+  "failed": [],
+  "textMs": 13090,
+  "voiceMs": 14878
+ },
+ {
+  "to": "ja",
+  "text": "Take one pill at 7 am and one at 9 pm. Never take two together.",
+  "at": "2026-12-25T03:53:22.448Z",
+  "messageId": "js74f8zm90xrnnpd7rt2fzyqgx8mr18t",
+  "delivered": true,
+  "translation": "7時に錠剤を1錠、21時に1錠服用してください。2錠を一緒に服用しないでください。",
+  "back": "Take one pill at 7 o'clock and one pill at 21:00. Do not take two pills together.",
+  "failed": [],
+  "textMs": 4522,
+  "voiceMs": 7578
+ },
+ {
+  "to": "fr",
+  "text": "The keys are under the blue pot, not under the mat.",
+  "at": "2026-12-25T03:53:22.448Z",
+  "messageId": "js7cgyhpwjjc1c0vg341gkrgr18ms2xc",
+  "delivered": true,
+  "translation": "Les clés sont sous le pot bleu, pas sous le paillasson.",
+  "back": "The keys are under the blue pot, not under the doormat.",
+  "failed": [],
+  "textMs": 6832,
+  "voiceMs": 6832
+ },
+ {
+  "to": "de",
+  "text": "The keys are under the blue pot, not under the mat.",
+  "at": "2026-12-25T03:53:22.448Z",
+  "messageId": "js7252mkgj8h50r2yvqjj2982n8msg4s",
+  "delivered": true,
+  "translation": "Die Schlüssel sind unter dem blauen Topf, nicht unter der Matte.",
+  "back": "The keys are under the blue pot, not under the mat.",
+  "failed": [],
+  "textMs": 5237,
+  "voiceMs": 6808
+ },
+ {
+  "to": "pt",
+  "text": "The keys are under the blue pot, not under the mat.",
+  "at": "2026-12-25T03:53:56.731Z",
+  "messageId": "js7a6pkfmpj6qncm799t66tz5h8msr6e",
+  "delivered": true,
+  "translation": "As chaves estão embaixo do pote azul, não embaixo do capacho.",
+  "back": "The keys are under the blue pot, not under the doormat.",
+  "firstTryFailed": [
+   "wording: pot / vase"
+  ],
+  "failed": [],
+  "textMs": 8666,
+  "voiceMs": 10194
+ },
+ {
+  "to": "ja",
+  "text": "The keys are under the blue pot, not under the mat.",
+  "at": "2026-12-25T03:53:56.731Z",
+  "messageId": "js7994xnssa9wtm5hsc2k7h92d8msx9d",
+  "delivered": true,
+  "translation": "鍵は青い植木鉢の下にあり、マットの下ではありません。",
+  "back": "The key is under the blue flower pot, not under the mat.",
+  "failed": [],
+  "textMs": 5149,
+  "voiceMs": 5746
+ },
+ {
+  "to": "fr",
+  "text": "We are not coming on Sunday because Nina is sick.",
+  "at": "2026-12-25T03:53:56.731Z",
+  "messageId": "js7bb8axvev78cqzzck1hdw26d8mr3xh",
+  "delivered": true,
+  "translation": "Nous ne venons pas dimanche parce que Nina est malade.",
+  "back": "We are not coming on Sunday because Nina is sick.",
+  "failed": [],
+  "textMs": 5575,
+  "voiceMs": 7479
+ },
+ {
+  "to": "de",
+  "text": "We are not coming on Sunday because Nina is sick.",
+  "at": "2026-12-25T03:53:56.731Z",
+  "messageId": "js729yvb29gk2xmx8a7mxvdv758msghe",
+  "delivered": true,
+  "translation": "Wir kommen am Sonntag nicht, weil Nina krank ist.",
+  "back": "We are not coming on Sunday because Nina is sick.",
+  "failed": [],
+  "textMs": 6916,
+  "voiceMs": 6916
+ },
+ {
+  "to": "pt",
+  "text": "We are not coming on Sunday because Nina is sick.",
+  "at": "2026-12-25T03:53:56.731Z",
+  "messageId": "js73dvsb0ws9k5rfz7g3p770ts8mrbze",
+  "delivered": true,
+  "translation": "Nós não vamos no domingo porque a Nina está doente.",
+  "back": "We are not going on Sunday because Nina is sick.",
+  "failed": [],
+  "textMs": 4738,
+  "voiceMs": 9698
+ },
+ {
+  "to": "ja",
+  "text": "We are not coming on Sunday because Nina is sick.",
+  "at": "2026-12-25T03:53:56.731Z",
+  "messageId": "js707dnaq51ctbnwfptvxmhcvh8mrr1f",
+  "delivered": true,
+  "translation": "ニーナが病気なので、私たちは日曜日には行きません。",
+  "back": "Since Nina is sick, we are not going on Sunday.",
+  "failed": [],
+  "textMs": 7610,
+  "voiceMs": 9411
+ },
+ {
+  "to": "fr",
+  "text": "Call me before you sign anything. The price should be 1,400, not 1,900.",
+  "at": "2026-12-25T03:54:09.119Z",
+  "messageId": "js7adbvxd5wmrmbp24dy7g3hqn8mrh86",
+  "delivered": true,
+  "translation": "Appelle-moi avant de signer quoi que ce soit. Le prix devrait être 1 400, pas 1 900.",
+  "back": "Call me before signing anything. The price should be 1,400, not 1,900.",
+  "failed": [],
+  "textMs": 6287,
+  "voiceMs": 7538
+ },
+ {
+  "to": "de",
+  "text": "Call me before you sign anything. The price should be 1,400, not 1,900.",
+  "at": "2026-12-25T03:54:09.119Z",
+  "messageId": "js78bmqy0mv8dpnsh56jcxa8b18mrevj",
+  "delivered": true,
+  "translation": "Ruf mich an, bevor du irgendetwas unterschreibst. Der Preis sollte 1.400 sein, nicht 1.900.",
+  "back": "Call me before you sign anything. The price should be 1,400, not 1,900.",
+  "failed": [],
+  "textMs": 4039,
+  "voiceMs": 6769
+ },
+ {
+  "to": "pt",
+  "text": "Call me before you sign anything. The price should be 1,400, not 1,900.",
+  "at": "2026-12-25T03:54:09.119Z",
+  "messageId": "js73phdg66e45cmvrsjtyredc98mrxts",
+  "delivered": true,
+  "translation": "Me ligue antes de você assinar qualquer coisa. O preço deve ser 1.400, não 1.900.",
+  "back": "Call me before you sign anything. The price should be 1,400, not 1,900.",
+  "failed": [],
+  "textMs": 4594,
+  "voiceMs": 6119
+ },
+ {
+  "to": "ja",
+  "text": "Call me before you sign anything. The price should be 1,400, not 1,900.",
+  "at": "2026-12-25T03:54:09.119Z",
+  "messageId": "js74xza9pg20j2d7rfy60ynv6x8mr4br",
+  "delivered": true,
+  "translation": "何かに署名する前に私に電話してください。価格は1,900ではなく1,400であるはずです。",
+  "back": "Please call me before you sign something. The price should be 1,400, not 1,900.",
+  "failed": [],
+  "textMs": 3843,
+  "voiceMs": 6534
+ }
+]

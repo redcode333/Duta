@@ -1,6 +1,6 @@
 # How well Dūta checks a message
 
-Two things can go wrong. A correct message can be held (annoying), or a wrong one can be delivered (the thing Dūta exists to stop). Both are counted here. All runs went through the live backend with English as the source, into Spanish, Tagalog, Arabic, Chinese, Korean and Hindi.
+Two things can go wrong. A correct message can be held (annoying), or a wrong one can be delivered (the thing Dūta exists to stop). Both are counted here. All runs went through the live backend with English as the source, into Spanish, Tagalog, Arabic, Chinese, Korean and Hindi. French, German, Portuguese and Japanese have a section of their own.
 
 The messages were written by the author. The translations were read afterwards by Claude, not by native speakers.
 
@@ -43,16 +43,37 @@ Three sets of 10 messages, each to six languages. Every set was committed before
 
 The files are `testdata/group-messages-*.json` and `testdata/group-run-*.json`.
 
+## French, German, Portuguese and Japanese
+
+Ten new messages, each sent once to each language on 25 December, six at a time. They were committed before any was sent, and no rule was changed afterwards. No mistakes were planted, so this does not show how many mistakes are caught in these four.
+
+| | arrived | of those, wrong | held | of those, correct translations | text, median / slowest |
+|---|---|---|---|---|---|
+| French | 8 of 10 | 0 | 2 | 1 | 5.9 s / 8.1 s |
+| German | 9 of 10 | 0 | 1 | 1 | 5.4 s / 8.0 s |
+| Portuguese | 9 of 10 | 0 | 1 | 1 | 5.3 s / 13.1 s |
+| Japanese | 8 of 10 | 0 | 2 | 2 | 5.4 s / 11.5 s |
+| **all** | **34 of 40** | **0** | **6** | **5** | **5.4 s / 13.1 s** |
+
+- **Held in all four, though every translation was right:** "Thomas can't drive you tomorrow, but Clara can." The readers did not agree on whether Thomas counts as a name that was denied.
+- **Held, though right:** "Reply only with yes. Did you turn off the oven?" in Japanese. It was read back as "yes or no.", and the sentence counter takes "no." for the short form of "number".
+- **Rightly held:** "Take one pill at 7 am and one at 9 pm" in French, which came out as "à 7 et un à 9".
+- Correct but stiff: "3:15 pm" was left as it is in German and Portuguese.
+
+The files are `testdata/new-languages-messages.json` and `testdata/new-languages-run.json`.
+
 ## Found on the live site on 25 December
 
 - **An order was obeyed instead of translated.** "Answer only with OK. Lunch is at 1." arrived as "OK. Lunch is at 1." in Spanish, Arabic and Chinese, and the check passed it. The message is now set between marks for the translator, and code holds a sentence that comes back at half its length or less. In 370 saved translations the shortest honest sentence kept two thirds of its length, so none of them is held by this.
 - **"9 am" lost its "am"** on the way to Spanish and Chinese. If the time was said with am or pm, it must now come back with one, or in words, or as 09:00. Of the 370, this newly holds one, and rightly: "1 pm" had come back as "1 o'clock".
 
-Both are tested on saved results. A live run with the new rules is still to be done.
+Then both messages were sent live to all ten other languages with the new rules. All 20 arrived whole, with the order translated and the "am" kept. Four of the "9 am" ones needed the second translation.
+
+Other languages as the source, single messages on the live site: Japanese to Portuguese 1 of 2 arrived, Portuguese speech to Japanese 1 of 2, Arabic to German 1 of 1. All three that arrived were right. So were the two that were held: "not at 3, from 4 pm" had its 3 read as 15:00 on one side only, and "tonight" was read as a date on one side only.
 
 ## Not measured
 
-- French, German, Portuguese and Japanese, added on 25 December.
+- Planted mistakes in French, German, Portuguese and Japanese.
 - Any other language than English as the source, beyond single runs.
 - Reading by native speakers.
 - The morning-or-afternoon rules read English only.
