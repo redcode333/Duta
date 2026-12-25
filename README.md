@@ -2,7 +2,9 @@
 
 **Talk to someone who does not share your language. Nothing arrives until code has checked that the meaning survived.**
 
-[Open the site](https://upbeat-starfish-388.convex.site) · [Send a message](https://upbeat-starfish-388.convex.site/app.html) · [Try a group of six languages](https://upbeat-starfish-388.convex.site/group.html#try)
+[![Checks](https://github.com/redcode333/duta/actions/workflows/checks.yml/badge.svg)](https://github.com/redcode333/duta/actions/workflows/checks.yml)
+
+**[Try it on two screens](https://upbeat-starfish-388.convex.site/app.html#/two-screens)** · [Open the site](https://upbeat-starfish-388.convex.site) · [Write your own](https://upbeat-starfish-388.convex.site/app.html) · [A group of six languages](https://upbeat-starfish-388.convex.site/group.html#try)
 
 ![The word "not" falls out of a sentence, and a paper pigeon catches it](docs/images/story.gif)
 
@@ -11,6 +13,16 @@
 | Delivered | Held, broken here on purpose |
 |---|---|
 | ![A message to Rosa in Tagalog, with "not" and 8:00 checked](docs/images/delivered.png) | ![One tablet, not two, came back as two, not one, so it was not sent](docs/images/held.png) |
+
+## Try it in a minute, on two screens
+
+Open [the two-screen demo](https://upbeat-starfish-388.convex.site/app.html#/two-screens). There is nothing to sign up for. Rosa's phone is live beside your screen. Scan the code and the phone in your hand is Rosa's too: both show the same moment.
+
+1. **Send it.** "Please don't wake him after eight." reaches Rosa in Tagalog, with a voice.
+2. **Let it go wrong.** We make the translator swap "one tablet, not two". The check catches it, and nothing reaches the phone.
+3. **Answer from the phone.** Tap Rosa's answer. It comes back to you in English.
+
+Under each step is what ran, who ran it and how long it took. These are real messages through the real pipeline. If the day's budget is used up, steps 1 and 2 show a saved real run and say which day it is from.
 
 ## The short version
 
@@ -95,7 +107,7 @@ AssemblyAI and Hedra call back to your deployment, so those two need one on the 
 ## Checks
 
 ```
-npm test              # 476 tests: the rules, the languages, groups and permissions, chats, limits, deletion
+npm test              # 477 tests: the rules, the languages, groups and permissions, chats, limits, deletion
 npm run typecheck
 npm run replay        # runs the check again over saved model replies. No key, no cost
 npm run smoke         # sends real messages through your backend and prints every rule
@@ -110,6 +122,7 @@ The tests use saved replies from real runs as well as invented ones, so a change
 |---|---|
 | `convex/` | The backend. Start at `pipeline.ts`, then `check.ts` |
 | `src/landing/`, `src/app/`, `src/phone/`, `src/group/` | The site, the app, the other person's phone, and groups |
+| `convex/show.ts`, `src/app/Show.tsx` | The two-screen demo |
 | `scripts/`, `testdata/` | The measurements and what they returned |
 | [`hackathon.md`](hackathon.md) | The build log, with a job id for each partner |
 
