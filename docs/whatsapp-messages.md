@@ -1,6 +1,6 @@
-# Dūta's fixed WhatsApp messages, translated back
+# Dūta's fixed WhatsApp and iMessage lines, translated back
 
-Written by Claude (claude-sonnet-5-6). Translated back by `openai/gpt-oss-120b` on Groq, which saw only the translated strings. 2026-12-24. No native speaker has checked them.
+Written by Claude (claude-sonnet-5-6). Translated back by `openai/gpt-oss-120b` on Groq, which saw only the translated strings. 2026-12-24. No native speaker has checked them. French, German, Portuguese and Japanese were added on 2026-12-25 and have not been translated back yet.
 
 | Message | English | es | tl | ar | zh | ko | hi |
 |---|---|---|---|---|---|---|---|
