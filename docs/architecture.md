@@ -32,7 +32,7 @@ sequenceDiagram
         C-->>P: the text, at once
         C-->>P: the voice, when it is ready
         C-->>P: the video, if a photo was ticked
-        opt Send in WhatsApp
+        opt Send in WhatsApp or iMessage
             S->>P: the checked words and a link, in the chat they already have
         end
     else it did not
@@ -45,7 +45,7 @@ Every arrow into the workflow is a step in [`convex/pipeline.ts`](../convex/pipe
 
 **In a group** the sender's message is heard and read once. Then each language takes the road from "translate it" on its own, in a workflow inside the workflow, all at the same time. The cost depends on the number of languages, not on the number of people.
 
-**Send in WhatsApp** needs nothing from the server. Once a message has passed, the page writes the translation, one line in the reader's language and the link to their phone page into a `wa.me` address, or hands them to the share sheet ([`src/shared/chatLetter.ts`](../src/shared/chatLetter.ts)). WhatsApp asks who it is for, so Dūta never learns a number. The other person's page offers the same for their checked answer. A held message has no such button. The code in the link is the key to one conversation, so a new person gets a new session.
+**Send in WhatsApp or iMessage** needs nothing from the server. Once a message has passed, the page writes the translation, one line in the reader's language and the link to their phone page into a `wa.me` address for WhatsApp or an `sms:` address for Messages, or hands them to the share sheet ([`src/shared/chatLetter.ts`](../src/shared/chatLetter.ts)). The app asks who it is for, so Dūta never learns a number. The other person's page offers the same for their checked answer. A held message has no such button. The code in the link is the key to one conversation, so a new person gets a new session.
 
 **Texting Dūta itself, in WhatsApp or iMessage,** a Photon webhook starts the same workflow, and the answer goes out through Photon instead of a live query. A pair of people in a chat is an ordinary two-person session.
 

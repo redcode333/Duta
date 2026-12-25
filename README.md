@@ -20,7 +20,7 @@ Built in week 2 of [Build Break](https://buildbreak.sh) on [Convex](https://conv
 - **It was attacked, too.** 30 mistakes were planted in saved translations, and all 30 were caught. You can [plant one yourself](https://upbeat-starfish-388.convex.site/app.html#/check).
 - **One message, a whole group.** Each person gets their own language. A mistake in one holds only that one.
 - **Nicknames, not numbers.** You choose who may hear a message. Nobody else in the group can open it, not even the owner.
-- **It goes into the chat you already have.** Tap **Send in WhatsApp**, pick the person, and the checked words land in your usual chat with a link to answer in their language. No new contact, no number given to us. Any other app works from the phone's share sheet.
+- **It goes into the chat you already have.** Tap **Send in WhatsApp** or **iMessage**, pick the person, and the checked words land in your usual chat with a link to answer in their language. No new contact, no number given to us. Any other app works from the phone's share sheet.
 - **Eleven languages, any to any:** English, Spanish, Tagalog, Arabic, Chinese, Korean, Hindi, French, German, Portuguese and Japanese.
 
 ![You speak Hindi, they see you in Spanish. A still photo turns into a video of the same man speaking Spanish, with each subtitle lighting up as it is said](docs/images/speaks.gif)
@@ -39,7 +39,7 @@ Built in week 2 of [Build Break](https://buildbreak.sh) on [Convex](https://conv
 
 Real job ids for each one are in the [build log](hackathon.md).
 
-**Jump to:** [Try it](#try-it-in-a-minute-with-your-own-phone) · [In your own WhatsApp](#in-the-chat-you-already-have) · [More than one language](#if-someone-knows-more-than-one-language) · [Groups](#a-group-without-giving-out-your-number) · [Why you can trust what arrives](#why-you-can-trust-what-arrives) · [How well it works](#how-well-it-works) · [How it differs](#how-it-differs-from-what-you-already-use) · [How it is built](#how-it-is-built) · [What it can't do yet](#what-it-cant-do-yet) · [Run it yourself](#run-it-yourself)
+**Jump to:** [Try it](#try-it-in-a-minute-with-your-own-phone) · [In your own WhatsApp or iMessage](#in-the-chat-you-already-have) · [More than one language](#if-someone-knows-more-than-one-language) · [Groups](#a-group-without-giving-out-your-number) · [Why you can trust what arrives](#why-you-can-trust-what-arrives) · [How well it works](#how-well-it-works) · [How it differs](#how-it-differs-from-what-you-already-use) · [How it is built](#how-it-is-built) · [What it can't do yet](#what-it-cant-do-yet) · [Run it yourself](#run-it-yourself)
 
 ## Try it in a minute, with your own phone
 
@@ -84,10 +84,10 @@ The bird stops where the message really is: under each stop is who did that part
 Nobody wants another inbox. So Dūta is the step before you send, not somebody new to talk to.
 
 1. **Write or say it** in your language. Dūta translates it and checks it.
-2. **Tap Send in WhatsApp.** WhatsApp opens with the words written, and you pick who gets them. Your landlord reads: "Die Heizung ist aus. Kann am Freitag vor 18 Uhr jemand kommen?", and under it a link that says "Answer in your language" in German.
+2. **Tap Send in WhatsApp, or iMessage.** It opens with the words written, and you pick who gets them. Your landlord reads: "Die Heizung ist aus. Kann am Freitag vor 18 Uhr jemand kommen?", and under it a link that says "Answer in your language" in German.
 3. **They tap the link and answer in German.** That is checked too. It shows on your screen, and they can send it back into the same chat, in English.
 
-The button only appears once a message has passed. A held one cannot be handed on. The link opens that one conversation, for anyone who has it, so **Start with someone else** gives the next person a new one.
+iMessage opens on an iPhone, iPad or Mac. On anything else Dūta shows a code to scan with one, and "Another app" reaches the rest. The buttons only appear once a message has passed. A held one cannot be handed on. The link opens that one conversation, for anyone who has it, so **Start with someone else** gives the next person a new one.
 
 You can also text Dūta itself: it has a number in WhatsApp and iMessage, through Photon, and passes on what survived the check between two people. That is [the other way in](https://upbeat-starfish-388.convex.site/app.html#/chats), not the main one.
 
@@ -199,7 +199,7 @@ The steps, the tables, the limits and what happens when a service fails are in [
 - **Who is meant can slip.** "Llego el lunes" (I arrive on Monday) was delivered as "He arrives on Monday", because Spanish often leaves out the "I".
 - **A right one can be held.** "I'm proud of you" still is.
 - **No native speaker has checked** the translations or the app's own words.
-- **Send in WhatsApp hands over words and a link,** not the voice or the video: those play when the link is opened. Dūta cannot read or translate the messages already in your chats.
+- **Sending on hands over words and a link,** not the voice or the video: those play when the link is opened. Dūta cannot read or translate the messages already in your chats.
 - **Texting Dūta itself has not been tried between two real phones.** WhatsApp has been tested with one phone, iMessage only in tests.
 - **The headings, the menu and the tour of tools are in English.** The writing screen, the other person's phone, groups and chats speak all eleven.
 - **The demo has a daily budget** that everyone shares. When it is used up, it says so and offers a saved run.
@@ -209,7 +209,7 @@ The steps, the tables, the limits and what happens when a service fails are in [
 
 Built for week 2 of [Build Break](https://buildbreak.sh). [`hackathon.md`](hackathon.md) is the build log, with a job id for each partner.
 
-As of 25 December 2026: the three scenes, messages, voices, videos, groups, private messages, typing and speaking in another language, and WhatsApp with one phone have all run on the live site ([times and job ids](hackathon.md#live-runs)). The ready sentences of the landlord and the grandmother were sent in all ten languages each. "Use your own video" was tried with a short video of the AI sample face, not yet with a real person. **Send in WhatsApp** is new and has been tried only in a browser with stand-ins for the models, not yet on a phone. Still to try: texting Dūta between two real phones, iMessage on a real iPhone, and a native speaker of each language reading what arrives.
+As of 25 December 2026: the three scenes, messages, voices, videos, groups, private messages, typing and speaking in another language, and WhatsApp with one phone have all run on the live site ([times and job ids](hackathon.md#live-runs)). The ready sentences of the landlord and the grandmother were sent in all ten languages each. "Use your own video" was tried with a short video of the AI sample face, not yet with a real person. **Send in WhatsApp** and **iMessage** are new and have been tried only in a browser with stand-ins for the models, not yet on a phone. Still to try: texting Dūta between two real phones, iMessage on a real iPhone, and a native speaker of each language reading what arrives.
 
 ## Run it yourself
 
@@ -243,7 +243,7 @@ Without an account it runs a backend on your machine only. That is enough to ope
 ## Checks
 
 ```
-npm test              # 555 tests: the rules, the languages, groups and permissions, chats, limits, deletion
+npm test              # 558 tests: the rules, the languages, groups and permissions, chats, limits, deletion
 npm run typecheck
 npm run replay        # runs the check again over saved model replies. No key, no cost
 npm run smoke         # sends real messages through your backend and prints every rule

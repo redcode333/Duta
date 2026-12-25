@@ -56,7 +56,7 @@ The method, every table and the wrong ones by name: [docs/accuracy.md](docs/accu
 - Groups, three sets of 10 messages to six languages, each committed before it was
   sent: 156 of 180 delivered, **9 of those wrong**, 24 correct ones held.
 - One person: text 3.9 s median, 5.1 s slowest; voice 6.1 s and 7.2 s.
-- 555 tests, 45 files.
+- 558 tests, 45 files.
 
 ## Live runs
 Live site, visible Chrome, 2026-12-24. Seconds from send to all audio, about ±1.5.
@@ -178,7 +178,7 @@ The three scenes, 2026-12-25, seconds on the server, at 1440 and 390 wide:
 - Tried live, and saved real runs of every scene for when the budget is gone
   (`convex/lib/sceneSaved.json`). A held answer in the team now says so.
 
-### 2026-12-25 - send in WhatsApp
+### 2026-12-25 - send in WhatsApp or iMessage
 - A checked message can be handed to the chat two people already have: the words in
   their language and a link to answer in it (`src/shared/chatLetter.ts`). The answer can
   go back the same way, and a team's invite too. No number is asked for.

@@ -24,7 +24,7 @@ export function ChatsTool({ title, line, app, setApp }: { title: string; line: s
         <div aria-live="polite">
           {joined ? <Joined app={app} {...joined} invited={Boolean(invite)} /> : <Join key={app} app={app} invite={invite} onJoined={setJoined} />}
         </div>
-        <p className="wait">To stay in the chat you two already have, write in <a className="text" href="#/try">Try it</a> and tap Send in WhatsApp.</p>
+        <p className="wait">To stay in the chat you two already have, write in <a className="text" href="#/try">Try it</a> and tap Send in WhatsApp or iMessage.</p>
         <p className="wait">Dūta deletes your number when you send STOP, or after 7 days without messages. {app === "imessage" ? "Apple" : "WhatsApp"} and Photon, which carries the messages, keep their own copies of the chat.</p>
       </div>
     </div>

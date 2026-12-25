@@ -22,7 +22,7 @@ function Mine({ demoCode, messageId, language }: { demoCode: string; messageId: 
       {found?.message.transcript && <p dir="auto" className="said">{found.message.transcript}</p>}
       <p>{verdict === "pending" ? words.sending : verdict === "pass" ? words.delivered : words.held}</p>
       {found?.message.recordedOn && <p lang="en" dir="ltr">{savedOn(found.message.recordedOn)}</p>}
-      {verdict === "pass" && asked.has("chat") && found?.renders[0] && <SendOn mine={language} text={found.renders[0].translation} />}
+      {verdict === "pass" && asked.has("chat") && found?.renders[0] && <SendOn phone mine={language} text={found.renders[0].translation} />}
       {verdict === "fail" &&
         broken.map((c) => (
           <p key={c._id}>
