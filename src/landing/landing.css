@@ -409,3 +409,5 @@ a:focus-visible,button:focus-visible{outline:3px solid #fff1dc;outline-offset:4p
 @keyframes carry{0%{opacity:0;transform:translate(-190px,60px) rotate(8deg)}18%{opacity:1}55%{transform:none}100%{transform:none}}
 @keyframes home{0%{transform:none}30%{transform:translate(60px,20px) scaleX(-1)}75%{transform:translate(-60px,8px) scaleX(-1)}100%{transform:none}}
 @media(max-width:860px){.inside-chats{padding:80px 20px 70px}.ic-head{grid-template-columns:minmax(0,1fr)}.ic-go a{flex:1;justify-content:center;padding:0 14px 0 9px}.ic-two{grid-template-columns:minmax(0,1fr);gap:22px}.cs{height:auto;min-height:352px;border-radius:32px}.imessage .cs{min-height:372px}.ic-mid{height:206px;max-width:320px;width:100%;margin:0 auto}.ic-mid>svg{top:0}.ic-bird{top:-20px;width:112px;margin-left:-56px}.ic-mid ul{top:150px}}
+.twolink{margin-top:18px!important;margin-bottom:0!important}.twolink a{display:inline-flex;align-items:center;min-height:44px;color:#fdf0dc;text-underline-offset:4px}
+@media(max-width:900px){.twolink{margin-top:4px!important}}

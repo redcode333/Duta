@@ -34,7 +34,7 @@ function Words({ person, text, shown = 99 }: { person: Person; text: string; sho
   );
 }
 
-function Proof({ proof, step = 3, mine = "en" }: { proof: ReturnType<typeof proofOf>; step?: number; mine?: Lang }) {
+export function Proof({ proof, step = 3, mine = "en" }: { proof: ReturnType<typeof proofOf>; step?: number; mine?: Lang }) {
   return (
     <div className="proof">
       <p>{step > 0 && words(mine)("readsBack", { text: proof.back })}</p>

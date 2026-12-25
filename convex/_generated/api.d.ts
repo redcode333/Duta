@@ -46,6 +46,7 @@ import type * as replies from "../replies.js";
 import type * as seed from "../seed.js";
 import type * as sentences from "../sentences.js";
 import type * as sentry from "../sentry.js";
+import type * as show from "../show.js";
 import type * as sounds from "../sounds.js";
 import type * as stages from "../stages.js";
 import type * as video from "../video.js";
@@ -97,6 +98,7 @@ declare const fullApi: ApiFromModules<{
   seed: typeof seed;
   sentences: typeof sentences;
   sentry: typeof sentry;
+  show: typeof show;
   sounds: typeof sounds;
   stages: typeof stages;
   video: typeof video;

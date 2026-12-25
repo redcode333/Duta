@@ -108,8 +108,9 @@ export function useHold(done: (blob: Blob) => void, failed: (why: "microphone" |
 
 // One session for each person and pair of languages, kept while this tab is open.
 export type Letter = "client" | "nanny" | "crew";
-export function useSession(letter: Letter | "someone", mine: Lang = "en", theirs?: Lang) {
-  const pair = [letter, mine, letter === "someone" && theirs].filter(Boolean).join("-");
+// A room keeps a conversation apart from the others with the same person.
+export function useSession(letter: Letter | "someone", mine: Lang = "en", theirs?: Lang, room = "") {
+  const pair = [letter, mine, letter === "someone" && theirs, room].filter(Boolean).join("-");
   const create = useMutation(api.demo.createSession);
   const [codes, setCodes] = useState<Record<string, string>>({});
   const [error, setError] = useState<string>();

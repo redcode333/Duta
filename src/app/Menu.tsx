@@ -20,8 +20,8 @@ const Pill = () => {
 export function Menu({ open, onOpen, now, onGo, children }: {
   open: boolean;
   onOpen: (open: boolean) => void;
-  now: Place;
-  onGo: (to: Place | "tools") => void;
+  now?: Place;
+  onGo: (to: Place | "tools" | "show") => void;
   // Shown at the bottom of the list.
   children?: ReactNode;
 }) {
@@ -29,13 +29,13 @@ export function Menu({ open, onOpen, now, onGo, children }: {
   const [at, setAt] = useState(0);
   const [resting, setResting] = useState(true);
   const items = useRef<(HTMLButtonElement | null)[]>([]);
-  useEffect(() => { if (open) setAt(ITEMS.findIndex((tool) => tool.place === now)); }, [open, now]);
+  useEffect(() => { if (open) setAt(Math.max(0, ITEMS.findIndex((tool) => tool.place === now))); }, [open, now]);
   useEffect(() => {
     if (!open || !resting || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const turn = setInterval(() => setAt((i) => (i + 1) % ITEMS.length), TURN_MS);
     return () => clearInterval(turn);
   }, [open, resting]);
-  const go = (to: Place | "tools") => { onOpen(false); onGo(to); };
+  const go = (to: Place | "tools" | "show") => { onOpen(false); onGo(to); };
 
   return (
     <Dialog.Root open={open} onOpenChange={onOpen}>
@@ -70,6 +70,7 @@ export function Menu({ open, onOpen, now, onGo, children }: {
                 </button>
               ))}
               <div className="foot">
+                <button type="button" onClick={() => go("show")}>{t("Try it on two screens")}</button>
                 <button type="button" onClick={() => go("tools")}>{t("Everything Dūta can do")}</button>
                 {children}
               </div>

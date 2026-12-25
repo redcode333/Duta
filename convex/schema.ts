@@ -254,6 +254,8 @@ export default defineSchema({
     channel: v.optional(chatApp),
     // The translation was made from a planted mistake, on purpose, for a test.
     planted: v.optional(v.boolean()),
+    // Not sent just now: the saved result of a real run on this day.
+    recordedOn: v.optional(v.string()),
     // In a group only one language gets the planted mistake.
     plantedLanguage: v.optional(v.string()),
     // Set while a transcript is awaited; the webhook must present it.
@@ -273,6 +275,8 @@ export default defineSchema({
     translation: v.string(),
     backTranslation: v.string(),
     audioStorageId: v.optional(v.id("_storage")),
+    // The voice of a saved run: a file of the site itself.
+    savedAudio: v.optional(v.string()),
     videoStorageId: v.optional(v.id("_storage")),
     videoError: v.optional(v.string()),
     // What the video cost, and how long it took from the audio being ready.
@@ -377,6 +381,8 @@ export default defineSchema({
     demoCode: v.string(),
     sideA: v.id("members"),
     sideB: v.id("members"),
+    // When the second person's phone first opened.
+    phoneAt: v.optional(v.number()),
     // When this session's files are due to be deleted. Unset once they are.
     expiresAt: v.optional(v.number()),
   })

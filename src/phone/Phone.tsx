@@ -1,6 +1,6 @@
 // The other person's phone: what passed the check arrives here and is read
 // aloud, and they can answer in their own language.
-import { useQuery } from "convex/react";
+import { useMutation, useQuery } from "convex/react";
 import { ConvexError } from "convex/values";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../../convex/_generated/api";
@@ -30,10 +30,18 @@ function Mine({ demoCode, messageId, language }: { demoCode: string; messageId: 
   );
 }
 
+// In the guided demo the phone offers an answer, for a visitor who does not
+// speak Tagalog. The English under it is only for them.
+const OFFERED = { text: "Sige po, hindi ko siya gigisingin.", means: "Okay, I won’t wake him." };
+const asked = new URLSearchParams(location.search);
+
 function Talking({ demoCode, language }: { demoCode: string; language: Language }) {
   const words = WORDS[language];
   const inbox = useQuery(api.demo.getInbox, { demoCode, side: "b" });
   const send = useSender(demoCode, "b");
+  const show = useMutation(api.show.run);
+  // Two copies of this phone may be open. Once either has answered, neither offers.
+  const answers = useQuery(api.demo.getInbox, asked.has("show") ? { demoCode, side: "a" } : "skip");
   const [text, setText] = useState("");
   const [mine, setMine] = useState<Id<"messages">>();
   const [error, setError] = useState<string>();
@@ -98,6 +106,11 @@ function Talking({ demoCode, language }: { demoCode: string; language: Language 
       <div className="answer">
         {mine && <Mine demoCode={demoCode} messageId={mine} language={language} />}
         {error && <p className="problem" role="alert">{error}</p>}
+        {asked.has("show") && language === "tl" && !mine && answers?.length === 0 && Boolean(inbox?.length) && (
+          <button className="offer" onClick={() => void post(() => show({ demoCode, step: "answer" }))}>
+            {OFFERED.text}<small lang="en">{OFFERED.means} Tap to answer.</small>
+          </button>
+        )}
         <button className="mic" data-recording={talk.recording} aria-label={words.hold} {...talk.button}>
           <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
         </button>
@@ -116,6 +129,12 @@ export default function Phone() {
   const session = useQuery(api.demo.getSession, demoCode ? { demoCode } : "skip");
   const language = session?.b?.language as Language | undefined;
   const known = language && language in WORDS;
+  // The copy beside the first screen is not a phone in somebody's hand.
+  const arrive = useMutation(api.show.phoneHere);
+  const found = Boolean(session);
+  useEffect(() => {
+    if (found && !asked.has("beside")) void arrive({ demoCode }).catch(() => {});
+  }, [found, arrive, demoCode]);
 
   useEffect(() => {
     if (!known) return;
@@ -124,7 +143,7 @@ export default function Phone() {
   }, [known, language]);
 
   return (
-    <main className="page">
+    <main className={asked.has("beside") ? "page beside" : "page"}>
       <header>
         <a className="logo" href="/" aria-label="Dūta, back to the start">DŪTA</a>
       </header>

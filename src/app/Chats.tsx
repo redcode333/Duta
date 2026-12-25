@@ -69,7 +69,7 @@ function Copy({ text }: { text: string }) {
   );
 }
 
-const Step = ({ done, now, children }: { done: boolean; now: boolean; children: React.ReactNode }) => (
+export const Step = ({ done, now, children }: { done: boolean; now: boolean; children: React.ReactNode }) => (
   <li className={done ? "done" : now ? "now" : ""}><i aria-hidden="true">{done && <Icon name="tick" size={18} />}</i><div>{children}</div></li>
 );
 

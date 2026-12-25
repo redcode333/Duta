@@ -69,11 +69,11 @@ export const getSession = query({
       const member = await ctx.db.get("members", id);
       return member && { name: member.name, language: member.language };
     };
-    return { a: await person(session.sideA), b: await person(session.sideB) };
+    return { a: await person(session.sideA), b: await person(session.sideB), phone: session.phoneAt !== undefined };
   },
 });
 
-async function findSession(ctx: QueryCtx, demoCode: string) {
+export async function sessionOf(ctx: QueryCtx, demoCode: string) {
   const session = await ctx.db
     .query("sessions")
     .withIndex("by_demoCode", (q) => q.eq("demoCode", demoCode))
@@ -99,16 +99,19 @@ export async function send(
   demoCode: string,
   from: "a" | "b",
   content: { transcript: string; audioInStorageId?: Id<"_storage"> },
-  { given, plantedSource, videoResolution, channel }:
-    { given?: Photo; plantedSource?: string; videoResolution?: "720p"; channel?: ChatApp } = {},
+  { given, plantedSource, keepPlanted, videoResolution, channel }:
+    { given?: Photo; plantedSource?: string; keepPlanted?: boolean; videoResolution?: "720p"; channel?: ChatApp } = {},
 ) {
-  const session = await findSession(ctx, demoCode);
+  const session = await sessionOf(ctx, demoCode);
   const [fromId, toId] = from === "a" ? [session.sideA, session.sideB] : [session.sideB, session.sideA];
   const sender = await ctx.db.get("members", fromId);
   if (!sender) throw new ConvexError("This demo session is incomplete.");
   await requireBudget(ctx);
   await takeMessageSlot(ctx, demoCode);
   const wantsVideo = await attachPhoto(ctx, fromId, given);
+  // In a chat or the guided demo a planted mistake is meant to be held, so it is
+  // not repaired.
+  const held = Boolean((channel || keepPlanted) && plantedSource);
   const messageId = await ctx.db.insert("messages", {
     ...content,
     spaceId: sender.spaceId,
@@ -122,12 +125,11 @@ export async function send(
     videoResolution,
     demoCode,
     channel,
-    planted: channel && plantedSource ? true : undefined,
+    planted: held || undefined,
   });
   // Every message gives the session's files another day.
   await ctx.db.patch("sessions", session._id, { expiresAt: Date.now() + KEEP_MS });
-  // In a chat a planted mistake is meant to be held, so it is not repaired.
-  await startDelivery(ctx, messageId, plantedSource, Boolean(channel && plantedSource));
+  await startDelivery(ctx, messageId, plantedSource, held);
   return messageId;
 }
 
@@ -146,7 +148,7 @@ export const sendText = mutation({
 export const uploadUrl = mutation({
   args: { demoCode: v.string() },
   handler: async (ctx, { demoCode }) => {
-    await findSession(ctx, demoCode);
+    await sessionOf(ctx, demoCode);
     await takeUploadSlot(ctx, demoCode);
     await requireBudget(ctx);
     return ctx.storage.generateUploadUrl();
@@ -211,7 +213,7 @@ export const getMessage = query({
     for (const render of rows) {
       renders.push({
         ...render,
-        audioUrl: await fileUrl(ctx, render.audioStorageId),
+        audioUrl: render.savedAudio ?? (await fileUrl(ctx, render.audioStorageId)),
         videoUrl: await fileUrl(ctx, render.videoStorageId),
       });
       checks.push(
@@ -229,7 +231,7 @@ export const getMessage = query({
 export const getInbox = query({
   args: { demoCode: v.string(), side },
   handler: async (ctx, { demoCode, side }) => {
-    const session = await findSession(ctx, demoCode);
+    const session = await sessionOf(ctx, demoCode);
     const listener = side === "a" ? session.sideA : session.sideB;
     const renders = await ctx.db
       .query("renders")
@@ -245,7 +247,7 @@ export const getInbox = query({
           text: r.translation,
           original: message?.transcript ?? "",
           deliveredAt: r.deliveredAt!,
-          audioUrl: await fileUrl(ctx, r.audioStorageId),
+          audioUrl: r.savedAudio ?? (await fileUrl(ctx, r.audioStorageId)),
           videoUrl: await fileUrl(ctx, r.videoStorageId),
           makingVideo: Boolean(message?.wantsVideo && !r.videoStorageId && !r.videoError && !r.voiceError),
           words: r.words ?? null,
