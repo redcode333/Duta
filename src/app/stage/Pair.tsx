@@ -45,6 +45,8 @@ function useSent(code?: string) {
   const [error, setError] = useState<string>();
   const found = useQuery(api.demo.getMessage, code && id ? { demoCode: code, messageId: id } : "skip");
   const post = async (work: () => Promise<Id<"messages">>) => {
+    // The last result goes first, so a refusal never stands above it.
+    setId(undefined);
     setBusy(true);
     setError(undefined);
     try {
@@ -54,7 +56,8 @@ function useSent(code?: string) {
     }
     setBusy(false);
   };
-  return { id, busy, error, setError, found, post };
+  const clear = () => { setId(undefined); setError(undefined); };
+  return { id, busy, error, setError, clear, found, post };
 }
 
 type Props = { kind: Kind; title: string; line: string; pair: Languages; choose: (p: Partial<Languages>) => void; person: Person; code?: string; closed?: string; onLive: () => void };
@@ -65,7 +68,7 @@ export function PairTool({ kind, title, line, pair, choose, person, code, closed
   const t = words(mine);
   const sender = useSender(code, "a");
   const run = useMutation(api.show.run);
-  const { id, busy, error, setError, found, post } = useSent(code);
+  const { id, busy, error, setError, clear, found, post } = useSent(code);
   const first = kind === "catch" ? "" : mine === "en" ? FIRST[kind] : "";
   const [text, setText] = useState(first);
   const [mistake, setMistake] = useState<(typeof MISTAKES)[number]>(MISTAKES[0]);
@@ -123,7 +126,7 @@ export function PairTool({ kind, title, line, pair, choose, person, code, closed
       <form className="desk" onSubmit={(e) => { e.preventDefault(); if (ready && (kind === "catch" || text.trim())) send(); }}>
         {kind === "catch" ? (
           <div className="wrongs" role="radiogroup" aria-label="The mistake to make">
-            {MISTAKES.map((m) => <button type="button" role="radio" key={m.step} aria-checked={m === mistake} onClick={() => setMistake(m)}>{m.name}</button>)}
+            {MISTAKES.map((m) => <button type="button" role="radio" key={m.step} aria-checked={m === mistake} disabled={busy} onClick={() => { setMistake(m); clear(); }}>{m.name}</button>)}
           </div>
         ) : (
           <div className="tongues">

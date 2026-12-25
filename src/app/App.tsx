@@ -18,6 +18,8 @@ const FROM_MENU: Record<Home | "check", ToolId> = { send: "talk", group: "group"
 const TO_MENU: Record<ToolId, Home | undefined> = { talk: "send", group: "group", photo: "talk", chats: "chats", catch: undefined };
 const toolIn = (hash: string): ToolId | "tools" => {
   if (/^#\/two-screens\/crew/.test(hash)) return "group";
+  // An invite to a chat, even when the end of its link was lost.
+  if (!hash && new URLSearchParams(location.search).has("join")) return "chats";
   const [, name] = hash.match(/^#\/(\w+)/) ?? [];
   return name === "tools" ? "tools" : (TOOLS_HERE.find((t) => t.hash === name)?.id ?? "talk");
 };

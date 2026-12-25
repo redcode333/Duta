@@ -106,7 +106,12 @@ Set the keys on the backend, never in the code: `npx convex env set HEDRA_API_KE
 | `SENTRY_DSN`, and `VITE_SENTRY_DSN` in `.env.local` | Optional. Error reports |
 | `PHOTON_API_KEY`, `PHOTON_PROJECT_ID`, `PHOTON_WEBHOOK_SECRET` | Optional. WhatsApp and iMessage. Point the webhook at `https://<your deployment>.convex.site/api/photon/webhook` |
 
-AssemblyAI and Hedra call back to your deployment, so those two need one on the internet, not one that runs only on your machine.
+AssemblyAI and Hedra call back to your deployment, so those two need one on the internet. Sign in when `npx convex dev` asks, and it makes one for you.
+
+Without an account it runs a backend on your machine only. That is enough to open every page, but not to send. Two systems need one thing more for it:
+
+- **Linux:** if it stops at "cross-device link", keep its temporary files beside the project: `mkdir -p .convex/tmp && TMPDIR=$PWD/.convex/tmp npx convex dev`
+- **Windows:** turn on Developer Mode in Settings, because it makes symbolic links.
 
 ## Checks
 
