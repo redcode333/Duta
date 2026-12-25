@@ -5,20 +5,26 @@
 import { ConvexError, v } from "convex/values";
 import { internalMutation, mutation, type MutationCtx } from "./_generated/server";
 import { KEEP_MS } from "./cleanup";
-import { send, sessionOf } from "./demo";
+import { photo, send, sessionOf } from "./demo";
 import { NOT_ALLOWED } from "./groupAccess";
 import { address, newPost, sender, sendTo } from "./groupPosts";
 import { takeMessageSlot, takeUploadSlot } from "./limits";
+import sceneSaved from "./lib/sceneSaved.json";
 import crewSaved from "./lib/showSaved.json";
 import type { Doc, Id } from "./_generated/dataModel";
 
-type Saved = { on: string; translation: string; back: string; audio?: string; checks: { rule: string; expected: string; found: string; passed: boolean }[] };
-type Step = { side: "a" | "b"; text: string; planted?: string; saved?: Saved };
+type Saved = { on: string; translation: string; back: string; audio?: string; video?: string; words?: { text: string; start: number; end: number }[]; checks: { rule: string; expected: string; found: string; passed: boolean }[] };
+// them: the language of the other person. The saved run is for that pair only.
+type Step = { side: "a" | "b"; text: string; planted?: string; them: string; saved?: Saved };
+type Scene = "heat" | "rent" | "heatAnswer" | "home" | "land" | "homeAnswer";
+// Written by scripts/sceneExamples.ts from live runs. Empty until it has been run.
+const SCENES = sceneSaved as Partial<Record<Scene, Saved>>;
 
 // Saved from the live site by scripts/appExamples.ts and scripts/toolExamples.ts.
-export const STEPS: Record<"send" | "break" | "hour" | "not" | "answer", Step> = {
+export const STEPS: Record<"send" | "break" | "hour" | "not" | "answer" | Scene, Step> = {
   send: {
     side: "a",
+    them: "tl",
     text: "Please don’t wake him after eight.",
     saved: {
       on: "2026-12-24",
@@ -33,6 +39,7 @@ export const STEPS: Record<"send" | "break" | "hour" | "not" | "answer", Step> =
   },
   break: {
     side: "a",
+    them: "tl",
     text: "Give him one tablet, not two.",
     planted: "Give him two tablets, not one.",
     saved: {
@@ -44,6 +51,7 @@ export const STEPS: Record<"send" | "break" | "hour" | "not" | "answer", Step> =
   },
   hour: {
     side: "a",
+    them: "tl",
     text: "Please don’t wake him after eight.",
     planted: "Please don’t wake him after nine.",
     saved: {
@@ -55,6 +63,7 @@ export const STEPS: Record<"send" | "break" | "hour" | "not" | "answer", Step> =
   },
   not: {
     side: "a",
+    them: "tl",
     text: "Don’t open the back door after ten.",
     planted: "Open the back door after ten.",
     // The first message in testdata/five-live-run.json.
@@ -67,6 +76,7 @@ export const STEPS: Record<"send" | "break" | "hour" | "not" | "answer", Step> =
   },
   answer: {
     side: "b",
+    them: "tl",
     text: "Sige po, hindi ko siya gigisingin.",
     // From testdata/rosa-answer-run.json.
     saved: {
@@ -77,24 +87,32 @@ export const STEPS: Record<"send" | "break" | "hour" | "not" | "answer", Step> =
       checks: [{ rule: "negation", expected: "wake", found: "wake", passed: true }],
     },
   },
+  // A tenant and a landlord in Berlin.
+  heat: { side: "a", them: "de", text: "The heating is off. Can someone come on Friday before 6 pm?", saved: SCENES.heat },
+  rent: { side: "a", them: "de", text: "I will pay 900 euros, not 950.", planted: "I will pay 950 euros, not 900.", saved: SCENES.rent },
+  heatAnswer: { side: "b", them: "de", text: "Ja, der Techniker kommt am Freitag um 15 Uhr.", saved: SCENES.heatAnswer },
+  // Someone and their grandmother in Mexico City.
+  home: { side: "a", them: "es", text: "Grandma, I am coming home on Sunday.", saved: SCENES.home },
+  land: { side: "a", them: "es", text: "My flight lands at 7 pm, not 9 pm.", planted: "My flight lands at 9 pm, not 7 pm.", saved: SCENES.land },
+  homeAnswer: { side: "b", them: "es", text: "¡Qué alegría! Te espero el domingo con tu sopa favorita.", saved: SCENES.homeAnswer },
 };
 
-const step = v.union(v.literal("send"), v.literal("break"), v.literal("hour"), v.literal("not"), v.literal("answer"));
+const step = v.union(...(Object.keys(STEPS) as (keyof typeof STEPS)[]).map((s) => v.literal(s)));
 
 export const run = mutation({
   // recorded: the visitor asked for the saved run, because the live one could
   // not be checked.
-  args: { demoCode: v.string(), step, recorded: v.optional(v.boolean()) },
-  handler: async (ctx, { demoCode, step, recorded }): Promise<Id<"messages">> => {
-    const { side, text, planted, saved: kept } = STEPS[step];
-    // The saved runs are between English and Tagalog. Any other pair is live only.
+  args: { demoCode: v.string(), step, recorded: v.optional(v.boolean()), photo: v.optional(photo) },
+  handler: async (ctx, { demoCode, step, recorded, photo }): Promise<Id<"messages">> => {
+    const { side, text, planted, them, saved: kept } = STEPS[step];
+    // A saved run is from English to one language. Any other pair is live only.
     const pair = await sessionOf(ctx, demoCode);
     const [a, b] = await Promise.all([ctx.db.get("members", pair.sideA), ctx.db.get("members", pair.sideB)]);
     if (side === "a" && a?.language !== "en") throw new ConvexError("This one is in English.");
-    const saved = a?.language === "en" && b?.language === "tl" ? kept : undefined;
+    const saved = a?.language === "en" && b?.language === them ? kept : undefined;
     if (!recorded) {
       try {
-        const messageId = await send(ctx, demoCode, side, { transcript: text }, { plantedSource: planted, keepPlanted: true });
+        const messageId = await send(ctx, demoCode, side, { transcript: text }, { given: photo, plantedSource: planted, keepPlanted: true });
         await ctx.db.patch("messages", messageId, { ready: step });
         return messageId;
       } catch (refused) {
@@ -131,7 +149,7 @@ async function fill(ctx: MutationCtx, messageId: Id<"messages">, toId: Id<"membe
   });
   const renderId = await ctx.db.insert("renders", {
     messageId, toId, targetLang: listener.language, translation: saved.translation, backTranslation: saved.back,
-    costCents: 0, savedAudio: passed ? saved.audio : undefined, ...(passed ? { deliveredAt: Date.now() } : {}),
+    costCents: 0, ...(passed ? { savedAudio: saved.audio, savedVideo: saved.video, words: saved.words } : {}), ...(passed ? { deliveredAt: Date.now() } : {}),
   });
   for (const c of saved.checks) await ctx.db.insert("checks", { renderId, ...c, note: "" });
 }
@@ -148,10 +166,11 @@ export const instead = internalMutation({
     if (renders.some((r) => r.deliveredAt !== undefined)) return false;
     const post = await ctx.db.query("posts").withIndex("by_messageId", (q) => q.eq("messageId", messageId)).unique();
     const crew = post ? SAVED[message.ready as keyof typeof CREW] : undefined;
-    const one = post ? undefined : STEPS[message.ready as keyof typeof STEPS]?.saved;
+    const step = post ? undefined : STEPS[message.ready as keyof typeof STEPS];
+    const one = step?.saved;
     const listener = one && (await ctx.db.get("members", message.toIds[0]));
-    const pair = `${message.sourceLang} ${listener?.language}`;
-    if (!crew && pair !== "en tl" && pair !== "tl en") return false;
+    const pair = [message.sourceLang, listener?.language];
+    if (!crew && !(one && pair.includes("en") && pair.includes(step!.them))) return false;
     for (const render of renders) {
       const checks = await ctx.db.query("checks").withIndex("by_renderId", (q) => q.eq("renderId", render._id)).take(20);
       for (const check of checks) await ctx.db.delete("checks", check._id);
@@ -178,6 +197,9 @@ export const phoneHere = mutation({
 export const CREW = {
   all: { text: "Delivery is Saturday, not Friday.", planted: undefined },
   break: { text: "Bring fifteen boxes, not fifty.", planted: { language: "ko", source: "Bring fifty boxes, not fifteen." } },
+  // To the juniors in the office. Here it is the Japanese that goes wrong.
+  office: { text: "The client call is at 4 pm, not 3 pm. Please bring your slides.", planted: undefined },
+  officeBreak: { text: "The budget is 15,000 dollars, not 50,000.", planted: { language: "ja", source: "The budget is 50,000 dollars, not 15,000." } },
 };
 
 type Line = { translation: string; back: string; delivered: boolean; failed: { rule: string; expected: string; found: string }[] };
@@ -186,7 +208,7 @@ type SavedRun = { said: string; at: string; languages: Record<string, Line> };
 const SAVED = crewSaved as Partial<Record<keyof typeof CREW, SavedRun>>;
 
 export const tell = mutation({
-  args: { secret: v.string(), step: v.union(v.literal("all"), v.literal("break")) },
+  args: { secret: v.string(), step: v.union(v.literal("all"), v.literal("break"), v.literal("office"), v.literal("officeBreak")) },
   handler: async (ctx, { secret, step }): Promise<Id<"posts">> => {
     const caller = await sender(ctx, secret);
     const { group } = caller;

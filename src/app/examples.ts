@@ -11,7 +11,7 @@ const [wake] = saved;
 const { es, ar } = tools.wake.languages;
 // The other two were checked in the same way; only what broke was kept.
 const kept = wake.checks as Check[];
-const EXAMPLES: Record<Letter, Example> = {
+const EXAMPLES: Partial<Record<Letter, Example>> = {
   nanny: { ...wake, checks: kept, voice: "/media/tools/rosa-wake.mp3" },
   client: { said: tools.wake.said, ...es, checks: [] },
   crew: { said: tools.wake.said, ...ar, checks: [] },

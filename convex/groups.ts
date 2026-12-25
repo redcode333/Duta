@@ -121,13 +121,27 @@ const SAMPLES = [
   ["Min-jun", "ko"],
   ["Lucía", "es"],
 ] as const;
+// A team lead and six juniors in six countries.
+const JUNIORS = [
+  ["Yuki", "ja"],
+  ["Diego", "es"],
+  ["Priya", "hi"],
+  ["Léa", "fr"],
+  ["Joon", "ko"],
+  ["Bruno", "pt"],
+] as const;
+const SAMPLE_GROUPS = {
+  site: { name: "Harbour site crew", owner: "Asha", people: SAMPLES },
+  office: { name: "Launch team", owner: "Maya", people: JUNIORS },
+};
 
 // A group to try alone: the visitor and six sample people, one for each of the
 // other languages. The browser holds all seven secrets, to see it as each.
 export const createSample = mutation({
-  args: { secrets: v.array(v.string()) },
-  handler: async (ctx, { secrets }) => {
-    if (secrets.length !== SAMPLES.length + 1 || new Set(secrets).size !== secrets.length) {
+  args: { secrets: v.array(v.string()), kind: v.optional(v.union(v.literal("site"), v.literal("office"))) },
+  handler: async (ctx, { secrets, kind = "site" }) => {
+    const { name, owner, people } = SAMPLE_GROUPS[kind];
+    if (secrets.length !== people.length + 1 || new Set(secrets).size !== secrets.length) {
       throw new ConvexError("That did not work. Please reload and try again.");
     }
     const hashes = await Promise.all(secrets.map(hashSecret));
@@ -135,15 +149,15 @@ export const createSample = mutation({
       if (await findPerson(ctx, secret)) throw new ConvexError("That sign-in is already in use.");
     }
     await takeGroupSlot(ctx);
-    let group = await newGroup(ctx, "Harbour site crew");
+    let group = await newGroup(ctx, name);
     // Open, so that the visitor's own phone gets straight in and can answer.
     await ctx.db.patch("groups", group._id, {
       sample: true,
       switches: { ...DEFAULTS, messageEveryone: "everyone", approval: false },
     });
     group = (await ctx.db.get("groups", group._id))!;
-    await addPerson(ctx, group, { nickname: "Asha", language: "en", secretHash: hashes[0], role: "owner", status: "active" });
-    for (const [i, [nickname, language]] of SAMPLES.entries()) {
+    await addPerson(ctx, group, { nickname: owner, language: "en", secretHash: hashes[0], role: "owner", status: "active" });
+    for (const [i, [nickname, language]] of people.entries()) {
       group = (await ctx.db.get("groups", group._id))!;
       const role = language === "hi" || language === "zh" ? "admin" : "member";
       await addPerson(ctx, group, { nickname, language, secretHash: hashes[i + 1], role, status: "active" });

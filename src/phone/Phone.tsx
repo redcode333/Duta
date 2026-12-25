@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
 import { savedOn } from "../shared/saved";
+import { offerFor } from "../shared/scenes";
 import { plainError, useHold, useSender } from "../shared/talk";
 import { VideoLetter } from "./VideoLetter";
 import { WORDS, type Language } from "./words";
@@ -59,6 +60,8 @@ function Talking({ demoCode, language }: { demoCode: string; language: Language 
   }, []);
 
   const newest = inbox?.[0];
+  const scene = newest && offerFor(newest.original, language);
+  const offered = scene ? { ...scene.answer, step: scene.steps.answer } : language === "tl" && newest?.original === OFFERED.to ? { ...OFFERED, step: "answer" as const } : undefined;
   useEffect(() => {
     if (!sound || !newest?.audioUrl || played.current.has(newest.messageId)) return;
     played.current.add(newest.messageId);
@@ -108,9 +111,9 @@ function Talking({ demoCode, language }: { demoCode: string; language: Language 
       <div className="answer">
         {mine && <Mine demoCode={demoCode} messageId={mine} language={language} />}
         {error && <p className="problem" role="alert">{error}</p>}
-        {asked.has("show") && language === "tl" && !mine && answers?.length === 0 && newest?.original === OFFERED.to && (
-          <button className="offer" onClick={() => void post(() => show({ demoCode, step: "answer" }))}>
-            {OFFERED.text}<small lang="en">{OFFERED.means} Tap to answer.</small>
+        {asked.has("show") && offered && !mine && answers?.length === 0 && (
+          <button className="offer" onClick={() => void post(() => show({ demoCode, step: offered.step }))}>
+            {offered.text}<small lang="en">{offered.means} Tap to answer.</small>
           </button>
         )}
         <button className="mic" data-recording={talk.recording} aria-label={words.hold} {...talk.button}>

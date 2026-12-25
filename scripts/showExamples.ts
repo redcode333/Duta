@@ -1,14 +1,14 @@
 // The backup of the crew demo: both of its messages, sent through the live
 // backend as a visitor sends them, and saved exactly as they came back. It is
 // shown, with its date, when a day's budget is used up. Spends Hedra money.
-//   node scripts/showExamples.ts convex/lib/showSaved.json
+//   node scripts/showExamples.ts convex/lib/showSaved.json [site|office]
 import { ConvexHttpClient } from "convex/browser";
 import { anyApi } from "convex/server";
 import { execFileSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 
-const [outFile] = process.argv.slice(2);
+const [outFile, kind = "site"] = process.argv.slice(2);
 if (!outFile) throw new Error("usage: showExamples.ts <out.json>");
 const url = readFileSync(".env.local", "utf8").match(/^VITE_CONVEX_URL=(\S+)/m)![1];
 const client = new ConvexHttpClient(url);
@@ -16,10 +16,11 @@ const report = (postId: string) =>
   JSON.parse(execFileSync(process.execPath, ["node_modules/convex/bin/main.js", "run", "groupPosts:report", JSON.stringify({ postId })], { encoding: "utf8" }));
 
 const secrets = Array.from({ length: 7 }, () => randomBytes(32).toString("base64url"));
-await client.mutation(anyApi.groups.createSample, { secrets });
+await client.mutation(anyApi.groups.createSample, { secrets, kind });
 
-const saved: Record<string, object> = {};
-for (const step of ["all", "break"]) {
+// The other group's runs are kept.
+const saved: Record<string, object> = JSON.parse(readFileSync(outFile, "utf8"));
+for (const step of kind === "office" ? ["office", "officeBreak"] : ["all", "break"]) {
   const postId = await client.mutation(anyApi.show.tell, { secret: secrets[0], step });
   let found;
   do {

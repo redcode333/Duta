@@ -38,6 +38,7 @@ export function useSender(demoCode: string | undefined, side: "a" | "b") {
     file ? { storageId: await upload(await toPortrait(file)), consent: true } : undefined;
 
   return {
+    photo: withPhoto,
     text: async (text: string, photo?: File) =>
       sendText({ demoCode: demoCode!, side, text, photo: await withPhoto(photo) }),
     audio: async (blob: Blob, photo?: File) => {
@@ -107,7 +108,7 @@ export function useHold(done: (blob: Blob) => void, failed: (why: "microphone" |
 }
 
 // One session for each person and pair of languages, kept while this tab is open.
-export type Letter = "client" | "nanny" | "crew";
+export type Letter = "client" | "nanny" | "crew" | "landlord" | "grandma";
 // A room keeps a conversation apart from the others with the same person.
 export function useSession(letter: Letter | "someone", mine: Lang = "en", theirs?: Lang, room = "") {
   const pair = [letter, mine, letter === "someone" && theirs, room].filter(Boolean).join("-");

@@ -277,8 +277,9 @@ export default defineSchema({
     translation: v.string(),
     backTranslation: v.string(),
     audioStorageId: v.optional(v.id("_storage")),
-    // The voice of a saved run: a file of the site itself.
+    // The voice and video of a saved run: files of the site itself.
     savedAudio: v.optional(v.string()),
+    savedVideo: v.optional(v.string()),
     videoStorageId: v.optional(v.id("_storage")),
     videoError: v.optional(v.string()),
     // What the video cost, and how long it took from the audio being ready.

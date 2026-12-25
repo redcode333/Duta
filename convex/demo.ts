@@ -19,7 +19,7 @@ const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 const side = v.union(v.literal("a"), v.literal("b"));
 // A photo to make talk, and the sender's tick: theirs, or used with permission.
-const photo = v.object({ storageId: v.id("_storage"), consent: v.boolean() });
+export const photo = v.object({ storageId: v.id("_storage"), consent: v.boolean() });
 type Photo = typeof photo.type;
 
 // The sample people, and a place for someone the visitor knows.
@@ -27,6 +27,8 @@ const LETTERS = {
   client: { kind: "work", name: "Lucía", language: "es", role: "adult", city: "Mexico City", country: "MX" },
   nanny: { kind: "home", name: "Rosa", language: "tl", role: "helper", city: "Manila", country: "PH" },
   crew: { kind: "work", name: "Omar", language: "ar", role: "worker", city: "Dubai", country: "AE" },
+  landlord: { kind: "work", name: "Herr Weber", language: "de", role: "adult", city: "Berlin", country: "DE" },
+  grandma: { kind: "home", name: "Carmen", language: "es", role: "adult", city: "Mexico City", country: "MX" },
   someone: { kind: "work", name: "", language: "es", role: "adult", city: "", country: "" },
 } as const;
 
@@ -35,7 +37,7 @@ const language = v.union(...LANGUAGES.map((l) => v.literal(l)));
 // A new pair of people for one visitor. The code is the only way in.
 export const createSession = mutation({
   args: {
-    letter: v.union(v.literal("client"), v.literal("nanny"), v.literal("crew"), v.literal("someone")),
+    letter: v.union(...(Object.keys(LETTERS) as (keyof typeof LETTERS)[]).map((l) => v.literal(l))),
     mine: v.optional(language),
     // Only for someone the visitor knows: the sample people have their own.
     theirs: v.optional(language),
@@ -214,7 +216,7 @@ export const getMessage = query({
       renders.push({
         ...render,
         audioUrl: render.savedAudio ?? (await fileUrl(ctx, render.audioStorageId)),
-        videoUrl: await fileUrl(ctx, render.videoStorageId),
+        videoUrl: render.savedVideo ?? (await fileUrl(ctx, render.videoStorageId)),
       });
       checks.push(
         ...(await ctx.db
@@ -248,8 +250,8 @@ export const getInbox = query({
           original: message?.transcript ?? "",
           deliveredAt: r.deliveredAt!,
           audioUrl: r.savedAudio ?? (await fileUrl(ctx, r.audioStorageId)),
-          videoUrl: await fileUrl(ctx, r.videoStorageId),
-          makingVideo: Boolean(message?.wantsVideo && !r.videoStorageId && !r.videoError && !r.voiceError),
+          videoUrl: r.savedVideo ?? (await fileUrl(ctx, r.videoStorageId)),
+          makingVideo: Boolean(message?.wantsVideo && !r.savedVideo && !r.videoStorageId && !r.videoError && !r.voiceError),
           words: r.words ?? null,
           recordedOn: message?.recordedOn ?? null,
         };
