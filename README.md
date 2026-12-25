@@ -14,12 +14,14 @@ Built in week 2 of [Build Break](https://buildbreak.sh) on [Convex](https://conv
 
 ## The short version
 
-- **Speak or type in one of eleven languages:** English, Spanish, Tagalog, Arabic, Chinese, Korean, Hindi, French, German, Portuguese and Japanese. Any of them to any other.
-- **They hear a voice in theirs,** from a link or a QR code. They answer in their language and you get it in yours.
-- **Your photo can say it.** They watch you speak their language, with word-by-word subtitles.
-- **One message, a whole group.** Nicknames instead of phone numbers, admins, permissions, and private messages to only the people you choose.
-- **Stay in WhatsApp or iMessage.** One of you can use one and the other the other.
-- **A wrong one is held, and you see why:** "06:00 came back as 05:00". In a group only that language waits.
+- **You speak yours, they hear theirs.** Type, talk, or send a photo or a short video of yourself. They open a link or scan a code: no app, no account. They answer in their language and you get it in yours.
+- **A wrong message does not arrive.** Every message is translated back and compared with what you said, and plain code has the last word. If a time, an amount, a name or a "not" changed, it is held and you see which: "06:00 came back as 05:00".
+- **It was measured, not just demoed.** Of 180 group messages, 156 arrived and 9 of those were wrong when read afterwards. The misses are counted [here](#how-well-it-works).
+- **It was attacked, too.** 30 mistakes were planted in saved translations, and all 30 were caught. You can [plant one yourself](https://upbeat-starfish-388.convex.site/app.html#/check).
+- **One message, a whole group.** Each person gets their own language. A mistake in one holds only that one.
+- **Nicknames, not numbers.** You choose who may hear a message. Nobody else in the group can open it, not even the owner.
+- **Stay in WhatsApp or iMessage** if you like. One of you can use one and the other the other.
+- **Eleven languages, any to any:** English, Spanish, Tagalog, Arabic, Chinese, Korean, Hindi, French, German, Portuguese and Japanese.
 
 ![You speak Hindi, they see you in Spanish. A still photo turns into a video of the same man speaking Spanish, with each subtitle lighting up as it is said](docs/images/speaks.gif)
 
@@ -36,6 +38,8 @@ Built in week 2 of [Build Break](https://buildbreak.sh) on [Convex](https://conv
 | **[Sentry](https://sentry.io)** | A trace for each message with a span for each stage, and an event for each failure. It never receives the words | [`sentry.ts`](convex/sentry.ts), [`src/sentry.ts`](src/sentry.ts) |
 
 Real job ids for each one are in the [build log](hackathon.md).
+
+**Jump to:** [Try it](#try-it-in-a-minute-with-your-own-phone) · [More than one language](#if-someone-knows-more-than-one-language) · [Groups](#a-group-without-giving-out-your-number) · [Why you can trust what arrives](#why-you-can-trust-what-arrives) · [How well it works](#how-well-it-works) · [How it differs](#how-it-differs-from-what-you-already-use) · [How it is built](#how-it-is-built) · [What it can't do yet](#what-it-cant-do-yet) · [Run it yourself](#run-it-yourself)
 
 ## Try it in a minute, with your own phone
 
@@ -69,6 +73,17 @@ From a video of you, only one still and the words you say leave your device. The
 
 The bird stops where the message really is: under each stop is who did that part and how long it took. If the day's budget is used up, or the models cannot be reached or paid, ready-made sentences show a saved real run and say which day it is from. Anything that is only an example is marked "Example".
 
+## If someone knows more than one language
+
+Most people Dūta is for do. "I speak" is where you start, not a box you are locked in.
+
+- **Type in another one.** Dūta looks at the words, not only at your choice. Choose English, type in Spanish, and it is translated from Spanish.
+- **Speak in another one.** It listens for your language, the other person's and English, so you can change over or mix two in one sentence.
+- **Use theirs, if you know it.** Write to a German landlord in German and it goes as you said it. Nothing is translated, so nothing is claimed to be checked.
+- **Each person still reads one language,** the one they chose, whatever the others use.
+
+If the two of you share a language well, you do not need Dūta. It is for the moment when one of you would smile, nod and say less than you mean. When it is not sure which language it saw, your choice stands. The rule is in [`convex/meaning/language.ts`](convex/meaning/language.ts).
+
 ## A group, without giving out your number
 
 ![One sentence goes to six people in six languages. Five arrive. The Korean one came back as 5 instead of 6, so only that one waits](docs/images/group-film.jpg)
@@ -79,6 +94,35 @@ The bird stops where the message really is: under each stop is who did that part
 - **Each language is checked on its own.** Say it again and it goes to the held language only.
 
 The rules are in one table, in [`convex/lib/groupRules.ts`](convex/lib/groupRules.ts).
+
+## Why you can trust what arrives
+
+An AI that translates can also be wrong, and you could not tell: it is in a language you do not read. So Dūta does not take its word for it.
+
+![How a message crosses](docs/images/how-it-works.svg)
+
+1. One model translates. It never judges its own work.
+2. A model from another family writes down the facts of your message, then translates the result back without being shown the original.
+3. A third compares the words of the two.
+4. **Code decides.** Eleven rules in [`convex/meaning/check.ts`](convex/meaning/check.ts) compare the two sides: every "not", numbers, money, dates, times, names, politeness, nothing left out, the right language, changed words, and two readings that agree.
+5. If a rule fails, it is translated once more with the reasons. If it still fails, nothing is sent. What could not be checked is held as well.
+
+The voice is made while the check runs, so you do not wait for it. It stays locked in storage, and a failed check deletes it.
+
+## How well it works
+
+Measured on the live backend, with the misses counted. The method, every table and the wrong ones by name are in [docs/accuracy.md](docs/accuracy.md).
+
+| | Result |
+|---|---|
+| Mistakes planted in a translation, then caught | **30 of 30** saved replies, and 10 of 10 in a fresh live run |
+| Group messages delivered, over three sets of 60 | 156 of 180 |
+| Of those 156, wrong when read afterwards | **9** |
+| Correct messages held by mistake, in the last set | 6 of 60 |
+| Time to checked text, one person | 3.9 s median |
+| Time until all six languages of a group can be played | 12.4 s |
+
+These are for English into Spanish, Tagalog, Arabic, Chinese, Korean and Hindi. French, German, Portuguese and Japanese were added on 25 December and measured once, with ten new messages each: 34 of 40 arrived and none of those was wrong. Of the 6 held, 5 were correct translations held by mistake. After two of those causes were fixed, six new messages to each: 20 of 24 arrived, none wrong, and the 4 held were correct too. No mistakes were planted in these four.
 
 ## How it differs from what you already use
 
@@ -105,33 +149,6 @@ What we have not found together anywhere else:
 When not to use it: for a live call, a language outside the eleven, or anything that must stay end-to-end encrypted, one of the others is the better choice. Dūta takes a few seconds more, and it can still be wrong: [here is how often](#how-well-it-works).
 
 <sub>From each product's own pages, read on 25 December 2026. "If the translation is wrong" is what those pages describe. None of them mentions a check that stops a message. They may have changed since.</sub>
-
-## How the check works
-
-![How a message crosses](docs/images/how-it-works.svg)
-
-1. One model translates. It never judges its own work.
-2. A model from another family writes down the facts of your message, then translates the result back without being shown the original.
-3. A third compares the words of the two.
-4. **Code decides.** Eleven rules in [`convex/meaning/check.ts`](convex/meaning/check.ts) compare the two sides: every "not", numbers, money, dates, times, names, politeness, nothing left out, the right language, changed words, and two readings that agree.
-5. If a rule fails, it is translated once more with the reasons. If it still fails, nothing is sent. What could not be checked is held as well.
-
-The voice is made while the check runs, so you do not wait for it. It stays locked in storage, and a failed check deletes it.
-
-## How well it works
-
-Measured on the live backend, with the misses counted. The method, every table and the wrong ones by name are in [docs/accuracy.md](docs/accuracy.md).
-
-| | Result |
-|---|---|
-| Mistakes planted in a translation, then caught | **30 of 30** saved replies, and 10 of 10 in a fresh live run |
-| Group messages delivered, over three sets of 60 | 156 of 180 |
-| Of those 156, wrong when read afterwards | **9** |
-| Correct messages held by mistake, in the last set | 6 of 60 |
-| Time to checked text, one person | 3.9 s median |
-| Time until all six languages of a group can be played | 12.4 s |
-
-These are for English into Spanish, Tagalog, Arabic, Chinese, Korean and Hindi. French, German, Portuguese and Japanese were added on 25 December and measured once, with ten new messages each: 34 of 40 arrived and none of those was wrong. Of the 6 held, 5 were correct translations held by mistake. After two of those causes were fixed, six new messages to each: 20 of 24 arrived, none wrong, and the 4 held were correct too. No mistakes were planted in these four.
 
 ## What is kept
 
@@ -165,6 +182,13 @@ The steps, the tables, the limits and what happens when a service fails are in [
 - **The chats have not been tried between two real phones.** WhatsApp has been tested with one phone, iMessage only in tests.
 - **The headings, the menu and the tour of tools are in English.** The writing screen, the other person's phone, groups and chats speak all eleven.
 - **The demo has a daily budget** that everyone shares. When it is used up, it says so and offers a saved run.
+- **Changing language by voice has limits.** It listens for three languages, not eleven: for any other, change "I speak" first. Tagalog speakers are heard in Tagalog only. A very short message in another language is read as the one you chose.
+
+## Status
+
+Built for week 2 of [Build Break](https://buildbreak.sh). [`hackathon.md`](hackathon.md) is the build log, with a job id for each partner.
+
+As of 25 December 2026: messages, voices, videos, groups and WhatsApp with one phone have run on the live site. Still to try: a chat between two real phones, iMessage on a real iPhone, and a native speaker of each language reading what arrives.
 
 ## Run it yourself
 
@@ -198,7 +222,7 @@ Without an account it runs a backend on your machine only. That is enough to ope
 ## Checks
 
 ```
-npm test              # 526 tests: the rules, the languages, groups and permissions, chats, limits, deletion
+npm test              # 542 tests: the rules, the languages, groups and permissions, chats, limits, deletion
 npm run typecheck
 npm run replay        # runs the check again over saved model replies. No key, no cost
 npm run smoke         # sends real messages through your backend and prints every rule

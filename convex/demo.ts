@@ -7,6 +7,7 @@ import { KEEP_MS } from "./cleanup";
 import type { Id } from "./_generated/dataModel";
 import { internalMutation, mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { requireBudget, takeMessageSlot, takeSessionSlot, takeUploadSlot } from "./limits";
+import { spokenLanguage } from "./meaning/language";
 import { startDelivery } from "./pipeline";
 
 const MAX_CHARACTERS = 1000;
@@ -119,7 +120,7 @@ export async function send(
     spaceId: sender.spaceId,
     fromId,
     toIds: [toId],
-    sourceLang: sender.language.split("-")[0],
+    sourceLang: spokenLanguage(content.transcript, sender.language),
     stage: "received",
     verdict: "pending",
     wantsVideo,

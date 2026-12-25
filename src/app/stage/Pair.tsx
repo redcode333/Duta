@@ -167,7 +167,8 @@ export function PairTool({ kind, title, line, scene, children, pair, choose, per
     : {
       state: !found || !verdict || verdict === "pending" ? "going" : verdict === "pass" ? "through" : "held",
       times: found?.stageTimes, spoken: Boolean(message?.audioInStorageId), back: render?.backTranslation, checks: found?.checks,
-      note: savedOn(message?.recordedOn),
+      note: savedOn(message?.recordedOn) ?? (render && message && message.sourceLang !== mine && message.sourceLang !== render.targetLang ? fill(say.spoke, { language: languageName(message.sourceLang, mine) }) : undefined),
+      asSaid: render && message?.sourceLang === render.targetLang ? fill(say.asSaid, { language: languageName(render.targetLang, mine) }) : undefined,
     };
   const time = verdict === "fail" && failedOnly.some((c) => c.note === GUESSED) ? openTime(message?.transcript ?? "") : null;
   const problem = error ?? closed;

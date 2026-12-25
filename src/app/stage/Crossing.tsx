@@ -13,6 +13,8 @@ export type Way = {
   spoken?: boolean;
   back?: string;
   checks?: Check[];
+  // It was in their language already: nothing was translated, so nothing was checked.
+  asSaid?: string;
   // Said under the result, such as the day a saved run is from.
   note?: string;
 };
@@ -67,9 +69,9 @@ export function Crossing({ way, mine, name }: { way: Way; mine: Lang; name: stri
         {way.state === "going" && <p className="wait">{when("translated") ? say.checking : say.translating}</p>}
         {over && (
           <>
-            {way.back && <p className="back">{words(mine)("readsBack", { text: way.back })}</p>}
+            {way.back && !way.asSaid && <p className="back">{words(mine)("readsBack", { text: way.back })}</p>}
             <p className="verdict">
-              <strong>{way.state === "through" ? say.checked : mine === "en" ? held(way.checks ?? []) : WORDS[mine].held}</strong>
+              <strong>{way.state === "through" ? (way.asSaid ?? say.checked) : mine === "en" ? held(way.checks ?? []) : WORDS[mine].held}</strong>
               {chips(way.checks ?? [], mine).map((c) => <span key={c.text} className={c.kept ? "" : "no"}>{c.kept ? "✓" : "✕"} {c.text}</span>)}
             </p>
             {why.length > 0 && chips(way.checks ?? [], mine).length === 0 && why.map((line) => <p key={line} className="why">{line}</p>)}

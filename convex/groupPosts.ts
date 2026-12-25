@@ -14,6 +14,7 @@ import { checkLanguage, MOST_PEOPLE } from "./groups";
 import { may } from "./lib/groupRules";
 import { hasBudget, requireBudget, takeMessageSlot, takeUploadSlot } from "./limits";
 import { voiceCeilingCents } from "./lib/models";
+import { spokenLanguage } from "./meaning/language";
 import { startDelivery } from "./pipeline";
 import schema from "./schema";
 
@@ -165,7 +166,7 @@ export async function newPost(
     spaceId: group.spaceId,
     fromId: person.memberId,
     toIds: [],
-    sourceLang: person.language,
+    sourceLang: spokenLanguage(content.transcript, person.language),
     stage: "received",
     verdict: "pending",
     wantsVideo: false,

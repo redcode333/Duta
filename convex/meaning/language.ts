@@ -55,3 +55,18 @@ export function isWrittenIn(text: string, lang: string): boolean {
   const mine = count(own);
   return Object.entries(WORDS).every(([other, list]) => other === base || count(list) <= mine);
 }
+
+// Which language a message is really in. People who know several do not always
+// use the one they chose. The chosen one stands unless the words say otherwise:
+// another script, or at least two telltale words of one other language.
+export function spokenLanguage(text: string, chosen: string): string {
+  const base = chosen.split("-")[0];
+  if (isWrittenIn(text, base)) return base;
+  const words = text.normalize("NFC").toLowerCase().replace(/’/g, "'").match(/[\p{L}']+/gu) ?? [];
+  const latin = Object.entries(WORDS)
+    .map(([lang, list]) => ({ lang, count: words.filter((w) => list.has(w)).length }))
+    .sort((a, b) => b.count - a.count);
+  const script = ["ja", "zh", "ar", "ko", "hi"].find((lang) => isWrittenIn(text, lang));
+  if (script) return script;
+  return latin[0].count >= 2 && latin[0].count > latin[1].count && isWrittenIn(text, latin[0].lang) ? latin[0].lang : base;
+}

@@ -100,6 +100,21 @@ test("the team: six juniors, one language held on purpose, and answers only the 
   expect(broken.lines.filter((l) => l.state === "delivered")).toHaveLength(5);
 });
 
+test("someone who knows more than one language may use any of them", async () => {
+  const { t, settled } = setUp();
+  const { demoCode } = await t.mutation(api.demo.createSession, { letter: "landlord" });
+  const send = async (text: string) => {
+    const messageId = await t.mutation(api.demo.sendText, { demoCode, text });
+    return async () => (await t.query(api.demo.getMessage, { demoCode, messageId }))!;
+  };
+  // Chosen: English. Typed: the landlord's own German. It arrives as it was said.
+  const german = await send("Ja, der Techniker kommt am Freitag um 15 Uhr.");
+  await settled();
+  expect(await german()).toMatchObject({ message: { sourceLang: "de", verdict: "pass" }, checks: [], renders: [{ targetLang: "de", translation: "Ja, der Techniker kommt am Freitag um 15 Uhr." }] });
+  // Typed: a third language. It is translated from that one.
+  expect(await (await send("Mañana no puedo ir a la oficina, voy el lunes."))()).toMatchObject({ message: { sourceLang: "es" } });
+});
+
 test("a saved run is only ever one that went as the scene says", () => {
   for (const [step, run] of Object.entries(kept as Record<string, { on: string; checks: { passed: boolean }[] }>)) {
     expect(run.on).toMatch(/^\d{4}-\d{2}-\d{2}$/);

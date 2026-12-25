@@ -5,6 +5,7 @@ import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { httpAction, internalAction, internalMutation, internalQuery } from "./_generated/server";
 import { takeBudget, TRANSCRIPTION_CENTS } from "./limits";
+import { spokenLanguage } from "./meaning/language";
 import { workflow, type WorkflowId } from "./workflow";
 
 const API = "https://api.assemblyai.com/v2/transcript";
@@ -27,7 +28,12 @@ export const audioToTranscribe = internalQuery({
     if (!sender) throw new Error("message has no sender");
     const url = await ctx.storage.getUrl(message.audioInStorageId);
     if (!url) throw new Error("audio is missing from storage");
-    return { url, language: sender.language.split("-")[0] };
+    const heard = [sender.language];
+    for (const id of message.toIds) heard.push((await ctx.db.get("members", id))?.language ?? "en");
+    // A group's listeners are chosen after it is heard, so all of its languages count.
+    const post = await ctx.db.query("posts").withIndex("by_messageId", (q) => q.eq("messageId", messageId)).unique();
+    if (post) heard.push(...Object.keys((await ctx.db.get("groups", post.groupId))?.counts ?? {}));
+    return { url, languages: [...new Set([...heard, "en"].map((l) => l.split("-")[0]))] };
   },
 });
 
@@ -44,10 +50,17 @@ export const awaitTranscript = internalMutation({
   },
 });
 
+// The first model hears all of ours but Tagalog, and follows someone who changes
+// language or mixes two. It is told the few it may meet: the sender's own, the
+// listeners' and English. A Tagalog speaker is heard as before, in Tagalog only.
+const ONE_ONLY = "tl";
+export const listenFor = (languages: string[]) =>
+  languages[0] === ONE_ONLY ? { language_code: ONE_ONLY } : { language_codes: languages.filter((l) => l !== ONE_ONLY) };
+
 export const submit = internalAction({
   args: { messageId: v.id("messages") },
   handler: async (ctx, { messageId }) => {
-    const { url, language } = await ctx.runQuery(internal.assemblyai.audioToTranscribe, { messageId });
+    const { url, languages } = await ctx.runQuery(internal.assemblyai.audioToTranscribe, { messageId });
     // Charged before it is asked for, so the cap cannot be passed.
     await takeBudget(ctx, TRANSCRIPTION_CENTS);
     const token = crypto.randomUUID();
@@ -58,8 +71,7 @@ export const submit = internalAction({
       body: JSON.stringify({
         audio_url: url,
         speech_models: ["assemblyai-stt-3-7", "universal-2"],
-        // We know who is speaking, so the language is never guessed.
-        language_code: language,
+        ...listenFor(languages),
         disfluencies: false,
         webhook_url: `${process.env.CONVEX_SITE_URL}/api/assemblyai?messageId=${messageId}`,
         webhook_auth_header_name: TOKEN_HEADER,
@@ -94,7 +106,8 @@ export const finish = internalMutation({
     if (message?.transcribeToken !== token) return;
     await ctx.db.patch("messages", messageId, {
       transcribeToken: undefined,
-      ...(text ? { transcript: text } : {}),
+      // Only now is it known which language was spoken.
+      ...(text ? { transcript: text, sourceLang: spokenLanguage(text, message.sourceLang) } : {}),
     });
     if (!message.workflowId) return;
     await workflow.sendEvent(ctx, {

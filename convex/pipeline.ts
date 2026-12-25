@@ -308,7 +308,9 @@ export const asSaid = internalMutation({
       deliveredAt: Date.now(),
       costCents: 0,
     });
-    if (message.audioInStorageId) return null;
+    // A group hears the recording itself. Between two people a voice is made, which
+    // a photo needs too.
+    if (message.audioInStorageId && !message.demoCode) return null;
     const draftId = await ctx.db.insert("voiceDrafts", {
       messageId,
       toId,
@@ -392,6 +394,12 @@ export const deliver = workflow
       }
     } else {
       for (const { toId, targetLang, listenerRole, modelA, modelB } of recipients) {
+        // They used the listener's own language: nothing to translate or check.
+        if (targetLang === sourceLang) {
+          const draftId = await step.runMutation(internal.pipeline.asSaid, { messageId, toId }, inline);
+          if (draftId) passed.push(draftId);
+          continue;
+        }
         const request = { messageId, toId, text, sourceLang, targetLang, listenerRole, glossary, modelA, modelB };
 
         // Side by side: neither call sees the other's work.

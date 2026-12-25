@@ -56,7 +56,7 @@ The method, every table and the wrong ones by name: [docs/accuracy.md](docs/accu
 - Groups, three sets of 10 messages to six languages, each committed before it was
   sent: 156 of 180 delivered, **9 of those wrong**, 24 correct ones held.
 - One person: text 3.9 s median, 5.1 s slowest; voice 6.1 s and 7.2 s.
-- 526 tests, 43 files.
+- 542 tests, 44 files.
 - Five messages after the late-answer fix: slowest 13.0 s, all right (`testdata/five-live-run.json`).
 
 ## Live runs
@@ -187,3 +187,7 @@ Live site, visible Chrome, 2026-12-24. Seconds from send to all audio, about ±1
 - In the team, a message can go to only the people you tap. Everyone else's phone in
   the demo is read with that person's own secret, so what is shown is all they can
   open. Tested: one feed grew by one, five did not (`tests/server/scenes.test.ts`).
+- Someone who knows several languages is no longer held to the one they chose. The
+  words decide in text (`convex/meaning/language.ts`), and AssemblyAI is told which
+  languages to listen for instead of one (`convex/assemblyai.ts`). None of the saved
+  test messages changed its language.
