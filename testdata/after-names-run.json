@@ -1,0 +1,319 @@
+[
+ {
+  "to": "fr",
+  "text": "Priya can't open the shop on Saturday, but Daniel can.",
+  "at": "2026-12-25T07:48:20.843Z",
+  "messageId": "js7fwdn6x0pm2n630s7fngtt9n8ms074",
+  "delivered": false,
+  "translation": "Priya ne peut pas ouvrir la boutique samedi, mais Daniel le peut.",
+  "back": "Priya can't open the shop on Saturday, but Daniel can.",
+  "firstTryFailed": [
+   "dates: not 2026-12-26 / 2026-12-26",
+   "reading: two readings that agree / three different readings"
+  ],
+  "failed": [
+   "dates: not 2026-12-26 / 2026-12-26",
+   "reading: two readings that agree / three different readings"
+  ]
+ },
+ {
+  "to": "de",
+  "text": "Priya can't open the shop on Saturday, but Daniel can.",
+  "at": "2026-12-25T07:48:20.843Z",
+  "messageId": "js7dn7v8adv3318rc5ahwfz7pd8ms9hc",
+  "delivered": false,
+  "translation": "Priya kann am Samstag den Laden nicht öffnen, aber Daniel kann es.",
+  "back": "Priya can't open the store on Saturday, but Daniel can.",
+  "firstTryFailed": [
+   "dates: not 2026-12-26 / 2026-12-26",
+   "reading: two readings that agree / three different readings"
+  ],
+  "failed": [
+   "dates: not 2026-12-26 / 2026-12-26",
+   "reading: two readings that agree / three different readings"
+  ]
+ },
+ {
+  "to": "pt",
+  "text": "Priya can't open the shop on Saturday, but Daniel can.",
+  "at": "2026-12-25T07:48:20.843Z",
+  "messageId": "js7bnca0ksc25tgmaeqzk439n58msqt1",
+  "delivered": true,
+  "translation": "Priya não pode abrir a loja no sábado, mas Daniel pode.",
+  "back": "Priya can't open the store on Saturday, but Daniel can.",
+  "failed": [],
+  "textMs": 5958,
+  "voiceMs": 7927
+ },
+ {
+  "to": "ja",
+  "text": "Priya can't open the shop on Saturday, but Daniel can.",
+  "at": "2026-12-25T07:48:20.843Z",
+  "messageId": "js786d47z0yc31qdge02rw9hv98msmnh",
+  "delivered": true,
+  "translation": "プリヤは土曜日に店を開けられませんが、ダニエルは開けられます。",
+  "back": "Priya can't open the shop on Saturday, but Daniel can.",
+  "failed": [],
+  "textMs": 5983,
+  "voiceMs": 7239
+ },
+ {
+  "to": "fr",
+  "text": "Answer with yes or no. Is the front door locked?",
+  "at": "2026-12-25T07:48:42.365Z",
+  "messageId": "js71avrjsqe6ajcy9caj915e218msmhc",
+  "delivered": true,
+  "translation": "Répondez par oui ou non. La porte d'entrée est-elle verrouillée ?",
+  "back": "Answer yes or no. Is the front door locked?",
+  "failed": [],
+  "textMs": 5639,
+  "voiceMs": 6053
+ },
+ {
+  "to": "de",
+  "text": "Answer with yes or no. Is the front door locked?",
+  "at": "2026-12-25T07:48:42.365Z",
+  "messageId": "js78awefbcfy8py6m888s5b27s8mre1z",
+  "delivered": true,
+  "translation": "Antworte mit Ja oder Nein. Ist die Haustür abgeschlossen?",
+  "back": "Answer with yes or no. Is the front door locked?",
+  "failed": [],
+  "textMs": 4530,
+  "voiceMs": 6949
+ },
+ {
+  "to": "pt",
+  "text": "Answer with yes or no. Is the front door locked?",
+  "at": "2026-12-25T07:48:42.365Z",
+  "messageId": "js7e7m0jc8evdysdefk18k1xxx8ms216",
+  "delivered": true,
+  "translation": "Responda com sim ou não. A porta da frente está trancada?",
+  "back": "Answer with yes or no. Is the front door locked?",
+  "failed": [],
+  "textMs": 4857,
+  "voiceMs": 6128
+ },
+ {
+  "to": "ja",
+  "text": "Answer with yes or no. Is the front door locked?",
+  "at": "2026-12-25T07:48:42.365Z",
+  "messageId": "js7fp26vt7ekwqkq4n37f86p4h8ms708",
+  "delivered": true,
+  "translation": "はいかいいえで答えてください。玄関のドアは施錠されていますか？",
+  "back": "Please answer with yes or no. Is the front door locked?",
+  "failed": [],
+  "textMs": 4238,
+  "voiceMs": 6892
+ },
+ {
+  "to": "fr",
+  "text": "Text Maya, not Leo, when you land.",
+  "at": "2026-12-25T07:48:52.765Z",
+  "messageId": "js73gvjd79b1c6k18ne5be6css8msq85",
+  "delivered": true,
+  "translation": "Envoie un texto à Maya, pas à Leo, quand tu atterris.",
+  "back": "Send a text to Maya, not to Leo, when you land.",
+  "failed": [],
+  "textMs": 5995,
+  "voiceMs": 7712
+ },
+ {
+  "to": "de",
+  "text": "Text Maya, not Leo, when you land.",
+  "at": "2026-12-25T07:48:52.765Z",
+  "messageId": "js739rkc24ykz4sawxt0wrsbjd8msny0",
+  "delivered": true,
+  "translation": "Schreib Maya, nicht Leo, wenn du landest.",
+  "back": "Write Maya, not Leo, when you land.",
+  "failed": [],
+  "textMs": 5239,
+  "voiceMs": 7141
+ },
+ {
+  "to": "pt",
+  "text": "Text Maya, not Leo, when you land.",
+  "at": "2026-12-25T07:48:52.765Z",
+  "messageId": "js74488xvb8n47k8sqx33xmc9h8mrjpb",
+  "delivered": true,
+  "translation": "Mande mensagem para a Maya, não para o Leo, quando você pousar.",
+  "back": "Send a message to Maya, not to Leo, when you land.",
+  "failed": [],
+  "textMs": 4132,
+  "voiceMs": 5975
+ },
+ {
+  "to": "ja",
+  "text": "Text Maya, not Leo, when you land.",
+  "at": "2026-12-25T07:48:52.765Z",
+  "messageId": "js747p2039tseftyhrm33wcsr18msm0p",
+  "delivered": true,
+  "translation": "着いたら、レオではなくマヤにテキストして。",
+  "back": "When you arrive, text Maya, not Leo.",
+  "failed": [],
+  "textMs": 4094,
+  "voiceMs": 6207
+ },
+ {
+  "to": "fr",
+  "text": "The train leaves at 6:45 am, not 7:15.",
+  "at": "2026-12-25T07:49:03.126Z",
+  "messageId": "js70cw5q6zs7g94b55gq7ncb9h8ms9ra",
+  "delivered": true,
+  "translation": "Le train part à 6:45 am, pas à 7:15.",
+  "back": "The train leaves at 6:45 am, not at 7:15.",
+  "firstTryFailed": [
+   "times: 06:45, not 07:15 / 6:45 am/pm?, not 7:15 am/pm?"
+  ],
+  "failed": [],
+  "textMs": 10836,
+  "voiceMs": 12218
+ },
+ {
+  "to": "de",
+  "text": "The train leaves at 6:45 am, not 7:15.",
+  "at": "2026-12-25T07:49:03.126Z",
+  "messageId": "js7ebb5exg77mcnan2sppy87r98mr666",
+  "delivered": true,
+  "translation": "Der Zug fährt um 6:45 morgens ab, nicht um 7:15.",
+  "back": "The train departs at 6:45 in the morning, not at 7:15.",
+  "firstTryFailed": [
+   "times: 06:45, not 07:15 / 6:45 am/pm?, not 7:15 am/pm?"
+  ],
+  "failed": [],
+  "textMs": 10801,
+  "voiceMs": 12516
+ },
+ {
+  "to": "pt",
+  "text": "The train leaves at 6:45 am, not 7:15.",
+  "at": "2026-12-25T07:49:03.126Z",
+  "messageId": "js7dcc764wfv16amww2mtjb3pn8mstmt",
+  "delivered": true,
+  "translation": "O trem parte às 6:45 am, não às 7:15.",
+  "back": "The train leaves at 6:45 am, not at 7:15.",
+  "firstTryFailed": [
+   "times: 06:45, not 07:15 / 6:45 am/pm?, not 7:15 am/pm?"
+  ],
+  "failed": [],
+  "textMs": 9832,
+  "voiceMs": 11872
+ },
+ {
+  "to": "ja",
+  "text": "The train leaves at 6:45 am, not 7:15.",
+  "at": "2026-12-25T07:49:03.126Z",
+  "messageId": "js79z5vsds3wxvetjwwb2daxk58mr9bd",
+  "delivered": true,
+  "translation": "その列車は7:15ではなく、6:45 amに出発します。",
+  "back": "That train departs at 6:45 am, not 7:15.",
+  "failed": [],
+  "textMs": 5713,
+  "voiceMs": 6901
+ },
+ {
+  "to": "fr",
+  "text": "Give the baby 5 ml of syrup after lunch. Do not repeat it before 8 pm.",
+  "at": "2026-12-25T07:49:18.080Z",
+  "messageId": "js7bs9wm7teatzee3jn3p8p15h8mrpk8",
+  "delivered": true,
+  "translation": "Donnez 5 ml de sirop au bébé après le déjeuner. Ne le répétez pas avant 8 pm.",
+  "back": "Give 5 ml of syrup to the baby after lunch. Do not repeat it before 8 pm.",
+  "failed": [],
+  "textMs": 5669,
+  "voiceMs": 6496
+ },
+ {
+  "to": "de",
+  "text": "Give the baby 5 ml of syrup after lunch. Do not repeat it before 8 pm.",
+  "at": "2026-12-25T07:49:18.080Z",
+  "messageId": "js7936820d7ykcpth1475vxsbn8mseyh",
+  "delivered": true,
+  "translation": "Gib dem Baby nach dem Mittagessen 5 ml Sirup. Wiederhole es nicht vor 8 Uhr abends.",
+  "back": "Give the baby 5 ml of syrup after lunch. Do not repeat it before 8 pm.",
+  "failed": [],
+  "textMs": 3893,
+  "voiceMs": 6250
+ },
+ {
+  "to": "pt",
+  "text": "Give the baby 5 ml of syrup after lunch. Do not repeat it before 8 pm.",
+  "at": "2026-12-25T07:49:18.080Z",
+  "messageId": "js70trb6d85fmhgy8pjefbzev18mrv6p",
+  "delivered": true,
+  "translation": "Dê 5 ml de xarope ao bebê depois do almoço. Não repita antes das 8 da noite.",
+  "back": "Give 5 ml of syrup to the baby after lunch. Don't repeat before 8 at night.",
+  "failed": [],
+  "textMs": 4140,
+  "voiceMs": 6731
+ },
+ {
+  "to": "ja",
+  "text": "Give the baby 5 ml of syrup after lunch. Do not repeat it before 8 pm.",
+  "at": "2026-12-25T07:49:18.080Z",
+  "messageId": "js7en2eh0xhnrf77scnemnpqr58mryve",
+  "delivered": true,
+  "translation": "昼食後にシロップを5 ml赤ちゃんに与えてください。8 pmより前に繰り返さないでください。",
+  "back": "Please give 5 ml of syrup to the baby after lunch. Do not repeat it before 8 pm.",
+  "failed": [],
+  "textMs": 4635,
+  "voiceMs": 7755
+ },
+ {
+  "to": "fr",
+  "text": "Oliver won't be at the meeting, but Grace will. The tickets cost 35 euros each.",
+  "at": "2026-12-25T07:49:29.314Z",
+  "messageId": "js70fh1rx51tqqen8kh69c5fcx8mrq8w",
+  "delivered": false,
+  "translation": "Oliver ne sera pas à la réunion, mais Grace y sera. Les billets coûtent 35 euros chacun.",
+  "back": "Oliver will not be at the meeting, but Grace will be there. The tickets cost 35 euros each.",
+  "firstTryFailed": [
+   "negation: come / be",
+   "reading: two readings that agree / three different readings"
+  ],
+  "failed": [
+   "negation: come / be",
+   "reading: two readings that agree / three different readings"
+  ]
+ },
+ {
+  "to": "de",
+  "text": "Oliver won't be at the meeting, but Grace will. The tickets cost 35 euros each.",
+  "at": "2026-12-25T07:49:29.314Z",
+  "messageId": "js7825ts0yah47ascaf9km8x9s8mrtxt",
+  "delivered": true,
+  "translation": "Oliver wird nicht beim Meeting sein, aber Grace wird da sein. Die Tickets kosten je 35 Euro.",
+  "back": "Oliver will not be at the meeting, but Grace will be there. The tickets cost 35 euros each.",
+  "failed": [],
+  "textMs": 4695,
+  "voiceMs": 6010
+ },
+ {
+  "to": "pt",
+  "text": "Oliver won't be at the meeting, but Grace will. The tickets cost 35 euros each.",
+  "at": "2026-12-25T07:49:29.314Z",
+  "messageId": "js7895bpmp5gv7bx4h8tmmm3a98msb81",
+  "delivered": false,
+  "translation": "Oliver não estará na reunião, mas Grace estará. Os ingressos custam 35 euros cada.",
+  "back": "Oliver won't be at the meeting, but Grace will be. The tickets cost 35 euros each.",
+  "firstTryFailed": [
+   "negation: come / none",
+   "reading: two readings that agree / three different readings"
+  ],
+  "failed": [
+   "negation: come / none",
+   "reading: two readings that agree / three different readings"
+  ]
+ },
+ {
+  "to": "ja",
+  "text": "Oliver won't be at the meeting, but Grace will. The tickets cost 35 euros each.",
+  "at": "2026-12-25T07:49:29.314Z",
+  "messageId": "js7126w6vx4g4g6qn4y86pyqdd8mryf7",
+  "delivered": true,
+  "translation": "オリバーは会議に出席しませんが、グレースは出席します。チケットは1枚35ユーロです。",
+  "back": "Oliver won't attend the meeting, but Grace will. The tickets are 35 euros each.",
+  "failed": [],
+  "textMs": 4243,
+  "voiceMs": 6940
+ }
+]

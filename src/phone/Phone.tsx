@@ -32,7 +32,7 @@ function Mine({ demoCode, messageId, language }: { demoCode: string; messageId: 
 
 // In the guided demo the phone offers an answer, for a visitor who does not
 // speak Tagalog. The English under it is only for them.
-const OFFERED = { text: "Sige po, hindi ko siya gigisingin.", means: "Okay, I won’t wake him." };
+const OFFERED = { to: "Please don’t wake him after eight.", text: "Sige po, hindi ko siya gigisingin.", means: "Okay, I won’t wake him." };
 const asked = new URLSearchParams(location.search);
 
 function Talking({ demoCode, language }: { demoCode: string; language: Language }) {
@@ -106,7 +106,7 @@ function Talking({ demoCode, language }: { demoCode: string; language: Language 
       <div className="answer">
         {mine && <Mine demoCode={demoCode} messageId={mine} language={language} />}
         {error && <p className="problem" role="alert">{error}</p>}
-        {asked.has("show") && language === "tl" && !mine && answers?.length === 0 && Boolean(inbox?.length) && (
+        {asked.has("show") && language === "tl" && !mine && answers?.length === 0 && newest?.original === OFFERED.to && (
           <button className="offer" onClick={() => void post(() => show({ demoCode, step: "answer" }))}>
             {OFFERED.text}<small lang="en">{OFFERED.means} Tap to answer.</small>
           </button>

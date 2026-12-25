@@ -26,6 +26,8 @@ Open [the app](https://upbeat-starfish-388.convex.site/app.html#/send). There is
 | **[Chats](https://upbeat-starfish-388.convex.site/app.html#/chats)** | Give your number and text Dūta | The same check inside WhatsApp or iMessage |
 | **[Catch a mistake](https://upbeat-starfish-388.convex.site/app.html#/check)** | Swap the numbers, change the hour or lose the "not" | It is stopped at the check, and nothing reaches the phone |
 
+![One message to six people. The Korean was swapped on purpose, so only the Korean phone stayed empty](docs/images/stage.png)
+
 The bird stops where the message really is: under each stop is who did that part and how long it took. If the day's budget is used up, some of the ready-made sentences show a saved real run and say which day it is from. Everything else says that the budget is used up. Anything that is only an example is marked "Example".
 
 ## The short version
@@ -62,7 +64,7 @@ Measured on the live backend, with the misses counted. The method, every table a
 | Time to checked text, one person | 3.9 s median |
 | Time until all six languages of a group can be played | 12.4 s |
 
-These are for English into Spanish, Tagalog, Arabic, Chinese, Korean and Hindi. French, German, Portuguese and Japanese were added on 25 December and measured once, with ten new messages each: 34 of 40 arrived and none of those was wrong. Of the 6 held, 5 were correct translations held by mistake. No mistakes were planted in these four.
+These are for English into Spanish, Tagalog, Arabic, Chinese, Korean and Hindi. French, German, Portuguese and Japanese were added on 25 December and measured once, with ten new messages each: 34 of 40 arrived and none of those was wrong. Of the 6 held, 5 were correct translations held by mistake. After two of those causes were fixed, six new messages to each: 20 of 24 arrived, none wrong, and the 4 held were correct too. No mistakes were planted in these four.
 
 ## What each partner does
 
