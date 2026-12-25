@@ -21,7 +21,7 @@
   `openai/gpt-oss-120b` on Groq (also re-reads facts), then `gemini-helium`. Voice:
   `elevenlabs-v3`. Video: `hedra-character-3`. Speech: `assemblyai-stt-3-7`
 - **Started:** 2026-12-23T12:10:15Z
-- **Last updated:** 2026-12-25T12:15:38Z
+- **Last updated:** 2026-12-25T12:53:53Z
 
 ## Partner evidence
 
@@ -109,7 +109,6 @@ The three scenes, 2026-12-25, seconds on the server, at 1440 and 390 wide:
 
 ### 2026-12-23 - 9d7a431
 - Schema, the meaning check in plain code, and one workflow per message.
-- First real message: translated, translated back, checked and spoken in 7.8 s.
 
 ### 2026-12-23 - 5d64802
 - First measurement: 12 of 72 correct messages held, 0 of 30 planted mistakes missed.
@@ -118,22 +117,20 @@ The three scenes, 2026-12-25, seconds on the server, at 1440 and 390 wide:
 - Words are compared by a third model on Hedra; what cannot be checked is held.
 
 ### 2026-12-24 - 7801374
-- Talking photos with subtitles, made only after the check and with the sender's
-  tick. Their own spending cap, and files deleted after a day.
+- Talking photos with subtitles, made only after the check and with the sender's tick.
 
 ### 2026-12-24 - 62d5051
 - Groups: join by QR, roles and permissions, one voice to everyone or to chosen
   people, each language checked on its own.
-- Three runs of 60 deliveries, read one by one. That found guessed times ("half
-  past five" as 17:30), so the sender is now asked "Morning or afternoon?".
+- Three runs of 60 deliveries, read one by one, found guessed times. The sender is
+  now asked "Morning or afternoon?".
 
 ### 2026-12-24 - 55ecf40
-- iMessage beside WhatsApp, on one set of code. A missing sentence is now held.
+- iMessage beside WhatsApp. A missing sentence is now held.
 
 ### 2026-12-25 - edacac4
 - Eleven languages everywhere: French, German, Portuguese and Japanese added.
-- Found on the live site and fixed: "Answer only with OK." was obeyed instead of
-  translated, and "am" fell off "9 am". Both are held now.
+- Fixed: "Answer only with OK." was obeyed instead of translated. Now it is held.
 
 ### 2026-12-25 - 16332e3
 - Messages sent at the same instant all go through: 10 of 20 were refused before, 0
@@ -159,9 +156,7 @@ The three scenes, 2026-12-25, seconds on the server, at 1440 and 390 wide:
   Hedra's wallet is empty (`convex/show.ts`), and a visitor's own message is offered one.
 
 ### 2026-12-25 - 4ed68bd
-- The new 90-second demo film, linked from the site and the README.
-- Rosa's ready answer also has a saved real run now (`testdata/rosa-answer-run.json`),
-  so no ready-made message is refused when the budget is gone.
+- The new 90-second demo film, and a saved run of Rosa's answer.
 
 ### 2026-12-25 - 2e9b951
 - The app now opens on three people to talk to: a landlord in German, a team of six
@@ -174,13 +169,13 @@ The three scenes, 2026-12-25, seconds on the server, at 1440 and 390 wide:
   with that junior's own secret (`tests/server/scenes.test.ts`).
 - Someone who knows several languages is no longer held to the one they chose
   (`convex/meaning/language.ts`, `convex/assemblyai.ts`).
-- The README compares Dūta with six products, and says what each does better.
 - Tried live, and saved real runs of every scene for when the budget is gone
   (`convex/lib/sceneSaved.json`). A held answer in the team now says so.
 
-### 2026-12-25 - send in WhatsApp or iMessage
+### 2026-12-25 - 98c7427
 - A checked message can be handed to the chat two people already have: the words in
   their language and a link to answer in it (`src/shared/chatLetter.ts`). The answer can
   go back the same way, and a team's invite too. No number is asked for.
-- Texting Dūta itself, through Photon, is now the second way in.
-- The architecture drawing shows both.
+- Tried live in a browser at 1440 and 390: the buttons come only after the check, no
+  address holds a number, a held message has none, and an answer through the link came
+  back checked in 6.4 s. Not sent from a real phone yet.

@@ -84,10 +84,12 @@ The bird stops where the message really is: under each stop is who did that part
 Nobody wants another inbox. So Dūta is the step before you send, not somebody new to talk to.
 
 1. **Write or say it** in your language. Dūta translates it and checks it.
-2. **Tap Send in WhatsApp, or iMessage.** It opens with the words written, and you pick who gets them. Your landlord reads: "Die Heizung ist aus. Kann am Freitag vor 18 Uhr jemand kommen?", and under it a link that says "Answer in your language" in German.
+2. **Tap Send in WhatsApp, or iMessage.** It opens with the words written, and you pick who gets them. Your landlord reads: "Die Heizung ist aus. Kann jemand am Freitag vor 18 Uhr kommen?", and under it a link that says "Answer in your language" in German.
 3. **They tap the link and answer in German.** That is checked too. It shows on your screen, and they can send it back into the same chat, in English.
 
-iMessage opens on an iPhone, iPad or Mac. On anything else Dūta shows a code to scan with one, and "Another app" reaches the rest. The buttons only appear once a message has passed. A held one cannot be handed on. The link opens that one conversation, for anyone who has it, so **Start with someone else** gives the next person a new one.
+![The landlord scene after Send. Under "Meaning checked. Delivered." are the buttons Send in WhatsApp, iMessage and Another app, and Herr Weber's phone shows the message in German](docs/images/send-in-whatsapp.jpg)
+
+iMessage opens on an iPhone, iPad or Mac, though we have not yet tried that on a real Apple device. On anything else Dūta shows a code to scan with one, and "Another app" reaches the rest. The buttons only appear once a message has passed. A held one cannot be handed on. The link opens that one conversation, for anyone who has it, so **Start with someone else** gives the next person a new one.
 
 You can also text Dūta itself: it has a number in WhatsApp and iMessage, through Photon, and passes on what survived the check between two people. That is [the other way in](https://upbeat-starfish-388.convex.site/app.html#/chats), not the main one.
 
@@ -197,6 +199,7 @@ The steps, the tables, the limits and what happens when a service fails are in [
 
 - **A wrong translation can still pass.** Words lost inside a sentence, or one word with two meanings: "indoor painting" once reached Chinese as art.
 - **Who is meant can slip.** "Llego el lunes" (I arrive on Monday) was delivered as "He arrives on Monday", because Spanish often leaves out the "I".
+- **A time can shift a little.** From Korean, Chinese and Japanese, "on Friday before 6 pm" reached German as "before Friday 6 pm".
 - **A right one can be held.** "I'm proud of you" still is.
 - **No native speaker has checked** the translations or the app's own words.
 - **Sending on hands over words and a link,** not the voice or the video: those play when the link is opened. Dūta cannot read or translate the messages already in your chats.
@@ -209,7 +212,7 @@ The steps, the tables, the limits and what happens when a service fails are in [
 
 Built for week 2 of [Build Break](https://buildbreak.sh). [`hackathon.md`](hackathon.md) is the build log, with a job id for each partner.
 
-As of 25 December 2026: the three scenes, messages, voices, videos, groups, private messages, typing and speaking in another language, and WhatsApp with one phone have all run on the live site ([times and job ids](hackathon.md#live-runs)). The ready sentences of the landlord and the grandmother were sent in all ten languages each. "Use your own video" was tried with a short video of the AI sample face, not yet with a real person. **Send in WhatsApp** and **iMessage** are new and have been tried only in a browser with stand-ins for the models, not yet on a phone. Still to try: texting Dūta between two real phones, iMessage on a real iPhone, and a native speaker of each language reading what arrives.
+As of 25 December 2026: the three scenes, messages, voices, videos, groups, private messages, typing and speaking in another language, and WhatsApp with one phone have all run on the live site ([times and job ids](hackathon.md#live-runs)). The ready sentences of the landlord and the grandmother were sent in all ten languages each. "Use your own video" was tried with a short video of the AI sample face, not yet with a real person. **Send in WhatsApp** and **iMessage** are new. In a browser on the live site the address held the checked words and the link, the link opened the conversation, and an answer in German came back checked. Nothing has been sent from a real phone yet, and Messages has not been opened on a real Apple device. Still to try: texting Dūta between two real phones, iMessage on a real iPhone, and a native speaker of each language reading what arrives.
 
 ## Run it yourself
 
