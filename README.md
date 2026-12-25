@@ -98,7 +98,7 @@ What we have not found together anywhere else:
 
 - **A stop, not a warning.** [Eleven rules in plain code](convex/meaning/check.ts) decide, not a model and not you.
 - **Each language on its own.** In a group of six languages, a mistake in one holds only that one.
-- **A group that does not give you away.** You join with a nickname, never a number or an account, and the others see only that and your language. For each message you choose who may hear it. Nobody else can open it, not even the owner, and the owner decides who may write, invite and see who is there.
+- **A group that does not give you away.** You join with a nickname, never a number or an account, and the others see that, your language and your role in the group. For each message you choose who may hear it. Nobody else can open it, not even the owner, and the owner decides who may write, invite and see who is there.
 - **The answer is checked too.** What comes back to you passed the same rules.
 - **The same check everywhere:** text, voice, a photo that speaks, groups, WhatsApp and iMessage.
 
