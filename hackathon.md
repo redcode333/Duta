@@ -21,7 +21,7 @@
   `openai/gpt-oss-120b` on Groq (also re-reads facts), then `gemini-helium`. Voice:
   `elevenlabs-v3`. Video: `hedra-character-3`. Speech: `assemblyai-stt-3-7`
 - **Started:** 2026-12-23T12:10:15Z
-- **Last updated:** 2026-12-25T08:23:35Z
+- **Last updated:** 2026-12-25T08:58:45Z
 
 ## Partner evidence
 
@@ -158,3 +158,12 @@ Live site, visible Chrome, 2026-12-24. Seconds from send to all audio, about ±1
   the group only the Korean was held, and only the Korean got the repeat.
 - With the cap set to 1 cent, the ready messages showed a dated saved run and
   everything else said the budget was used up (`convex/show.ts`).
+
+### 2026-12-25 - 36a2e12
+- The server sorted into clear folders, a new README with an architecture page, and
+  "Watch the demo" on the site.
+- One check had taken 30.0 s: the third reading of the original waited for an
+  overloaded Gemini. Groq is now asked after 7 s and the first answer counts
+  (`convex/llm.ts`). It was needed in the next live run: 8.0 s where Gemini timed out.
+- Every ready-made message shows a dated saved run when the day's budget is gone or
+  Hedra's wallet is empty (`convex/show.ts`), and a visitor's own message is offered one.
