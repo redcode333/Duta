@@ -53,7 +53,18 @@ export const STEPS: Record<"send" | "break" | "hour" | "not" | "answer", Step> =
       checks: [{ rule: "times", expected: "8:00", found: "9:00", passed: false }],
     },
   },
-  not: { side: "a", text: "Don’t open the back door after ten.", planted: "Open the back door after ten." },
+  not: {
+    side: "a",
+    text: "Don’t open the back door after ten.",
+    planted: "Open the back door after ten.",
+    // The first message in testdata/five-live-run.json.
+    saved: {
+      on: "2026-12-25",
+      translation: "Buksan ang likod na pinto pagkatapos ng 10.",
+      back: "Open the back door after 10.",
+      checks: [{ rule: "negation", expected: "open", found: "none", passed: false }],
+    },
+  },
   answer: { side: "b", text: "Sige po, hindi ko siya gigisingin." },
 };
 

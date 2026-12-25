@@ -8,6 +8,7 @@ import workflow from "@convex-dev/workflow/test";
 import { convexTest } from "convex-test";
 import { existsSync } from "node:fs";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import five from "../../testdata/five-live-run.json";
 import tools from "../../src/tools/examples.json";
 import saved from "../../src/app/examples.json";
 import { api } from "../../convex/_generated/api";
@@ -76,5 +77,9 @@ test("what is shown as saved is what was really saved", () => {
   expect(STEPS.break).toMatchObject({ text: tools.tabletBroken.said, planted: tools.tabletBroken.planted.source });
   expect(STEPS.break.saved).toMatchObject({ on: tools.tabletBroken.at, translation: tl.translation, back: tl.back });
   expect(tl.failed).toContainEqual({ rule: "numbers", expected: "1, not 2", found: "2, not 1" });
+  const [not] = five;
+  expect(not).toMatchObject({ sent: "not", verdict: "fail" });
+  expect(STEPS.not.saved).toMatchObject({ on: not.at.slice(0, 10), translation: not.translation, back: not.back });
+  expect(not.failed).toContainEqual({ rule: "negation", expected: "open", found: "none" });
   expect(existsSync(`public${STEPS.send.saved!.audio}`)).toBe(true);
 });

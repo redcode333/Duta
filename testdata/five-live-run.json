@@ -1,0 +1,100 @@
+[
+ {
+  "sent": "not",
+  "at": "2026-12-25T08:49:50.336Z",
+  "messageId": "js70zgtmwc85kphmjssmhq4nn18mrtsc",
+  "verdict": "fail",
+  "translation": "Buksan ang likod na pinto pagkatapos ng 10.",
+  "back": "Open the back door after 10.",
+  "failed": [
+   {
+    "rule": "negation",
+    "expected": "open",
+    "found": "none"
+   }
+  ],
+  "seconds": {
+   "translated": 4.1,
+   "readBack": 5.4,
+   "readAgain": 11.9,
+   "decided": 12.3
+  }
+ },
+ {
+  "sent": "hour",
+  "at": "2026-12-25T08:50:04.683Z",
+  "messageId": "js745ynvwecey9ndndrr451snh8mrk7c",
+  "verdict": "fail",
+  "translation": "Pakisuyong huwag siyang gisingin pagkatapos ng 9.",
+  "back": "Please do not wake him up after 9.",
+  "failed": [
+   {
+    "rule": "times",
+    "expected": "8:00",
+    "found": "9:00"
+   }
+  ],
+  "seconds": {
+   "translated": 1.7,
+   "readBack": 2.7,
+   "readAgain": 12.6,
+   "decided": 13
+  }
+ },
+ {
+  "sent": "break",
+  "at": "2026-12-25T08:50:11.287Z",
+  "messageId": "js7bw14htwrsmzqd6jbsdyqhfd8msa14",
+  "verdict": "fail",
+  "translation": "Bigyan mo siya ng dalawang tableta, hindi isa.",
+  "back": "Give him two tablets, not one.",
+  "failed": [
+   {
+    "rule": "numbers",
+    "expected": "1, not 2",
+    "found": "2, not 1"
+   },
+   {
+    "rule": "wording",
+    "expected": "one tablet, two",
+    "found": "two tablets, one"
+   }
+  ],
+  "seconds": {
+   "translated": 1.8,
+   "readBack": 2.9,
+   "readAgain": 5.3,
+   "decided": 5.8
+  }
+ },
+ {
+  "sent": "Don’t give the dog any chocolate, and lock the gate by 7 pm.",
+  "at": "2026-12-25T08:50:15.898Z",
+  "messageId": "js738pbw92pd39vra1c5egkdnx8msjtn",
+  "verdict": "pass",
+  "translation": "Huwag bigyan ang aso ng anumang tsokolate, at ikandado ang gate bago mag-7 pm.",
+  "back": "Don't give the dog any chocolate, and lock the gate before 7 pm.",
+  "failed": [],
+  "seconds": {
+   "translated": 1.3,
+   "readBack": 2.8,
+   "readAgain": null,
+   "decided": 4
+  }
+ },
+ {
+  "sent": "The meeting is on Tuesday at 3 pm, not on Wednesday.",
+  "at": "2026-12-25T08:50:20.406Z",
+  "messageId": "js79zt579kgs61e9rt72zf7gd18msn0y",
+  "verdict": "pass",
+  "translation": "Ang pulong ay sa Martes sa 3 pm, hindi sa Miyerkules.",
+  "back": "The meeting is on Tuesday at 3 pm, not on Wednesday.",
+  "failed": [],
+  "seconds": {
+   "translated": 1.3,
+   "readBack": 2.7,
+   "readAgain": null,
+   "decided": 3.8
+  }
+ }
+]
