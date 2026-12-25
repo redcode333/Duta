@@ -213,11 +213,11 @@ export class Top {
   close() { const n = this.n; n.lang.classList.remove('z-open'); n.menu.classList.remove('z-open'); n.chip.setAttribute('aria-expanded', 'false'); n.pill.setAttribute('aria-expanded', 'false'); this.el.querySelectorAll('.z-hl').forEach((h) => h.classList.remove('z-on')); }
   words(code) {
     const W = {
-      en: ["Talk in your language.", "They hear it in theirs.", "Dūta carries your voice, your words and your photos. It translates them, checks that nothing changed, then plays them on their phone. No app. No account.", "Send a message", "See what it does"],
-      es: ["Habla en tu idioma.", "Te oyen en el suyo.", "Dūta lleva tu voz, tus palabras y tus fotos. Las traduce, comprueba que nada cambió y las reproduce en su teléfono. Sin app. Sin cuenta.", "Enviar mensaje", "Ver qué hace"],
-      fr: ["Parlez votre langue.", "On vous entend dans la sienne.", "Dūta porte votre voix, vos mots et vos photos. Elle traduit, vérifie que rien n'a changé, puis les fait entendre sur l'autre téléphone. Sans appli. Sans compte.", "Envoyer un message", "Voir ce qu'elle fait"],
-      hi: ["अपनी भाषा में बोलिए।", "वे अपनी भाषा में सुनेंगे।", "Dūta आपकी आवाज़, आपके शब्द और आपकी फ़ोटो पहुँचाता है। यह अनुवाद करता है, जाँचता है कि कुछ बदला नहीं, फिर उनके फ़ोन पर सुनाता है। न ऐप, न अकाउंट।", "संदेश भेजें", "देखें यह क्या करता है"],
-      ja: ["あなたの言葉で話す。", "相手の言葉で届く。", "Dūta は声も、言葉も、写真も運びます。訳して、意味が変わっていないか確かめ、相手の電話で再生します。アプリも登録も不要。", "メッセージを送る", "できることを見る"]
+      en: ["Talk in your language.", "They hear it in theirs.", "Dūta carries your voice, your words and your photos. It translates them, checks that nothing changed, then plays them on their phone. No app. No account.", "Send a message", "Watch the demo"],
+      es: ["Habla en tu idioma.", "Te oyen en el suyo.", "Dūta lleva tu voz, tus palabras y tus fotos. Las traduce, comprueba que nada cambió y las reproduce en su teléfono. Sin app. Sin cuenta.", "Enviar mensaje", "Ver la demo"],
+      fr: ["Parlez votre langue.", "On vous entend dans la sienne.", "Dūta porte votre voix, vos mots et vos photos. Elle traduit, vérifie que rien n'a changé, puis les fait entendre sur l'autre téléphone. Sans appli. Sans compte.", "Envoyer un message", "Voir la démo"],
+      hi: ["अपनी भाषा में बोलिए।", "वे अपनी भाषा में सुनेंगे।", "Dūta आपकी आवाज़, आपके शब्द और आपकी फ़ोटो पहुँचाता है। यह अनुवाद करता है, जाँचता है कि कुछ बदला नहीं, फिर उनके फ़ोन पर सुनाता है। न ऐप, न अकाउंट।", "संदेश भेजें", "डेमो देखें"],
+      ja: ["あなたの言葉で話す。", "相手の言葉で届く。", "Dūta は声も、言葉も、写真も運びます。訳して、意味が変わっていないか確かめ、相手の電話で再生します。アプリも登録も不要。", "メッセージを送る", "デモを見る"]
     }[code];
     let i = 0; const ln = (s, m) => '<span class="z-ln' + m + '" aria-hidden="true">' + s.split(' ').map((w) => '<span class="z-w" style="--i:' + (i++) + '">' + w + '</span>').join(' ') + '</span>';
     const h = this.n.h1; h.innerHTML = ln(W[0], '') + ln(W[1], ' z-m'); h.setAttribute('aria-label', W[0] + ' ' + W[1]);

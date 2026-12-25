@@ -4,6 +4,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Picture, TOOLS, type Place } from "../tools/catalogue";
 import { useSay } from "../tools/say";
+import { FILM } from "../shared/film";
 import "./frame.css";
 
 const SMALL: Record<Place, string> = {
@@ -72,6 +73,7 @@ export function Menu({ open, onOpen, now, onGo, children }: {
               <div className="foot">
                 <button type="button" onClick={() => go("check")}>{t("Catch a wrong word")}</button>
                 <button type="button" onClick={() => go("tools")}>{t("Everything Dūta can do")}</button>
+                <a href={FILM} target="_blank" rel="noopener">{t("Watch the demo")}</a>
                 {children}
               </div>
             </div>
