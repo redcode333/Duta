@@ -1,6 +1,9 @@
 // The group page in the reader's language. Each row is en, es, tl, ar, zh, ko, hi, fr, de, pt, ja.
 export const LANGS = ["en", "es", "tl", "ar", "zh", "ko", "hi", "fr", "de", "pt", "ja"] as const;
 export type Lang = (typeof LANGS)[number];
+// What the browser is set to, if Dūta speaks it.
+export const browserLanguage = (): Lang => LANGS.find((l) => navigator.language.startsWith(l === "tl" ? "fil" : l)) ?? "en";
+
 export const OWN_NAME: Record<Lang, string> = {
   en: "English", es: "Español", tl: "Tagalog", ar: "العربية", zh: "中文", ko: "한국어", hi: "हिन्दी",
   fr: "Français", de: "Deutsch", pt: "Português", ja: "日本語",

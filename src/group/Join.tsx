@@ -5,9 +5,7 @@ import { useEffect, useState } from "react";
 import { api } from "../../convex/_generated/api";
 import { plainError } from "../talk";
 import { keep, makeSecret } from "./store";
-import { LANGS, OWN_NAME, refusal, words, type Lang } from "./words";
-
-const guess = () => LANGS.find((l) => navigator.language.startsWith(l === "tl" ? "fil" : l)) ?? "en";
+import { browserLanguage, LANGS, OWN_NAME, refusal, words, type Lang } from "./words";
 
 export function useLanguage(language: Lang) {
   useEffect(() => {
@@ -19,7 +17,7 @@ export function useLanguage(language: Lang) {
 export function Join({ code }: { code: string }) {
   const preview = useQuery(api.invites.preview, { code });
   const join = useMutation(api.invites.join);
-  const [picked, setPicked] = useState<Lang>(guess);
+  const [picked, setPicked] = useState<Lang>(browserLanguage);
   const [nickname, setNickname] = useState("");
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);

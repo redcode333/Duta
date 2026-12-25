@@ -11,7 +11,7 @@ import { Side, type Tab } from "./Side";
 import { change, forget, keep, makeSecret, useStore } from "./store";
 import type { Ctx, Draft, Me } from "./types";
 import { Avatar, Choice, Icon, Modal } from "./ui";
-import { languageName, LANGS, OWN_NAME, words, type Lang, type T } from "./words";
+import { browserLanguage, languageName, LANGS, OWN_NAME, words, type Lang, type T } from "./words";
 
 // In the order the server makes them.
 const SAMPLE_NAMES = ["Asha", "Rosa", "Omar", "Mei", "Ravi", "Min-jun", "Lucía"];
@@ -228,7 +228,7 @@ export default function App({ tryIt }: { tryIt: boolean }) {
   const [rails, setRails] = useState(false);
   const [making, setMaking] = useState(false);
   const own = found ? (found.state === "active" ? found.me.language : found.language) : undefined;
-  const lang = (own ?? localStorage.getItem("duta-language") ?? "en") as Lang;
+  const lang = (own ?? localStorage.getItem("duta-language") ?? browserLanguage()) as Lang;
   const t = useMemo(() => words(lang), [lang]);
   useLanguage(lang);
   useEffect(() => {
