@@ -20,7 +20,7 @@ Built in week 2 of [Build Break](https://buildbreak.sh) on [Convex](https://conv
 - **It was attacked, too.** 30 mistakes were planted in saved translations, and all 30 were caught. You can [plant one yourself](https://upbeat-starfish-388.convex.site/app.html#/check).
 - **One message, a whole group.** Each person gets their own language. A mistake in one holds only that one.
 - **Nicknames, not numbers.** You choose who may hear a message. Nobody else in the group can open it, not even the owner.
-- **Stay in WhatsApp or iMessage** if you like. One of you can use one and the other the other.
+- **It goes into the chat you already have.** Tap **Send in WhatsApp**, pick the person, and the checked words land in your usual chat with a link to answer in their language. No new contact, no number given to us. Any other app works from the phone's share sheet.
 - **Eleven languages, any to any:** English, Spanish, Tagalog, Arabic, Chinese, Korean, Hindi, French, German, Portuguese and Japanese.
 
 ![You speak Hindi, they see you in Spanish. A still photo turns into a video of the same man speaking Spanish, with each subtitle lighting up as it is said](docs/images/speaks.gif)
@@ -34,12 +34,12 @@ Built in week 2 of [Build Break](https://buildbreak.sh) on [Convex](https://conv
 | **[Convex](https://convex.dev)** | Everything on the server. One durable workflow per message, and one inside it for each language of a group. Realtime queries keep both phones live. File storage, webhooks, hourly clean-up, rate and spending limits, and the website itself. Four components: workflow, rate limiter, action retrier and static hosting | [`pipeline.ts`](convex/pipeline.ts), [`limits.ts`](convex/limits.ts), [`schema.ts`](convex/schema.ts), [`convex.config.ts`](convex/convex.config.ts) |
 | **[Hedra](https://www.hedra.com)** | All three language models, the voice (ElevenLabs v3) and the talking photo (Character 3) | [`llm.ts`](convex/llm.ts), [`hedra.ts`](convex/hedra.ts), [`video.ts`](convex/video.ts) |
 | **[AssemblyAI](https://www.assemblyai.com)** | Turns recordings into words, and times each word of a video for its subtitles | [`assemblyai.ts`](convex/assemblyai.ts) |
-| **[Photon](https://photon.codes)** | WhatsApp and iMessage, texts and voice notes | [`photon.ts`](convex/photon.ts), [`chat.ts`](convex/chat.ts) |
+| **[Photon](https://photon.codes)** | Dūta's own number in WhatsApp and iMessage, for people who would rather text it than open a page. Texts and voice notes | [`photon.ts`](convex/photon.ts), [`chat.ts`](convex/chat.ts) |
 | **[Sentry](https://sentry.io)** | A trace for each message with a span for each stage, and an event for each failure. It never receives the words | [`sentry.ts`](convex/sentry.ts), [`src/sentry.ts`](src/sentry.ts) |
 
 Real job ids for each one are in the [build log](hackathon.md).
 
-**Jump to:** [Try it](#try-it-in-a-minute-with-your-own-phone) · [More than one language](#if-someone-knows-more-than-one-language) · [Groups](#a-group-without-giving-out-your-number) · [Why you can trust what arrives](#why-you-can-trust-what-arrives) · [How well it works](#how-well-it-works) · [How it differs](#how-it-differs-from-what-you-already-use) · [How it is built](#how-it-is-built) · [What it can't do yet](#what-it-cant-do-yet) · [Run it yourself](#run-it-yourself)
+**Jump to:** [Try it](#try-it-in-a-minute-with-your-own-phone) · [In your own WhatsApp](#in-the-chat-you-already-have) · [More than one language](#if-someone-knows-more-than-one-language) · [Groups](#a-group-without-giving-out-your-number) · [Why you can trust what arrives](#why-you-can-trust-what-arrives) · [How well it works](#how-well-it-works) · [How it differs](#how-it-differs-from-what-you-already-use) · [How it is built](#how-it-is-built) · [What it can't do yet](#what-it-cant-do-yet) · [Run it yourself](#run-it-yourself)
 
 ## Try it in a minute, with your own phone
 
@@ -71,13 +71,25 @@ From a video of you, only one still and the sound of you speaking leave your dev
 | Hold the button and speak, or type. Tap Rosa's answer and it comes back in your language | Choose a photo, or use the sample face. It says your message, with subtitles |
 | **[Group](https://upbeat-starfish-388.convex.site/app.html#/group)** | **[WhatsApp and iMessage](https://upbeat-starfish-388.convex.site/app.html#/chats)** |
 | ![Group: one message to six people. The Korean was swapped on purpose, so only the Korean phone stayed empty](docs/images/group.jpg) | ![Chats: a message in WhatsApp, read in Chinese, and the answer back in English](docs/images/chats.jpg) |
-| Send to six people in six languages, then break one on purpose. Any number of real phones can scan in. This is a real run | Give your number and text Dūta. The same check runs inside the chat |
+| Send to six people in six languages, then break one on purpose. Any number of real phones can scan in. This is a real run | The other way in: text Dūta itself. The same check runs inside the chat |
 
 **[Now try to get a wrong word past it](https://upbeat-starfish-388.convex.site/app.html#/check).** Change the hour, swap the numbers or lose the "not". It stops at the check and nothing reaches the phone.
 
 <img src="docs/images/held.jpg" width="560" alt="The hour changed from 8 to 9 on the way. The message says: Not sent. A time changed. 8:00 became 9:00">
 
 The bird stops where the message really is: under each stop is who did that part and how long it took. If the day's budget is used up, or the models cannot be reached or paid, ready-made sentences show a saved real run and say which day it is from. Anything that is only an example is marked "Example".
+
+## In the chat you already have
+
+Nobody wants another inbox. So Dūta is the step before you send, not somebody new to talk to.
+
+1. **Write or say it** in your language. Dūta translates it and checks it.
+2. **Tap Send in WhatsApp.** WhatsApp opens with the words written, and you pick who gets them. Your landlord reads: "Die Heizung ist aus. Kann am Freitag vor 18 Uhr jemand kommen?", and under it a link that says "Answer in your language" in German.
+3. **They tap the link and answer in German.** That is checked too. It shows on your screen, and they can send it back into the same chat, in English.
+
+The button only appears once a message has passed. A held one cannot be handed on. The link opens that one conversation, for anyone who has it, so **Start with someone else** gives the next person a new one.
+
+You can also text Dūta itself: it has a number in WhatsApp and iMessage, through Photon, and passes on what survived the check between two people. That is [the other way in](https://upbeat-starfish-388.convex.site/app.html#/chats), not the main one.
 
 ## If someone knows more than one language
 
@@ -149,6 +161,7 @@ What we have not found together anywhere else:
 - **A stop, not a warning.** [Eleven rules in plain code](convex/meaning/check.ts) decide, not a model and not you.
 - **Each language on its own.** In a group of six languages, a mistake in one holds only that one.
 - **A group that does not give you away.** You join with a nickname, never a number or an account, and the others see that, your language and your role in the group. For each message you choose who may hear it. Nobody else can open it, not even the owner, and the owner decides who may write, invite and see who is there.
+- **It stays out of the way.** The checked words go into the chat you two already have. You do not move anyone to a new app.
 - **The answer is checked too.** What comes back to you passed the same rules.
 - **The same check everywhere:** text, voice, a photo that speaks, groups, WhatsApp and iMessage.
 
@@ -165,7 +178,7 @@ When not to use it: for a live call, a language outside the eleven, or anything 
 
 ## How it is built
 
-![One Convex workflow per message. The browser and the phone are live. Photon brings in WhatsApp and iMessage. AssemblyAI hears, Hedra translates and speaks, plain code checks, and Sentry times it](docs/images/architecture.svg)
+![One Convex workflow per message. The browser and the phone are live. A checked message can go into the chat two people already have, and Photon brings in those who text Dūta itself. AssemblyAI hears, Hedra translates and speaks, plain code checks, and Sentry times it](docs/images/architecture.svg)
 
 The steps, the tables, the limits and what happens when a service fails are in [docs/architecture.md](docs/architecture.md).
 
@@ -186,7 +199,8 @@ The steps, the tables, the limits and what happens when a service fails are in [
 - **Who is meant can slip.** "Llego el lunes" (I arrive on Monday) was delivered as "He arrives on Monday", because Spanish often leaves out the "I".
 - **A right one can be held.** "I'm proud of you" still is.
 - **No native speaker has checked** the translations or the app's own words.
-- **The chats have not been tried between two real phones.** WhatsApp has been tested with one phone, iMessage only in tests.
+- **Send in WhatsApp hands over words and a link,** not the voice or the video: those play when the link is opened. Dūta cannot read or translate the messages already in your chats.
+- **Texting Dūta itself has not been tried between two real phones.** WhatsApp has been tested with one phone, iMessage only in tests.
 - **The headings, the menu and the tour of tools are in English.** The writing screen, the other person's phone, groups and chats speak all eleven.
 - **The demo has a daily budget** that everyone shares. When it is used up, it says so and offers a saved run.
 - **Changing language by voice has limits.** It listens for three languages, not eleven: for any other, change "I speak" first. Tagalog speakers are heard in Tagalog only. A very short message in another language is read as the one you chose.
@@ -195,7 +209,7 @@ The steps, the tables, the limits and what happens when a service fails are in [
 
 Built for week 2 of [Build Break](https://buildbreak.sh). [`hackathon.md`](hackathon.md) is the build log, with a job id for each partner.
 
-As of 25 December 2026: the three scenes, messages, voices, videos, groups, private messages, typing and speaking in another language, and WhatsApp with one phone have all run on the live site ([times and job ids](hackathon.md#live-runs)). The ready sentences of the landlord and the grandmother were sent in all ten languages each. "Use your own video" was tried with a short video of the AI sample face, not yet with a real person. Still to try: a chat between two real phones, iMessage on a real iPhone, and a native speaker of each language reading what arrives.
+As of 25 December 2026: the three scenes, messages, voices, videos, groups, private messages, typing and speaking in another language, and WhatsApp with one phone have all run on the live site ([times and job ids](hackathon.md#live-runs)). The ready sentences of the landlord and the grandmother were sent in all ten languages each. "Use your own video" was tried with a short video of the AI sample face, not yet with a real person. **Send in WhatsApp** is new and has been tried only in a browser with stand-ins for the models, not yet on a phone. Still to try: texting Dūta between two real phones, iMessage on a real iPhone, and a native speaker of each language reading what arrives.
 
 ## Run it yourself
 
@@ -229,7 +243,7 @@ Without an account it runs a backend on your machine only. That is enough to ope
 ## Checks
 
 ```
-npm test              # 542 tests: the rules, the languages, groups and permissions, chats, limits, deletion
+npm test              # 555 tests: the rules, the languages, groups and permissions, chats, limits, deletion
 npm run typecheck
 npm run replay        # runs the check again over saved model replies. No key, no cost
 npm run smoke         # sends real messages through your backend and prints every rule
