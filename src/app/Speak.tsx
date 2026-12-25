@@ -36,7 +36,7 @@ export function usePair() {
   return [pair, choose] as const;
 }
 
-export function Speak({ label, value, onChange }: { label: string; value: Lang; onChange: (l: Lang) => void }) {
+export function Speak({ label, value, without, onChange }: { label: string; value: Lang; without?: Lang; onChange: (l: Lang) => void }) {
   return (
     <Select.Root value={value} onValueChange={(l) => onChange(l as Lang)}>
       <Select.Trigger className="speak" aria-label={label}>
@@ -46,7 +46,7 @@ export function Speak({ label, value, onChange }: { label: string; value: Lang; 
       <Select.Portal>
         <Select.Content className="choices" position="popper" sideOffset={6} collisionPadding={12}>
           <Select.Viewport>
-            {LANGS.map((l) => (
+            {LANGS.filter((l) => l !== without).map((l) => (
               <Select.Item key={l} value={l} className="choice"><Select.ItemText><span lang={l}>{OWN_NAME[l]}</span></Select.ItemText></Select.Item>
             ))}
           </Select.Viewport>

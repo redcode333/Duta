@@ -65,7 +65,7 @@ export function Start() {
     <Saying.Provider value={t}>
       <div className="start">
         <Shapes />
-        <div className="dt"><a className="skip glass" href="/app.html#/send" onClick={leave}>{t("Skip")} <Mark name="right" /></a></div>
+        <div className="dt"><a className="skip glass" href="/app.html#/try" onClick={leave}>{t("Skip")} <Mark name="right" /></a></div>
         <Tools
           onUse={toApp}
           hero={{

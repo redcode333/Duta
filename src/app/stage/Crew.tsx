@@ -1,7 +1,7 @@
 // A whole group from one screen. The photo's phone is the phone of whoever is
 // chosen. Six people are samples; anyone who scans the code is real.
 import { useMutation, useQuery } from "convex/react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { joinUrl } from "../../group/Poster";
@@ -16,20 +16,42 @@ import { Icon } from "../icons";
 import { Voice } from "../Voice";
 import { savedOn } from "../../shared/saved";
 import { said, spent } from "./Pair";
+import { bringUp } from "./Scenes";
 
-const KEY = "duta-crew-stage";
-const SAMPLES: Record<string, string | undefined> = { Rosa: "/art/face-rosa.webp", Omar: "/art/face-crew.webp", Mei: undefined, Ravi: "/art/face-verma.webp", "Min-jun": "/art/face-minjun.webp", "Lucía": "/art/face-claire.webp" };
-const ALL = "Delivery is Saturday, not Friday.";
-const BREAK = "Bring fifteen boxes, not fifty.";
+// The two sample groups: a building site, and a team lead with six juniors.
+// The juniors can answer from here, each in their own language.
+type Kind = "site" | "office";
+const SITE: Record<string, string | undefined> = { Rosa: "/art/face-rosa.webp", Omar: "/art/face-crew.webp", Mei: undefined, Ravi: "/art/face-verma.webp", "Min-jun": "/art/face-minjun.webp", "Lucía": "/art/face-claire.webp" };
+const JUNIORS = ["Yuki", "Diego", "Priya", "Léa", "Joon", "Bruno"];
+const KINDS: Record<Kind, {
+  key: string; faces: Record<string, string | undefined>; all: string; wrong: string; note: string;
+  steps: { all: "all" | "office"; wrong: "break" | "officeBreak" }; answers: Record<string, { text: string; means: string }>;
+}> = {
+  site: {
+    key: "duta-crew-stage", faces: SITE, all: "Delivery is Saturday, not Friday.", wrong: "Bring fifteen boxes, not fifty.",
+    note: "We swapped fifteen and fifty in the Korean only.", steps: { all: "all", wrong: "break" }, answers: {},
+  },
+  office: {
+    key: "duta-office-stage", faces: Object.fromEntries(JUNIORS.map((n) => [n, `/art/face-${n.normalize("NFD").replace(/[^a-z]/gi, "").toLowerCase()}.webp`])),
+    all: "The client call is at 4 pm, not 3 pm. Please bring your slides.", wrong: "The budget is 15,000 dollars, not 50,000.",
+    note: "We swapped 15,000 and 50,000 in the Japanese only.", steps: { all: "office", wrong: "officeBreak" },
+    answers: {
+      Yuki: { text: "わかりました。スライドを持っていきます。", means: "Understood. I’ll bring the slides." },
+      Diego: { text: "Perfecto. ¿Llevo también los números de marzo?", means: "Perfect. Should I bring the March numbers too?" },
+    },
+  },
+};
 const PAGE = { numItems: 60, cursor: null };
 
 type Heard = { id: string; nickname: string; language: string; real: boolean; face?: string; posts: { at: number; text: string; audioUrl: string | null }[]; now?: Item["lines"][number] };
 
 // The group being spoken to: one of this browser's own, or a sample one, made
 // when this tool is first opened.
-export function useCrew(open: boolean) {
+export function useCrew(open: boolean, kind: Kind = "site") {
+  const { key: KEY, faces: SAMPLES } = KINDS[kind];
   const create = useMutation(api.groups.createSample);
   const [sample, setSample] = useState(() => sessionStorage.getItem(KEY) ?? undefined);
+  const [all, setAll] = useState<string[]>(() => JSON.parse(sessionStorage.getItem(`${KEY}-all`) ?? "[]"));
   const [picked, setPicked] = useState<string>();
   const [error, setError] = useState<string>();
   const [who, setWho] = useState<string>();
@@ -39,15 +61,18 @@ export function useCrew(open: boolean) {
     if (!open || secret || asked.current) return;
     asked.current = true;
     const secrets = Array.from({ length: 7 }, makeSecret);
-    create({ secrets }).then(
+    create({ secrets, kind }).then(
       () => {
         sessionStorage.setItem(KEY, secrets[0]);
-        change((old) => ({ secrets: [...old.secrets, secrets[0]], current: secrets[0], sample: secrets }));
+        sessionStorage.setItem(`${KEY}-all`, JSON.stringify(secrets));
+        setAll(secrets);
+        // The group page shows the site crew as each of its people.
+        change((old) => ({ ...old, secrets: [...old.secrets, secrets[0]], current: secrets[0], ...(kind === "site" ? { sample: secrets } : {}) }));
         setSample(secrets[0]);
       },
       (failure) => { asked.current = false; setError(said(failure)); },
     );
-  }, [open, secret, create]);
+  }, [open, secret, create, kind, KEY]);
 
   const found = useQuery(api.groups.me, open && secret ? { secret } : "skip");
   const me = found?.state === "active" ? found : undefined;
@@ -56,7 +81,7 @@ export function useCrew(open: boolean) {
     if (found !== null || !secret) return;
     if (secret === sample) { sessionStorage.removeItem(KEY); setSample(undefined); asked.current = false; }
     setPicked(undefined);
-  }, [found, secret, sample]);
+  }, [found, secret, sample, KEY]);
 
   const invite = useQuery(api.invites.current, me?.can.invite ? { secret: secret! } : "skip");
   const people = useQuery(api.groups.people, me?.can.seeList ? { secret: secret!, paginationOpts: PAGE } : "skip")?.page ?? [];
@@ -75,13 +100,14 @@ export function useCrew(open: boolean) {
   const held = everyone.find((p) => p.now?.state === "held" || p.now?.state === "unchecked");
   const shown = everyone.find((p) => p.id === who) ?? held ?? everyone[0];
   const again = () => { sessionStorage.removeItem(KEY); setSample(undefined); setPicked(undefined); setWho(undefined); asked.current = false; };
-  return { secret, sample, me, invite, everyone, posts, shown, error, setPicked, setWho, again };
+  return { kind, all, secret, sample, me, invite, everyone, posts, shown, error, setPicked, setWho, again };
 }
 export type Crew = ReturnType<typeof useCrew>;
 
 type Sent = { id?: Id<"posts">; busy: boolean; error?: string };
 
-export function CrewTool({ title, line, crew }: { title: string; line: string; crew: Crew }) {
+export function CrewTool({ title, line, crew, children }: { title?: string; line?: string; crew: Crew; children?: ReactNode }) {
+  const { all: ALL, wrong: BREAK, note, steps, answers } = KINDS[crew.kind];
   const { secret, me, everyone, posts, shown, setWho } = crew;
   const store = useStore();
   const tell = useMutation(api.show.tell);
@@ -93,6 +119,7 @@ export function CrewTool({ title, line, crew }: { title: string; line: string; c
   const [sent, setSent] = useState<Sent>({ busy: false });
   const [broken, setBroken] = useState(false);
   const [maybe, setMaybe] = useState<string>();
+  const [replying, setReplying] = useState<{ name: string; error?: string }>();
   const mine = (me?.me.language ?? "en") as Lang;
   const stuck = me && (me.me.muted || !me.can.messageEveryone);
   const ready = Boolean(me) && !sent.busy && !stuck;
@@ -109,7 +136,7 @@ export function CrewTool({ title, line, crew }: { title: string; line: string; c
   };
   const send = (confirmed?: boolean) => run(async () => {
     setBroken(false);
-    if (me?.sample && text === ALL) return tell({ secret: secret!, step: "all" });
+    if (me?.sample && text === ALL) return tell({ secret: secret!, step: steps.all });
     const result = await sendText({ secret: secret!, text, to: { kind: "everyone" }, confirmed });
     if (!result.sent) setMaybe(result.confirm?.map((p) => p.nickname).join(", ") ?? result.ask?.name ?? "one person");
     return result.sent;
@@ -131,15 +158,28 @@ export function CrewTool({ title, line, crew }: { title: string; line: string; c
   const good = post?.lines.filter((l) => l.state === "delivered") ?? [];
   const over = post && post.state !== "sending" && post.state !== "confirm";
   const answer = posts.find((p) => !p.mine);
+  // Those whose phone has the ready-made message, and who have not answered it.
+  const offers = over && !broken && post.text === ALL
+    ? Object.entries(answers).filter(([name]) => !posts.some((p) => !p.mine && p.at > post.at && p.from?.nickname === name) && good.some((l) => l.language === everyone.find((p) => p.nickname === name)?.language))
+    : [];
+  const reply = async (name: string) => {
+    setReplying({ name });
+    try {
+      const own = crew.all[JUNIORS.indexOf(name) + 1];
+      await sendText({ secret: own, text: answers[name].text, to: { kind: "people", people: [me!.me.id] }, replyTo: post!.id });
+      setWho(everyone.find((p) => p.nickname === name)?.id);
+    } catch (failure) {
+      setReplying({ name, error: said(failure) });
+    }
+  };
   const names = bad.map((l) => languageName(l.language, "en")).join(" and ");
 
   return (
-    <div className="tool">
-      <h1>{title}</h1>
-      <p className="sub">{line}</p>
+    <div className="tool" data-live={sent.busy || Boolean(sent.id)}>
+      {children ?? <><h1>{title}</h1><p className="sub">{line}</p></>}
       <form className="desk" onSubmit={(e) => { e.preventDefault(); if (ready && text.trim()) void send(); }}>
         <div className="tongues">
-          {store.secrets.length > 1 ? (
+          {crew.kind === "site" && store.secrets.length > 1 ? (
             <label className="speak pick"><small>To</small>
               <select value={secret} onChange={(e) => crew.setPicked(e.target.value)}>{store.secrets.map((s) => <Name key={s} secret={s} />)}</select>
             </label>
@@ -165,10 +205,10 @@ export function CrewTool({ title, line, crew }: { title: string; line: string; c
         <div className="acts">
           <button type="button" className="hold" data-recording={talk.recording} disabled={!ready} {...talk.button}><Icon name="mic" />{talk.recording ? "Let go to send" : "Hold to talk"}</button>
           <button className="send" disabled={!ready || !text.trim()}>Send to all<Icon name="up" size={20} /></button>
-          {me?.sample && <button type="button" className="text" disabled={!ready} onClick={() => { setText(BREAK); void run(async () => { setBroken(true); return tell({ secret: secret!, step: "break" }); }); }}>Break one on purpose</button>}
+          {me?.sample && <button type="button" className="text" disabled={!ready} onClick={() => { setText(BREAK); void run(async () => { setBroken(true); return tell({ secret: secret!, step: steps.wrong }); }); }}>Break one on purpose</button>}
         </div>
         {(sent.error ?? crew.error) && <p className="problem" role="alert">{sent.error ?? crew.error}</p>}
-        {me?.sample && spent(sent.error) && <button type="button" className="btn" disabled={!ready} onClick={() => { setText(ALL); void run(async () => { setBroken(false); return tell({ secret: secret!, step: "all" }); }); }}>Play the ready-made one</button>}
+        {me?.sample && spent(sent.error) && <button type="button" className="btn" disabled={!ready} onClick={() => { setText(ALL); void run(async () => { setBroken(false); return tell({ secret: secret!, step: steps.all }); }); }}>Play the ready-made one</button>}
         {stuck && <p className="problem">Only some people can write to everyone here.</p>}
         {maybe && (
           <div className="ask">
@@ -182,7 +222,7 @@ export function CrewTool({ title, line, crew }: { title: string; line: string; c
           {post?.state === "confirm" && <p className="wait">This may be for one person. Nothing was sent. <a href="/group.html">Choose who it is for</a></p>}
           {over && (
             <>
-              {broken && <p className="wait">We swapped fifteen and fifty in the Korean only.</p>}
+              {broken && <p className="wait">{note}</p>}
               {good.length > 0 && <p className="verdict"><strong className="ok">{good.length === 1 ? `${languageName(good[0].language, "en")} checked. Delivered.` : `${good.length} languages checked. Delivered.`}</strong></p>}
               {bad.map((l) => <p key={l.language} className="verdict"><strong className="no">{languageName(l.language, "en")} was held.</strong><span className="no">✕ {l.broke ? `${readable(l.broke.expected)} → ${readable(l.broke.found)}` : "could not be checked"}</span></p>)}
               {post.recordedOn && <p className="wait">{savedOn(post.recordedOn)}</p>}
@@ -190,12 +230,20 @@ export function CrewTool({ title, line, crew }: { title: string; line: string; c
             </>
           )}
         </div>
+        {offers.map(([name, a]) => (
+          <button type="button" className="reply" ref={bringUp} key={name} disabled={replying?.name === name && !replying.error} onClick={() => void reply(name)}>
+            <img src={everyone.find((p) => p.nickname === name)?.face} alt="" />
+            <span><small>{replying?.name === name && !replying.error ? `${name} is answering…` : `Tap to answer as ${name}`}</small><b lang={everyone.find((p) => p.nickname === name)?.language}>{a.text}</b></span>
+          </button>
+        ))}
+        {replying?.error && <p className="problem" role="alert">{replying.error}</p>}
       </form>
-      {answer && (
-        <aside className="came" key={answer.id} aria-live="polite">
+      {answer && !broken && (
+        <aside className="came" ref={crew.kind === "office" ? bringUp : undefined} key={answer.id} aria-live="polite">
           <div>
             <small>{answer.from?.nickname} answered in {languageName(answer.originalLanguage, "en")}</small>
             <p className="big" dir="auto">{answer.text}</p>
+            {crew.kind === "office" && <p className="kept"><b>Meaning checked</b></p>}
           </div>
           <Voice src={answer.audioUrl} />
         </aside>
@@ -237,7 +285,7 @@ export function BringPhones({ crew }: { crew: Crew }) {
     <div className="hold-it" data-here={real > 0}>
       <Qr url={url} label="Code that joins this group" />
       <div>
-        <b>{real ? <><Icon name="tick" size={18} /> {real} {real === 1 ? "phone" : "phones"} joined</> : "Bring your own crew"}</b>
+        <b>{real ? <><Icon name="tick" size={18} /> {real} {real === 1 ? "phone" : "phones"} joined</> : crew.kind === "office" ? "Bring your own team" : "Bring your own crew"}</b>
         <p>Every phone that scans picks a language and is in. No app.</p>
         <button type="button" className="text" onClick={() => void navigator.clipboard.writeText(url).then(() => setCopied(true), () => prompt("Join link", url))}>{copied ? "Copied" : "Copy the link"}</button>
       </div>

@@ -1,6 +1,7 @@
 // The app: one stage. Choosing a tool changes the place, the phone in it and
 // what can be done; everything else is one scroll below.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { PAIR_SCENES, type SceneId } from "../shared/scenes";
 import { useSession } from "../shared/talk";
 import type { Place as Home } from "../tools/catalogue";
 import { Tools } from "../tools/Tools";
@@ -11,35 +12,46 @@ import { BringPhones, CrewScreen, CrewTool, useCrew } from "./stage/Crew";
 import { ChatScreen, ChatsTool, firstApp } from "./stage/ChatsTool";
 import { HoldIt, PairTool, personFor, TheirScreen } from "./stage/Pair";
 import { Scene } from "./stage/Scene";
+import { Onward, PickScene, SCENES } from "./stage/Scenes";
 import { Mark, TOOLS_HERE, type ToolId } from "./stage/tools";
 import "./stage/stage.css";
 
 const FROM_MENU: Record<Home | "check", ToolId> = { send: "talk", group: "group", talk: "photo", chats: "chats", check: "catch" };
-const TO_MENU: Record<ToolId, Home | undefined> = { talk: "send", group: "group", photo: "talk", chats: "chats", catch: undefined };
+const TO_MENU: Record<ToolId, Home | undefined> = { talk: "send", group: "group", photo: "talk", chats: "chats", catch: undefined, try: undefined };
 const toolIn = (hash: string): ToolId | "tools" => {
   if (/^#\/two-screens\/crew/.test(hash)) return "group";
   // An invite to a chat, even when the end of its link was lost.
   if (!hash && new URLSearchParams(location.search).has("join")) return "chats";
   const [, name] = hash.match(/^#\/(\w+)/) ?? [];
-  return name === "tools" ? "tools" : (TOOLS_HERE.find((t) => t.hash === name)?.id ?? "talk");
+  return name === "tools" ? "tools" : (TOOLS_HERE.find((t) => t.hash === name)?.id ?? "try");
 };
 
+const sceneIn = (): SceneId => SCENES.find((s) => location.hash === `#/try/${s.id}`)?.id ?? "landlord";
+
 export default function App() {
-  const [tool, setTool] = useState<ToolId>(() => { const t = toolIn(location.hash); return t === "tools" ? "talk" : t; });
+  const [tool, setTool] = useState<ToolId>(() => { const t = toolIn(location.hash); return t === "tools" ? "try" : t; });
   const [menu, setMenu] = useState(false);
   const [below, setBelow] = useState(false);
   const [live, setLive] = useState(false);
   const [app, setApp] = useState(firstApp);
   const [pair, choose] = usePair();
+  const [scene, setScene] = useState<SceneId>(sceneIn);
   const here = TOOLS_HERE.find((t) => t.id === tool)!;
+  const trying = tool === "try" ? SCENES.find((s) => s.id === scene)! : undefined;
+  const one = trying && PAIR_SCENES.find((s) => s.id === scene);
 
   // Mistakes are planted in English messages to Rosa, whatever is chosen above.
   const catching = tool === "catch";
-  const person = personFor(catching ? "tl" : pair.theirs);
-  const mine = catching ? "en" : pair.mine;
+  const person = one ?? personFor(catching ? "tl" : pair.theirs);
+  // Two people who share a language have nothing to carry across.
+  const mine = catching || one?.code === pair.mine ? "en" : pair.mine;
   const { code, error } = useSession(person.letter, mine, person.letter === "someone" ? pair.theirs : undefined, "stage");
-  const crew = useCrew(tool === "group");
-  const two = tool === "talk" || tool === "photo" || catching;
+  const site = useCrew(tool === "group");
+  const office = useCrew(trying?.id === "office", "office");
+  const crew = trying ? office : site;
+  const crowd = tool === "group" || trying?.id === "office";
+  const two = Boolean(one) || tool === "talk" || tool === "photo" || catching;
+  const kind = one ? (one.id === "grandma" ? "photo" : "talk") : (tool as "talk");
 
   const toTools = useCallback(() => {
     history.replaceState(null, "", "#/tools");
@@ -47,15 +59,17 @@ export default function App() {
     // After the menu has let go of the page.
     requestAnimationFrame(() => document.getElementById("tools")?.scrollIntoView({ behavior: calm ? "auto" : "smooth" }));
   }, []);
-  const go = useCallback((to: ToolId) => {
-    history.replaceState(null, "", `#/${TOOLS_HERE.find((t) => t.id === to)!.hash}`);
+  const go = useCallback((to: ToolId, hash = `#/${TOOLS_HERE.find((t) => t.id === to)!.hash}`) => {
+    history.replaceState(null, "", hash);
     setTool(to);
     scrollTo(0, 0);
   }, []);
+  const pick = (to: SceneId) => { history.replaceState(null, "", `#/try/${to}`); setScene(to); };
+  const scenes = trying && <PickScene now={trying.id} onPick={pick} />;
   const fromMenu = (to: Home | "tools" | "check") => (to === "tools" ? toTools() : go(FROM_MENU[to]));
 
   useEffect(() => {
-    const changed = () => { const to = toolIn(location.hash); if (to === "tools") toTools(); else { setApp(firstApp()); go(to); } };
+    const changed = () => { const to = toolIn(location.hash); if (to === "tools") toTools(); else { setApp(firstApp()); if (to === "try") setScene(sceneIn()); go(to, location.hash); } };
     addEventListener("hashchange", changed);
     return () => removeEventListener("hashchange", changed);
   }, [go, toTools]);
@@ -83,17 +97,18 @@ export default function App() {
       <Menu open={menu} onOpen={setMenu} now={TO_MENU[tool]} onGo={fromMenu} />
       <main>
         <Scene
-          place={here.place}
-          screen={two ? <TheirScreen key={code ?? "none"} kind={tool as "talk"} code={code} live={live} mine={mine} person={person} /> : tool === "group" ? <CrewScreen crew={crew} /> : <ChatScreen app={app} />}
-          beside={two ? <HoldIt key={code ?? "none"} code={code} mine={mine} person={person} /> : tool === "group" ? <BringPhones crew={crew} /> : undefined}
+          place={trying?.place ?? here.place}
+          screen={two ? <TheirScreen key={code ?? "none"} kind={kind} code={code} live={live} mine={mine} person={person} scene={one} /> : crowd ? <CrewScreen crew={crew} /> : <ChatScreen app={app} />}
+          beside={two ? <HoldIt key={code ?? "none"} code={code} mine={mine} person={person} /> : crowd ? <BringPhones crew={crew} /> : undefined}
         >
           {two ? (
-            <PairTool key={`${tool} ${person.code} ${mine}`} kind={tool as "talk"} title={here.title} line={here.line} pair={pair} choose={choose} person={person} code={code} closed={error} onLive={() => setLive(true)} />
-          ) : tool === "group" ? (
-            <CrewTool key={crew.secret ?? "new"} title={here.title} line={here.line} crew={crew} />
+            <PairTool key={`${tool} ${person.letter} ${person.code} ${mine}`} kind={kind} title={here.title} line={here.line} scene={one} pair={one ? { mine, theirs: one.code } : pair} choose={choose} person={person} code={code} closed={error} onLive={() => setLive(true)}>{scenes}</PairTool>
+          ) : crowd ? (
+            <CrewTool key={`${crew.kind} ${crew.secret ?? "new"}`} title={here.title} line={here.line} crew={crew}>{scenes}</CrewTool>
           ) : (
             <ChatsTool title={here.title} line={here.line} app={app} setApp={setApp} />
           )}
+          {trying && <Onward onChats={() => go("chats")} />}
           <a className="peek" href="#/tools" onClick={(e) => { e.preventDefault(); toTools(); }}>See everything Dūta can do <Icon name="down" size={18} /></a>
         </Scene>
         <Dock tool={tool} hidden={below} onGo={go} />

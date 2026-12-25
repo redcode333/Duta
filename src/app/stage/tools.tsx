@@ -2,8 +2,12 @@
 import type { ReactNode } from "react";
 import type { Place } from "./Scene";
 
-export type ToolId = "talk" | "photo" | "group" | "chats" | "catch";
+export type ToolId = "try" | "talk" | "photo" | "group" | "chats" | "catch";
 export const TOOLS_HERE: { id: ToolId; hash: string; name: string; place: Place; title: string; line: string; mark: ReactNode }[] = [
+  {
+    id: "try", hash: "try", name: "Try it", place: "lobby", title: "Say it in your language. They get it in theirs.", line: "",
+    mark: <><circle cx="12" cy="12" r="8.500" /><path d="M10 8.700v6.600l5.300-3.300z" /></>,
+  },
   {
     id: "talk", hash: "send", name: "Talk", place: "home", title: "Say it your way. They hear it in theirs.", line: "Talk or type. It speaks on their phone once the meaning is checked, and they can answer.",
     mark: <><rect x="9" y="3.5" width="6" height="11" rx="3" /><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" /></>,
@@ -21,7 +25,7 @@ export const TOOLS_HERE: { id: ToolId; hash: string; name: string; place: Place;
     mark: <path d="M4 6.500A2.500 2.500 0 0 1 6.500 4h11A2.500 2.500 0 0 1 20 6.500v7a2.500 2.500 0 0 1-2.500 2.500H11l-4.500 4v-4A2.500 2.500 0 0 1 4 13.500zM8 9h8M8 12h5" />,
   },
   {
-    id: "catch", hash: "check", name: "Catch a mistake", place: "kitchen", title: "Try to get a wrong word past it.", line: "Pick a mistake. We make the translator get it wrong, and you watch what reaches the phone.",
+    id: "catch", hash: "check", name: "Catch", place: "kitchen", title: "Try to get a wrong word past it.", line: "Pick a mistake. We make the translator get it wrong, and you watch what reaches the phone.",
     mark: <><path d="M12 3.500l7 2.500v5.500c0 4.300-2.800 7.300-7 9-4.200-1.700-7-4.700-7-9V6z" /><path d="M9.500 9.500l5 5M14.500 9.500l-5 5" /></>,
   },
 ];
