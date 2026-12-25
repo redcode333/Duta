@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 760" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" role="img" aria-label="How Dūta is built. Browsers and phones talk to Convex over live queries. WhatsApp and iMessage come in through Photon. Inside Convex, one workflow per message runs the steps, calls AssemblyAI for speech and Hedra for translation, voice and talking photos, and plain code decides whether it is delivered. Sentry gets a trace of every message, without its words.">
+<rect x="0" y="0" width="1280" height="760" rx="28" fill="#211a1e" stroke="none"/>
+<text x="44" y="62" font-size="25" font-weight="600" fill="#fdf0dc" text-anchor="start" opacity="1">One workflow per message. Convex runs it, partners do the hearing, translating and speaking.</text>
+<rect x="44" y="120" width="270" height="118" rx="20" fill="#2e2529" stroke="#4a3b40"/><text x="66" y="161" font-size="20" font-weight="600" fill="#fdf0dc" text-anchor="start" opacity="1">Your browser</text><text x="66" y="194" font-size="15" font-weight="400" fill="#d8c6bd" text-anchor="start" opacity="1">React. Hold to talk, type,</text><text x="66" y="216" font-size="15" font-weight="400" fill="#d8c6bd" text-anchor="start" opacity="1">or add a photo</text>
+<rect x="44" y="268" width="270" height="118" rx="20" fill="#2e2529" stroke="#4a3b40"/><text x="66" y="309" font-size="20" font-weight="600" fill="#fdf0dc" text-anchor="start" opacity="1">Their phone</text><text x="66" y="342" font-size="15" font-weight="400" fill="#d8c6bd" text-anchor="start" opacity="1">A link or a QR code.</text><text x="66" y="364" font-size="15" font-weight="400" fill="#d8c6bd" text-anchor="start" opacity="1">No app, no account</text>
+<rect x="44" y="462" width="270" height="118" rx="20" fill="#2e2529" stroke="#4a3b40"/><g transform="translate(64 482) scale(1.1666666666666667)" fill="#fdf0dc"><path d="M2.630 7.033Q2.842 6.158 3.742 6.158L5.732 6.158Q6.632 6.158 6.420 7.033L4.317 15.704Q4.105 16.579 3.205 16.579L1.216 16.579Q0.316 16.579 0.528 15.704Z"/><path d="M13.676 1.031Q13.895 0.158 14.795 0.158L17.100 0.158Q18.000 0.158 17.756 1.024L15.402 9.397Q15.158 10.263 14.258 10.263L12.268 10.263Q11.368 10.263 11.587 9.390Z"/><path d="M19.683 14.296Q19.895 13.421 20.795 13.421L22.784 13.421Q23.684 13.421 23.472 14.296L21.370 22.967Q21.158 23.842 20.258 23.842L18.268 23.842Q17.368 23.842 17.580 22.967Z"/></g><text x="104" y="503" font-size="20" font-weight="600" fill="#fdf0dc" text-anchor="start" opacity="1">Photon</text><text x="66" y="536" font-size="15" font-weight="400" fill="#d8c6bd" text-anchor="start" opacity="1">Carries WhatsApp and</text><text x="66" y="558" font-size="15" font-weight="400" fill="#d8c6bd" text-anchor="start" opacity="1">iMessage, texts and voice</text>
+<rect x="44" y="606" width="130" height="58" rx="16" fill="#2e2529" stroke="#4a3b40"/>
+<g transform="translate(58 621) scale(1.1666666666666667)" fill="#25d366"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></g>
+<text x="94" y="641" font-size="14" font-weight="500" fill="#fdf0dc" text-anchor="start" opacity="1">WhatsApp</text>
+<rect x="184" y="606" width="130" height="58" rx="16" fill="#2e2529" stroke="#4a3b40"/>
+<g transform="translate(198 621) scale(1.1666666666666667)" fill="#34c759"><path d="M5.285 0A5.273 5.273 0 0 0 0 5.285v13.43A5.273 5.273 0 0 0 5.285 24h13.43A5.273 5.273 0 0 0 24 18.715V5.285A5.273 5.273 0 0 0 18.715 0ZM12 4.154a8.809 7.337 0 0 1 8.809 7.338A8.809 7.337 0 0 1 12 18.828a8.809 7.337 0 0 1-2.492-.303A8.656 7.337 0 0 1 5.93 19.93a9.929 7.337 0 0 0 1.54-2.155 8.809 7.337 0 0 1-4.279-6.283A8.809 7.337 0 0 1 12 4.154"/></g>
+<text x="234" y="641" font-size="14" font-weight="500" fill="#fdf0dc" text-anchor="start" opacity="1">iMessage</text>
+<rect x="400" y="104" width="480" height="612" rx="28" fill="#fdf0dc" stroke="none"/>
+<g transform="translate(428 130) scale(1.5833333333333333)" fill="#2a2024"><path d="M15.09 18.916c3.488-.387 6.776-2.246 8.586-5.348-.857 7.673-9.247 12.522-16.095 9.545a3.47 3.47 0 0 1-1.547-1.314c-1.539-2.417-2.044-5.492-1.318-8.282 2.077 3.584 6.3 5.78 10.374 5.399m-10.501-7.65c-1.414 3.266-1.475 7.092.258 10.24-6.1-4.59-6.033-14.41-.074-18.953a3.44 3.44 0 0 1 1.893-.707c2.825-.15 5.695.942 7.708 2.977-4.09.04-8.073 2.66-9.785 6.442m11.757-5.437C14.283 2.951 11.053.992 7.515.933c6.84-3.105 15.253 1.929 16.17 9.37a3.6 3.6 0 0 1-.334 2.02c-1.278 2.594-3.647 4.607-6.416 5.352 2.029-3.763 1.778-8.36-.589-11.847"/></g>
+<text x="480" y="157" font-size="24" font-weight="600" fill="#2a2024" text-anchor="start" opacity="1">Convex</text>
+<text x="852" y="157" font-size="14.5" font-weight="400" fill="#6b5a4c" text-anchor="end" opacity="1">database, live queries, website</text>
+<rect x="424" y="186" width="432" height="62" rx="16" fill="#fffaf1" stroke="#e2cfb4"/>
+<circle cx="456" cy="217" r="15" fill="#ef613f"/>
+<text x="456" y="222.5" font-size="15" font-weight="600" fill="#fff" text-anchor="middle" opacity="1">1</text>
+<text x="484" y="223" font-size="17.5" font-weight="600" fill="#2a2024" text-anchor="start" opacity="1">Received</text>
+<text x="838" y="223" font-size="13" font-weight="400" fill="#2a2024" text-anchor="end" opacity="0.62">pipeline.ts</text>
+<path d="M640 248v16" stroke="#b9a48f" stroke-width="2"/>
+<rect x="424" y="264" width="432" height="62" rx="16" fill="#fffaf1" stroke="#e2cfb4"/>
+<circle cx="456" cy="295" r="15" fill="#ef613f"/>
+<text x="456" y="300.5" font-size="15" font-weight="600" fill="#fff" text-anchor="middle" opacity="1">2</text>
+<text x="484" y="301" font-size="17.5" font-weight="600" fill="#2a2024" text-anchor="start" opacity="1">Heard</text>
+<text x="838" y="301" font-size="13" font-weight="400" fill="#2a2024" text-anchor="end" opacity="0.62">assemblyai.ts</text>
+<path d="M640 326v16" stroke="#b9a48f" stroke-width="2"/>
+<rect x="424" y="342" width="432" height="62" rx="16" fill="#fffaf1" stroke="#e2cfb4"/>
+<circle cx="456" cy="373" r="15" fill="#ef613f"/>
+<text x="456" y="378.5" font-size="15" font-weight="600" fill="#fff" text-anchor="middle" opacity="1">3</text>
+<text x="484" y="379" font-size="17.5" font-weight="600" fill="#2a2024" text-anchor="start" opacity="1">Translated, then read back</text>
+<text x="838" y="379" font-size="13" font-weight="400" fill="#2a2024" text-anchor="end" opacity="0.62">llm.ts</text>
+<path d="M640 404v16" stroke="#b9a48f" stroke-width="2"/>
+<rect x="424" y="420" width="432" height="62" rx="16" fill="#2a2024" stroke="#e2cfb4"/>
+<circle cx="456" cy="451" r="15" fill="#ef613f"/>
+<text x="456" y="456.5" font-size="15" font-weight="600" fill="#fff" text-anchor="middle" opacity="1">4</text>
+<text x="484" y="457" font-size="17.5" font-weight="600" fill="#fdf0dc" text-anchor="start" opacity="1">Eleven rules, plain code</text>
+<text x="838" y="457" font-size="13" font-weight="400" fill="#fdf0dc" text-anchor="end" opacity="0.62">meaning/check.ts</text>
+<path d="M640 482v16" stroke="#b9a48f" stroke-width="2"/>
+<rect x="424" y="498" width="432" height="62" rx="16" fill="#fffaf1" stroke="#e2cfb4"/>
+<circle cx="456" cy="529" r="15" fill="#ef613f"/>
+<text x="456" y="534.5" font-size="15" font-weight="600" fill="#fff" text-anchor="middle" opacity="1">5</text>
+<text x="484" y="535" font-size="17.5" font-weight="600" fill="#2a2024" text-anchor="start" opacity="1">Voice, and video if asked</text>
+<text x="838" y="535" font-size="13" font-weight="400" fill="#2a2024" text-anchor="end" opacity="0.62">hedra.ts</text>
+<rect x="424" y="586" width="206" height="106" rx="16" fill="#dcebdc" stroke="none"/>
+<text x="442" y="618" font-size="18" font-weight="600" fill="#1f4a33" text-anchor="start" opacity="1">Delivered</text>
+<text x="442" y="644" font-size="14" font-weight="400" fill="#1f4a33" text-anchor="start" opacity="1">text first, then the</text>
+<text x="442" y="664" font-size="14" font-weight="400" fill="#1f4a33" text-anchor="start" opacity="1">voice, then the video</text>
+<rect x="650" y="586" width="206" height="106" rx="16" fill="#f7d9c8" stroke="none"/>
+<text x="668" y="618" font-size="18" font-weight="600" fill="#8f3417" text-anchor="start" opacity="1">Held</text>
+<text x="668" y="644" font-size="14" font-weight="400" fill="#8f3417" text-anchor="start" opacity="1">you see what changed,</text>
+<text x="668" y="664" font-size="14" font-weight="400" fill="#8f3417" text-anchor="start" opacity="1">and can say it again</text>
+<rect x="966" y="247" width="270" height="96" rx="20" fill="#2e2529" stroke="#4a3b40"/><g transform="translate(986 267) scale(1.1666666666666667)" fill="#fdf0dc" fill-rule="evenodd"><path d="M10.595 1.5a3.695 3.695 0 00-3.444 2.355L0 22.26h5.432l5.629-14.486h.002a.96.96 0 011.782 0h.75V4.835h-1.393L13.498 1.5h-2.902z"/><path d="M7.151 3.855a3.695 3.695 0 013.26-2.35l-.002-.005H13.405c1.524 0 2.893.936 3.444 2.355L24 22.26h-5.525L11.54 4.413a2.528 2.528 0 00-4.609.006l.22-.564z" opacity=".55"/></g><text x="1026" y="288" font-size="20" font-weight="600" fill="#fdf0dc" text-anchor="start" opacity="1">AssemblyAI</text><text x="988" y="321" font-size="15" font-weight="400" fill="#d8c6bd" text-anchor="start" opacity="1">Speech to words, word times</text>
+<rect x="966" y="372" width="270" height="140" rx="20" fill="#2e2529" stroke="#4a3b40"/><g transform="translate(986 392) scale(1.1666666666666667)" fill="#fdf0dc" fill-rule="evenodd"><path d="M0 7.56H5A8.9 8.9 0 0 0 18.87 7.56H24V16.44H18.87A8.9 8.9 0 0 0 5 16.44H0Z"/></g><text x="1026" y="413" font-size="20" font-weight="600" fill="#fdf0dc" text-anchor="start" opacity="1">Hedra</text><text x="988" y="446" font-size="15" font-weight="400" fill="#d8c6bd" text-anchor="start" opacity="1">Three models, the voice</text><text x="988" y="468" font-size="15" font-weight="400" fill="#d8c6bd" text-anchor="start" opacity="1">and the talking photo</text>
+<rect x="966" y="584" width="270" height="118" rx="20" fill="#2e2529" stroke="#4a3b40"/><g transform="translate(986 604) scale(1.1666666666666667)" fill="#fdf0dc"><path d="M13.91 2.505c-.873-1.448-2.972-1.448-3.844 0L6.904 7.92a15.478 15.478 0 0 1 8.53 12.811h-2.221A13.301 13.301 0 0 0 5.784 9.814l-2.926 5.06a7.65 7.65 0 0 1 4.435 5.848H2.194a.365.365 0 0 1-.298-.534l1.413-2.402a5.16 5.16 0 0 0-1.614-.913L.296 19.275a2.182 2.182 0 0 0 .812 2.999 2.24 2.24 0 0 0 1.086.288h6.983a9.322 9.322 0 0 0-3.845-8.318l1.11-1.922a11.47 11.47 0 0 1 4.95 10.24h5.915a17.242 17.242 0 0 0-7.885-15.28l2.244-3.845a.37.37 0 0 1 .504-.13c.255.14 9.75 16.708 9.928 16.9a.365.365 0 0 1-.327.543h-2.287c.029.612.029 1.223 0 1.831h2.297a2.206 2.206 0 0 0 1.922-3.31z"/></g><text x="1026" y="625" font-size="20" font-weight="600" fill="#fdf0dc" text-anchor="start" opacity="1">Sentry</text><text x="988" y="658" font-size="15" font-weight="400" fill="#d8c6bd" text-anchor="start" opacity="1">A trace for each message.</text><text x="988" y="680" font-size="15" font-weight="400" fill="#d8c6bd" text-anchor="start" opacity="1">Never the words</text>
+<text x="988" y="490" font-size="14" font-weight="400" fill="#d8c6bd" text-anchor="start" opacity="0.7">Groq and Gemini stand in</text>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e9b949"/></marker><marker id="b" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10 0L0 5L10 10z" fill="#e9b949"/></marker></defs>
+<path d="M316 179H398" fill="none" stroke="#e9b949" stroke-width="2.2" marker-end="url(#a)" marker-start="url(#b)"/>
+<path d="M316 327H398" fill="none" stroke="#e9b949" stroke-width="2.2" marker-end="url(#a)" marker-start="url(#b)"/>
+<path d="M316 521H398" fill="none" stroke="#e9b949" stroke-width="2.2" marker-end="url(#a)" marker-start="url(#b)"/>
+<path d="M882 295H964" fill="none" stroke="#e9b949" stroke-width="2.2" marker-end="url(#a)" marker-start="url(#b)"/>
+<path d="M882 388H964" fill="none" stroke="#e9b949" stroke-width="2.2" marker-end="url(#a)" marker-start="url(#b)"/>
+<path d="M882 529H1100V514" fill="none" stroke="#e9b949" stroke-width="2.2" marker-end="url(#a)" marker-start="url(#b)"/>
+<path d="M882 643H964" fill="none" stroke="#e9b949" stroke-width="2.2" stroke-dasharray="5 6" marker-end="url(#a)"/>
+<path d="M109 604V584M249 604V584" stroke="#e9b949" stroke-width="2.2"/>
+<text x="357" y="168" font-size="13" font-weight="500" fill="#e9b949" text-anchor="middle" opacity="1">live</text>
+<text x="357" y="316" font-size="13" font-weight="500" fill="#e9b949" text-anchor="middle" opacity="1">live</text>
+<text x="357" y="510" font-size="13" font-weight="500" fill="#e9b949" text-anchor="middle" opacity="1">webhook</text>
+</svg>

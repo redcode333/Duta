@@ -1,0 +1,97 @@
+# How Dūta is built
+
+![One Convex workflow per message, with the browser, the phone and the chat apps on one side and the partners on the other](images/architecture.svg)
+
+React on Vite in front, Convex behind, and no other server. The website itself is served by a Convex component. Everything a person sees is a live query, so the sender's screen and the other person's phone change at the same moment, without polling.
+
+## What happens to one message
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant S as Sender
+    participant C as Convex workflow
+    participant A as AssemblyAI
+    participant H as Hedra
+    participant P as Their phone
+    S->>C: voice, text, or text with a photo
+    opt a recording
+        C->>A: transcribe
+        A-->>C: the words, by webhook
+    end
+    par read the original
+        C->>H: model B writes down its facts
+    and translate it
+        C->>H: model A translates
+        C->>H: start the voice, locked
+        C->>H: model B translates back, original not shown
+    end
+    C->>H: model C compares the words
+    Note over C: eleven rules, plain code
+    alt the meaning survived
+        C-->>P: the text, at once
+        C-->>P: the voice, when it is ready
+        C-->>P: the video, if a photo was ticked
+    else it did not
+        C->>H: once more, with the reasons
+        C-->>S: still wrong: held, and what changed
+    end
+```
+
+Every arrow into the workflow is a step in [`convex/pipeline.ts`](../convex/pipeline.ts). If the server restarts in the middle, the workflow carries on from the last finished step.
+
+**In a group** the sender's message is heard and read once. Then each language takes the road from "translate it" on its own, in a workflow inside the workflow, all at the same time. The cost depends on the number of languages, not on the number of people.
+
+**In WhatsApp or iMessage** a Photon webhook starts the same workflow, and the answer goes out through Photon instead of a live query. A pair of people in a chat is an ordinary two-person session.
+
+## Who decides
+
+No model has the last word. Models translate, write down facts and compare words. The verdict is made in [`convex/meaning/judge.ts`](../convex/meaning/judge.ts), with the eleven rules of [`check.ts`](../convex/meaning/check.ts). It has no database and no network, so the very same code runs live, in the tests, and in `npm run replay` over saved replies.
+
+- The translator and the reader are from different model families, so one is not marking its own work. The workflow refuses to run if they are ever the same.
+- The facts of the original are read once and never change, so a repair cannot pass by rewriting what the sender said.
+- What could not be checked is held. A missing answer is never a pass.
+
+## What Convex does here
+
+| | Where |
+|---|---|
+| **Workflow** component: one durable run per message, waiting for webhooks without using compute | [`pipeline.ts`](../convex/pipeline.ts), [`workflow.ts`](../convex/workflow.ts) |
+| **Rate limiter** component: messages a minute, new groups an hour, and the daily cap in cents | [`limits.ts`](../convex/limits.ts) |
+| **Action retrier** component: the stand-in model is asked again if it fails | [`llm.ts`](../convex/llm.ts) |
+| **Static hosting** component: the website, from the same deployment | [`convex.config.ts`](../convex/convex.config.ts) |
+| Live queries: the bird stops where the message really is, on both screens | [`demo.ts`](../convex/demo.ts), [`groupPosts.ts`](../convex/groupPosts.ts) |
+| File storage: recordings, voices, photos and videos. A voice stays locked until the check passes | [`voice.ts`](../convex/voice.ts), [`video.ts`](../convex/video.ts) |
+| HTTP actions: callbacks from AssemblyAI, Hedra and Photon | [`http.ts`](../convex/http.ts) |
+| Hourly timers: old files, quiet chat numbers, old group messages, old sample groups | [`crons.ts`](../convex/crons.ts) |
+
+## Money
+
+The demo is open to everyone, so spending is held before it happens. The most a call can cost is taken from the day's budget first, and what was not spent is given back. Videos have a smaller cap of their own inside it, so they can never use up what the messages need. When the budget is gone, ready-made sentences show a saved real run with its date.
+
+## When something fails
+
+| What | Then |
+|---|---|
+| The translator or the reader does not answer | Gemini stands in, for one side only: a family never marks its own work |
+| The word comparison does not answer | Groq is asked, then Gemini. If none can, the message is held |
+| A check fails | Groq reads the original again. If the first reading was wrong, that is found before the sender is told anything |
+| The voice or the video fails | The text is still delivered |
+| A webhook from Hedra does not come | The job is looked up after 30 seconds, and again |
+| A chat message is delivered twice | The second one does nothing |
+| A webhook is not genuine | Signatures from Hedra and Photon are checked, and a wrong one is refused |
+
+## Groups without accounts
+
+A browser makes a random secret when it joins, and only its hash is stored. Every group function works out who is asking from that secret ([`groupAccess.ts`](../convex/groupAccess.ts)), then asks one table what they may do ([`groupRules.ts`](../convex/lib/groupRules.ts)). An id sent by the browser is only ever a target, never proof of who is asking. The rows of a private message are never read for someone who was not chosen, so there is nothing to leak.
+
+## The pages
+
+| Page | Address | Code |
+|---|---|---|
+| The site | `/` | [`index.html`](../index.html), [`src/landing/`](../src/landing) |
+| The app | `/app.html` | [`src/app/`](../src/app). The five tools are in [`stage/`](../src/app/stage) |
+| The other person's phone | `/phone.html` | [`src/phone/`](../src/phone) |
+| Groups | `/group.html` | [`src/group/`](../src/group) |
+
+[`src/tools/`](../src/tools) has the tool cards that the site and the app share, and [`src/shared/`](../src/shared) the recorder, the subtitles and other small parts used on several pages.

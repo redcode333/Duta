@@ -1,52 +1,79 @@
 # Dūta
 
-**Talk to someone who does not share your language. Nothing arrives until code has checked that the meaning survived.**
+**Talk to anyone, in their language. Nothing arrives until code has checked that the meaning survived.**
+
+[![Dūta. Say it your way, they hear it in theirs. Click to watch the 90-second demo](docs/images/cover.jpg)](https://youtu.be/PASTE_VIDEO_ID)
 
 [![Checks](https://github.com/redcode333/duta/actions/workflows/checks.yml/badge.svg)](https://github.com/redcode333/duta/actions/workflows/checks.yml)
 
-**[Try it](https://upbeat-starfish-388.convex.site/app.html#/send)** · [Open the site](https://upbeat-starfish-388.convex.site) · [A photo that talks](https://upbeat-starfish-388.convex.site/app.html#/photo) · [Tell a group](https://upbeat-starfish-388.convex.site/app.html#/group) · [WhatsApp and iMessage](https://upbeat-starfish-388.convex.site/app.html#/chats) · [Break it on purpose](https://upbeat-starfish-388.convex.site/app.html#/check)
+**[▶ Watch the demo](https://youtu.be/PASTE_VIDEO_ID)** (90 seconds) · **[Try it live](https://upbeat-starfish-388.convex.site/app.html#/send)** · [The site](https://upbeat-starfish-388.convex.site) · [How it is built](docs/architecture.md) · [What was measured](docs/accuracy.md) · [Build log](hackathon.md)
 
-![The word "not" falls out of a sentence, and a paper pigeon catches it](docs/images/story.gif)
+A landlord, a new boss, a supplier, a neighbour. When you do not share a language you smile, nod and say less than you mean. Dūta (दूत, Sanskrit for messenger) lets you talk. You speak yours, they hear theirs, on their own phone, with no app and no account. It reads every message back first, and keeps it if anything changed.
 
-"Delivery is Saturday, not Friday." Lose one small word and the truck leaves on the wrong day. A translator hands you the sentence and hopes. Dūta (दूत, Sanskrit for messenger) reads it back first, and keeps it if anything changed.
-
-| Delivered | Held, broken here on purpose |
-|---|---|
-| ![A message to Rosa in Tagalog, with "not" and 8:00 checked](docs/images/delivered.png) | ![One tablet, not two, came back as two, not one, so it was not sent](docs/images/held.png) |
-
-## Try it in a minute, with your own phone
-
-Open [the app](https://upbeat-starfish-388.convex.site/app.html#/send). There is nothing to sign up for and nothing to install. The phone in the picture is live. Scan the code beside it and the phone in your hand is that person's too: both show the same moment, and either can answer.
-
-| | What to do | What you see |
-|---|---|---|
-| **[Talk](https://upbeat-starfish-388.convex.site/app.html#/send)** | Hold the button and speak, or type | Rosa hears it in Tagalog. Tap her answer and it comes back in your language |
-| **[Photo](https://upbeat-starfish-388.convex.site/app.html#/photo)** | Choose a photo, or use the sample face | The face says your message in their language, with subtitles |
-| **[Group](https://upbeat-starfish-388.convex.site/app.html#/group)** | Send to six people in six languages, then break one on purpose | Five arrive, the broken one does not. Any number of real phones can scan in |
-| **[Chats](https://upbeat-starfish-388.convex.site/app.html#/chats)** | Give your number and text Dūta | The same check inside WhatsApp or iMessage |
-| **[Catch a mistake](https://upbeat-starfish-388.convex.site/app.html#/check)** | Swap the numbers, change the hour or lose the "not" | It is stopped at the check, and nothing reaches the phone |
-
-![One message to six people. The Korean was swapped on purpose, so only the Korean phone stayed empty](docs/images/stage.png)
-
-The bird stops where the message really is: under each stop is who did that part and how long it took. If the day's budget is used up, some of the ready-made sentences show a saved real run and say which day it is from. Everything else says that the budget is used up. Anything that is only an example is marked "Example".
+Built in week 2 of [Build Break](https://buildbreak.sh) on [Convex](https://convex.dev), with [Hedra](https://www.hedra.com), [AssemblyAI](https://www.assemblyai.com), [Photon](https://photon.codes) and [Sentry](https://sentry.io).
 
 ## The short version
 
 - **Speak or type in one of eleven languages:** English, Spanish, Tagalog, Arabic, Chinese, Korean, Hindi, French, German, Portuguese and Japanese. Any of them to any other.
-- **They hear a voice in theirs,** on their own phone, from a link. No app and no account.
-- **One message, a whole group.** Everyone hears it in their own language. If one language goes wrong, only that one is held.
-- **Your photo can say it,** with word-by-word subtitles.
-- **Text it from WhatsApp or iMessage.** One of you can use one and the other the other.
-- **When something is held you see why:** "06:00 came back as 05:00". Say it again and it goes to the held language only.
+- **They hear a voice in theirs,** from a link or a QR code. They answer in their language and you get it in yours.
+- **Your photo can say it.** They watch you speak their language, with word-by-word subtitles.
+- **One message, a whole group.** Nicknames instead of phone numbers, admins, permissions, and private messages to only the people you choose.
+- **Stay in WhatsApp or iMessage.** One of you can use one and the other the other.
+- **A wrong one is held, and you see why:** "06:00 came back as 05:00". In a group only that language waits.
+
+![You speak Hindi, they see you in Spanish. A still photo turns into a video of the same man speaking Spanish, with each subtitle lighting up as it is said](docs/images/speaks.gif)
+
+<sub>From the demo film. The Spanish video is a real one made by Dūta. On the live site the same day, Hindi to Spanish took 4.0 s to the text and 21.5 s to the video ([job id](hackathon.md#live-runs)).</sub>
+
+## What each partner does
+
+| Partner | What it does here | Where |
+|---|---|---|
+| **[Convex](https://convex.dev)** | Everything on the server. One durable workflow per message, and one inside it for each language of a group. Realtime queries keep both phones live. File storage, webhooks, hourly clean-up, rate and spending limits, and the website itself. Four components: workflow, rate limiter, action retrier and static hosting | [`pipeline.ts`](convex/pipeline.ts), [`limits.ts`](convex/limits.ts), [`schema.ts`](convex/schema.ts), [`convex.config.ts`](convex/convex.config.ts) |
+| **[Hedra](https://www.hedra.com)** | All three language models, the voice (ElevenLabs v3) and the talking photo (Character 3) | [`llm.ts`](convex/llm.ts), [`hedra.ts`](convex/hedra.ts), [`video.ts`](convex/video.ts) |
+| **[AssemblyAI](https://www.assemblyai.com)** | Turns recordings into words, and times each word of a video for its subtitles | [`assemblyai.ts`](convex/assemblyai.ts) |
+| **[Photon](https://photon.codes)** | WhatsApp and iMessage, texts and voice notes | [`photon.ts`](convex/photon.ts), [`chat.ts`](convex/chat.ts) |
+| **[Sentry](https://sentry.io)** | A trace for each message with a span for each stage, and an event for each failure. It never receives the words | [`sentry.ts`](convex/sentry.ts), [`src/sentry.ts`](src/sentry.ts) |
+
+Real job ids for each one are in the [build log](hackathon.md).
+
+## Try it in a minute, with your own phone
+
+Open [the app](https://upbeat-starfish-388.convex.site/app.html#/send). The phone in the picture is live. Scan the code beside it and the phone in your hand is that person's too: both show the same moment, and either can answer.
+
+| [Talk](https://upbeat-starfish-388.convex.site/app.html#/send) | [Photo](https://upbeat-starfish-388.convex.site/app.html#/photo) |
+|---|---|
+| ![Talk: a message to Rosa in Tagalog, with "not" and 8:00 checked](docs/images/talk.jpg) | ![Photo: one photo and one sentence, and the face speaks their language](docs/images/photo.jpg) |
+| Hold the button and speak, or type. Tap Rosa's answer and it comes back in your language | Choose a photo, or use the sample face. It says your message, with subtitles |
+| **[Group](https://upbeat-starfish-388.convex.site/app.html#/group)** | **[WhatsApp and iMessage](https://upbeat-starfish-388.convex.site/app.html#/chats)** |
+| ![Group: one message to six people. The Korean was swapped on purpose, so only the Korean phone stayed empty](docs/images/group.jpg) | ![Chats: a message in WhatsApp, read in Chinese, and the answer back in English](docs/images/chats.jpg) |
+| Send to six people in six languages, then break one on purpose. Any number of real phones can scan in. This is a real run | Give your number and text Dūta. The same check runs inside the chat |
+
+**[Now try to get a wrong word past it](https://upbeat-starfish-388.convex.site/app.html#/check).** Change the hour, swap the numbers or lose the "not". It stops at the check and nothing reaches the phone.
+
+<img src="docs/images/held.jpg" width="560" alt="The hour changed from 8 to 9 on the way. The message says: Not sent. A time changed. 8:00 became 9:00">
+
+The bird stops where the message really is: under each stop is who did that part and how long it took. If the day's budget is used up, ready-made sentences show a saved real run and say which day it is from. Anything that is only an example is marked "Example".
+
+## A group, without giving out your number
+
+![One sentence goes to six people in six languages. Five arrive. The Korean one came back as 5 instead of 6, so only that one waits](docs/images/group-film.jpg)
+
+- **Join by QR code or link.** Pick a language and a nickname, and you are in. Nobody sees a phone number, because none is asked for.
+- **Owner, admins, members.** Choose who may message everyone, who may invite, who sees the list, and whether new people wait for a yes.
+- **Everyone, or only the people you choose.** A private message cannot be opened by anyone else in the group, not even the owner.
+- **Each language is checked on its own.** Say it again and it goes to the held language only.
+
+The rules are in one table, in [`convex/lib/groupRules.ts`](convex/lib/groupRules.ts).
 
 ## How the check works
 
 ![How a message crosses](docs/images/how-it-works.svg)
 
 1. One model translates. It never judges its own work.
-2. A model from another family writes down the facts of your message, then translates the result back without having seen the original.
+2. A model from another family writes down the facts of your message, then translates the result back without being shown the original.
 3. A third compares the words of the two.
-4. **Code decides.** Eleven rules in [`convex/check.ts`](convex/check.ts) compare the two sides: every "not", numbers, money, dates, times, names, politeness, nothing left out, the right language, changed words, and two readings that agree.
+4. **Code decides.** Eleven rules in [`convex/meaning/check.ts`](convex/meaning/check.ts) compare the two sides: every "not", numbers, money, dates, times, names, politeness, nothing left out, the right language, changed words, and two readings that agree.
 5. If a rule fails, it is translated once more with the reasons. If it still fails, nothing is sent. What could not be checked is held as well.
 
 The voice is made while the check runs, so you do not wait for it. It stays locked in storage, and a failed check deletes it.
@@ -66,15 +93,29 @@ Measured on the live backend, with the misses counted. The method, every table a
 
 These are for English into Spanish, Tagalog, Arabic, Chinese, Korean and Hindi. French, German, Portuguese and Japanese were added on 25 December and measured once, with ten new messages each: 34 of 40 arrived and none of those was wrong. Of the 6 held, 5 were correct translations held by mistake. After two of those causes were fixed, six new messages to each: 20 of 24 arrived, none wrong, and the 4 held were correct too. No mistakes were planted in these four.
 
-## What each partner does
+## What is kept
 
-| Partner | What it does here | Where |
-|---|---|---|
-| **Convex** | Everything on the server. One durable workflow per message, and one inside it for each language of a group. Realtime queries keep both phones live. File storage, webhooks, hourly clean-up, rate and spending limits, and the website itself | [`pipeline.ts`](convex/pipeline.ts), [`limits.ts`](convex/limits.ts), [`schema.ts`](convex/schema.ts) |
-| **Hedra** | All three language models, the voice (ElevenLabs v3) and the talking photo (Character 3) | [`llm.ts`](convex/llm.ts), [`hedra.ts`](convex/hedra.ts) |
-| **AssemblyAI** | Turns recordings into words, and times each word of a video for its subtitles | [`assemblyai.ts`](convex/assemblyai.ts) |
-| **Photon** | WhatsApp and iMessage, texts and voice notes | [`photon.ts`](convex/photon.ts), [`chat.ts`](convex/chat.ts) |
-| **Sentry** | A trace for each message with a span for each stage, and an event for each failure. It never receives the words | [`sentry.ts`](convex/sentry.ts), [`src/sentry.ts`](src/sentry.ts) |
+- Messages are encrypted on the way. **It is not end-to-end encrypted:** Dūta has to read a message to translate and check it.
+- Recordings, voices, photos and videos are deleted after a day, and group messages after seven. The words of a two-person demo stay on the server for now.
+- In a chat app, send STOP and your number is deleted. A quiet week does the same.
+- A photo is made to speak only when you tick that it is yours to use.
+
+## How it is built
+
+![One Convex workflow per message. The browser and the phone are live. Photon brings in WhatsApp and iMessage. AssemblyAI hears, Hedra translates and speaks, plain code checks, and Sentry times it](docs/images/architecture.svg)
+
+The steps, the tables, the limits and what happens when a service fails are in [docs/architecture.md](docs/architecture.md).
+
+| Folder | What is in it |
+|---|---|
+| [`convex/`](convex) | The server. Every file here is a live function. Start at `pipeline.ts` |
+| [`convex/meaning/`](convex/meaning) | The check: plain code, no network, no database |
+| [`convex/lib/`](convex/lib) | Helpers: group rules, nicknames, the words Dūta says in a chat |
+| [`src/landing/`](src/landing), [`src/app/`](src/app), [`src/phone/`](src/phone), [`src/group/`](src/group) | The site, the app, the other person's phone, and groups |
+| [`tests/`](tests) | The rules in `meaning/`, the server in `server/`. The site's own tests sit beside its code |
+| [`scripts/`](scripts), [`testdata/`](testdata) | The measurements and what they returned |
+| [`docs/`](docs) | [Architecture](docs/architecture.md), [accuracy](docs/accuracy.md), and [the fixed chat lines translated back](docs/whatsapp-messages.md) |
+| [`hackathon.md`](hackathon.md) | The build log, with a job id for each partner |
 
 ## What it can't do yet
 
@@ -83,7 +124,6 @@ These are for English into Spanish, Tagalog, Arabic, Chinese, Korean and Hindi. 
 - **No native speaker has checked** the translations or the app's own words.
 - **The chats have not been tried between two real phones.** WhatsApp has been tested with one phone, iMessage only in tests.
 - **The headings, the menu and the tour of tools are in English.** The writing screen, the other person's phone, groups and chats speak all eleven.
-- **It is not end-to-end encrypted.** Dūta has to read a message to translate and check it. Messages in a group are deleted after seven days, and recordings, voices, photos and videos after one.
 - **The demo has a daily budget** that everyone shares. When it is used up, it says so.
 
 ## Run it yourself
@@ -118,7 +158,7 @@ Without an account it runs a backend on your machine only. That is enough to ope
 ## Checks
 
 ```
-npm test              # 503 tests: the rules, the languages, groups and permissions, chats, limits, deletion
+npm test              # 505 tests: the rules, the languages, groups and permissions, chats, limits, deletion
 npm run typecheck
 npm run replay        # runs the check again over saved model replies. No key, no cost
 npm run smoke         # sends real messages through your backend and prints every rule
@@ -127,14 +167,6 @@ npm run false-alarms  # measures wrong holds and missed mistakes, live
 
 The tests use saved replies from real runs as well as invented ones, so a change to a rule that starts holding good messages fails at once.
 
-## Where things are
+## Credits
 
-| Folder | What is in it |
-|---|---|
-| `convex/` | The backend. Start at `pipeline.ts`, then `check.ts` |
-| `src/landing/`, `src/app/`, `src/phone/`, `src/group/` | The site, the app, the other person's phone, and groups |
-| `src/app/stage/`, `convex/show.ts` | The five tools on one page, and the mistakes made on purpose |
-| `scripts/`, `testdata/` | The measurements and what they returned |
-| [`hackathon.md`](hackathon.md) | The build log, with a job id for each partner |
-
-Built for [Build Break](https://buildbreak.sh), week 2. The code is under the [Apache License 2.0](LICENSE).
+The code is under the [Apache License 2.0](LICENSE). The sample faces are made by AI and are nobody. The demo film uses paintings in the public domain by Brown, Bruegel, Friedrich, Hokusai, Michelangelo, Renoir, Van Gogh and Vermeer, and instrument sounds from FluidR3 GM ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/us/)).
