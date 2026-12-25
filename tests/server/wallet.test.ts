@@ -40,7 +40,7 @@ async function setUp() {
   function send() { return t.mutation(api.show.run, { demoCode, step: "send" }); }
 }
 
-for (const step of ["send", "break", "hour", "not"] as const) {
+for (const step of ["send", "break", "hour", "not", "answer"] as const) {
   test(`"${step}" shows its saved run`, async () => {
     const { t, demoCode, settled, look, inbox } = await setUp();
     const id = await t.mutation(api.show.run, { demoCode, step });
@@ -48,7 +48,8 @@ for (const step of ["send", "break", "hour", "not"] as const) {
     await settled();
     const { message, renders, checks, stageTimes } = await look(id);
     const { saved } = STEPS[step];
-    expect(message).toMatchObject({ verdict: step === "send" ? "pass" : "fail", recordedOn: saved!.on });
+    const arrives = step === "send" || step === "answer";
+    expect(message).toMatchObject({ verdict: arrives ? "pass" : "fail", recordedOn: saved!.on });
     expect(message.senderNote).toBeUndefined();
     expect(renders).toMatchObject([{ translation: saved!.translation }]);
     expect(checks).toHaveLength(saved!.checks.length);

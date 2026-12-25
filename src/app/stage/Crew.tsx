@@ -14,7 +14,8 @@ import { useHold } from "../../shared/talk";
 import { readable } from "../facts";
 import { Icon } from "../icons";
 import { Voice } from "../Voice";
-import { said, savedOn, spent } from "./Pair";
+import { savedOn } from "../../shared/saved";
+import { said, spent } from "./Pair";
 
 const KEY = "duta-crew-stage";
 const SAMPLES: Record<string, string | undefined> = { Rosa: "/art/face-rosa.webp", Omar: "/art/face-crew.webp", Mei: undefined, Ravi: "/art/face-verma.webp", "Min-jun": "/art/face-minjun.webp", "Lucía": "/art/face-claire.webp" };

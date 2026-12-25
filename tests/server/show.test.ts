@@ -9,6 +9,7 @@ import { convexTest } from "convex-test";
 import { existsSync } from "node:fs";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import five from "../../testdata/five-live-run.json";
+import answered from "../../testdata/rosa-answer-run.json";
 import tools from "../../src/tools/examples.json";
 import saved from "../../src/app/examples.json";
 import { api } from "../../convex/_generated/api";
@@ -52,7 +53,14 @@ test("without budget, a saved run is shown and says which day it is from", async
   expect(broken.message).toMatchObject({ verdict: "fail", recordedOn: "2026-12-24", planted: true });
   // The broken one never reaches the second phone.
   expect(await inbox("b")).toHaveLength(1);
-  await expect(look("answer")).rejects.toThrow(/budget/);
+  expect((await look("answer")).message).toMatchObject({ verdict: "pass", recordedOn: "2026-12-25", sourceLang: "tl" });
+  expect(await inbox("a")).toMatchObject([{ text: STEPS.answer.saved!.translation, recordedOn: "2026-12-25", audioUrl: "/media/tools/rosa-answer.mp3" }]);
+});
+
+test("a pair the saved runs were not made in is refused, not shown another's", async () => {
+  const { t } = await setUp("1");
+  const { demoCode } = await t.mutation(api.demo.createSession, { letter: "nanny", mine: "fr" });
+  await expect(t.mutation(api.show.run, { demoCode, step: "answer" })).rejects.toThrow(/budget/);
 });
 
 test("the saved run can be asked for, and is not free to repeat for ever", async () => {
@@ -81,5 +89,9 @@ test("what is shown as saved is what was really saved", () => {
   expect(not).toMatchObject({ sent: "not", verdict: "fail" });
   expect(STEPS.not.saved).toMatchObject({ on: not.at.slice(0, 10), translation: not.translation, back: not.back });
   expect(not.failed).toContainEqual({ rule: "negation", expected: "open", found: "none" });
+  expect(answered).toMatchObject({ verdict: "pass", text: STEPS.answer.text });
+  expect(STEPS.answer.saved).toMatchObject({ on: answered.at.slice(0, 10), translation: answered.translation, back: answered.back });
+  for (const c of STEPS.answer.saved!.checks) expect(answered.checks).toContainEqual(c);
+  expect(existsSync(`public${STEPS.answer.saved!.audio}`)).toBe(true);
   expect(existsSync(`public${STEPS.send.saved!.audio}`)).toBe(true);
 });

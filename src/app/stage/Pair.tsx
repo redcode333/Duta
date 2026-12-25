@@ -10,6 +10,7 @@ import { Qr } from "../../group/ui";
 import { languageName, refusal, words, type Lang } from "../../group/words";
 import { WORDS } from "../../phone/words";
 import { MAX_PHOTO_BYTES, PHOTO_TYPES, plainError, useHold, useSender, type Letter } from "../../shared/talk";
+import { savedOn } from "../../shared/saved";
 import { exampleFor } from "../examples";
 import { Icon } from "../icons";
 import { fill, SAY } from "../say";
@@ -26,8 +27,6 @@ const KNOWN: Person[] = [
 // Three languages have a sample person. In the others it is someone you know.
 export const personFor = (theirs: Lang): Person => KNOWN.find((p) => p.code === theirs) ?? { letter: "someone", name: "", code: theirs };
 
-const DAY = new Intl.DateTimeFormat("en", { day: "numeric", month: "long", timeZone: "UTC" });
-export const savedOn = (on?: string | null) => (on ? `A saved run from ${DAY.format(new Date(on))}. A live one was not possible just now.` : undefined);
 // The refusals that only a new day ends. A ready-made message still has something to show.
 export const spent = (problem?: string) => /demo budget/i.test(problem ?? "");
 export const said = (failure: unknown) => (failure instanceof ConvexError ? String(failure.data) : plainError(failure));
@@ -223,6 +222,7 @@ function Answer({ code, mine, person, fresh }: { code?: string; mine: Lang; pers
         <small>{person.name ? fill(say.answered, { name: person.name }) : say.theyAnswered}</small>
         <p className="big">{reply.text}</p>
         <p><small lang={person.code} dir="auto">{reply.original}</small></p>
+        {reply.recordedOn && <p><small lang="en">{savedOn(reply.recordedOn)}</small></p>}
       </div>
       <Voice src={reply.audioUrl} waiting={say.voice} />
     </aside>

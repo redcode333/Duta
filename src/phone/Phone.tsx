@@ -5,6 +5,7 @@ import { ConvexError } from "convex/values";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
+import { savedOn } from "../shared/saved";
 import { plainError, useHold, useSender } from "../shared/talk";
 import { VideoLetter } from "./VideoLetter";
 import { WORDS, type Language } from "./words";
@@ -18,6 +19,7 @@ function Mine({ demoCode, messageId, language }: { demoCode: string; messageId: 
     <div className="mine" role="status" data-verdict={verdict}>
       {found?.message.transcript && <p dir="auto" className="said">{found.message.transcript}</p>}
       <p>{verdict === "pending" ? words.sending : verdict === "pass" ? words.delivered : words.held}</p>
+      {found?.message.recordedOn && <p lang="en" dir="ltr">{savedOn(found.message.recordedOn)}</p>}
       {verdict === "fail" &&
         broken.map((c) => (
           <p key={c._id}>

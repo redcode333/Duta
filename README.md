@@ -2,11 +2,11 @@
 
 **Talk to anyone, in their language. Nothing arrives until code has checked that the meaning survived.**
 
-[![Dūta. Say it your way, they hear it in theirs. Click to watch the 76-second demo](docs/images/cover.jpg)](https://youtu.be/38MxCI1MrYw)
+[![Dūta. Say it your way, they hear it in theirs. Click to watch the 90-second demo](docs/images/cover.jpg)](https://youtu.be/-4R4xT61z6I)
 
 [![Checks](https://github.com/redcode333/duta/actions/workflows/checks.yml/badge.svg)](https://github.com/redcode333/duta/actions/workflows/checks.yml)
 
-**[▶ Watch the demo](https://youtu.be/38MxCI1MrYw)** (76 seconds) · **[Try it live](https://upbeat-starfish-388.convex.site/app.html#/send)** · [The site](https://upbeat-starfish-388.convex.site) · [How it is built](docs/architecture.md) · [What was measured](docs/accuracy.md) · [Build log](hackathon.md)
+**[▶ Watch the demo](https://youtu.be/-4R4xT61z6I)** (90 seconds) · **[Try it live](https://upbeat-starfish-388.convex.site/app.html#/send)** · [The site](https://upbeat-starfish-388.convex.site) · [How it is built](docs/architecture.md) · [What was measured](docs/accuracy.md) · [Build log](hackathon.md)
 
 A landlord, a new boss, a supplier, a neighbour. When you do not share a language you smile, nod and say less than you mean. Dūta (दूत, Sanskrit for messenger) lets you talk. You speak yours, they hear theirs, on their own phone, with no app and no account. It reads every message back first, and keeps it if anything changed.
 
@@ -158,7 +158,7 @@ Without an account it runs a backend on your machine only. That is enough to ope
 ## Checks
 
 ```
-npm test              # 517 tests: the rules, the languages, groups and permissions, chats, limits, deletion
+npm test              # 519 tests: the rules, the languages, groups and permissions, chats, limits, deletion
 npm run typecheck
 npm run replay        # runs the check again over saved model replies. No key, no cost
 npm run smoke         # sends real messages through your backend and prints every rule

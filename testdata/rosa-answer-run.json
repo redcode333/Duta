@@ -1,0 +1,75 @@
+{
+ "sent": "answer",
+ "text": "Sige po, hindi ko siya gigisingin.",
+ "at": "2026-12-25T09:15:15.639Z",
+ "messageId": "js723pqjkewq2dme0j3dd80d758mrf87",
+ "verdict": "pass",
+ "translation": "Alright, I won't wake him up.",
+ "back": "Sige, hindi ko siya gigisingin.",
+ "checks": [
+  {
+   "rule": "negation",
+   "expected": "wake",
+   "found": "wake",
+   "passed": true
+  },
+  {
+   "rule": "numbers",
+   "expected": "none",
+   "found": "none",
+   "passed": true
+  },
+  {
+   "rule": "money",
+   "expected": "none",
+   "found": "none",
+   "passed": true
+  },
+  {
+   "rule": "dates",
+   "expected": "none",
+   "found": "none",
+   "passed": true
+  },
+  {
+   "rule": "times",
+   "expected": "none",
+   "found": "none",
+   "passed": true
+  },
+  {
+   "rule": "names",
+   "expected": "none",
+   "found": "none",
+   "passed": true
+  },
+  {
+   "rule": "respect",
+   "expected": "any",
+   "found": "formal",
+   "passed": true
+  },
+  {
+   "rule": "coverage",
+   "expected": "1",
+   "found": "1",
+   "passed": true
+  },
+  {
+   "rule": "language",
+   "expected": "tl",
+   "found": "tl",
+   "passed": true
+  },
+  {
+   "rule": "wording",
+   "expected": "none",
+   "found": "none",
+   "passed": true
+  }
+ ],
+ "seconds": {
+  "decided": 5.3,
+  "voice": 7
+ }
+}

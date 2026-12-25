@@ -251,6 +251,7 @@ export const getInbox = query({
           videoUrl: await fileUrl(ctx, r.videoStorageId),
           makingVideo: Boolean(message?.wantsVideo && !r.videoStorageId && !r.videoError && !r.voiceError),
           words: r.words ?? null,
+          recordedOn: message?.recordedOn ?? null,
         };
       }),
     );

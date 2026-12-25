@@ -65,7 +65,18 @@ export const STEPS: Record<"send" | "break" | "hour" | "not" | "answer", Step> =
       checks: [{ rule: "negation", expected: "open", found: "none", passed: false }],
     },
   },
-  answer: { side: "b", text: "Sige po, hindi ko siya gigisingin." },
+  answer: {
+    side: "b",
+    text: "Sige po, hindi ko siya gigisingin.",
+    // From testdata/rosa-answer-run.json.
+    saved: {
+      on: "2026-12-25",
+      translation: "Alright, I won't wake him up.",
+      back: "Sige, hindi ko siya gigisingin.",
+      audio: "/media/tools/rosa-answer.mp3",
+      checks: [{ rule: "negation", expected: "wake", found: "wake", passed: true }],
+    },
+  },
 };
 
 const step = v.union(v.literal("send"), v.literal("break"), v.literal("hour"), v.literal("not"), v.literal("answer"));
@@ -75,12 +86,12 @@ export const run = mutation({
   // not be checked.
   args: { demoCode: v.string(), step, recorded: v.optional(v.boolean()) },
   handler: async (ctx, { demoCode, step, recorded }): Promise<Id<"messages">> => {
-    const { side, text, planted, saved: tagalog } = STEPS[step];
-    // The saved runs are from English to Tagalog. Any other pair is live only.
+    const { side, text, planted, saved: kept } = STEPS[step];
+    // The saved runs are between English and Tagalog. Any other pair is live only.
     const pair = await sessionOf(ctx, demoCode);
     const [a, b] = await Promise.all([ctx.db.get("members", pair.sideA), ctx.db.get("members", pair.sideB)]);
     if (side === "a" && a?.language !== "en") throw new ConvexError("This one is in English.");
-    const saved = b?.language === "tl" ? tagalog : undefined;
+    const saved = a?.language === "en" && b?.language === "tl" ? kept : undefined;
     if (!recorded) {
       try {
         const messageId = await send(ctx, demoCode, side, { transcript: text }, { plantedSource: planted, keepPlanted: true });
@@ -139,7 +150,8 @@ export const instead = internalMutation({
     const crew = post ? SAVED[message.ready as keyof typeof CREW] : undefined;
     const one = post ? undefined : STEPS[message.ready as keyof typeof STEPS]?.saved;
     const listener = one && (await ctx.db.get("members", message.toIds[0]));
-    if (!crew && listener?.language !== "tl") return false;
+    const pair = `${message.sourceLang} ${listener?.language}`;
+    if (!crew && pair !== "en tl" && pair !== "tl en") return false;
     for (const render of renders) {
       const checks = await ctx.db.query("checks").withIndex("by_renderId", (q) => q.eq("renderId", render._id)).take(20);
       for (const check of checks) await ctx.db.delete("checks", check._id);
