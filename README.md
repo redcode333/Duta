@@ -6,7 +6,7 @@
 
 [![Checks](https://github.com/redcode333/duta/actions/workflows/checks.yml/badge.svg)](https://github.com/redcode333/duta/actions/workflows/checks.yml)
 
-**[▶ Watch the demo](https://youtu.be/-4R4xT61z6I)** (90 seconds) · **[Try it live](https://upbeat-starfish-388.convex.site/app.html#/try)** · [The site](https://upbeat-starfish-388.convex.site) · [How it is built](docs/architecture.md) · [What was measured](docs/accuracy.md) · [Build log](hackathon.md)
+**[▶ Watch the demo](https://youtu.be/-4R4xT61z6I)** (90 seconds) · **[Try it live](https://upbeat-starfish-388.convex.site/app.html#/try)** · [The site](https://upbeat-starfish-388.convex.site) · [How it differs](#how-it-differs-from-what-you-already-use) · [How it is built](docs/architecture.md) · [What was measured](docs/accuracy.md) · [Build log](hackathon.md)
 
 A landlord, a new boss, a supplier, a neighbour. When you do not share a language you smile, nod and say less than you mean. Dūta (दूत, Sanskrit for messenger) lets you talk. You speak yours, they hear theirs, on their own phone, with no app and no account. It reads every message back first, and keeps it if anything changed.
 
@@ -77,6 +77,31 @@ The bird stops where the message really is: under each stop is who did that part
 - **Each language is checked on its own.** Say it again and it goes to the held language only.
 
 The rules are in one table, in [`convex/lib/groupRules.ts`](convex/lib/groupRules.ts).
+
+## How it differs from what you already use
+
+There are good translators already, and for most messages they are enough. The difference is what happens when one gets it wrong. They show you the result and leave it to you to notice, in a language you cannot read. Dūta reads its own work back, compares it with what you said, and does not deliver it if they disagree.
+
+| | Made for | If the translation is wrong | What it does better than Dūta |
+|---|---|---|---|
+| **[WhatsApp's own translation](https://faq.whatsapp.com/2338676069842964/)** | Reading a message you were sent, in one chat or a group | The reader sees it. The sender is not part of it | Runs on the phone, so nobody else reads it. Nothing to join |
+| **[Apple Live Translation](https://support.apple.com/en-us/123720)** | Texts and calls from an iPhone with Apple Intelligence | It is sent. Apple's page says to check important information for accuracy | Live calls, and it runs on the device |
+| **[Google Translate](https://support.google.com/translate/answer/6142474)** | Talking face to face, or listening | You hear it as it comes | More than 70 languages, close to real time |
+| **[DeepL Voice](https://support.deepl.com/hc/en-us/articles/26941890203292-About-group-conversations)** | Live conversations at work. Guests join by QR code, with no app | It appears as people speak | Whole groups talking live, and a company's own word list |
+| **[HeyGen](https://help.heygen.com/en/articles/10029081-how-to-get-started-with-video-translation)** | Translating finished videos for an audience | You proofread the script, or invite someone who can | Keeps your own voice, in 175+ languages, with finer lip movement |
+| **[Echo Trans](https://www.producthunt.com/posts/echo-trans)** | Checking one text by translating it back. The closest in idea | You compare the two texts and decide | Simple, and needs no second person |
+| **Dūta** | Messages between people who share no language, one to one or in a group | **It is not delivered, and you see which fact changed** | |
+
+What we have not found together anywhere else:
+
+- **A stop, not a warning.** [Eleven rules in plain code](convex/meaning/check.ts) decide, not a model and not you.
+- **Each language on its own.** In a group of six languages, a mistake in one holds only that one.
+- **The answer is checked too.** What comes back to you passed the same rules.
+- **The same check everywhere:** text, voice, a photo that speaks, groups, WhatsApp and iMessage.
+
+When not to use it: for a live call, a language outside the eleven, or anything that must stay end-to-end encrypted, one of the others is the better choice. Dūta takes a few seconds more, and it can still be wrong: [here is how often](#how-well-it-works).
+
+<sub>From each product's own pages, read on 25 December 2026. "If the translation is wrong" is what those pages describe. None of them mentions a check that stops a message. They may have changed since.</sub>
 
 ## How the check works
 

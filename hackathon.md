@@ -182,3 +182,5 @@ Live site, visible Chrome, 2026-12-24. Seconds from send to all audio, about ±1
   out in the browser; the video itself is not sent (`src/shared/clip.ts`).
 - All three scenes are tested through the real workflow and the real check, with
   stand-ins for the models only (`tests/server/scenes.test.ts`).
+- The README compares Dūta with six products people already use, from their own pages,
+  with what each does better.
