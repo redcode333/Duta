@@ -11,13 +11,14 @@ type Example = { said: string; translation: string; back: string; delivered: boo
 
 const { tl: broken } = tools.tabletBroken.languages;
 const { es, ar } = tools.wake.languages;
-const EXAMPLES: Record<Letter, Example[]> = {
+const EXAMPLES: Record<Letter | "someone", Example[]> = {
   nanny: [
     ...saved.map((e) => ({ ...e, voice: `/media/tools/rosa-${e.id}.mp3` })),
     { said: tools.tabletBroken.said, ...broken, checks: broken.failed.map((f) => ({ ...f, passed: false })) },
   ],
   client: [{ said: tools.wake.said, ...es, checks: [] }],
   crew: [{ said: tools.wake.said, ...ar, checks: [] }],
+  someone: [],
 };
 
 // How far the example has got: letters typed, words heard, then the proof.
@@ -27,12 +28,15 @@ const whole = (example: Example): Shown => ({ example, typed: example.said.lengt
 
 const start = (example: Example): Shown => ({ example, typed: 0, heard: 0, proof: 0 });
 
-export function useExamples(letter: Letter, running: boolean): Shown {
+// Empty for someone you know: only you can write to them.
+const NONE: Example = { said: "", translation: "", back: "", delivered: true, checks: [] };
+
+export function useExamples(letter: Letter | "someone", running: boolean): Shown {
   const examples = EXAMPLES[letter];
   const [calm] = useState(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
-  const [shown, setShown] = useState<Shown>(() => (calm ? whole : start)(examples[0]));
+  const [shown, setShown] = useState<Shown>(() => (calm ? whole : start)(examples[0] ?? NONE));
   useEffect(() => {
-    if (!running) return;
+    if (!running || !examples.length) return;
     if (calm) return setShown(whole(examples[0]));
     let timer = 0;
     const play = async () => {
@@ -60,6 +64,6 @@ export function useExamples(letter: Letter, running: boolean): Shown {
   return shown;
 }
 
-export const proofOf = (e: { back: string; checks: Check[]; delivered: boolean }) => ({
-  back: e.back, chips: chips(e.checks), delivered: e.delivered, result: e.delivered ? "Meaning checked. Delivered." : held(e.checks),
+export const proofOf = (e: { back: string; checks: Check[]; delivered: boolean; mine?: string }) => ({
+  back: e.back, chips: chips(e.checks, e.mine), delivered: e.delivered, result: e.delivered ? "Meaning checked. Delivered." : held(e.checks),
 });

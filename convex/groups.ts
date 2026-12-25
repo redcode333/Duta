@@ -73,26 +73,30 @@ export async function count(ctx: MutationCtx, groupId: Id<"groups">, language: s
   const group = (await ctx.db.get("groups", groupId))!;
   const counts = { ...group.counts, [language]: (group.counts[language] ?? 0) + by };
   if (counts[language] <= 0) delete counts[language];
-  await ctx.db.patch("groups", groupId, { counts });
+  // A group made before Dūta spoke this language has no slot for it yet.
+  const slots = group.slots[language] ? group.slots : { ...group.slots, [language]: await slot(ctx, group.spaceId, language) };
+  await ctx.db.patch("groups", groupId, { counts, slots });
 }
+
+// One listener stands for everyone in the group who speaks a language.
+const slot = (ctx: MutationCtx, spaceId: Id<"spaces">, language: string) =>
+  ctx.db.insert("members", {
+    spaceId,
+    name: language,
+    language,
+    mixedLanguages: false,
+    role: "adult",
+    city: "",
+    country: "",
+    voiceConsent: false,
+  });
 
 export async function newGroup(ctx: MutationCtx, name: string) {
   const tidy = name.trim().replace(/\s+/g, " ");
   if (!tidy || tidy.length > 60) throw new ConvexError("A group name is 1 to 60 characters.");
   const spaceId = await ctx.db.insert("spaces", { kind: "work", name: tidy, channel: "group", dailyVideoBudget: 0 });
   const slots: Record<string, Id<"members">> = {};
-  for (const language of LANGUAGES) {
-    slots[language] = await ctx.db.insert("members", {
-      spaceId,
-      name: language,
-      language,
-      mixedLanguages: false,
-      role: "adult",
-      city: "",
-      country: "",
-      voiceConsent: false,
-    });
-  }
+  for (const language of LANGUAGES) slots[language] = await slot(ctx, spaceId, language);
   const groupId = await ctx.db.insert("groups", { spaceId, name: tidy, switches: DEFAULTS, counts: {}, slots });
   return (await ctx.db.get("groups", groupId))!;
 }

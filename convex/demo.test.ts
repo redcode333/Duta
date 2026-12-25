@@ -43,6 +43,24 @@ test("a new session speaks English to the person picked, under a code nobody can
   });
 });
 
+test("anyone may write in their own language, to someone who speaks another", async () => {
+  const t = setUp();
+  const { demoCode } = await t.mutation(api.demo.createSession, { letter: "someone", mine: "ja", theirs: "pt" });
+  expect(await t.query(api.demo.getSession, { demoCode })).toEqual({ a: { name: "You", language: "ja" }, b: { name: "", language: "pt" } });
+  const out = await t.mutation(api.demo.sendText, { demoCode, text: "明日の9時に来てください。" });
+  const back = await t.mutation(api.demo.sendText, { demoCode, side: "b", text: "Combinado." });
+  expect((await t.query(api.demo.getMessage, { demoCode, messageId: out }))!.message.sourceLang).toBe("ja");
+  expect((await t.query(api.demo.getMessage, { demoCode, messageId: back }))!.message.sourceLang).toBe("pt");
+});
+
+test("Rosa stays Tagalog whatever is asked, and two of one language are turned away", async () => {
+  const t = setUp();
+  const { demoCode } = await t.mutation(api.demo.createSession, { letter: "nanny", mine: "de", theirs: "fr" });
+  expect(await t.query(api.demo.getSession, { demoCode })).toMatchObject({ a: { language: "de" }, b: { name: "Rosa", language: "tl" } });
+  await expect(t.mutation(api.demo.createSession, { letter: "nanny", mine: "tl" })).rejects.toThrow(/two different/);
+  await expect(t.mutation(api.demo.createSession, { letter: "someone", mine: "fr", theirs: "fr" })).rejects.toThrow(/two different/);
+});
+
 test("an unknown code shows nothing", async () => {
   expect(await setUp().query(api.demo.getSession, { demoCode: "nope" })).toBeNull();
 });

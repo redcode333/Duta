@@ -1,7 +1,7 @@
-// What Dūta says itself inside a chat, in the seven languages it speaks. These
+// What Dūta says itself inside a chat, in every language it speaks. These
 // lines are fixed, so nothing here needs checking when a message is sent.
 
-export const LANGUAGES = ["en", "es", "tl", "ar", "zh", "ko", "hi"] as const;
+export const LANGUAGES = ["en", "es", "tl", "ar", "zh", "ko", "hi", "fr", "de", "pt", "ja"] as const;
 export type Language = (typeof LANGUAGES)[number];
 
 // Asked before we know the language: each line asks in its own words.
@@ -14,6 +14,10 @@ export const CHOOSE = [
   "5. 中文：回复 5",
   "6. 한국어: 6을 보내 주세요",
   "7. हिन्दी: 7 भेजें",
+  "8. Français : répondez 8",
+  "9. Deutsch: antworte 9",
+  "10. Português: responda 10",
+  "11. 日本語：11と送ってください",
 ].join("\n");
 
 type Words = {
@@ -182,6 +186,90 @@ export const WORDS: Record<Language, Words> = {
     lost: "आपका वॉइस नोट नहीं पहुँचा। कृपया फिर से भेजें।",
     notDelivered: "संदेश नहीं पहुँचा। कृपया फिर से भेजें।",
     left: "दूसरा व्यक्ति जा चुका है, इसलिए कुछ नहीं भेजा गया।",
+  },
+  fr: {
+    stop: ["arrêter", "arrêt"],
+    help: ["aide"],
+    connected: "Vous êtes connectés. Envoyez un texte ou un message vocal.",
+    invite: "C’est prêt. Envoyez ce lien à l’autre personne :",
+    help1: "Dūta porte vos textes et messages vocaux dans la langue de l’autre personne, seulement si le sens passe une vérification. Envoyez ARRÊTER pour partir et faire supprimer votre numéro de Dūta.",
+    stopped: "Vous avez quitté Dūta. Nous supprimons votre numéro de Dūta.",
+    notSent: (said, back) => `Non envoyé. ${said} est revenu en ${back}. Vous le redites ?`,
+    notChecked: "Non envoyé : la vérification n’a pas pu se faire. Vous le redites ?",
+    halfAsk: (said) => `Non envoyé. Vous avez dit « ${said} ». Matin ou après-midi ? Renvoyez-le avec am ou pm.`,
+    waiting: "L’autre personne n’est pas encore là, donc rien n’a été envoyé.",
+    kinds: "Seuls les textes et les messages vocaux peuvent être envoyés.",
+    busy: "Trop de messages, ou le budget du jour est épuisé. Réessayez plus tard.",
+    tooMany: {
+      minute: "Trop de messages. Celui-ci n’a pas été envoyé. Réessayez dans une minute.",
+      day: "Trop de messages. Celui-ci n’a pas été envoyé. Réessayez demain.",
+    },
+    lost: "Votre message vocal n’est pas arrivé. Renvoyez-le, s’il vous plaît.",
+    notDelivered: "Non remis. Renvoyez-le, s’il vous plaît.",
+    left: "L’autre personne est partie, donc rien n’a été envoyé.",
+  },
+  de: {
+    stop: ["stopp", "ende"],
+    help: ["hilfe"],
+    connected: "Ihr seid verbunden. Schick einen Text oder eine Sprachnachricht.",
+    invite: "Fertig. Schick diesen Link an die andere Person:",
+    help1: "Dūta bringt deine Texte und Sprachnachrichten in die Sprache der anderen Person, aber nur, wenn die Bedeutung eine Prüfung besteht. Sende STOPP, um zu gehen und deine Nummer bei Dūta löschen zu lassen.",
+    stopped: "Du hast Dūta verlassen. Wir löschen deine Nummer bei Dūta.",
+    notSent: (said, back) => `Nicht gesendet. ${said} kam als ${back} zurück. Sagst du es noch einmal?`,
+    notChecked: "Nicht gesendet: Es konnte nicht geprüft werden. Sagst du es noch einmal?",
+    halfAsk: (said) => `Nicht gesendet. Du hast „${said}“ gesagt. Vormittag oder Nachmittag? Sende es noch einmal mit am oder pm.`,
+    waiting: "Die andere Person ist noch nicht dabei, deshalb wurde nichts gesendet.",
+    kinds: "Es können nur Texte und Sprachnachrichten gesendet werden.",
+    busy: "Zu viele Nachrichten, oder das heutige Budget ist aufgebraucht. Bitte versuche es später.",
+    tooMany: {
+      minute: "Zu viele Nachrichten. Diese wurde nicht gesendet. Versuche es in einer Minute noch einmal.",
+      day: "Zu viele Nachrichten. Diese wurde nicht gesendet. Versuche es morgen noch einmal.",
+    },
+    lost: "Deine Sprachnachricht ist nicht angekommen. Bitte schick sie noch einmal.",
+    notDelivered: "Nicht zugestellt. Bitte schick es noch einmal.",
+    left: "Die andere Person ist gegangen, deshalb wurde nichts gesendet.",
+  },
+  pt: {
+    stop: ["sair", "pare"],
+    help: ["ajuda"],
+    connected: "Vocês estão conectados. Envie um texto ou uma mensagem de voz.",
+    invite: "Pronto. Envie este link para a outra pessoa:",
+    help1: "A Dūta leva seus textos e mensagens de voz para o idioma da outra pessoa, só se o sentido passar por uma conferência. Envie SAIR para sair e apagar seu número da Dūta.",
+    stopped: "Você saiu da Dūta. Estamos apagando seu número da Dūta.",
+    notSent: (said, back) => `Não enviado. ${said} voltou como ${back}. Pode dizer de novo?`,
+    notChecked: "Não enviado: não foi possível conferir. Pode dizer de novo?",
+    halfAsk: (said) => `Não enviado. Você disse “${said}”. Manhã ou tarde? Envie de novo com am ou pm.`,
+    waiting: "A outra pessoa ainda não entrou, então nada foi enviado.",
+    kinds: "Só é possível enviar textos e mensagens de voz.",
+    busy: "Mensagens demais, ou o orçamento de hoje acabou. Tente mais tarde.",
+    tooMany: {
+      minute: "Mensagens demais. Esta não foi enviada. Tente de novo em um minuto.",
+      day: "Mensagens demais. Esta não foi enviada. Tente de novo amanhã.",
+    },
+    lost: "Sua mensagem de voz não chegou. Envie de novo, por favor.",
+    notDelivered: "Não foi entregue. Envie de novo, por favor.",
+    left: "A outra pessoa saiu, então nada foi enviado.",
+  },
+  ja: {
+    stop: ["停止", "やめる"],
+    help: ["ヘルプ"],
+    connected: "つながりました。文字か音声メッセージを送ってください。",
+    invite: "準備ができました。このリンクを相手に送ってください：",
+    help1: "Dūtaは文字と音声を相手の言語に訳し、意味の確認に通ったときだけ届けます。「停止」と送ると終了し、Dūtaからあなたの番号を消します。",
+    stopped: "Dūtaを終了しました。Dūtaからあなたの番号を消します。",
+    notSent: (said, back) => `送信していません。${said}が${back}になって戻りました。もう一度言ってもらえますか？`,
+    notChecked: "送信していません。確認できませんでした。もう一度言ってもらえますか？",
+    halfAsk: (said) => `送信していません。「${said}」とのことですが、午前ですか、午後ですか？amかpmを付けてもう一度送ってください。`,
+    waiting: "相手がまだ参加していないため、何も送信していません。",
+    kinds: "送れるのは文字と音声メッセージだけです。",
+    busy: "メッセージが多すぎるか、今日の予算を使い切りました。あとでお試しください。",
+    tooMany: {
+      minute: "メッセージが多すぎます。この分は送信していません。1分後にお試しください。",
+      day: "メッセージが多すぎます。この分は送信していません。明日お試しください。",
+    },
+    lost: "音声メッセージが届きませんでした。もう一度送ってください。",
+    notDelivered: "届きませんでした。もう一度送ってください。",
+    left: "相手が退出したため、何も送信していません。",
   },
 };
 

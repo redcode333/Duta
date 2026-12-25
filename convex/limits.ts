@@ -7,7 +7,8 @@ import { internalMutation, internalQuery, type ActionCtx, type MutationCtx, type
 const limiter = new RateLimiter(components.rateLimiter, {
   sessionMessages: { kind: "fixed window", rate: 10, period: MINUTE },
   // The demo has no accounts, so these hold for everyone together.
-  allMessages: { kind: "fixed window", rate: 30, period: MINUTE },
+  // Spread over a few rows: messages sent at one instant must not wait on one.
+  allMessages: { kind: "fixed window", rate: 30, period: MINUTE, shards: 3 },
   newSessions: { kind: "fixed window", rate: 200, period: HOUR },
   sessionUploads: { kind: "fixed window", rate: 20, period: MINUTE },
   // Registering a number costs one of a few places. The visitor is only what

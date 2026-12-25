@@ -1,6 +1,7 @@
 // The public demo: type a message into a session and watch it travel. There are
 // no accounts; knowing the demo code is what lets you in.
 import type { ChatApp } from "./chatApps";
+import { LANGUAGES } from "./chatWords";
 import { ConvexError, v } from "convex/values";
 import { KEEP_MS } from "./cleanup";
 import type { Id } from "./_generated/dataModel";
@@ -21,24 +22,34 @@ const side = v.union(v.literal("a"), v.literal("b"));
 const photo = v.object({ storageId: v.id("_storage"), consent: v.boolean() });
 type Photo = typeof photo.type;
 
-// The three letters on the send screen.
+// The sample people, and a place for someone the visitor knows.
 const LETTERS = {
   client: { kind: "work", name: "Lucía", language: "es", role: "adult", city: "Mexico City", country: "MX" },
   nanny: { kind: "home", name: "Rosa", language: "tl", role: "helper", city: "Manila", country: "PH" },
   crew: { kind: "work", name: "Omar", language: "ar", role: "worker", city: "Dubai", country: "AE" },
+  someone: { kind: "work", name: "", language: "es", role: "adult", city: "", country: "" },
 } as const;
+
+const language = v.union(...LANGUAGES.map((l) => v.literal(l)));
 
 // A new pair of people for one visitor. The code is the only way in.
 export const createSession = mutation({
-  args: { letter: v.union(v.literal("client"), v.literal("nanny"), v.literal("crew")) },
-  handler: async (ctx, { letter }) => {
+  args: {
+    letter: v.union(v.literal("client"), v.literal("nanny"), v.literal("crew"), v.literal("someone")),
+    mine: v.optional(language),
+    // Only for someone the visitor knows: the sample people have their own.
+    theirs: v.optional(language),
+  },
+  handler: async (ctx, { letter, mine = "en", theirs }) => {
+    const { kind, ...sample } = LETTERS[letter];
+    const them = letter === "someone" && theirs ? { ...sample, language: theirs } : sample;
+    if (them.language === mine) throw new ConvexError("Choose two different languages.");
     await takeSessionSlot(ctx);
-    const { kind, ...them } = LETTERS[letter];
     const demoCode = crypto.randomUUID().replaceAll("-", "").slice(0, 20);
     const spaceId = await ctx.db.insert("spaces", { kind, name: "Demo", channel: "web", dailyVideoBudget: 0 });
     const person = { spaceId, mixedLanguages: false, voiceConsent: false };
     const sideA = await ctx.db.insert("members", {
-      ...person, name: "You", language: "en", role: kind === "work" ? "lead" : "adult", city: "Austin", country: "US",
+      ...person, name: "You", language: mine, role: kind === "work" ? "lead" : "adult", city: "", country: "",
     });
     const sideB = await ctx.db.insert("members", { ...person, ...them });
     await ctx.db.insert("sessions", { demoCode, sideA, sideB });

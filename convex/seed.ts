@@ -2,12 +2,13 @@
 // Both are safe to run again. The demo people are invented.
 import { internalMutation, type MutationCtx } from "./_generated/server";
 import type { Doc } from "./_generated/dataModel";
+import { LANGUAGES } from "./chatWords";
 import { BACK_TRANSLATOR, DEFAULT_VOICE_ID, TRANSLATOR, VOICE_MODEL } from "./models";
 
 export const routes = internalMutation({
   args: {},
   handler: async (ctx) => {
-    for (const other of ["es", "tl", "ar", "zh", "ko", "hi"]) {
+    for (const other of LANGUAGES.filter((l) => l !== "en")) {
       for (const [sourceLang, targetLang] of [["en", other], [other, "en"]]) {
         const route = {
           sourceLang,
@@ -84,7 +85,7 @@ export const evaluation = internalMutation({
       work: { sender: "lead", listener: "worker" },
     } as const;
     for (const kind of ["family", "home", "work"] as const) {
-      for (const language of ["es", "tl", "ar", "zh", "ko", "hi"]) {
+      for (const language of LANGUAGES.filter((l) => l !== "en")) {
         const place = { city: "Testville", country: "US" };
         await session(
           ctx,

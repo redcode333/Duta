@@ -4,6 +4,7 @@ import { ConvexError } from "convex/values";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../convex/_generated/api";
 import type { Id } from "../convex/_generated/dataModel";
+import type { Lang } from "./group/words";
 import { toPortrait } from "./portrait";
 import { reportError } from "./sentry";
 
@@ -105,30 +106,32 @@ export function useHold(done: (blob: Blob) => void, failed: (why: "microphone" |
   return { recording, button };
 }
 
-// One session for each letter, kept while this tab is open.
+// One session for each person and pair of languages, kept while this tab is open.
 export type Letter = "client" | "nanny" | "crew";
-export function useSession(letter: Letter) {
+export function useSession(letter: Letter | "someone", mine: Lang = "en", theirs?: Lang) {
+  const pair = [letter, mine, letter === "someone" && theirs].filter(Boolean).join("-");
   const create = useMutation(api.demo.createSession);
-  const [codes, setCodes] = useState<Partial<Record<Letter, string>>>({});
+  const [codes, setCodes] = useState<Record<string, string>>({});
   const [error, setError] = useState<string>();
-  const asked = useRef(new Set<Letter>());
-  const stored = sessionStorage.getItem(`duta-${letter}`);
-  const code = codes[letter] ?? stored ?? undefined;
+  const asked = useRef(new Set<string>());
+  const stored = sessionStorage.getItem(`duta-${pair}`);
+  const code = codes[pair] ?? stored ?? undefined;
 
   useEffect(() => {
-    if (code || asked.current.has(letter)) return;
-    asked.current.add(letter);
-    create({ letter }).then(
+    if (code || asked.current.has(pair)) return;
+    asked.current.add(pair);
+    setError(undefined);
+    create({ letter, mine, theirs: letter === "someone" ? theirs : undefined }).then(
       ({ demoCode }) => {
-        sessionStorage.setItem(`duta-${letter}`, demoCode);
-        setCodes((old) => ({ ...old, [letter]: demoCode }));
+        sessionStorage.setItem(`duta-${pair}`, demoCode);
+        setCodes((old) => ({ ...old, [pair]: demoCode }));
       },
       (failure) => {
-        asked.current.delete(letter);
+        asked.current.delete(pair);
         setError(plainError(failure));
       },
     );
-  }, [letter, code, create]);
+  }, [pair, letter, mine, theirs, code, create]);
 
   return { code, error };
 }

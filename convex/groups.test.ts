@@ -281,3 +281,21 @@ describe("joining by code", () => {
     await expect(t.mutation(api.invites.join, { code: g.code, nickname: "Luis", language: "es", secret: "short" })).rejects.toThrow(/sign-in/);
   });
 });
+
+// Groups that were open before French was added have no place for it.
+test("a language added later can join a group made before it", async () => {
+  const t = setUp();
+  const { owner, code } = await crew(t);
+  await t.run(async (ctx) => {
+    const group = (await ctx.db.query("groups").first())!;
+    const { fr: _gone, ...slots } = group.slots;
+    await ctx.db.patch("groups", group._id, { slots });
+  });
+  const secret = secretFor("amelie");
+  await t.mutation(api.invites.join, { code, nickname: "Amélie", language: "fr", secret });
+  const [waiting] = await t.query(api.groups.waiting, { secret: owner });
+  await t.mutation(api.groups.admit, { secret: owner, personId: waiting.id, yes: true });
+  const group = await t.run((ctx) => ctx.db.query("groups").first());
+  expect(group!.counts.fr).toBe(1);
+  expect(await t.run((ctx) => ctx.db.get("members", group!.slots.fr))).toMatchObject({ language: "fr" });
+});
