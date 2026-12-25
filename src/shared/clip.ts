@@ -1,5 +1,5 @@
 // A short video of yourself, turned into what a talking photo needs: one still
-// of your face and the words you say. The video itself never leaves the device.
+// of your face and the sound of you speaking. The video itself never leaves the device.
 
 const LONGEST_S = 30;
 const RATE = 16_000;

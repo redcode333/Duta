@@ -99,7 +99,7 @@ async function notEnough(ctx: MutationCtx, languages: string[], senderLanguage: 
   const voice = voiceCeilingCents(text);
   const cents = languages.reduce((all, l) => all + voice + (l === senderLanguage ? 0 : 1), 0);
   if (await hasBudget(ctx, Math.max(cents, 5))) return null;
-  return `Today's demo budget is not enough for ${languages.length} languages. Nothing was sent.`;
+  return `Today's demo budget is not enough for ${languages.length} ${languages.length === 1 ? "language" : "languages"}. Nothing was sent.`;
 }
 
 // The replied-to message, if the caller can see it.

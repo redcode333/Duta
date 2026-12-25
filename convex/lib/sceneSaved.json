@@ -1,1 +1,441 @@
-{}
+{
+ "heat": {
+  "on": "2026-12-25",
+  "translation": "Die Heizung ist aus. Kann jemand am Freitag vor 18 Uhr kommen?",
+  "back": "The heating is off. Can someone come on Friday before 6pm?",
+  "audio": "/media/scenes/heat.mp3",
+  "checks": [
+   {
+    "rule": "negation",
+    "expected": "none",
+    "found": "none",
+    "passed": true
+   },
+   {
+    "rule": "numbers",
+    "expected": "none",
+    "found": "none",
+    "passed": true
+   },
+   {
+    "rule": "money",
+    "expected": "none",
+    "found": "none",
+    "passed": true
+   },
+   {
+    "rule": "dates",
+    "expected": "2026-12-25",
+    "found": "2026-12-25",
+    "passed": true
+   },
+   {
+    "rule": "times",
+    "expected": "18:00",
+    "found": "18:00",
+    "passed": true
+   },
+   {
+    "rule": "names",
+    "expected": "none",
+    "found": "none",
+    "passed": true
+   },
+   {
+    "rule": "respect",
+    "expected": "any",
+    "found": "formal",
+    "passed": true
+   },
+   {
+    "rule": "coverage",
+    "expected": "2",
+    "found": "2",
+    "passed": true
+   },
+   {
+    "rule": "language",
+    "expected": "en",
+    "found": "en",
+    "passed": true
+   },
+   {
+    "rule": "wording",
+    "expected": "none",
+    "found": "none",
+    "passed": true
+   }
+  ]
+ },
+ "heatAnswer": {
+  "on": "2026-12-25",
+  "translation": "Yes, the technician is coming on Friday at 15:00.",
+  "back": "Ja, der Techniker kommt am Freitag um 15:00.",
+  "audio": "/media/scenes/heatAnswer.mp3",
+  "checks": [
+   {
+    "rule": "negation",
+    "expected": "none",
+    "found": "none",
+    "passed": true
+   },
+   {
+    "rule": "numbers",
+    "expected": "none",
+    "found": "none",
+    "passed": true
+   },
+   {
+    "rule": "money",
+    "expected": "none",
+    "found": "none",
+    "passed": true
+   },
+   {
+    "rule": "dates",
+    "expected": "2026-12-25",
+    "found": "2026-12-25",
+    "passed": true
+   },
+   {
+    "rule": "times",
+    "expected": "15:00",
+    "found": "15:00",
+    "passed": true
+   },
+   {
+    "rule": "names",
+    "expected": "none",
+    "found": "none",
+    "passed": true
+   },
+   {
+    "rule": "respect",
+    "expected": "any",
+    "found": "formal",
+    "passed": true
+   },
+   {
+    "rule": "coverage",
+    "expected": "1",
+    "found": "1",
+    "passed": true
+   },
+   {
+    "rule": "language",
+    "expected": "de",
+    "found": "de",
+    "passed": true
+   },
+   {
+    "rule": "wording",
+    "expected": "none",
+    "found": "none",
+    "passed": true
+   }
+  ]
+ },
+ "rent": {
+  "on": "2026-12-25",
+  "translation": "Ich zahle 950 Euro, nicht 900.",
+  "back": "I am paying 950 euros, not 900.",
+  "checks": [
+   {
+    "rule": "negation",
+    "expected": "none",
+    "found": "none",
+    "passed": true
+   },
+   {
+    "rule": "numbers",
+    "expected": "none",
+    "found": "none",
+    "passed": true
+   },
+   {
+    "rule": "money",
+    "expected": "900 EUR, not 950 EUR",
+    "found": "950 EUR, not 900 EUR",
+    "passed": false
+   },
+   {
+    "rule": "dates",
+    "expected": "none",
+    "found": "none",
+    "passed": true
+   },
+   {
+    "rule": "times",
+    "expected": "none",
+    "found": "none",
+    "passed": true
+   },
+   {
+    "rule": "names",
+    "expected": "none",
+    "found": "none",
+    "passed": true
+   },
+   {
+    "rule": "respect",
+    "expected": "any",
+    "found": "formal",
+    "passed": true
+   },
+   {
+    "rule": "coverage",
+    "expected": "1",
+    "found": "1",
+    "passed": true
+   },
+   {
+    "rule": "language",
+    "expected": "en",
+    "found": "en",
+    "passed": true
+   },
+   {
+    "rule": "wording",
+    "expected": "900 euros, not 950",
+    "found": "950 euros, not 900",
+    "passed": false
+   }
+  ]
+ },
+ "home": {
+  "on": "2026-12-25",
+  "translation": "Abuela, voy a casa el domingo.",
+  "back": "Grandma, I'm going home on Sunday.",
+  "audio": "/media/scenes/home.mp3",
+  "video": "/media/scenes/home.mp4",
+  "words": [
+   {
+    "end": 490,
+    "start": 118,
+    "text": "Abuela,"
+   },
+   {
+    "end": 914,
+    "start": 778,
+    "text": "voy"
+   },
+   {
+    "end": 998,
+    "start": 964,
+    "text": "a"
+   },
+   {
+    "end": 1303,
+    "start": 1032,
+    "text": "casa"
+   },
+   {
+    "end": 1404,
+    "start": 1303,
+    "text": "el"
+   },
+   {
+    "end": 1845,
+    "start": 1455,
+    "text": "domingo."
+   }
+  ],
+  "checks": [
+   {
+    "rule": "negation",
+    "expected": "none",
+    "found": "none",
+    "passed": true
+   },
+   {
+    "rule": "numbers",
+    "expected": "none",
+    "found": "none",
+    "passed": true
+   },
+   {
+    "rule": "money",
+    "expected": "none",
+    "found": "none",
+    "passed": true
+   },
+   {
+    "rule": "dates",
+    "expected": "2026-12-27",
+    "found": "2026-12-27",
+    "passed": true
+   },
+   {
+    "rule": "times",
+    "expected": "none",
+    "found": "none",
+    "passed": true
+   },
+   {
+    "rule": "names",
+    "expected": "none",
+    "found": "none",
+    "passed": true
+   },
+   {
+    "rule": "respect",
+    "expected": "any",
+    "found": "formal",
+    "passed": true
+   },
+   {
+    "rule": "coverage",
+    "expected": "1",
+    "found": "1",
+    "passed": true
+   },
+   {
+    "rule": "language",
+    "expected": "en",
+    "found": "en",
+    "passed": true
+   },
+   {
+    "rule": "wording",
+    "expected": "none",
+    "found": "none",
+    "passed": true
+   }
+  ]
+ },
+ "homeAnswer": {
+  "on": "2026-12-25",
+  "translation": "What joy! I'll wait for you on Sunday with your favorite soup.",
+  "back": "¡Qué alegría! Te espero el domingo con tu sopa favorita.",
+  "audio": "/media/scenes/homeAnswer.mp3",
+  "checks": [
+   {
+    "rule": "negation",
+    "expected": "none",
+    "found": "none",
+    "passed": true
+   },
+   {
+    "rule": "numbers",
+    "expected": "none",
+    "found": "none",
+    "passed": true
+   },
+   {
+    "rule": "money",
+    "expected": "none",
+    "found": "none",
+    "passed": true
+   },
+   {
+    "rule": "dates",
+    "expected": "2026-12-27",
+    "found": "2026-12-27",
+    "passed": true
+   },
+   {
+    "rule": "times",
+    "expected": "none",
+    "found": "none",
+    "passed": true
+   },
+   {
+    "rule": "names",
+    "expected": "none",
+    "found": "none",
+    "passed": true
+   },
+   {
+    "rule": "respect",
+    "expected": "any",
+    "found": "informal",
+    "passed": true
+   },
+   {
+    "rule": "coverage",
+    "expected": "1",
+    "found": "2",
+    "passed": true
+   },
+   {
+    "rule": "language",
+    "expected": "es",
+    "found": "es",
+    "passed": true
+   },
+   {
+    "rule": "wording",
+    "expected": "none",
+    "found": "none",
+    "passed": true
+   }
+  ]
+ },
+ "land": {
+  "on": "2026-12-25",
+  "translation": "Mi vuelo aterriza a las 9 pm, no a las 7 pm.",
+  "back": "My flight lands at 9 pm, not at 7 pm.",
+  "checks": [
+   {
+    "rule": "negation",
+    "expected": "none",
+    "found": "none",
+    "passed": true
+   },
+   {
+    "rule": "numbers",
+    "expected": "none",
+    "found": "none",
+    "passed": true
+   },
+   {
+    "rule": "money",
+    "expected": "none",
+    "found": "none",
+    "passed": true
+   },
+   {
+    "rule": "dates",
+    "expected": "none",
+    "found": "none",
+    "passed": true
+   },
+   {
+    "rule": "times",
+    "expected": "19:00, not 21:00",
+    "found": "21:00, not 19:00",
+    "passed": false
+   },
+   {
+    "rule": "names",
+    "expected": "none",
+    "found": "none",
+    "passed": true
+   },
+   {
+    "rule": "respect",
+    "expected": "any",
+    "found": "formal",
+    "passed": true
+   },
+   {
+    "rule": "coverage",
+    "expected": "1",
+    "found": "1",
+    "passed": true
+   },
+   {
+    "rule": "language",
+    "expected": "en",
+    "found": "en",
+    "passed": true
+   },
+   {
+    "rule": "wording",
+    "expected": "7 pm, 9 pm",
+    "found": "9 pm, 7 pm",
+    "passed": false
+   }
+  ]
+ }
+}

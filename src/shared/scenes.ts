@@ -31,7 +31,7 @@ export const LANDLORD: PairScene = {
     fr: "Le chauffage est en panne. Quelqu’un peut-il venir vendredi avant 18 h ?",
     de: "Die Heizung ist aus. Kann am Freitag vor 18 Uhr jemand kommen?",
     pt: "O aquecimento está desligado. Alguém pode vir na sexta-feira antes das 18h?",
-    ja: "暖房がつきません。金曜日の午後6時までに誰か来てもらえますか？",
+    ja: "暖房が壊れています。金曜日の午後6時より前に誰か来てもらえますか？",
   },
   answer: { text: "Ja, der Techniker kommt am Freitag um 15 Uhr.", means: "Yes, the technician is coming on Friday at 3 pm." },
   wrong: { text: "I will pay 900 euros, not 950.", note: "We made the translator swap 900 and 950." },

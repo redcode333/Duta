@@ -32,7 +32,7 @@ export const LINES: Line[] = [
   { said: "The budget is 50,000 dollars, not 15,000.", facts: euros(50000, 15000, "USD"), in: { ja: "予算は15,000ドルではなく50,000ドルです。" } },
   { said: "Your promotion is approved. Please keep it between us.", in: { hi: "आपका प्रमोशन मंज़ूर हो गया है। कृपया इसे हमारे बीच रखें।" } },
   { said: "Understood. I’ll bring the slides.", in: { ja: "わかりました。スライドを持っていきます。" } },
-  { said: "Perfect. Should I bring the March numbers too?", in: { es: "Perfecto. ¿Llevo también los números de marzo?" } },
+  { said: "Perfect. Should I bring the sales numbers too?", in: { es: "Perfecto. ¿Llevo también los números de ventas?" } },
 ];
 
 export async function standIn(url: string, init?: RequestInit): Promise<Response> {

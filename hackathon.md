@@ -21,7 +21,7 @@
   `openai/gpt-oss-120b` on Groq (also re-reads facts), then `gemini-helium`. Voice:
   `elevenlabs-v3`. Video: `hedra-character-3`. Speech: `assemblyai-stt-3-7`
 - **Started:** 2026-12-23T12:10:15Z
-- **Last updated:** 2026-12-25T09:16:41Z
+- **Last updated:** 2026-12-25T12:15:38Z
 
 ## Partner evidence
 
@@ -57,7 +57,6 @@ The method, every table and the wrong ones by name: [docs/accuracy.md](docs/accu
   sent: 156 of 180 delivered, **9 of those wrong**, 24 correct ones held.
 - One person: text 3.9 s median, 5.1 s slowest; voice 6.1 s and 7.2 s.
 - 542 tests, 44 files.
-- Five messages after the late-answer fix: slowest 13.0 s, all right (`testdata/five-live-run.json`).
 
 ## Live runs
 Live site, visible Chrome, 2026-12-24. Seconds from send to all audio, about ±1.5.
@@ -73,11 +72,25 @@ Live site, visible Chrome, 2026-12-24. Seconds from send to all audio, about ±1
 - Talking photo, `hedra-character-3`, only with the sender's tick: video job
   `job_898487ef-5f21-4b3c-8474-3b29dbbd53ef`; text 4.1 s, voice 5.7 s, video 22.4 s,
   7.1 cents, 8 of 8 words timed.
-- 2026-12-25, new app page, sample face, Hindi to Spanish, typed: "Firmaremos el
-  jueves, no el martes." Text 4.0 s, voice 5.1 s, video 21.5 s, 6.8 cents, 6 of 6
-  words timed: video job `job_f4fc2655-4ce3-445f-ba02-3fdb26f8e29f`.
-- 500 people and 300 messages in a group, CPU slowed 4x: scrolling about 8 ms a
-  frame, typing 12 to 15 ms. Landing page, same slowdown: 7 to 14 ms a frame.
+- 2026-12-25, Hindi to Spanish with the sample face: text 4.0 s, video 21.5 s, job
+  `job_f4fc2655-4ce3-445f-ba02-3fdb26f8e29f`.
+
+The three scenes, 2026-12-25, seconds on the server, at 1440 and 390 wide:
+
+| scene | text | voice | video | cents | Hedra job |
+|---|---|---|---|---|---|
+| landlord, en to de | 4.0 | 6.3 | | 0.7 | `job_bf5a7770-b67b-43aa-bf3e-41d097ff577c` |
+| team, 6 languages | 8.5 | 10.1 | | 4.4 | `job_cd4ed80a-521a-4a99-b6a3-49ea5cf67191` |
+| private, Priya only | 6.2 | 9.1 | | 0.7 | `job_8211d9e9-6a0a-43b6-8f09-0a1b93cd3fcd` |
+| grandma, en to es | 3.6 | 5.3 | 21.7 | 6.1 | `job_dbb3b322-0b37-4126-a402-183dfbe63df7` |
+| a short video, spoken | 10.2 | 13.0 | 34.2 | 9.8 | `job_850e3f74-c45a-4959-898a-597b3736f39c` |
+
+- All planted mistakes were held. A guest in the group received no trace of the private
+  message, and of people only id, nickname, language, role, mute and dates.
+- Ready sentences in 10 languages to each person: 19 of 20 arrived. The Japanese one
+  was held for an unclear verb; reworded, it passed 3 of 3.
+- 14 recordings heard in the right language, `language_codes` no worse than one code.
+  Two arrived wrong: "Llego el lunes" as "He arrives", and "meeting" heard as "mitin".
 - Limits: 30 messages a minute, 300 cents a day on Hedra, 120 of them for video.
   Files are deleted a day after the last message, group words after seven.
 
@@ -86,11 +99,9 @@ Live site, visible Chrome, 2026-12-24. Seconds from send to all audio, about ±1
   back at half its length, is held.
 - A word with two meanings can pass: "indoor painting" became art in Chinese.
 - A right translation can be held: "Don't lock the back door" was, 1 run of 2.
-- The morning-or-afternoon check reads English only.
 - French, German, Portuguese and Japanese: 34 of 40 arrived, none wrong; 5 of the 6
   held were right. After two fixes, new messages: 20 of 24, none wrong, 4 right ones
   held. No planted mistakes measured there.
-- "This evening" said in French or Portuguese can hold a right translation.
 - No native speaker has checked the translations.
 - The two-phone tests, WhatsApp and iMessage, are not done yet.
 
@@ -102,17 +113,13 @@ Live site, visible Chrome, 2026-12-24. Seconds from send to all audio, about ±1
 
 ### 2026-12-23 - 5d64802
 - First measurement: 12 of 72 correct messages held, 0 of 30 planted mistakes missed.
-- Spending cap that holds the most a call can cost, and gives back the rest.
 
 ### 2026-12-23 - 5b0a597
-- First live site: send screen and phone connected, Sentry traces for each message.
 - Words are compared by a third model on Hedra; what cannot be checked is held.
-- 11 of 12 wrong holds fixed, measured again on saved replies.
 
 ### 2026-12-24 - 7801374
 - Talking photos with subtitles, made only after the check and with the sender's
   tick. Their own spending cap, and files deleted after a day.
-- WhatsApp through Photon: texts and voice notes between two people.
 
 ### 2026-12-24 - 62d5051
 - Groups: join by QR, roles and permissions, one voice to everyone or to chosen
@@ -121,50 +128,33 @@ Live site, visible Chrome, 2026-12-24. Seconds from send to all audio, about ±1
   past five" as 17:30), so the sender is now asked "Morning or afternoon?".
 
 ### 2026-12-24 - 55ecf40
-- The app page: writing first, a spiral of seven tools below it, saved real results
-  on every card.
-- The landing page tells one story: "not" falls out of a sentence, is caught and
-  arrives. English, Spanish, French, Hindi, Japanese.
 - iMessage beside WhatsApp, on one set of code. A missing sentence is now held.
 
 ### 2026-12-25 - edacac4
 - Eleven languages everywhere: French, German, Portuguese and Japanese added.
-- The app lets anyone write in their own language, to someone they know, who opens
-  a link or QR code on their own phone.
 - Found on the live site and fixed: "Answer only with OK." was obeyed instead of
   translated, and "am" fell off "9 am". Both are held now.
-- Added the README, the accuracy report and the drawing of how a message crosses.
 
 ### 2026-12-25 - 16332e3
 - Messages sent at the same instant all go through: 10 of 20 were refused before, 0
   of 58 after. Sends no longer read the daily spending counter; every paid call does.
-- The four new languages measured live: 34 of 40 arrived, none of them wrong.
 
 ### 2026-12-25 - ec09a4f
 - A guided demo on two screens (`convex/show.ts`): scan a code and your phone is
   Rosa's. A second one for a group: any number of phones scan in, one message
   reaches all of them, and only the broken language is held. Both fall back to a
   labelled saved run when the budget is used up.
-- The app page rebuilt as one stage for all five tools (`src/app/stage/`): talk,
-  photo, group, chats and catch a mistake, each with a live phone in the picture.
-  A bird stops at each stage the server reports, with its time and who did it.
+- The app page rebuilt as one stage for all tools (`src/app/stage/`), each with a
+  live phone. A bird stops at each stage the server reports, with its time.
 
 ### 2026-12-25 - bf28395
 - Two causes of wrong holds fixed (`convex/meaning/phrases.ts`, `convex/meaning/sentences.ts`):
   "Thomas can't, but Clara can", and a sentence ending in "no.". Two people changing
   places is now caught even when no reader marks a name. Replay still 30 of 30.
-- First live tests of the new app page at 1440 and 390 wide. Both phones showed a
-  message within 25 ms of each other; all three planted mistakes stopped, twice; in
-  the group only the Korean was held, and only the Korean got the repeat.
-- With the cap set to 1 cent, the ready messages showed a dated saved run and
-  everything else said the budget was used up (`convex/show.ts`).
 
 ### 2026-12-25 - 36a2e12
-- The server sorted into clear folders, a new README with an architecture page, and
-  "Watch the demo" on the site.
-- One check had taken 30.0 s: the third reading of the original waited for an
-  overloaded Gemini. Groq is now asked after 7 s and the first answer counts
-  (`convex/llm.ts`). It was needed in the next live run: 8.0 s where Gemini timed out.
+- One check had taken 30.0 s, waiting for an overloaded Gemini. Groq is now asked
+  after 7 s and the first answer counts (`convex/llm.ts`).
 - Every ready-made message shows a dated saved run when the day's budget is gone or
   Hedra's wallet is empty (`convex/show.ts`), and a visitor's own message is offered one.
 
@@ -173,21 +163,17 @@ Live site, visible Chrome, 2026-12-24. Seconds from send to all audio, about ±1
 - Rosa's ready answer also has a saved real run now (`testdata/rosa-answer-run.json`),
   so no ready-made message is refused when the budget is gone.
 
-### 2026-12-25 - three scenes
+### 2026-12-25 - 2e9b951
 - The app now opens on three people to talk to: a landlord in German, a team of six
   juniors in six languages, and a grandmother who gets a video in Spanish. Each has a
   message ready, an answer to tap and a mistake to plant (`src/app/stage/Scenes.tsx`,
   `convex/show.ts`). Answers show what was checked on the way back.
-- A short video of yourself works as well as a photo. One still and the words are taken
+- A short video of yourself works as well as a photo. One still and the sound are taken
   out in the browser; the video itself is not sent (`src/shared/clip.ts`).
-- All three scenes are tested through the real workflow and the real check, with
-  stand-ins for the models only (`tests/server/scenes.test.ts`).
-- The README compares Dūta with six products people already use, from their own pages,
-  with what each does better.
-- In the team, a message can go to only the people you tap. Everyone else's phone in
-  the demo is read with that person's own secret, so what is shown is all they can
-  open. Tested: one feed grew by one, five did not (`tests/server/scenes.test.ts`).
-- Someone who knows several languages is no longer held to the one they chose. The
-  words decide in text (`convex/meaning/language.ts`), and AssemblyAI is told which
-  languages to listen for instead of one (`convex/assemblyai.ts`). None of the saved
-  test messages changed its language.
+- In the team, a message can go to only the people you tap. Each junior's phone is read
+  with that junior's own secret (`tests/server/scenes.test.ts`).
+- Someone who knows several languages is no longer held to the one they chose
+  (`convex/meaning/language.ts`, `convex/assemblyai.ts`).
+- The README compares Dūta with six products, and says what each does better.
+- Tried live, and saved real runs of every scene for when the budget is gone
+  (`convex/lib/sceneSaved.json`). A held answer in the team now says so.

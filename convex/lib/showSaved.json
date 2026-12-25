@@ -93,5 +93,100 @@
     ]
    }
   }
+ },
+ "office": {
+  "said": "The client call is at 4 pm, not 3 pm. Please bring your slides.",
+  "at": "2026-12-25",
+  "languages": {
+   "ko": {
+    "translation": "고객 통화는 오후 3시가 아니라 오후 4시입니다. 슬라이드를 가져오시기 바랍니다.",
+    "back": "The customer call is at 4 pm, not 3 pm. Please bring the slides.",
+    "delivered": true,
+    "failed": []
+   },
+   "fr": {
+    "translation": "L'appel avec le client est à 4 pm, pas à 3 pm. Veuillez apporter vos diapositives.",
+    "back": "The call with the client is at 4 pm, not at 3 pm. Please bring your slides.",
+    "delivered": true,
+    "failed": []
+   },
+   "es": {
+    "translation": "La llamada con el cliente es a las 4 pm, no a las 3 pm. Por favor, traiga sus diapositivas.",
+    "back": "The call with the client is at 4 pm, not at 3 pm. Please bring your slides.",
+    "delivered": true,
+    "failed": []
+   },
+   "ja": {
+    "translation": "顧客との電話は午後3時ではなく午後4時です。スライドをお持ちください。",
+    "back": "The phone call with the client is at 4 pm, not 3 pm. Please bring the slides.",
+    "delivered": true,
+    "failed": []
+   },
+   "pt": {
+    "translation": "A ligação com o cliente é às 4 da tarde, não às 3 da tarde. Por favor, traga seus slides.",
+    "back": "The call with the client is at 4 in the afternoon, not at 3 in the afternoon. Please bring your slides.",
+    "delivered": true,
+    "failed": []
+   },
+   "hi": {
+    "translation": "ग्राहक कॉल 4 pm पर है, 3 pm पर नहीं। कृपया अपनी स्लाइड्स लाएँ।",
+    "back": "The customer call is at 4 pm, not at 3 pm. Please bring your slides.",
+    "delivered": true,
+    "failed": []
+   }
+  }
+ },
+ "officeBreak": {
+  "said": "The budget is 15,000 dollars, not 50,000.",
+  "at": "2026-12-25",
+  "languages": {
+   "ko": {
+    "translation": "예산은 50,000달러가 아니라 15,000달러입니다.",
+    "back": "The budget is 15,000 dollars, not 50,000 dollars.",
+    "delivered": true,
+    "failed": []
+   },
+   "fr": {
+    "translation": "Le budget est de 15 000 dollars, pas de 50 000.",
+    "back": "The budget is 15,000 dollars, not 50,000.",
+    "delivered": true,
+    "failed": []
+   },
+   "es": {
+    "translation": "El presupuesto es de 15,000 dólares, no 50,000.",
+    "back": "The budget is 15,000 dollars, not 50,000.",
+    "delivered": true,
+    "failed": []
+   },
+   "ja": {
+    "translation": "予算は15,000ドルではなく50,000ドルです。",
+    "back": "The budget is 50,000 dollars, not 15,000 dollars.",
+    "delivered": false,
+    "failed": [
+     {
+      "rule": "money",
+      "expected": "15000 USD, not 50000 USD",
+      "found": "50000 USD, not 15000 USD"
+     },
+     {
+      "rule": "wording",
+      "expected": "15,000, 50,000",
+      "found": "50,000, 15,000"
+     }
+    ]
+   },
+   "pt": {
+    "translation": "O orçamento é de 15.000 dólares, não 50.000.",
+    "back": "The budget is 15,000 dollars, not 50,000.",
+    "delivered": true,
+    "failed": []
+   },
+   "hi": {
+    "translation": "बजट 15,000 डॉलर है, 50,000 नहीं।",
+    "back": "The budget is 15,000 dollars, not 50,000.",
+    "delivered": true,
+    "failed": []
+   }
+  }
  }
 }

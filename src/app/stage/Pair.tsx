@@ -235,7 +235,7 @@ export function PairTool({ kind, title, line, scene, children, pair, choose, per
             {photo && !sample && <small>{consent ? say.will : say.wont} {say.day}</small>}
             {sample && <small>{scene ? <>A sample face, made by AI. <button type="button" className="text" lang="en" onClick={() => file.current!.click()}>Use your own photo or video</button></> : <>A sample face, made by AI. {say.will}</>}</small>}
             {reading && <small lang="en">Reading your video. It stays on this device…</small>}
-            {clip && <small lang="en">One still and your words are sent, not the video. They get a new video, in a ready-made voice.</small>}
+            {clip && <small lang="en">One still and your voice are sent, not the video. They get a new video, in a ready-made voice.</small>}
             {!photo && !reading && (
               <button type="button" className="text" lang="en" onClick={() => void sampleFace()}>
                 No photo here? Use a sample face

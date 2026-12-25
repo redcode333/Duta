@@ -47,9 +47,15 @@ Open [the app](https://upbeat-starfish-388.convex.site/app.html#/try). Three peo
 
 | Who | You send | They get | They answer, and you read |
 |---|---|---|---|
-| **[Your landlord](https://upbeat-starfish-388.convex.site/app.html#/try/landlord)**, German | "The heating is off. Can someone come on Friday before 6 pm?" | Text and a voice in German | "Yes, the technician is coming on Friday at 3 pm." |
-| **[Your team](https://upbeat-starfish-388.convex.site/app.html#/try/office)**, six juniors | "The client call is at 4 pm, not 3 pm. Please bring your slides." | Each their own language: Japanese, Spanish, Hindi, French, Korean, Portuguese | "Understood. I'll bring the slides." |
-| **[Your grandma](https://upbeat-starfish-388.convex.site/app.html#/try/grandma)**, Spanish | "Grandma, I am coming home on Sunday.", with a photo or a short video of you | A video of you saying it in Spanish | "What a joy! I'll be waiting for you on Sunday with your favorite soup." |
+| **[Your landlord](https://upbeat-starfish-388.convex.site/app.html#/try/landlord)**, German | "The heating is off. Can someone come on Friday before 6 pm?" | Text and a voice in German | "Yes, the technician is coming on Friday at 15:00." |
+| **[Your team](https://upbeat-starfish-388.convex.site/app.html#/try/office)**, six juniors | "The client call is at 4 pm, not 3 pm. Please bring your slides." | Each their own language: Japanese, Spanish, Hindi, French, Korean, Portuguese | "Understood. I will bring the slides." |
+| **[Your grandma](https://upbeat-starfish-388.convex.site/app.html#/try/grandma)**, Spanish | "Grandma, I am coming home on Sunday.", with a photo or a short video of you | A video of you saying it in Spanish | "What joy! I'll wait for you on Sunday with your favorite soup." |
+
+| Your landlord | Your team | Your grandma |
+|---|---|---|
+| ![The message about the heating on Herr Weber's phone in German, and his answer back in English: the technician is coming on Friday at 15:00. Meaning checked](docs/images/scene-landlord.jpg) | ![One message to six juniors in six languages, all delivered. Yuki's phone shows it in Japanese, and Yuki's answer is back in English](docs/images/scene-team.jpg) | ![Carmen's phone plays a video of the sample face saying the message in Spanish, and Carmen's answer is back in English](docs/images/scene-grandma.jpg) |
+
+<sub>Real runs on the live site, 25 December 2026. Text took about 4 s to one person and 7 to 9 s to six languages, and the video 21 to 31 s. The sample face is made by AI.</sub>
 
 In the team, choose **Only some** and tell just Priya about her promotion. Then tap anyone else: it is not on their phone, and nothing says that it exists.
 
@@ -57,7 +63,7 @@ Every answer is checked on its way back too. Then press **Make it go wrong** and
 
 The phone in the picture is live. Scan the code beside it and the phone in your hand is that person's too: both show the same moment, and either can answer.
 
-From a video of you, only one still and the words you say leave your device. The new video is made from those, in a ready-made voice.
+From a video of you, only one still and the sound of you speaking leave your device. The new video is made from those, in a ready-made voice.
 
 | [Talk](https://upbeat-starfish-388.convex.site/app.html#/send) | [Photo](https://upbeat-starfish-388.convex.site/app.html#/photo) |
 |---|---|
@@ -78,7 +84,7 @@ The bird stops where the message really is: under each stop is who did that part
 Most people Dūta is for do. "I speak" is where you start, not a box you are locked in.
 
 - **Type in another one.** Dūta looks at the words, not only at your choice. Choose English, type in Spanish, and it is translated from Spanish.
-- **Speak in another one.** It listens for your language, the other person's and English, so you can change over or mix two in one sentence.
+- **Speak in another one.** It listens for your language, the other person's and English, so you can change over or mix two in one sentence. A borrowed word can still be misheard: in a Spanish recording "meeting" was heard as "mitin", a rally, and arrived that way.
 - **Use theirs, if you know it.** Write to a German landlord in German and it goes as you said it. Nothing is translated, so nothing is claimed to be checked.
 - **Each person still reads one language,** the one they chose, whatever the others use.
 
@@ -130,11 +136,11 @@ There are good translators already, and for most messages they are enough. The d
 
 | | Made for | If the translation is wrong | What it does better than Dūta |
 |---|---|---|---|
-| **[WhatsApp's own translation](https://faq.whatsapp.com/2338676069842964/)** | Reading a message you were sent, in one chat or a group | The reader sees it. The sender is not part of it | Runs on the phone, so nobody else reads it. Nothing to join |
+| **[WhatsApp's own translation](https://faq.whatsapp.com/2338676069842964/)** | Reading messages you sent or received, in one chat or a group | The page does not say. You read what it gives you | Inside the chat you already use, with languages downloaded to the phone. Nothing to join |
 | **[Apple Live Translation](https://support.apple.com/en-us/123720)** | Texts and calls from an iPhone with Apple Intelligence | It is sent. Apple's page says to check important information for accuracy | Live calls, and it runs on the device |
-| **[Google Translate](https://support.google.com/translate/answer/6142474)** | Talking face to face, or listening | You hear it as it comes | More than 70 languages, close to real time |
-| **[DeepL Voice](https://support.deepl.com/hc/en-us/articles/26941890203292-About-group-conversations)** | Live conversations at work. Guests join by QR code, with no app | It appears as people speak | Whole groups talking live, and a company's own word list |
-| **[HeyGen](https://help.heygen.com/en/articles/10029081-how-to-get-started-with-video-translation)** | Translating finished videos for an audience | You proofread the script, or invite someone who can | Keeps your own voice, in 175+ languages, with finer lip movement |
+| **[Google Translate](https://blog.google/products-and-platforms/products/translate/live-translate-with-headphones/)** | Listening to people around you, through headphones | You hear it as it comes | 70+ languages, in real time |
+| **[DeepL Voice](https://support.deepl.com/hc/en-us/articles/26941890203292-Translate-group-conversations)** | Live conversations at work. Guests join by QR code, with no app | Each person reads and hears it on their own device | Whole groups talking live, and a company's own word list |
+| **[HeyGen](https://help.heygen.com/en/articles/10029081-how-to-get-started-with-video-translation)** | Translating finished videos for an audience | You can proofread the script before the video is made | Keeps your own voice, in 180+ languages, and moves the lips to match |
 | **[Echo Trans](https://www.producthunt.com/posts/echo-trans)** | Checking one text by translating it back. The closest in idea | You compare the two texts and decide | Simple, and needs no second person |
 | **Dūta** | Messages between people who share no language, one to one or in a group | **It is not delivered, and you see which fact changed** | |
 
@@ -148,7 +154,7 @@ What we have not found together anywhere else:
 
 When not to use it: for a live call, a language outside the eleven, or anything that must stay end-to-end encrypted, one of the others is the better choice. Dūta takes a few seconds more, and it can still be wrong: [here is how often](#how-well-it-works).
 
-<sub>From each product's own pages, read on 25 December 2026. "If the translation is wrong" is what those pages describe. None of them mentions a check that stops a message. They may have changed since.</sub>
+<sub>From each product's own pages, read on 25 December 2026. "If the translation is wrong" is what those pages describe. None of them mentions a check that stops a message. They may have changed since. Echo Trans is described from its Product Hunt listing.</sub>
 
 ## What is kept
 
@@ -177,6 +183,7 @@ The steps, the tables, the limits and what happens when a service fails are in [
 ## What it can't do yet
 
 - **A wrong translation can still pass.** Words lost inside a sentence, or one word with two meanings: "indoor painting" once reached Chinese as art.
+- **Who is meant can slip.** "Llego el lunes" (I arrive on Monday) was delivered as "He arrives on Monday", because Spanish often leaves out the "I".
 - **A right one can be held.** "I'm proud of you" still is.
 - **No native speaker has checked** the translations or the app's own words.
 - **The chats have not been tried between two real phones.** WhatsApp has been tested with one phone, iMessage only in tests.
@@ -188,7 +195,7 @@ The steps, the tables, the limits and what happens when a service fails are in [
 
 Built for week 2 of [Build Break](https://buildbreak.sh). [`hackathon.md`](hackathon.md) is the build log, with a job id for each partner.
 
-As of 25 December 2026: messages, voices, videos, groups and WhatsApp with one phone have run on the live site. Still to try: a chat between two real phones, iMessage on a real iPhone, and a native speaker of each language reading what arrives.
+As of 25 December 2026: the three scenes, messages, voices, videos, groups, private messages, typing and speaking in another language, and WhatsApp with one phone have all run on the live site ([times and job ids](hackathon.md#live-runs)). The ready sentences of the landlord and the grandmother were sent in all ten languages each. "Use your own video" was tried with a short video of the AI sample face, not yet with a real person. Still to try: a chat between two real phones, iMessage on a real iPhone, and a native speaker of each language reading what arrives.
 
 ## Run it yourself
 

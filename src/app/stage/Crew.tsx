@@ -39,7 +39,7 @@ const KINDS: Record<Kind, {
     note: "We swapped 15,000 and 50,000 in the Japanese only.", steps: { all: "office", wrong: "officeBreak" },
     answers: {
       Yuki: { text: "わかりました。スライドを持っていきます。", means: "Understood. I’ll bring the slides." },
-      Diego: { text: "Perfecto. ¿Llevo también los números de marzo?", means: "Perfect. Should I bring the March numbers too?" },
+      Diego: { text: "Perfecto. ¿Llevo también los números de ventas?", means: "Perfect. Should I bring the sales numbers too?" },
     },
   },
 };
@@ -129,7 +129,10 @@ export function CrewTool({ title, line, crew, children }: { title?: string; line
   const [maybe, setMaybe] = useState<string>();
   // Unset: for everyone. Otherwise only for these people.
   const [some, setSome] = useState<Id<"people">[]>();
-  const [replying, setReplying] = useState<{ name: string; error?: string }>();
+  const [replying, setReplying] = useState<{ name: string; id?: Id<"posts">; error?: string }>();
+  // The lead is never sent an answer that was held, so it is looked up as its sender.
+  const theirs = useQuery(api.groupPosts.feed, replying?.id ? { secret: crew.all[JUNIORS.indexOf(replying.name) + 1], paginationOpts: { numItems: 9, cursor: null } } : "skip");
+  const problem = replying?.error ?? (theirs?.page.find((p) => p.id === replying?.id)?.state === "failed" ? `${replying!.name}’s answer was held by the check. Nothing arrived.` : undefined);
   const mine = (me?.me.language ?? "en") as Lang;
   const stuck = me && (me.me.muted || !me.can.messageEveryone);
   const ready = Boolean(me) && !sent.busy && !stuck;
@@ -187,7 +190,8 @@ export function CrewTool({ title, line, crew, children }: { title?: string; line
     setReplying({ name });
     try {
       const own = crew.all[JUNIORS.indexOf(name) + 1];
-      await sendText({ secret: own, text: answers[name].text, to: { kind: "people", people: [me!.me.id] }, replyTo: post!.id });
+      const result = await sendText({ secret: own, text: answers[name].text, to: { kind: "people", people: [me!.me.id] }, replyTo: post!.id });
+      setReplying({ name, id: result.sent });
       setWho(everyone.find((p) => p.nickname === name)?.id);
     } catch (failure) {
       setReplying({ name, error: said(failure) });
@@ -259,12 +263,12 @@ export function CrewTool({ title, line, crew, children }: { title?: string; line
           )}
         </div>
         {offers.map(([name, a]) => (
-          <button type="button" className="reply" ref={bringUp} key={name} disabled={replying?.name === name && !replying.error} onClick={() => void reply(name)}>
+          <button type="button" className="reply" ref={bringUp} key={name} disabled={replying?.name === name && !problem} onClick={() => void reply(name)}>
             <img src={everyone.find((p) => p.nickname === name)?.face} alt="" />
-            <span><small>{replying?.name === name && !replying.error ? `${name} is answering…` : `Tap to answer as ${name}`}</small><b lang={everyone.find((p) => p.nickname === name)?.language}>{a.text}</b></span>
+            <span><small>{replying?.name === name && !problem ? `${name} is answering…` : `Tap to answer as ${name}`}</small><b lang={everyone.find((p) => p.nickname === name)?.language}>{a.text}</b></span>
           </button>
         ))}
-        {replying?.error && <p className="problem" role="alert">{replying.error}</p>}
+        {problem && <p className="problem" role="alert">{problem}</p>}
       </form>
       {answer && !broken && (
         <aside className="came" ref={crew.kind === "office" ? bringUp : undefined} key={answer.id} aria-live="polite">
