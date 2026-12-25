@@ -22,7 +22,9 @@ Open [the two-screen demo](https://upbeat-starfish-388.convex.site/app.html#/two
 2. **Let it go wrong.** We make the translator swap "one tablet, not two". The check catches it, and nothing reaches the phone.
 3. **Answer from the phone.** Tap Rosa's answer. It comes back to you in English.
 
-Under each step is what ran, who ran it and how long it took. These are real messages through the real pipeline. If the day's budget is used up, steps 1 and 2 show a saved real run and say which day it is from.
+**Then try [a whole group](https://upbeat-starfish-388.convex.site/app.html#/two-screens/crew).** Any number of phones can scan the code, pick a language and join. One message reaches all of them. Break the Korean on purpose and only that phone gets nothing. Say it again and it goes to that phone alone.
+
+Under each step is what ran, who ran it and how long it took. These are real messages through the real pipeline. If the day's budget is used up, the demo shows a saved real run and says which day it is from.
 
 ## The short version
 
@@ -107,7 +109,7 @@ AssemblyAI and Hedra call back to your deployment, so those two need one on the 
 ## Checks
 
 ```
-npm test              # 477 tests: the rules, the languages, groups and permissions, chats, limits, deletion
+npm test              # 481 tests: the rules, the languages, groups and permissions, chats, limits, deletion
 npm run typecheck
 npm run replay        # runs the check again over saved model replies. No key, no cost
 npm run smoke         # sends real messages through your backend and prints every rule
@@ -122,7 +124,7 @@ The tests use saved replies from real runs as well as invented ones, so a change
 |---|---|
 | `convex/` | The backend. Start at `pipeline.ts`, then `check.ts` |
 | `src/landing/`, `src/app/`, `src/phone/`, `src/group/` | The site, the app, the other person's phone, and groups |
-| `convex/show.ts`, `src/app/Show.tsx` | The two-screen demo |
+| `convex/show.ts`, `src/app/Show.tsx`, `src/app/Crew.tsx` | The guided demo, for one person and for a group |
 | `scripts/`, `testdata/` | The measurements and what they returned |
 | [`hackathon.md`](hackathon.md) | The build log, with a job id for each partner |
 

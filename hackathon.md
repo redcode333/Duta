@@ -93,7 +93,9 @@ Live site, visible Chrome, 2026-12-24. Seconds from send to all audio, about ±1
   translated, and "am" fell off "9 am". Both are held now.
 - Added the README, the accuracy report and the drawing of how a message crosses.
 - A guided demo on two screens (`convex/show.ts`): scan a code and your phone is
-  Rosa's. It falls back to a labelled saved run when the budget is used up.
+  Rosa's. A second one for a group: any number of phones scan in, one message
+  reaches all of them, and only the broken language is held. Both fall back to a
+  labelled saved run when the budget is used up.
 
 ### 2026-12-24 - 55ecf40
 - The app page: writing first, a spiral of seven tools below it, saved real results
