@@ -1,6 +1,6 @@
-// The guided demo: set messages between a visitor and Rosa, on two screens, or
-// from a visitor to a whole crew, on as many as they like. They go through the real pipeline. When today's budget is used up, the
-// saved result of an earlier real run is shown in its place, and says so.
+// Set messages for the app to offer: a first one to try, mistakes to plant and
+// an answer. They go through the real pipeline. When today's budget is used up,
+// the saved result of an earlier real run is shown in its place, and says so.
 import { ConvexError, v } from "convex/values";
 import { mutation, type MutationCtx } from "./_generated/server";
 import { KEEP_MS } from "./cleanup";
@@ -15,7 +15,7 @@ type Saved = { on: string; translation: string; back: string; audio?: string; ch
 type Step = { side: "a" | "b"; text: string; planted?: string; saved?: Saved };
 
 // Saved from the live site by scripts/appExamples.ts and scripts/toolExamples.ts.
-export const STEPS: Record<"send" | "break" | "answer", Step> = {
+export const STEPS: Record<"send" | "break" | "hour" | "not" | "answer", Step> = {
   send: {
     side: "a",
     text: "Please don’t wake him after eight.",
@@ -41,17 +41,34 @@ export const STEPS: Record<"send" | "break" | "answer", Step> = {
       checks: [{ rule: "numbers", expected: "1, not 2", found: "2, not 1", passed: false }],
     },
   },
+  hour: {
+    side: "a",
+    text: "Please don’t wake him after eight.",
+    planted: "Please don’t wake him after nine.",
+    saved: {
+      on: "2026-12-24",
+      translation: "Pakisuyong huwag siyang gisingin pagkatapos ng 9.",
+      back: "Please don't wake him up after 9.",
+      checks: [{ rule: "times", expected: "8:00", found: "9:00", passed: false }],
+    },
+  },
+  not: { side: "a", text: "Don’t open the back door after ten.", planted: "Open the back door after ten." },
   answer: { side: "b", text: "Sige po, hindi ko siya gigisingin." },
 };
 
-const step = v.union(v.literal("send"), v.literal("break"), v.literal("answer"));
+const step = v.union(v.literal("send"), v.literal("break"), v.literal("hour"), v.literal("not"), v.literal("answer"));
 
 export const run = mutation({
   // recorded: the visitor asked for the saved run, because the live one could
   // not be checked.
   args: { demoCode: v.string(), step, recorded: v.optional(v.boolean()) },
   handler: async (ctx, { demoCode, step, recorded }): Promise<Id<"messages">> => {
-    const { side, text, planted, saved } = STEPS[step];
+    const { side, text, planted, saved: tagalog } = STEPS[step];
+    // The saved runs are from English to Tagalog. Any other pair is live only.
+    const pair = await sessionOf(ctx, demoCode);
+    const [a, b] = await Promise.all([ctx.db.get("members", pair.sideA), ctx.db.get("members", pair.sideB)]);
+    if (side === "a" && a?.language !== "en") throw new ConvexError("This one is in English.");
+    const saved = b?.language === "tl" ? tagalog : undefined;
     if (!recorded) {
       try {
         return await send(ctx, demoCode, side, { transcript: text }, { plantedSource: planted, keepPlanted: true });

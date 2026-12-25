@@ -96,6 +96,9 @@ Live site, visible Chrome, 2026-12-24. Seconds from send to all audio, about ±1
   Rosa's. A second one for a group: any number of phones scan in, one message
   reaches all of them, and only the broken language is held. Both fall back to a
   labelled saved run when the budget is used up.
+- The app page rebuilt as one stage for all five tools (`src/app/stage/`): talk,
+  photo, group, chats and catch a mistake, each with a live phone in the picture.
+  A bird stops at each stage the server reports, with its time and who did it.
 
 ### 2026-12-24 - 55ecf40
 - The app page: writing first, a spiral of seven tools below it, saved real results

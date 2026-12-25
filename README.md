@@ -4,7 +4,7 @@
 
 [![Checks](https://github.com/redcode333/duta/actions/workflows/checks.yml/badge.svg)](https://github.com/redcode333/duta/actions/workflows/checks.yml)
 
-**[Try it on two screens](https://upbeat-starfish-388.convex.site/app.html#/two-screens)** · [Open the site](https://upbeat-starfish-388.convex.site) · [Write your own](https://upbeat-starfish-388.convex.site/app.html) · [A group of six languages](https://upbeat-starfish-388.convex.site/group.html#try)
+**[Try it](https://upbeat-starfish-388.convex.site/app.html#/send)** · [Open the site](https://upbeat-starfish-388.convex.site) · [A photo that talks](https://upbeat-starfish-388.convex.site/app.html#/photo) · [Tell a group](https://upbeat-starfish-388.convex.site/app.html#/group) · [WhatsApp and iMessage](https://upbeat-starfish-388.convex.site/app.html#/chats) · [Break it on purpose](https://upbeat-starfish-388.convex.site/app.html#/check)
 
 ![The word "not" falls out of a sentence, and a paper pigeon catches it](docs/images/story.gif)
 
@@ -14,17 +14,19 @@
 |---|---|
 | ![A message to Rosa in Tagalog, with "not" and 8:00 checked](docs/images/delivered.png) | ![One tablet, not two, came back as two, not one, so it was not sent](docs/images/held.png) |
 
-## Try it in a minute, on two screens
+## Try it in a minute, with your own phone
 
-Open [the two-screen demo](https://upbeat-starfish-388.convex.site/app.html#/two-screens). There is nothing to sign up for. Rosa's phone is live beside your screen. Scan the code and the phone in your hand is Rosa's too: both show the same moment.
+Open [the app](https://upbeat-starfish-388.convex.site/app.html#/send). There is nothing to sign up for and nothing to install. The phone in the picture is live. Scan the code beside it and the phone in your hand is that person's too: both show the same moment, and either can answer.
 
-1. **Send it.** "Please don't wake him after eight." reaches Rosa in Tagalog, with a voice.
-2. **Let it go wrong.** We make the translator swap "one tablet, not two". The check catches it, and nothing reaches the phone.
-3. **Answer from the phone.** Tap Rosa's answer. It comes back to you in English.
+| | What to do | What you see |
+|---|---|---|
+| **[Talk](https://upbeat-starfish-388.convex.site/app.html#/send)** | Hold the button and speak, or type | Rosa hears it in Tagalog. Tap her answer and it comes back in your language |
+| **[Photo](https://upbeat-starfish-388.convex.site/app.html#/photo)** | Choose a photo, or use the sample face | The face says your message in their language, with subtitles |
+| **[Group](https://upbeat-starfish-388.convex.site/app.html#/group)** | Send to six people in six languages, then break one on purpose | Five arrive, the broken one does not. Any number of real phones can scan in |
+| **[Chats](https://upbeat-starfish-388.convex.site/app.html#/chats)** | Give your number and text Dūta | The same check inside WhatsApp or iMessage |
+| **[Catch a mistake](https://upbeat-starfish-388.convex.site/app.html#/check)** | Swap the numbers, change the hour or lose the "not" | It is stopped at the check, and nothing reaches the phone |
 
-**Then try [a whole group](https://upbeat-starfish-388.convex.site/app.html#/two-screens/crew).** Any number of phones can scan the code, pick a language and join. One message reaches all of them. Break the Korean on purpose and only that phone gets nothing. Say it again and it goes to that phone alone.
-
-Under each step is what ran, who ran it and how long it took. These are real messages through the real pipeline. If the day's budget is used up, the demo shows a saved real run and says which day it is from.
+The bird stops where the message really is: under each stop is who did that part and how long it took. If the day's budget is used up, some of the ready-made sentences show a saved real run and say which day it is from. Everything else says that the budget is used up. Anything that is only an example is marked "Example".
 
 ## The short version
 
@@ -78,7 +80,7 @@ These are for English into Spanish, Tagalog, Arabic, Chinese, Korean and Hindi. 
 - **A right one can be held.** "I'm proud of you" still is.
 - **No native speaker has checked** the translations or the app's own words.
 - **The chats have not been tried between two real phones.** WhatsApp has been tested with one phone, iMessage only in tests.
-- **The menu and the tour of tools are in English.** The writing screen, the other person's phone, groups and chats speak all eleven.
+- **The headings, the menu and the tour of tools are in English.** The writing screen, the other person's phone, groups and chats speak all eleven.
 - **It is not end-to-end encrypted.** Dūta has to read a message to translate and check it. Messages in a group are deleted after seven days, and recordings, voices, photos and videos after one.
 - **The demo has a daily budget** that everyone shares. When it is used up, it says so.
 
@@ -124,7 +126,7 @@ The tests use saved replies from real runs as well as invented ones, so a change
 |---|---|
 | `convex/` | The backend. Start at `pipeline.ts`, then `check.ts` |
 | `src/landing/`, `src/app/`, `src/phone/`, `src/group/` | The site, the app, the other person's phone, and groups |
-| `convex/show.ts`, `src/app/Show.tsx`, `src/app/Crew.tsx` | The guided demo, for one person and for a group |
+| `src/app/stage/`, `convex/show.ts` | The five tools on one page, and the mistakes made on purpose |
 | `scripts/`, `testdata/` | The measurements and what they returned |
 | [`hackathon.md`](hackathon.md) | The build log, with a job id for each partner |
 

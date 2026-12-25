@@ -17,7 +17,7 @@ function kept(): Pair {
   } catch {
     // Storage may be closed to the page. It then starts afresh each time.
   }
-  return { mine: "en", theirs: "es" };
+  return { mine: "en", theirs: "tl" };
 }
 
 // Two people who share a language need no letter carried: choosing the other's

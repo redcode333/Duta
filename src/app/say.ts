@@ -3,6 +3,7 @@
 import type { Lang } from "../group/words";
 
 const EN = {
+  nHeard: "Heard", nTranslated: "Translated", nBack: "Read back", nChecked: "Checked", nArrived: "Arrived",
   speak: "I speak", they: "They speak", someone: "Someone you know", samples: "Sample people", groups: "Groups",
   hears: "What {name} hears", hear: "What they hear", would: "What {name} would have heard", wouldThey: "What they would have heard",
   soon: "It appears here once the meaning is checked.", translating: "Translating…", checking: "Checking the meaning…",
@@ -21,6 +22,7 @@ export type Say = typeof EN;
 export const SAY: Record<Lang, Say> = {
   en: EN,
   es: {
+    nHeard: "Oído", nTranslated: "Traducido", nBack: "Releído", nChecked: "Comprobado", nArrived: "Llegó",
     speak: "Hablo", they: "Esa persona habla", someone: "Alguien que conoces", samples: "Personas de ejemplo", groups: "Grupos",
     hears: "Lo que oye {name}", hear: "Lo que oye", would: "Lo que habría oído {name}", wouldThey: "Lo que habría oído",
     soon: "Aparece aquí cuando se comprueba el significado.", translating: "Traduciendo…", checking: "Comprobando el significado…",
@@ -35,6 +37,7 @@ export const SAY: Record<Lang, Say> = {
     video: "Preparando el video. Las palabras y la voz no lo esperaron.", noVideo: "Esta vez sin video. Las palabras y la voz llegaron.",
   },
   tl: {
+    nHeard: "Narinig", nTranslated: "Naisalin", nBack: "Nabasa ulit", nChecked: "Nasuri", nArrived: "Dumating",
     speak: "Ang wika ko", they: "Ang wika nila", someone: "Isang kakilala mo", samples: "Mga halimbawang tao", groups: "Mga grupo",
     hears: "Ang maririnig ni {name}", hear: "Ang maririnig nila", would: "Ang narinig sana ni {name}", wouldThey: "Ang narinig sana nila",
     soon: "Lalabas ito rito kapag nasuri na ang kahulugan.", translating: "Isinasalin…", checking: "Sinusuri ang kahulugan…",
@@ -49,6 +52,7 @@ export const SAY: Record<Lang, Say> = {
     video: "Ginagawa ang video. Hindi ito hinintay ng mga salita at boses.", noVideo: "Walang video ngayon. Dumating ang mga salita at boses.",
   },
   ar: {
+    nHeard: "سُمِع", nTranslated: "تُرجم", nBack: "أُعيدت قراءته", nChecked: "فُحص", nArrived: "وصل",
     speak: "أتحدث", they: "يتحدث الطرف الآخر", someone: "شخص تعرفه", samples: "أشخاص للتجربة", groups: "المجموعات",
     hears: "ما يسمعه {name}", hear: "ما سيُسمع", would: "ما كان سيسمعه {name}", wouldThey: "ما كان سيُسمع",
     soon: "يظهر هنا بعد التحقق من المعنى.", translating: "جارٍ الترجمة…", checking: "جارٍ التحقق من المعنى…",
@@ -63,6 +67,7 @@ export const SAY: Record<Lang, Say> = {
     video: "جارٍ إعداد الفيديو. لم تنتظره الكلمات والصوت.", noVideo: "لا فيديو هذه المرة. وصلت الكلمات والصوت.",
   },
   zh: {
+    nHeard: "已听取", nTranslated: "已翻译", nBack: "已回读", nChecked: "已检查", nArrived: "已送达",
     speak: "我说", they: "对方说", someone: "你认识的人", samples: "示例人物", groups: "群组",
     hears: "{name} 听到的", hear: "对方听到的", would: "{name} 本来会听到的", wouldThey: "对方本来会听到的",
     soon: "意思检查完后会显示在这里。", translating: "正在翻译…", checking: "正在检查意思…",
@@ -77,6 +82,7 @@ export const SAY: Record<Lang, Say> = {
     video: "正在生成视频。文字和语音已先行送达。", noVideo: "这次没有视频，文字和语音已送达。",
   },
   ko: {
+    nHeard: "들음", nTranslated: "번역", nBack: "다시 읽음", nChecked: "확인", nArrived: "도착",
     speak: "내 언어", they: "상대방 언어", someone: "아는 사람", samples: "예시 인물", groups: "그룹",
     hears: "{name} 님이 듣는 말", hear: "상대방이 듣는 말", would: "{name} 님이 들었을 말", wouldThey: "상대방이 들었을 말",
     soon: "뜻을 확인하면 여기에 나타납니다.", translating: "번역하는 중…", checking: "뜻을 확인하는 중…",
@@ -91,6 +97,7 @@ export const SAY: Record<Lang, Say> = {
     video: "영상을 만드는 중입니다. 글과 음성은 먼저 갔습니다.", noVideo: "이번에는 영상이 없습니다. 글과 음성은 도착했습니다.",
   },
   hi: {
+    nHeard: "सुना", nTranslated: "अनुवाद", nBack: "दोबारा पढ़ा", nChecked: "जाँचा", nArrived: "पहुँचा",
     speak: "मेरी भाषा", they: "उनकी भाषा", someone: "आपका कोई परिचित", samples: "नमूने के लोग", groups: "समूह",
     hears: "{name} क्या सुनेंगे", hear: "वे क्या सुनेंगे", would: "{name} ने क्या सुना होता", wouldThey: "उन्होंने क्या सुना होता",
     soon: "अर्थ की जाँच होते ही यह यहाँ दिखेगा।", translating: "अनुवाद हो रहा है…", checking: "अर्थ की जाँच हो रही है…",
@@ -105,6 +112,7 @@ export const SAY: Record<Lang, Say> = {
     video: "वीडियो बन रहा है। शब्द और आवाज़ उसके लिए नहीं रुके।", noVideo: "इस बार वीडियो नहीं। शब्द और आवाज़ पहुँच गए।",
   },
   fr: {
+    nHeard: "Entendu", nTranslated: "Traduit", nBack: "Relu", nChecked: "Vérifié", nArrived: "Arrivé",
     speak: "Je parle", they: "L’autre parle", someone: "Quelqu’un que vous connaissez", samples: "Personnes d’exemple", groups: "Groupes",
     hears: "Ce que {name} entend", hear: "Ce que l’autre entend", would: "Ce que {name} aurait entendu", wouldThey: "Ce que l’autre aurait entendu",
     soon: "Le message apparaît ici une fois le sens vérifié.", translating: "Traduction…", checking: "Vérification du sens…",
@@ -119,6 +127,7 @@ export const SAY: Record<Lang, Say> = {
     video: "Vidéo en préparation. Les mots et la voix ne l’ont pas attendue.", noVideo: "Pas de vidéo cette fois. Les mots et la voix sont arrivés.",
   },
   de: {
+    nHeard: "Gehört", nTranslated: "Übersetzt", nBack: "Rückgelesen", nChecked: "Geprüft", nArrived: "Angekommen",
     speak: "Ich spreche", they: "Die andere Person spricht", someone: "Jemand, den du kennst", samples: "Beispielpersonen", groups: "Gruppen",
     hears: "Was {name} hört", hear: "Was die andere Person hört", would: "Was {name} gehört hätte", wouldThey: "Was die andere Person gehört hätte",
     soon: "Es erscheint hier, sobald die Bedeutung geprüft ist.", translating: "Wird übersetzt…", checking: "Bedeutung wird geprüft…",
@@ -133,6 +142,7 @@ export const SAY: Record<Lang, Say> = {
     video: "Video wird erstellt. Worte und Stimme haben nicht darauf gewartet.", noVideo: "Diesmal kein Video. Worte und Stimme sind angekommen.",
   },
   pt: {
+    nHeard: "Ouvido", nTranslated: "Traduzido", nBack: "Relido", nChecked: "Conferido", nArrived: "Chegou",
     speak: "Eu falo", they: "A outra pessoa fala", someone: "Alguém que você conhece", samples: "Pessoas de exemplo", groups: "Grupos",
     hears: "O que {name} ouve", hear: "O que a outra pessoa ouve", would: "O que {name} teria ouvido", wouldThey: "O que a outra pessoa teria ouvido",
     soon: "Aparece aqui assim que o sentido é conferido.", translating: "Traduzindo…", checking: "Conferindo o sentido…",
@@ -147,6 +157,7 @@ export const SAY: Record<Lang, Say> = {
     video: "Preparando o vídeo. As palavras e a voz não esperaram.", noVideo: "Sem vídeo desta vez. As palavras e a voz chegaram.",
   },
   ja: {
+    nHeard: "聞き取り", nTranslated: "翻訳", nBack: "読み返し", nChecked: "確認", nArrived: "到着",
     speak: "話す言語", they: "相手の言語", someone: "知り合いの人", samples: "見本の人", groups: "グループ",
     hears: "{name}さんに聞こえる言葉", hear: "相手に聞こえる言葉", would: "{name}さんに聞こえるはずだった言葉", wouldThey: "相手に聞こえるはずだった言葉",
     soon: "意味の確認が終わるとここに出ます。", translating: "翻訳中…", checking: "意味を確認中…",

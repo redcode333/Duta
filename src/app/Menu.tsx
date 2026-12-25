@@ -21,7 +21,7 @@ export function Menu({ open, onOpen, now, onGo, children }: {
   open: boolean;
   onOpen: (open: boolean) => void;
   now?: Place;
-  onGo: (to: Place | "tools" | "show") => void;
+  onGo: (to: Place | "tools" | "check") => void;
   // Shown at the bottom of the list.
   children?: ReactNode;
 }) {
@@ -35,7 +35,7 @@ export function Menu({ open, onOpen, now, onGo, children }: {
     const turn = setInterval(() => setAt((i) => (i + 1) % ITEMS.length), TURN_MS);
     return () => clearInterval(turn);
   }, [open, resting]);
-  const go = (to: Place | "tools" | "show") => { onOpen(false); onGo(to); };
+  const go = (to: Place | "tools" | "check") => { onOpen(false); onGo(to); };
 
   return (
     <Dialog.Root open={open} onOpenChange={onOpen}>
@@ -70,7 +70,7 @@ export function Menu({ open, onOpen, now, onGo, children }: {
                 </button>
               ))}
               <div className="foot">
-                <button type="button" onClick={() => go("show")}>{t("Try it on two screens")}</button>
+                <button type="button" onClick={() => go("check")}>{t("Catch a wrong word")}</button>
                 <button type="button" onClick={() => go("tools")}>{t("Everything Dūta can do")}</button>
                 {children}
               </div>

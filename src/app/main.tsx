@@ -28,9 +28,6 @@ class Broken extends Component<{ children: ReactNode }, { broken: boolean }> {
   }
 }
 
-// From the landing page, the writing comes up to meet you.
-if (document.referrer === `${location.origin}/`) document.documentElement.classList.add("arriving");
-
 createRoot(document.getElementById("root")!, reactErrors).render(
   <StrictMode>
     <ConvexProvider client={convex}>

@@ -1,0 +1,244 @@
+// A whole group from one screen. The photo's phone is the phone of whoever is
+// chosen. Six people are samples; anyone who scans the code is real.
+import { useMutation, useQuery } from "convex/react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { api } from "../../../convex/_generated/api";
+import type { Id } from "../../../convex/_generated/dataModel";
+import { joinUrl } from "../../group/Poster";
+import { change, makeSecret, useStore } from "../../group/store";
+import type { Item } from "../../group/types";
+import { Qr } from "../../group/ui";
+import { languageName, words, type Lang } from "../../group/words";
+import { WORDS } from "../../phone/words";
+import { useHold } from "../../talk";
+import { readable } from "../facts";
+import { Icon } from "../icons";
+import { Voice } from "../Voice";
+import { said, savedOn } from "./Pair";
+
+const KEY = "duta-crew-stage";
+const SAMPLES: Record<string, string | undefined> = { Rosa: "/art/face-rosa.webp", Omar: "/art/face-crew.webp", Mei: undefined, Ravi: "/art/face-verma.webp", "Min-jun": "/art/face-minjun.webp", "Lucía": "/art/face-claire.webp" };
+const ALL = "Delivery is Saturday, not Friday.";
+const BREAK = "Bring fifteen boxes, not fifty.";
+const PAGE = { numItems: 60, cursor: null };
+
+type Heard = { id: string; nickname: string; language: string; real: boolean; face?: string; posts: { at: number; text: string; audioUrl: string | null }[]; now?: Item["lines"][number] };
+
+// The group being spoken to: one of this browser's own, or a sample one, made
+// when this tool is first opened.
+export function useCrew(open: boolean) {
+  const create = useMutation(api.groups.createSample);
+  const [sample, setSample] = useState(() => sessionStorage.getItem(KEY) ?? undefined);
+  const [picked, setPicked] = useState<string>();
+  const [error, setError] = useState<string>();
+  const [who, setWho] = useState<string>();
+  const asked = useRef(false);
+  const secret = picked ?? sample;
+  useEffect(() => {
+    if (!open || secret || asked.current) return;
+    asked.current = true;
+    const secrets = Array.from({ length: 7 }, makeSecret);
+    create({ secrets }).then(
+      () => {
+        sessionStorage.setItem(KEY, secrets[0]);
+        change((old) => ({ secrets: [...old.secrets, secrets[0]], current: secrets[0], sample: secrets }));
+        setSample(secrets[0]);
+      },
+      (failure) => { asked.current = false; setError(said(failure)); },
+    );
+  }, [open, secret, create]);
+
+  const found = useQuery(api.groups.me, open && secret ? { secret } : "skip");
+  const me = found?.state === "active" ? found : undefined;
+  // A sample group is deleted after a week; the next visit makes a new one.
+  useEffect(() => {
+    if (found !== null || !secret) return;
+    if (secret === sample) { sessionStorage.removeItem(KEY); setSample(undefined); asked.current = false; }
+    setPicked(undefined);
+  }, [found, secret, sample]);
+
+  const invite = useQuery(api.invites.current, me?.can.invite ? { secret: secret! } : "skip");
+  const people = useQuery(api.groups.people, me?.can.seeList ? { secret: secret!, paginationOpts: PAGE } : "skip")?.page ?? [];
+  const posts = useQuery(api.groupPosts.feed, me ? { secret: secret!, paginationOpts: { numItems: 20, cursor: null } } : "skip")?.page ?? [];
+  const own = posts.filter((p) => p.mine);
+  const everyone: Heard[] = people.filter((p) => !p.you).map((p) => {
+    const real = !me?.sample || !(p.nickname in SAMPLES);
+    const theirs = own.filter((m) => m.at >= p.joinedAt).flatMap((m) => m.lines.filter((l) => l.language === p.language).map((l) => ({ at: m.at, l })));
+    return {
+      id: p.id, nickname: p.nickname, language: p.language, real, face: real ? undefined : SAMPLES[p.nickname], now: theirs[0]?.l,
+      posts: theirs.filter(({ l }) => l.state === "delivered").map(({ at, l }) => ({ at, text: l.text ?? "", audioUrl: l.audioUrl })),
+    };
+  });
+  // Real people first: they are the ones in the room.
+  everyone.sort((a, b) => Number(b.real) - Number(a.real));
+  const held = everyone.find((p) => p.now?.state === "held" || p.now?.state === "unchecked");
+  const shown = everyone.find((p) => p.id === who) ?? held ?? everyone[0];
+  const again = () => { sessionStorage.removeItem(KEY); setSample(undefined); setPicked(undefined); setWho(undefined); asked.current = false; };
+  return { secret, sample, me, invite, everyone, posts, shown, error, setPicked, setWho, again };
+}
+export type Crew = ReturnType<typeof useCrew>;
+
+type Sent = { id?: Id<"posts">; busy: boolean; error?: string };
+
+export function CrewTool({ title, line, crew }: { title: string; line: string; crew: Crew }) {
+  const { secret, me, everyone, posts, shown, setWho } = crew;
+  const store = useStore();
+  const tell = useMutation(api.show.tell);
+  const sendText = useMutation(api.groupPosts.send);
+  const sendAudio = useMutation(api.groupPosts.sendAudio);
+  const sayAgain = useMutation(api.groupPosts.sayAgain);
+  const uploadUrl = useMutation(api.groupPosts.uploadUrl);
+  const [text, setText] = useState(ALL);
+  const [sent, setSent] = useState<Sent>({ busy: false });
+  const [broken, setBroken] = useState(false);
+  const [maybe, setMaybe] = useState<string>();
+  const mine = (me?.me.language ?? "en") as Lang;
+  const stuck = me && (me.me.muted || !me.can.messageEveryone);
+  const ready = Boolean(me) && !sent.busy && !stuck;
+
+  const run = async (work: () => Promise<Id<"posts"> | undefined>) => {
+    setSent({ busy: true });
+    setMaybe(undefined);
+    setWho(undefined);
+    try {
+      setSent({ busy: false, id: await work() });
+    } catch (failure) {
+      setSent({ busy: false, error: said(failure) });
+    }
+  };
+  const send = (confirmed?: boolean) => run(async () => {
+    setBroken(false);
+    if (me?.sample && text === ALL) return tell({ secret: secret!, step: "all" });
+    const result = await sendText({ secret: secret!, text, to: { kind: "everyone" }, confirmed });
+    if (!result.sent) setMaybe(result.confirm?.map((p) => p.nickname).join(", ") ?? result.ask?.name ?? "one person");
+    return result.sent;
+  });
+  const talk = useHold(
+    (blob) => void run(async () => {
+      setBroken(false);
+      const response = await fetch(await uploadUrl({ secret: secret! }), { method: "POST", headers: { "Content-Type": blob.type }, body: blob });
+      if (!response.ok) throw new Error(`upload failed: ${response.status}`);
+      const { storageId } = (await response.json()) as { storageId: Id<"_storage"> };
+      return sendAudio({ secret: secret!, storageId, to: { kind: "everyone" } });
+    }),
+    useCallback((why) => setSent({ busy: false, error: WORDS.en[why === "short" ? "short" : "mic"] }), []),
+  );
+
+  const post = posts.find((p) => p.id === sent.id);
+  const going = sent.busy || post?.state === "sending";
+  const bad = post?.lines.filter((l) => l.state === "held" || l.state === "unchecked") ?? [];
+  const good = post?.lines.filter((l) => l.state === "delivered") ?? [];
+  const over = post && post.state !== "sending" && post.state !== "confirm";
+  const answer = posts.find((p) => !p.mine);
+  const names = bad.map((l) => languageName(l.language, "en")).join(" and ");
+
+  return (
+    <div className="tool">
+      <h1>{title}</h1>
+      <p className="sub">{line}</p>
+      <form className="desk" onSubmit={(e) => { e.preventDefault(); if (ready && text.trim()) void send(); }}>
+        <div className="tongues">
+          {store.secrets.length > 1 ? (
+            <label className="speak pick"><small>To</small>
+              <select value={secret} onChange={(e) => crew.setPicked(e.target.value)}>{store.secrets.map((s) => <Name key={s} secret={s} />)}</select>
+            </label>
+          ) : <span className="speak"><small>To</small> <bdi>{me?.name ?? "…"}</bdi></span>}
+          <a className="text" href="/group.html" onClick={() => secret && change((old) => ({ ...old, current: secret }))}>Open group</a>
+        </div>
+        <ul className="crowd" aria-label="Everyone in the group">
+          {everyone.map((p) => {
+            const state = p.now && post?.lines.some((l) => l.language === p.language) ? p.now.state : undefined;
+            return (
+              <li key={p.id}>
+                <button type="button" aria-pressed={p.id === shown?.id} data-state={state} onClick={() => setWho(p.id)}>
+                  {p.face ? <img src={p.face} alt="" /> : <span className="initial" aria-hidden="true">{[...p.nickname][0]?.toUpperCase()}</span>}
+                  <b><bdi>{p.nickname}</bdi></b><small>{languageName(p.language, "en")}</small>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        <div className="write">
+          <textarea className="words" aria-label="Your message" placeholder={words(mine)("write", { language: languageName(mine, mine) })} spellCheck={false} maxLength={1000} dir="auto" disabled={stuck} value={text} onChange={(e) => { setText(e.target.value); setMaybe(undefined); }} />
+        </div>
+        <div className="acts">
+          <button type="button" className="hold" data-recording={talk.recording} disabled={!ready} {...talk.button}><Icon name="mic" />{talk.recording ? "Let go to send" : "Hold to talk"}</button>
+          <button className="send" disabled={!ready || !text.trim()}>Send to all<Icon name="up" size={20} /></button>
+          {me?.sample && <button type="button" className="text" disabled={!ready} onClick={() => { setText(BREAK); void run(async () => { setBroken(true); return tell({ secret: secret!, step: "break" }); }); }}>Break one on purpose</button>}
+        </div>
+        {(sent.error ?? crew.error) && <p className="problem" role="alert">{sent.error ?? crew.error}</p>}
+        {stuck && <p className="problem">Only some people can write to everyone here.</p>}
+        {maybe && (
+          <div className="ask">
+            <p>This looks like it is for {maybe}. Send it to everyone?</p>
+            <button type="button" className="btn" onClick={() => void send(true)}>Yes, everyone</button>
+            <a className="btn q" href="/group.html">Choose who</a>
+          </div>
+        )}
+        <div className="found" aria-live="polite">
+          {going && <p className="wait">On its way. Each language is checked on its own…</p>}
+          {post?.state === "confirm" && <p className="wait">This may be for one person. Nothing was sent. <a href="/group.html">Choose who it is for</a></p>}
+          {over && (
+            <>
+              {broken && <p className="wait">We swapped fifteen and fifty in the Korean only.</p>}
+              {good.length > 0 && <p className="verdict"><strong className="ok">{good.length === 1 ? `${languageName(good[0].language, "en")} checked. Delivered.` : `${good.length} languages checked. Delivered.`}</strong></p>}
+              {bad.map((l) => <p key={l.language} className="verdict"><strong className="no">{languageName(l.language, "en")} was held.</strong><span className="no">✕ {l.broke ? `${readable(l.broke.expected)} → ${readable(l.broke.found)}` : "could not be checked"}</span></p>)}
+              {post.recordedOn && <p className="wait">{savedOn(post.recordedOn)}</p>}
+              {bad.length > 0 && <button type="button" className="btn" onClick={() => void run(async () => { setBroken(false); return sayAgain({ secret: secret!, postId: post.id, text: post.text }); })}>Say it again, only in {names}</button>}
+            </>
+          )}
+        </div>
+      </form>
+      {answer && (
+        <aside className="came" key={answer.id} aria-live="polite">
+          <div>
+            <small>{answer.from?.nickname} answered in {languageName(answer.originalLanguage, "en")}</small>
+            <p className="big" dir="auto">{answer.text}</p>
+          </div>
+          <Voice src={answer.audioUrl} />
+        </aside>
+      )}
+    </div>
+  );
+}
+
+function Name({ secret }: { secret: string }) {
+  const me = useQuery(api.groups.me, { secret });
+  return me?.state === "active" ? <option value={secret}>{me.name}, {me.people} people</option> : null;
+}
+
+// The chosen person's phone, as they would see it.
+export function CrewScreen({ crew }: { crew: Crew }) {
+  const { shown } = crew;
+  if (!shown) return <div className="sample" />;
+  const stopped = shown.now?.state === "held" || shown.now?.state === "unchecked";
+  return (
+    <div className="sample" key={shown.id}>
+      <div className="from">{shown.face ? <img src={shown.face} alt="" /> : <span>{[...shown.nickname][0]?.toUpperCase()}</span>}<div><b><bdi>{shown.nickname}</bdi></b><small>{languageName(shown.language, "en")}</small></div></div>
+      {shown.now?.state === "sending" && <p className="quiet">…</p>}
+      {shown.posts.slice(0, 3).map((p) => (
+        <div className="letter" key={p.at}><p lang={shown.language} dir="auto">{p.text}</p>{p.audioUrl && <Voice src={p.audioUrl} />}</div>
+      ))}
+      {!shown.posts.length && !shown.now && <p className="quiet" lang={shown.language}>{WORDS[shown.language as Lang].empty}</p>}
+      {stopped && <span className="tag no">The last one was held. It is not here.</span>}
+    </div>
+  );
+}
+
+export function BringPhones({ crew }: { crew: Crew }) {
+  const [copied, setCopied] = useState(false);
+  const { invite, everyone, me } = crew;
+  if (!invite) return null;
+  const url = joinUrl(invite.code);
+  const real = me?.sample ? everyone.filter((p) => p.real).length : 0;
+  return (
+    <div className="hold-it" data-here={real > 0}>
+      <Qr url={url} label="Code that joins this group" />
+      <div>
+        <b>{real ? <><Icon name="tick" size={18} /> {real} {real === 1 ? "phone" : "phones"} joined</> : "Bring your own crew"}</b>
+        <p>Every phone that scans picks a language and is in. No app.</p>
+        <button type="button" className="text" onClick={() => void navigator.clipboard.writeText(url).then(() => setCopied(true), () => prompt("Join link", url))}>{copied ? "Copied" : "Copy the link"}</button>
+      </div>
+    </div>
+  );
+}
