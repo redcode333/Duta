@@ -79,7 +79,7 @@ Live site, visible Chrome, 2026-12-24. Seconds from send to all audio, about ±1
 - The two-phone tests, WhatsApp and iMessage, are not done yet.
 
 ## Log
-### 2026-12-25 - 28a6cca
+### 2026-12-25 - edacac4
 - Eleven languages everywhere: French, German, Portuguese and Japanese added.
 - The app lets anyone write in their own language, to someone they know, who opens
   a link or QR code on their own phone.
