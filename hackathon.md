@@ -149,7 +149,7 @@ Live site, visible Chrome, 2026-12-24. Seconds from send to all audio, about ±1
   A bird stops at each stage the server reports, with its time and who did it.
 
 ### 2026-12-25 - bf28395
-- Two causes of wrong holds fixed (`convex/phrases.ts`, `convex/sentences.ts`):
+- Two causes of wrong holds fixed (`convex/meaning/phrases.ts`, `convex/meaning/sentences.ts`):
   "Thomas can't, but Clara can", and a sentence ending in "no.". Two people changing
   places is now caught even when no reader marks a name. Replay still 30 of 30.
 - First live tests of the new app page at 1440 and 390 wide. Both phones showed a
