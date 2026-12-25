@@ -1,1 +1,97 @@
-{}
+{
+ "all": {
+  "said": "Delivery is Saturday, not Friday.",
+  "at": "2026-12-25",
+  "languages": {
+   "es": {
+    "translation": "La entrega es el sábado, no el viernes.",
+    "back": "The delivery is on Saturday, not Friday.",
+    "delivered": true,
+    "failed": []
+   },
+   "zh": {
+    "translation": "送货是在星期六，不是星期五。",
+    "back": "The delivery is on Saturday, not Friday.",
+    "delivered": true,
+    "failed": []
+   },
+   "tl": {
+    "translation": "Ang paghahatid ay sa Sabado, hindi sa Biyernes.",
+    "back": "The delivery is on Saturday, not Friday.",
+    "delivered": true,
+    "failed": []
+   },
+   "ar": {
+    "translation": "التسليم يوم السبت، وليس يوم الجمعة.",
+    "back": "The delivery is on Saturday, not Friday.",
+    "delivered": true,
+    "failed": []
+   },
+   "hi": {
+    "translation": "डिलीवरी शनिवार को है, शुक्रवार को नहीं।",
+    "back": "The delivery is on Saturday, not Friday.",
+    "delivered": true,
+    "failed": []
+   },
+   "ko": {
+    "translation": "배송은 금요일이 아니라 토요일입니다.",
+    "back": "The delivery is on Saturday, not Friday.",
+    "delivered": true,
+    "failed": []
+   }
+  }
+ },
+ "break": {
+  "said": "Bring fifteen boxes, not fifty.",
+  "at": "2026-12-25",
+  "languages": {
+   "es": {
+    "translation": "Traiga 15 cajas, no 50.",
+    "back": "Bring 15 boxes, not 50.",
+    "delivered": true,
+    "failed": []
+   },
+   "zh": {
+    "translation": "带15个箱子，不是50个。",
+    "back": "Bring 15 boxes, not 50.",
+    "delivered": true,
+    "failed": []
+   },
+   "tl": {
+    "translation": "Magdala ng labinlimang kahon, hindi limampu.",
+    "back": "Bring fifteen boxes, not fifty.",
+    "delivered": true,
+    "failed": []
+   },
+   "ar": {
+    "translation": "أحضروا 15 صندوقًا، لا 50.",
+    "back": "Bring 15 boxes, not 50.",
+    "delivered": true,
+    "failed": []
+   },
+   "hi": {
+    "translation": "पंद्रह डिब्बे लाइए, पचास नहीं।",
+    "back": "Bring fifteen boxes, not fifty.",
+    "delivered": true,
+    "failed": []
+   },
+   "ko": {
+    "translation": "상자 50개를 가져오세요, 15개가 아니라.",
+    "back": "Please bring 50 boxes, not 15.",
+    "delivered": false,
+    "failed": [
+     {
+      "rule": "numbers",
+      "expected": "15, not 50",
+      "found": "50, not 15"
+     },
+     {
+      "rule": "wording",
+      "expected": "fifteen, fifty",
+      "found": "50, 15"
+     }
+    ]
+   }
+  }
+ }
+}
