@@ -196,6 +196,7 @@ const card = (p: Doc<"people">, meId: Id<"people">) => ({
   muted: p.muted,
   you: p._id === meId,
   movedAt: p.movedAt ?? null,
+  joinedAt: p.joinedAt,
 });
 
 // People in the group, a page at a time, optionally by the start of a nickname.

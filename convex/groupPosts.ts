@@ -130,7 +130,7 @@ async function mayAddress(ctx: QueryCtx, caller: Caller, to: Audience, replyTo: 
 }
 
 // Write down who a message is for, and hand out the rows that let them see it.
-async function address(
+export async function address(
   ctx: MutationCtx,
   post: Doc<"posts">,
   chosen: Doc<"people">[] | undefined,
@@ -154,7 +154,7 @@ async function address(
 }
 
 // A message row and its post. Only the sender can see it until it is addressed.
-async function newPost(
+export async function newPost(
   ctx: MutationCtx,
   { person, group }: Caller,
   content: { transcript: string; audioInStorageId?: Id<"_storage"> },
@@ -198,7 +198,7 @@ async function deliver(ctx: MutationCtx, post: Doc<"posts">) {
   await startDelivery(ctx, post.messageId);
 }
 
-async function sender(ctx: MutationCtx, secret: string) {
+export async function sender(ctx: MutationCtx, secret: string) {
   const caller = await member(ctx, secret);
   if (caller.person.muted) throw new ConvexError("An admin has muted you in this group.");
   return caller;
@@ -221,7 +221,7 @@ async function asked(ctx: QueryCtx, caller: Caller, to: Audience | undefined, re
   return { to: { kind: "people" as const, people }, reply };
 }
 
-async function sendTo(
+export async function sendTo(
   ctx: MutationCtx,
   caller: Caller,
   to: Audience,
@@ -553,6 +553,7 @@ async function view(ctx: QueryCtx, { person, group }: Caller, postId: Id<"posts"
     heard: mine && post.to === "confirm" ? { why: post.heard!.why, name: post.heard!.name, people: heard } : null,
     note: mine && message.verdict === "fail" ? (message.senderNote ?? null) : null,
     planted: mine ? (message.plantedLanguage ?? null) : null,
+    recordedOn: message.recordedOn ?? null,
     lines,
     // A held time that said no half of the day: the sender is asked which.
     half: lines.some((l) => l.guessed) ? openTime(message.transcript) : null,

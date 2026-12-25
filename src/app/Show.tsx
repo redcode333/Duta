@@ -8,13 +8,17 @@ import { Qr } from "../group/ui";
 import { plainError, useSession } from "../talk";
 import { timeline } from "../view";
 import { Step } from "./Chats";
+import { Crew } from "./Crew";
 import { proofOf } from "./Example";
 import { Proof } from "./Hear";
 import { Voice } from "./Voice";
 
+export const CREW_KEY = "duta-crew-demo";
 const ROOM = "two-screens";
 const KEY = `duta-nanny-en-${ROOM}`;
 const DAY = new Intl.DateTimeFormat("en", { day: "numeric", month: "long", timeZone: "UTC" });
+
+export const SAVED_ON = (on: string) => `A saved run from ${DAY.format(new Date(on))}. Today’s live budget is used up.`;
 
 // The stages worth a visitor's time, and who does each.
 const LABEL: Record<string, string> = { backTranslated: "Read back", textDelivered: "Checked", checkFailed: "Held", audioReady: "Voice", transcribed: "Heard" };
@@ -23,7 +27,7 @@ const WHO: Record<string, string> = {
 };
 
 function Ran({ times, on }: { times: Record<string, number>; on?: string }) {
-  if (on) return <p className="ran"><small>A saved run from {DAY.format(new Date(on))}. Today’s live budget is used up.</small></p>;
+  if (on) return <p className="ran"><small>{SAVED_ON(on)}</small></p>;
   const ran = timeline(times).filter((s) => s.key in WHO);
   return (
     <ul className="ran" aria-label="What ran, and when">
@@ -82,7 +86,7 @@ function Demo({ onAgain, onGo }: { onAgain: () => void; onGo: (to: "send" | "gro
   const phone = `/phone.html?code=${code}&show=1`;
   const url = `${location.origin}${phone}`;
   return (
-    <div className="show">
+    <>
       <div>
         <h1>See it on two screens</h1>
         <p className="lead">You write in English. Rosa hears Tagalog. Three steps, about a minute, nothing to sign up for.</p>
@@ -135,12 +139,22 @@ function Demo({ onAgain, onGo }: { onAgain: () => void; onGo: (to: "send" | "gro
           <button type="button" className="link" disabled={!code} onClick={() => void navigator.clipboard.writeText(url).then(() => setCopied(true), () => prompt("Rosa’s phone", url))}>{copied ? "Copied" : "Copy the link instead"}</button>
         </div>
       </div>
-    </div>
+    </>
   );
 }
 
 export function Show({ onGo }: { onGo: (to: "send" | "group" | "chats") => void }) {
+  const [crew, setCrew] = useState(() => location.hash.endsWith("/crew"));
   const [round, setRound] = useState(0);
-  const again = () => { sessionStorage.removeItem(KEY); setRound((n) => n + 1); scrollTo(0, 0); };
-  return <Demo key={round} onAgain={again} onGo={onGo} />;
+  const again = () => { sessionStorage.removeItem(crew ? CREW_KEY : KEY); setRound((n) => n + 1); scrollTo(0, 0); };
+  const pick = (to: boolean) => { setCrew(to); history.replaceState(null, "", to ? "#/two-screens/crew" : "#/two-screens"); scrollTo(0, 0); };
+  return (
+    <div className={crew ? "show crew" : "show"}>
+      <div className="which" role="group" aria-label="Who you are talking to">
+        <button type="button" aria-pressed={!crew} onClick={() => pick(false)}>One person</button>
+        <button type="button" aria-pressed={crew} onClick={() => pick(true)}>A whole group</button>
+      </div>
+      {crew ? <Crew key={`crew ${round}`} onAgain={again} /> : <Demo key={round} onAgain={again} onGo={(to) => (to === "group" ? pick(true) : onGo(to))} />}
+    </div>
+  );
 }

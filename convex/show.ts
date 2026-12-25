@@ -1,11 +1,14 @@
-// The guided demo on two screens: three set messages between a visitor and
-// Rosa. They go through the real pipeline. When today's budget is used up, the
+// The guided demo: set messages between a visitor and Rosa, on two screens, or
+// from a visitor to a whole crew, on as many as they like. They go through the real pipeline. When today's budget is used up, the
 // saved result of an earlier real run is shown in its place, and says so.
 import { ConvexError, v } from "convex/values";
 import { mutation, type MutationCtx } from "./_generated/server";
 import { KEEP_MS } from "./cleanup";
 import { send, sessionOf } from "./demo";
-import { takeUploadSlot } from "./limits";
+import { NOT_ALLOWED } from "./groupAccess";
+import { address, newPost, sender, sendTo } from "./groupPosts";
+import { takeMessageSlot, takeUploadSlot } from "./limits";
+import crewSaved from "./showSaved.json";
 import type { Doc, Id } from "./_generated/dataModel";
 
 type Saved = { on: string; translation: string; back: string; audio?: string; checks: { rule: string; expected: string; found: string; passed: boolean }[] };
@@ -92,3 +95,63 @@ export const phoneHere = mutation({
     return null;
   },
 });
+
+// To a crew. In the second message the Korean is translated from the numbers
+// the wrong way round.
+export const CREW = {
+  all: { text: "Delivery is Saturday, not Friday.", planted: undefined },
+  break: { text: "Bring fifteen boxes, not fifty.", planted: { language: "ko", source: "Bring fifty boxes, not fifteen." } },
+};
+
+type Line = { translation: string; back: string; delivered: boolean; failed: { rule: string; expected: string; found: string }[] };
+type SavedRun = { said: string; at: string; languages: Record<string, Line> };
+// Written by scripts/showExamples.ts from a live run. Empty until it has been run.
+const SAVED = crewSaved as Partial<Record<keyof typeof CREW, SavedRun>>;
+
+export const tell = mutation({
+  args: { secret: v.string(), step: v.union(v.literal("all"), v.literal("break")) },
+  handler: async (ctx, { secret, step }): Promise<Id<"posts">> => {
+    const caller = await sender(ctx, secret);
+    const { group } = caller;
+    // Only in the group made for trying, and only from the person who made it.
+    if (!group.sample || caller.person.role !== "owner") throw new ConvexError(NOT_ALLOWED);
+    const { text, planted } = CREW[step];
+    const clear = async () => {
+      const old = await ctx.db.query("groupPlants").withIndex("by_groupId", (q) => q.eq("groupId", group._id)).take(20);
+      for (const plant of old) await ctx.db.delete("groupPlants", plant._id);
+    };
+    await clear();
+    if (planted) await ctx.db.insert("groupPlants", { groupId: group._id, ...planted });
+    try {
+      await takeMessageSlot(ctx, caller.person._id);
+      return await sendTo(ctx, caller, { kind: "everyone" }, { transcript: text });
+    } catch (refused) {
+      await clear();
+      const saved = SAVED[step];
+      if (!(refused instanceof ConvexError) || !saved) throw refused;
+      return await replayCrew(ctx, caller, saved);
+    }
+  },
+});
+
+async function replayCrew(ctx: MutationCtx, caller: Awaited<ReturnType<typeof sender>>, saved: SavedRun) {
+  const { group } = caller;
+  await takeUploadSlot(ctx, caller.person._id);
+  // Someone may have joined in a language the saved run does not have.
+  const languages = Object.entries(saved.languages).filter(([l]) => group.counts[l]);
+  const post = await newPost(ctx, caller, { transcript: saved.said });
+  await address(ctx, post, undefined, Object.fromEntries(languages.map(([l]) => [l, group.counts[l]])));
+  const wrong = languages.find(([, l]) => !l.delivered);
+  await ctx.db.patch("messages", post.messageId, {
+    stage: wrong ? "checkFailed" : "textDelivered", verdict: wrong ? "fail" : "pass", recordedOn: saved.at,
+    ...(wrong ? { planted: true, plantedLanguage: wrong[0] } : {}),
+  });
+  for (const [language, l] of languages) {
+    const renderId = await ctx.db.insert("renders", {
+      messageId: post.messageId, toId: group.slots[language], targetLang: language, translation: l.translation, backTranslation: l.back,
+      costCents: 0, ...(l.delivered ? { deliveredAt: Date.now() } : {}),
+    });
+    for (const f of l.failed) await ctx.db.insert("checks", { renderId, ...f, passed: false, note: "" });
+  }
+  return post._id;
+}
