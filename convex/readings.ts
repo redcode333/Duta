@@ -2,7 +2,7 @@
 // check itself would find no difference between them.
 import { failed, parseNumberWords, READS_NUMBERS, resolveDate, runRules, type Context, type Facts, type Rule } from "./check";
 import { withSpokenCurrencies } from "./currency";
-import { withoutContrastNegations, withoutUnclearDates } from "./phrases";
+import { withDrivenPeople, withoutContrastNegations, withoutUnclearDates, withWhoCannot } from "./phrases";
 
 // The rules that depend on what was read in the original.
 export const FACT_RULES: Rule[] = ["negation", "numbers", "money", "dates", "times", "names", "coverage"];
@@ -107,7 +107,8 @@ export function prepare(text: string, today: string, facts: Facts, lang = "", ot
   const read = spoken.dates.map((d) => ({ ...d, value: resolveDate(d.value, today) }));
   const dates = withMove(text, today, saidOnce(text, today, read));
   const once = withoutCountedTwice(text, lang, { ...spoken, dates }, other);
-  return withoutContrastNegations(text, { ...once, dates: withoutUnclearDates(text, today, dates) });
+  const people = withDrivenPeople(text, withWhoCannot(text, once));
+  return withoutContrastNegations(text, { ...people, dates: withoutUnclearDates(text, today, dates) });
 }
 
 export function agree(

@@ -72,3 +72,28 @@ export function withoutContrastNegations(text: string, facts: Facts): Facts {
   );
   return contrasts > 0 && contrasts === all && denied ? { ...facts, negations: [] } : facts;
 }
+
+const HELPER = "(?:can|could|will|would|is|was|does|did|has|had|should|must|may|might)";
+const CANNOT = `(?:${HELPER}n['’]t|ca?n['’]t|won['’]t|cannot|${HELPER} not)(?!\\p{L})`;
+
+// "Thomas can't drive you, but Clara can": readers disagree about whether Thomas
+// is a denied name. Who can and who can't is written right after each name, so
+// it is read from there. Then the same two people changing places is a change.
+export function withWhoCannot(text: string, facts: Facts): Facts {
+  const stands = (name: string) => {
+    const word = `(?<!\\p{L})${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`;
+    const cannot = new RegExp(`${word} ${CANNOT}`, "iu").test(text);
+    const can = new RegExp(`${word} (?!${CANNOT})${HELPER}(?!\\p{L})`, "iu").test(text);
+    // Someone who both can and can't is left to the readers.
+    return cannot === can ? undefined : cannot;
+  };
+  const known = facts.names.map((n) => stands(n.value));
+  if (!known.includes(true) || !known.includes(false)) return facts;
+  return { ...facts, names: facts.names.map((n, i) => ({ ...n, negated: known[i] ?? n.negated })) };
+}
+
+// To drive someone is to take them. "Don't drive" on its own stays as it is.
+export function withDrivenPeople(text: string, facts: Facts): Facts {
+  if (!/\bdrive (?:you|me|him|her|us|them)\b/i.test(text)) return facts;
+  return { ...facts, negations: facts.negations.map((n) => (n.action.trim().toLowerCase() === "drive" ? { ...n, action: "take" } : n)) };
+}

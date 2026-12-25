@@ -11,6 +11,10 @@ describe("counting sentences", () => {
     ["Is Rosa there? Yes! Good.", 3],
     ["Wait... I am coming.", 2],
     ["Meet Mr. Chen at 9.30. Bring No. 12.", 2],
+    ["Please answer only with yes or no. Did you turn off the oven?", 2],
+    ["Is he awake? No. Let him sleep.", 3],
+    ["Take bus No. 7 and stop at no. 12.", 1],
+    ["Say yes or no.", 1],
     ["The bus leaves at 9 a.m. from J. Smith Road.", 1],
     ["He said “stop.” Then he left.", 2],
     ["请发十五箱。不是五十箱。", 2],
@@ -27,6 +31,18 @@ it.each(["a", "b", "c"])("finds nothing missing in group run %s", (name) => {
   const run = JSON.parse(readFileSync(`testdata/group-run-${name}.json`, "utf8")) as { text: string; languages: { back: string }[] }[];
   const missing = run.flatMap((m) => m.languages.filter((l) => l.back && countSentences(l.back) < countSentences(m.text)).map((l) => l.back));
   expect(missing).toEqual([]);
+});
+
+describe("a sentence that ends in no", () => {
+  const facts: Facts = { negations: [], numbers: [], money: [], dates: [], times: [], names: [], sentenceCount: 2 };
+  const context: Context = {
+    space: "family", listenerRole: "adult", targetLang: "ja", sourceLang: "en", glossary: [], translationFormal: null, wording: [],
+    originalText: "Reply only with yes or no. Did you turn off the oven?",
+    backTranslation: "Please answer only with yes or no. Did you turn off the oven?",
+  };
+  it("is not taken for a missing one", () => expect(check(facts, facts, context).verdict).toBe("pass"));
+  it("is still missed when the next one is gone", () =>
+    expect(check(facts, { ...facts, sentenceCount: 1 }, { ...context, backTranslation: "Please answer only with yes or no." }).failures.map((f) => f.rule)).toEqual(["coverage"]));
 });
 
 describe("a sentence that both readers skipped", () => {

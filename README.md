@@ -111,7 +111,7 @@ AssemblyAI and Hedra call back to your deployment, so those two need one on the 
 ## Checks
 
 ```
-npm test              # 481 tests: the rules, the languages, groups and permissions, chats, limits, deletion
+npm test              # 503 tests: the rules, the languages, groups and permissions, chats, limits, deletion
 npm run typecheck
 npm run replay        # runs the check again over saved model replies. No key, no cost
 npm run smoke         # sends real messages through your backend and prints every rule

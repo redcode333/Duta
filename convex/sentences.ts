@@ -5,7 +5,10 @@
 // An end mark, any closing quotes, and whatever follows.
 const END = /(?<=[.!?…。！？؟।]["'”’»)]*)\s*(?=[^\s.!?…。！？؟।"'”’»)])/u;
 // "Mr. Chen", "No. 12", "a.m." and "J. Smith" do not end a sentence.
-const SHORT = /(?:^|\s)(?:mr|mrs|ms|dr|st|no|vs|sr|sra|dra|ud|uds|gng|bb|mme|mlle|hr|fr|nr|[ap]\.\s?m|\p{L})\.$/iu;
+const SHORT = /(?:^|\s)(?:mr|mrs|ms|dr|st|vs|sr|sra|dra|ud|uds|gng|bb|mme|mlle|hr|fr|nr|[ap]\.\s?m|\p{L})\.$/iu;
+
+// "No. 12" is a number, but "Answer yes or no." is a whole sentence.
+const NUMBER = /(?:^|\s)no\.$/i;
 
 // "am 24. Dezember" and "der 2. Stock" go on after the point.
 const GOES_ON = /^(?:januar|februar|märz|april|mai|juni|juli|august|september|oktober|november|dezember|stock)(?!\p{L})/iu;
@@ -15,7 +18,7 @@ export function sentencesOf(text: string): string[] {
   let before = "";
   for (const part of text.trim().split(END)) {
     // 9.30 and 1.200 are one number.
-    const inside = /\d\.$/.test(before) && (/^\d/.test(part) || GOES_ON.test(part));
+    const inside = (/\d\.$/.test(before) && (/^\d/.test(part) || GOES_ON.test(part))) || (NUMBER.test(before.trim()) && /^\d/.test(part));
     const starts = !before || (!SHORT.test(before.trim()) && !inside);
     if (/[\p{L}\p{N}]/u.test(part)) {
       if (starts || !found.length) found.push(part);
