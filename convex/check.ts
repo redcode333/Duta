@@ -2,11 +2,11 @@
 // same code runs in the backend and in tests.
 
 import { mentions } from "./glossary";
-import { GUESSED, leavesHalfOpen, onTwelve, saysHalf } from "./halfDay";
+import { GUESSED, leavesHalfOpen, losesHalf, onTwelve, saysHalf } from "./halfDay";
 import { isWrittenIn } from "./language";
 import { sameName } from "./names";
 import { unclearPhrases } from "./phrases";
-import { countSentences } from "./sentences";
+import { countSentences, shrunken } from "./sentences";
 
 // ---------------------------------------------------------------------------
 // Normalizers: turn the different ways of saying a thing into one written form.
@@ -418,6 +418,10 @@ function times(original: Facts, back: Facts, context: Context): Result {
     }
     return sameItems("times", open(a), open(b), "times changed");
   }
+  if (a.length && context.sourceLang.startsWith("en") && losesHalf(context.originalText, context.backTranslation)) {
+    const bare = b.map((t) => ({ ...t, value: `${onTwelve(t.value)} am/pm?` }));
+    return result("times", false, listed(a), listed(bare), "am or pm was lost");
+  }
   return sameItems("times", a, b, "times changed");
 }
 
@@ -479,6 +483,8 @@ function coverage(original: Facts, back: Facts, context: Context): Result {
   const said = countSentences(context.originalText);
   const came = countSentences(context.backTranslation);
   const missing = came < said;
+  const cut = missing ? null : shrunken(context.originalText, context.backTranslation);
+  if (cut) return result("coverage", false, cut.said, cut.cameBack, "a sentence came back much shorter than it was said");
   return result(
     "coverage",
     !missing && (original.sentenceCount <= 1 || back.sentenceCount >= original.sentenceCount - 1),

@@ -15,6 +15,13 @@ const CLOCK = /\d|\b(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|t
 export const leavesHalfOpen = (text: string) =>
   CLOCK.test(text) && !saysHalf(text) && !/\b(?:morning|afternoon|evening)s?\b/i.test(text.replace(GREETING, ""));
 
+// "9 am" was said, and what came back is only "9": it could be either half now.
+// "09:00" is how many languages write the morning, so it counts as said.
+const SAID = /\d\s?(?:am|pm)\b|\b[ap]\.\s?m\b/i;
+const ANY_HALF = /\b(?:mornings?|afternoons?|evenings?|nights?|noon|midday|midnight|dawn)\b|(?<!\d)0\d:[0-5]\d/i;
+export const losesHalf = (original: string, back: string) =>
+  SAID.test(original) && !saysHalf(back) && !ANY_HALF.test(back);
+
 // A 24 hour time as it reads on a twelve hour clock.
 export function onTwelve(time: string): string {
   const [hour, minute] = time.split(":");

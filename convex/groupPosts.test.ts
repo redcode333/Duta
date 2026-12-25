@@ -37,7 +37,8 @@ beforeEach(() => {
   const reply = (body: unknown) => new Response(JSON.stringify(body));
   vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
     if (url.endsWith("/chat/completions")) {
-      const [system, user] = JSON.parse(String(init!.body)).messages.map((m: { content: string }) => m.content);
+      const [system, asked] = JSON.parse(String(init!.body)).messages.map((m: { content: string }) => m.content);
+      const user = /<message>\n([\s\S]*)\n<\/message>/.exec(asked)?.[1] ?? asked;
       const usage = { prompt_tokens: 10, completion_tokens: 10 };
       const say = (value: object) => reply({ choices: [{ message: { content: JSON.stringify(value) } }], usage });
       const into = system.match(/^You translate one spoken message from \w+ into (\w+)\. The listener/);
