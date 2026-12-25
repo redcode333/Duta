@@ -174,15 +174,16 @@ export async function takeVideoBudget(ctx: MutationCtx, cents: number): Promise<
 export async function settleBudget(ctx: MutationCtx, reservation: Held, actualCents: number) {
   const unused = reservation.cents - actualCents;
   const giveBack = async (name: string, of: ReturnType<typeof dailyCents>, heldIn: number) => {
-    const { config, window } = await today(ctx, name, of);
+    const { config, window, value } = await today(ctx, name, of);
     // Money held yesterday is not added to today, which already started full.
-    if (window !== heldIn) return;
+    if (window !== heldIn) return undefined;
     if (unused > 0) await limiter.credit(ctx, name, { count: unused, config });
     // It should never cost more than was held. If it does, count it.
     else if (unused < 0) await limiter.limit(ctx, name, { count: -unused, reserve: true, config });
+    return Math.min(value + unused, config.rate);
   };
-  await giveBack(HEDRA, dailyCents(), reservation.window);
-  await keepFloor(ctx, (await today(ctx)).value);
+  const left = await giveBack(HEDRA, dailyCents(), reservation.window);
+  if (left !== undefined) await keepFloor(ctx, left);
   if (reservation.videoWindow !== undefined && videoCap() > 0) {
     await giveBack(VIDEO, videoCents(), reservation.videoWindow);
   }
@@ -206,7 +207,21 @@ export const videoLeft = internalQuery({
 });
 
 export async function takeBudget(ctx: ActionCtx, cents: number): Promise<Held> {
-  return ctx.runMutation(internal.limits.reserve, { cents });
+  return untilThrough(() => ctx.runMutation(internal.limits.reserve, { cents }));
+}
+
+// Every paid call changes the one counter, so when many run at once Convex can
+// give up on a change. Nothing was saved then, so it is safe to make it again.
+const LOST_RACE = /OptimisticConcurrencyControlFailure|changed while this mutation was being run/;
+export async function untilThrough<T>(change: () => Promise<T>): Promise<T> {
+  for (let tries = 1; ; tries++) {
+    try {
+      return await change();
+    } catch (error) {
+      if (tries === 8 || !LOST_RACE.test(String(error))) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 50 + Math.random() * Math.min(1000, 100 * 2 ** tries)));
+    }
+  }
 }
 
 export class HttpError extends Error {

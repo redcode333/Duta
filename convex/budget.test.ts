@@ -6,7 +6,7 @@ import rateLimiter from "@convex-dev/rate-limiter/test";
 import { convexTest } from "convex-test";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { internal } from "./_generated/api";
-import { finalCharge, HttpError, notCharged, requireBudget } from "./limits";
+import { finalCharge, HttpError, notCharged, requireBudget, untilThrough } from "./limits";
 import { chatCeilingCents, priceCents } from "./models";
 import schema from "./schema";
 
@@ -124,6 +124,31 @@ describe("the daily Hedra cap", () => {
     await report();
     await report();
     expect(await left()).toBeCloseTo(9);
+  });
+});
+
+describe("a change of the counter that lost the race", () => {
+  const lost = () => new Error('{"code":"OptimisticConcurrencyControlFailure","message":"Documents changed"}');
+  beforeEach(() => void vi.useFakeTimers());
+  afterEach(() => void vi.useRealTimers());
+
+  test("is made again until it goes through", async () => {
+    const change = vi.fn(async () => "done").mockRejectedValueOnce(lost()).mockRejectedValueOnce(lost());
+    const result = untilThrough(change);
+    await vi.runAllTimersAsync();
+    expect(await result).toBe("done");
+    expect(change).toHaveBeenCalledTimes(3);
+  });
+
+  test("but a refusal is final, and it does not try for ever", async () => {
+    const refused = vi.fn(async () => { throw new Error("Today's spending cap is used up."); });
+    await expect(untilThrough(refused)).rejects.toThrow(/cap/);
+    expect(refused).toHaveBeenCalledTimes(1);
+    const never = vi.fn(async () => { throw lost(); });
+    const result = expect(untilThrough(never)).rejects.toThrow(/Optimistic/);
+    await vi.runAllTimersAsync();
+    await result;
+    expect(never).toHaveBeenCalledTimes(8);
   });
 });
 

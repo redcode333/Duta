@@ -9,7 +9,7 @@ import type { Id } from "./_generated/dataModel";
 import { internalAction, type ActionCtx } from "./_generated/server";
 import type { Change, Facts } from "./check";
 import { startVoice } from "./hedra";
-import { HttpError, notCharged, takeBudget, takeCall } from "./limits";
+import { HttpError, notCharged, takeBudget, takeCall, untilThrough } from "./limits";
 import { isWrittenIn } from "./language";
 import {
   backTranslatorMessages,
@@ -156,12 +156,12 @@ async function ask<T>(
     try {
       reply = await hedraChat(model, messages, timeoutMs);
     } catch (error) {
-      if (notCharged(error)) await ctx.runMutation(internal.limits.settle, { held, actualCents: 0 });
+      if (notCharged(error)) await untilThrough(() => ctx.runMutation(internal.limits.settle, { held, actualCents: 0 }));
       problem = error;
       break;
     }
     const actualCents = priceCents(model, reply.inputTokens, reply.outputTokens);
-    if (reply.metered) await ctx.runMutation(internal.limits.settle, { held, actualCents });
+    if (reply.metered) await untilThrough(() => ctx.runMutation(internal.limits.settle, { held, actualCents }));
     costCents += actualCents;
     try {
       return { value: parse(reply.content), provider: "hedra", model, costCents };

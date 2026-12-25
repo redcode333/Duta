@@ -7,7 +7,7 @@ import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { internalAction, type ActionCtx } from "./_generated/server";
-import { finalCharge, HttpError, notCharged, takeBudget } from "./limits";
+import { finalCharge, HttpError, notCharged, takeBudget, untilThrough } from "./limits";
 import { VIDEO_MODEL, VIDEO_PROMPT, VOICE_MODEL, voiceCeilingCents } from "./models";
 import { NO_MORE_VIDEOS } from "./video";
 
@@ -59,13 +59,13 @@ export async function startVoice(ctx: ActionCtx, draftId: Id<"voiceDrafts">) {
     }).catch(async (error) => {
       // Only a refusal is certainly free. After no answer or a server error the
       // job may exist and be charged, so the money stays held until tomorrow.
-      if (notCharged(error)) await ctx.runMutation(internal.limits.settle, { held, actualCents: 0 });
+      if (notCharged(error)) await untilThrough(() => ctx.runMutation(internal.limits.settle, { held, actualCents: 0 }));
       throw error;
     });
     await ctx.runMutation(internal.voice.started, { draftId, hedraJobId, held });
     await ctx.scheduler.runAfter(BACKSTOP_MS, internal.hedra.collectVoice, { draftId, tries: 1 });
   } catch (error) {
-    await ctx.runMutation(internal.voice.finished, { draftId, costCents: 0, error: String(error) });
+    await untilThrough(() => ctx.runMutation(internal.voice.finished, { draftId, costCents: 0, error: String(error) }));
   }
 }
 
@@ -99,7 +99,7 @@ export const collectVoice = internalAction({
       // Given up on earlier, and only now is the charge known.
       if (settled) {
         if (chargedCents !== undefined) {
-          await ctx.runMutation(internal.voice.finished, { draftId, costCents, chargedCents });
+          await untilThrough(() => ctx.runMutation(internal.voice.finished, { draftId, costCents, chargedCents }));
         }
         return;
       }
@@ -108,17 +108,17 @@ export const collectVoice = internalAction({
         const file = await fetch(output.url, { signal: AbortSignal.timeout(60_000) });
         if (!file.ok) throw new Error(`could not download the audio: ${file.status}`);
         const audioStorageId = await ctx.storage.store(await file.blob());
-        await ctx.runMutation(internal.voice.finished, { draftId, audioStorageId, costCents, chargedCents });
+        await untilThrough(() => ctx.runMutation(internal.voice.finished, { draftId, audioStorageId, costCents, chargedCents }));
       } else if (["COMPLETED", "FAILED", "CANCELLED"].includes(result.status) || last) {
         const error = result.error?.message ?? `voice job ${result.status}`;
-        await ctx.runMutation(internal.voice.finished, { draftId, costCents, chargedCents, error });
+        await untilThrough(() => ctx.runMutation(internal.voice.finished, { draftId, costCents, chargedCents, error }));
       } else {
         await again();
       }
     } catch (error) {
       // If the charge is unknown here it stays held; a later webhook settles it.
       if (last && !settled) {
-        await ctx.runMutation(internal.voice.finished, { draftId, costCents, chargedCents, error: String(error) });
+        await untilThrough(() => ctx.runMutation(internal.voice.finished, { draftId, costCents, chargedCents, error: String(error) }));
       } else await again();
     }
   },
@@ -167,7 +167,7 @@ export const startVideo = internalAction({
         body: JSON.stringify({ input }),
       });
       if (!(await ctx.runMutation(internal.video.hold, { jobId, cents: cost * 100 }))) {
-        await ctx.runMutation(internal.video.finished, { jobId, costCents: 0, error: NO_MORE_VIDEOS });
+        await untilThrough(() => ctx.runMutation(internal.video.finished, { jobId, costCents: 0, error: NO_MORE_VIDEOS }));
         return;
       }
       const { job_id: hedraJobId } = await hedra(`/models/${VIDEO_MODEL}`, {
@@ -190,7 +190,7 @@ export const startVideo = internalAction({
       // not charged. After no answer or a server error to the submit itself it
       // may have been, so that money stays held until tomorrow.
       const chargedCents = refused ? 0 : undefined;
-      await ctx.runMutation(internal.video.finished, { jobId, costCents: 0, chargedCents, error: String(error) });
+      await untilThrough(() => ctx.runMutation(internal.video.finished, { jobId, costCents: 0, chargedCents, error: String(error) }));
     }
   },
 });
@@ -217,7 +217,7 @@ export const collectVideo = internalAction({
       // Given up on earlier, and only now is the charge known.
       if (job.settled) {
         if (chargedCents !== undefined) {
-          await ctx.runMutation(internal.video.finished, { jobId, costCents, chargedCents });
+          await untilThrough(() => ctx.runMutation(internal.video.finished, { jobId, costCents, chargedCents }));
         }
         return;
       }
@@ -225,17 +225,17 @@ export const collectVideo = internalAction({
         const file = await fetch(output.url, { signal: AbortSignal.timeout(120_000) });
         if (!file.ok) throw new Error(`could not download the video: ${file.status}`);
         const videoStorageId = await ctx.storage.store(await file.blob());
-        await ctx.runMutation(internal.video.finished, { jobId, videoStorageId, costCents, chargedCents });
+        await untilThrough(() => ctx.runMutation(internal.video.finished, { jobId, videoStorageId, costCents, chargedCents }));
       } else if (["COMPLETED", "FAILED", "CANCELLED"].includes(result.status) || last) {
         const error = result.error?.message ?? `video job ${result.status}`;
-        await ctx.runMutation(internal.video.finished, { jobId, costCents, chargedCents, error });
+        await untilThrough(() => ctx.runMutation(internal.video.finished, { jobId, costCents, chargedCents, error }));
       } else {
         await again();
       }
     } catch (error) {
       // If the charge is unknown here it stays held; a later webhook settles it.
       if (last && !job.settled) {
-        await ctx.runMutation(internal.video.finished, { jobId, costCents, chargedCents, error: String(error) });
+        await untilThrough(() => ctx.runMutation(internal.video.finished, { jobId, costCents, chargedCents, error: String(error) }));
       } else await again();
     }
   },
