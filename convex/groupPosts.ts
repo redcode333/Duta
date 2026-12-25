@@ -12,7 +12,7 @@ import { allowed, member, NOT_ALLOWED, type Caller } from "./groupAccess";
 import { deletePost } from "./groupCleanup";
 import { checkLanguage, MOST_PEOPLE } from "./groups";
 import { may } from "./groupRules";
-import { budgetLeft, requireBudget, spend, takeMessageSlot, takeUploadSlot, TRANSCRIPTION_CENTS } from "./limits";
+import { hasBudget, requireBudget, takeMessageSlot, takeUploadSlot } from "./limits";
 import { voiceCeilingCents } from "./models";
 import { startDelivery } from "./pipeline";
 import schema from "./schema";
@@ -97,7 +97,7 @@ async function audienceOf(ctx: QueryCtx, caller: Caller, to: Audience) {
 async function notEnough(ctx: MutationCtx, languages: string[], senderLanguage: string, text: string) {
   const voice = voiceCeilingCents(text);
   const cents = languages.reduce((all, l) => all + voice + (l === senderLanguage ? 0 : 1), 0);
-  if ((await budgetLeft(ctx)) >= Math.max(cents, 5)) return null;
+  if (await hasBudget(ctx, Math.max(cents, 5))) return null;
   return `Today's demo budget is not enough for ${languages.length} languages. Nothing was sent.`;
 }
 
@@ -316,7 +316,7 @@ export const sendAudio = mutation({
     if (file.size > MAX_AUDIO_BYTES) throw new ConvexError("That recording is too long. Keep it under 30 seconds.");
     const { to, reply } = await asked(ctx, caller, args.to, args.replyTo);
     await takeMessageSlot(ctx, caller.person._id);
-    await spend(ctx, TRANSCRIPTION_CENTS);
+    await requireBudget(ctx);
     const content = { transcript: "", audioInStorageId: args.storageId };
 
     // Said to "everyone" by default: the words are listened to for a name first.

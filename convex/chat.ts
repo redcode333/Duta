@@ -10,7 +10,7 @@ import { internalMutation, internalQuery, query, type MutationCtx } from "./_gen
 import { chatApp, type ChatApp } from "./chatApps";
 import { CHOOSE, command, LANGUAGES, WORDS, type Language } from "./chatWords";
 import { send } from "./demo";
-import { requireBudget, spend, takePhoneSlot, takeRegistration, TRANSCRIPTION_CENTS } from "./limits";
+import { requireBudget, takePhoneSlot, takeRegistration } from "./limits";
 
 const HOUR = 60 * 60 * 1000;
 export const CODE_MS = 24 * HOUR;
@@ -227,7 +227,6 @@ export const spoken = internalMutation({
     }
     try {
       await requireBudget(ctx);
-      await spend(ctx, TRANSCRIPTION_CENTS);
     } catch (error) {
       if (!(error instanceof ConvexError)) throw error;
       await ctx.storage.delete(storageId);

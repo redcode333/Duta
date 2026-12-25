@@ -76,17 +76,27 @@ const SPENT = "Today's demo budget is used up. Please come back tomorrow.";
 
 // A message is not started if the cap has too little left to check and voice it.
 export async function requireBudget(ctx: MutationCtx, cents = 5) {
-  if ((await today(ctx)).value < cents) throw new ConvexError(SPENT);
+  if (!(await hasBudget(ctx, cents))) throw new ConvexError(SPENT);
 }
 
-export async function budgetLeft(ctx: MutationCtx) {
-  return (await today(ctx)).value;
+// Every paid call changes the counter twice. A send that read it too would be
+// run again each time, until Convex gave up on it. So a send reads the floor,
+// which seldom changes, and the counter itself only when the floor is too low.
+export async function hasBudget(ctx: MutationCtx, cents: number) {
+  const floor = await ctx.db.query("budgetFloor").unique();
+  if (floor && Math.min(floor.cents, dailyCents().rate) >= cents) return true;
+  return (await today(ctx)).value >= cents;
 }
 
-// For a cost the provider never reports, such as transcription: a fixed charge.
-export async function spend(ctx: MutationCtx, cents: number) {
-  const { ok } = await limiter.limit(ctx, HEDRA, { count: cents, config: dailyCents() });
-  if (!ok) throw new ConvexError(SPENT);
+// Kept in the same transaction as every change of the counter, so there is
+// always at least this much left. It only moves when the counter has moved far.
+const FLOOR_GAP = 10;
+async function keepFloor(ctx: MutationCtx, left: number) {
+  const floor = await ctx.db.query("budgetFloor").unique();
+  if (floor && left >= floor.cents && left <= floor.cents + 2 * FLOOR_GAP) return;
+  const cents = Math.max(0, left - FLOOR_GAP);
+  if (!floor) await ctx.db.insert("budgetFloor", { cents });
+  else if (floor.cents !== cents) await ctx.db.patch("budgetFloor", floor._id, { cents });
 }
 
 // Gemini and Groq are counted in calls a day, each with its own limit.
@@ -140,7 +150,9 @@ export const reserve = internalMutation({
   handler: async (ctx, { cents }): Promise<Held> => {
     const { ok } = await limiter.limit(ctx, HEDRA, { count: cents, config: dailyCents() });
     if (!ok) throw new ConvexError("Today's spending cap is used up.");
-    return { cents, window: (await today(ctx)).window };
+    const { window, value } = await today(ctx);
+    await keepFloor(ctx, value);
+    return { cents, window };
   },
 });
 
@@ -153,7 +165,9 @@ export async function takeVideoBudget(ctx: MutationCtx, cents: number): Promise<
   if (!(await limiter.check(ctx, VIDEO, video)).ok || !(await limiter.check(ctx, HEDRA, main)).ok) return null;
   await limiter.limit(ctx, VIDEO, video);
   await limiter.limit(ctx, HEDRA, main);
-  return { cents, window: (await today(ctx)).window, videoWindow: (await today(ctx, VIDEO, videoCents())).window };
+  const { window, value } = await today(ctx);
+  await keepFloor(ctx, value);
+  return { cents, window, videoWindow: (await today(ctx, VIDEO, videoCents())).window };
 }
 
 // Swap a reservation for what the call really cost.
@@ -168,6 +182,7 @@ export async function settleBudget(ctx: MutationCtx, reservation: Held, actualCe
     else if (unused < 0) await limiter.limit(ctx, name, { count: -unused, reserve: true, config });
   };
   await giveBack(HEDRA, dailyCents(), reservation.window);
+  await keepFloor(ctx, (await today(ctx)).value);
   if (reservation.videoWindow !== undefined && videoCap() > 0) {
     await giveBack(VIDEO, videoCents(), reservation.videoWindow);
   }

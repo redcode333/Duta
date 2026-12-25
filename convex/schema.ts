@@ -397,6 +397,8 @@ export default defineSchema({
     .index("by_videoStorageId", ["videoStorageId"]),
 
   // How far the cleanup of unused uploads has got, by upload time.
+  // One row: at least this much of today's Hedra budget is left (see limits.ts).
+  budgetFloor: defineTable({ cents: v.number() }),
   sweeps: defineTable({ after: v.number() }),
 
   // Test messages with traps, used to compare Dūta with plain translation.

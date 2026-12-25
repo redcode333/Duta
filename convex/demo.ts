@@ -6,7 +6,7 @@ import { ConvexError, v } from "convex/values";
 import { KEEP_MS } from "./cleanup";
 import type { Id } from "./_generated/dataModel";
 import { internalMutation, mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
-import { requireBudget, spend, takeMessageSlot, takeSessionSlot, takeUploadSlot, TRANSCRIPTION_CENTS } from "./limits";
+import { requireBudget, takeMessageSlot, takeSessionSlot, takeUploadSlot } from "./limits";
 import { startDelivery } from "./pipeline";
 
 const MAX_CHARACTERS = 1000;
@@ -159,7 +159,6 @@ export const sendAudio = mutation({
     const file = await ctx.db.system.get("_storage", args.storageId);
     if (!file) throw new ConvexError("The recording did not arrive. Please try again.");
     if (file.size > MAX_AUDIO_BYTES) throw new ConvexError("That recording is too long. Keep it under 30 seconds.");
-    await spend(ctx, TRANSCRIPTION_CENTS);
     const content = { transcript: "", audioInStorageId: args.storageId };
     return send(ctx, args.demoCode, args.side, content, { given: args.photo });
   },

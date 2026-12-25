@@ -6,7 +6,7 @@ import rateLimiter from "@convex-dev/rate-limiter/test";
 import { convexTest } from "convex-test";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { internal } from "./_generated/api";
-import { finalCharge, HttpError, notCharged } from "./limits";
+import { finalCharge, HttpError, notCharged, requireBudget } from "./limits";
 import { chatCeilingCents, priceCents } from "./models";
 import schema from "./schema";
 
@@ -72,6 +72,37 @@ describe("the daily Hedra cap", () => {
     await reserve(6);
     await settle(yesterday, 1);
     expect(await left()).toBeCloseTo(4);
+  });
+
+  test("a send need not read the counter that every paid call changes", async () => {
+    vi.stubEnv("HEDRA_DAILY_CAP_CENTS", "300");
+    const { t, reserve, settle, left } = setUp();
+    const floor = () => t.run((ctx) => ctx.db.query("budgetFloor").unique());
+    await settle(await reserve(1), 0.4);
+    const before = await floor();
+    // Six messages at once: many small holds, each given back in part.
+    const holds = [];
+    for (let i = 0; i < 8; i++) holds.push(await reserve(1));
+    for (const held of holds) await settle(held, 0.1);
+    expect(await floor()).toEqual(before);
+    expect(before!.cents).toBeLessThanOrEqual(await left());
+    expect(before!.cents).toBeGreaterThan(250);
+  });
+
+  test("never says more is left than there is, and is exact near the end", async () => {
+    vi.stubEnv("HEDRA_DAILY_CAP_CENTS", "60");
+    const { t, reserve, settle, left } = setUp();
+    const enough = (cents: number) => t.run((ctx) => requireBudget(ctx, cents).then(() => true, () => false));
+    for (let i = 0; i < 40; i++) {
+      const held = await reserve(3).catch(() => null);
+      if (held) await settle(held, i % 3);
+      const now = await left();
+      expect((await t.run((ctx) => ctx.db.query("budgetFloor").unique()))!.cents).toBeLessThanOrEqual(now);
+      for (const cents of [1, 5, 20]) expect(await enough(cents)).toBe(now >= cents);
+    }
+    // A lowered cap counts at once.
+    vi.stubEnv("HEDRA_DAILY_CAP_CENTS", "4");
+    expect(await enough(5)).toBe(false);
   });
 
   test("settles a voice job once, however often its end is reported", async () => {

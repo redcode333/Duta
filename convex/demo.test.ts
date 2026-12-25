@@ -89,7 +89,7 @@ test("nothing is sent once today's budget is nearly spent", async () => {
   await expect(t.mutation(api.demo.sendText, { demoCode, text: "Hi." })).rejects.toThrow(/budget/i);
 });
 
-test("a recording is sent and its transcription is counted against the cap", async () => {
+test("a recording is sent, and its transcription is counted against the cap before it is made", async () => {
   const t = setUp();
   const { demoCode } = await t.mutation(api.demo.createSession, { letter: "crew" });
   expect(await t.mutation(api.demo.uploadUrl, { demoCode })).toMatch(/^https?:/);
@@ -97,7 +97,18 @@ test("a recording is sent and its transcription is counted against the cap", asy
   const messageId = await t.mutation(api.demo.sendAudio, { demoCode, side: "b", storageId });
   const sent = await t.query(api.demo.getMessage, { demoCode, messageId });
   expect(sent?.message).toMatchObject({ sourceLang: "ar", transcript: "", audioInStorageId: storageId });
+  // Sending only looks at the budget: a write here would make sends at one instant fail.
+  expect(await t.query(internal.limits.left, {})).toBeCloseTo(300);
+  vi.stubEnv("ASSEMBLYAI_API_KEY", "key");
+  const asked = vi.fn(async () => new Response("{}"));
+  vi.stubGlobal("fetch", asked);
+  await t.action(internal.assemblyai.submit, { messageId });
   expect(await t.query(internal.limits.left, {})).toBeCloseTo(297);
+  // With too little left, AssemblyAI is never asked.
+  await t.mutation(internal.limits.reserve, { cents: 295 });
+  await expect(t.action(internal.assemblyai.submit, { messageId })).rejects.toThrow(/cap/i);
+  expect(asked).toHaveBeenCalledTimes(1);
+  vi.unstubAllGlobals();
 });
 
 test("a recording that is too big is refused", async () => {

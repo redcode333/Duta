@@ -4,6 +4,7 @@ import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { httpAction, internalAction, internalMutation, internalQuery } from "./_generated/server";
+import { takeBudget, TRANSCRIPTION_CENTS } from "./limits";
 import { workflow, type WorkflowId } from "./workflow";
 
 const API = "https://api.assemblyai.com/v2/transcript";
@@ -47,6 +48,8 @@ export const submit = internalAction({
   args: { messageId: v.id("messages") },
   handler: async (ctx, { messageId }) => {
     const { url, language } = await ctx.runQuery(internal.assemblyai.audioToTranscribe, { messageId });
+    // Charged before it is asked for, so the cap cannot be passed.
+    await takeBudget(ctx, TRANSCRIPTION_CENTS);
     const token = crypto.randomUUID();
     await ctx.runMutation(internal.assemblyai.awaitTranscript, { messageId, token });
     const response = await fetch(API, {
