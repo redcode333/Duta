@@ -5,7 +5,7 @@ import { usePaginatedQuery } from "convex-helpers/react";
 import { memo, useEffect, useRef, useState } from "react";
 import { VList, type VListHandle } from "virtua";
 import { api } from "../../convex/_generated/api";
-import { plainError } from "../talk";
+import { plainError } from "../shared/talk";
 import { Ask } from "./Ask";
 import { list, type Ctx, type Draft, type Item, type Person } from "./types";
 import { Avatar, Icon } from "./ui";

@@ -1,7 +1,7 @@
 // The talking photo, with the checked translation under it and the original
 // words smaller below that. Words light up only if their times are real.
 import { useEffect, useMemo, useRef, useState } from "react";
-import { timeLine, type Heard } from "../subtitles";
+import { timeLine, type Heard } from "../shared/subtitles";
 
 type Props = { src: string; line: string; original: string; words: Heard[] | null; onPlay: () => void };
 

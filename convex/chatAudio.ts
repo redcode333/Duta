@@ -11,8 +11,8 @@ import { v } from "convex/values";
 import ffmpegPath from "ffmpeg-static";
 import { internal } from "./_generated/api";
 import { internalAction } from "./_generated/server";
-import { chatApp, VOICE_NOTE, type ChatApp } from "./chatApps";
-import { WORDS } from "./chatWords";
+import { chatApp, VOICE_NOTE, type ChatApp } from "./lib/chatApps";
+import { WORDS } from "./lib/chatWords";
 import { photon, sendContent } from "./photon";
 
 // Photon's client does the two calls that carry bytes.

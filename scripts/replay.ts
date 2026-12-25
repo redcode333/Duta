@@ -1,10 +1,10 @@
 // Checks every saved reply again with today's rules. No model is called.
 //   npm run replay
 import { readFileSync } from "node:fs";
-import { failed, type Change, type Facts } from "../convex/check";
-import { judgeAttempt } from "../convex/judge";
-import { FACT_RULES } from "../convex/readings";
-import { parseWording } from "../convex/replies";
+import { failed, type Change, type Facts } from "../convex/meaning/check";
+import { judgeAttempt } from "../convex/meaning/judge";
+import { FACT_RULES } from "../convex/meaning/readings";
+import { parseWording } from "../convex/meaning/replies";
 
 type SavedChange = { said: string; cameBack: string; sameMeaning: boolean };
 

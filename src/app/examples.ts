@@ -1,8 +1,8 @@
 // What the app shows before you send anything: real results from the live site.
 import type { Lang } from "../group/words";
-import type { Letter } from "../talk";
+import type { Letter } from "../shared/talk";
 import tools from "../tools/examples.json";
-import type { Check } from "../view";
+import type { Check } from "../shared/view";
 import saved from "./examples.json";
 
 export type Example = { said: string; translation: string; back: string; checks: Check[]; voice?: string };

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { words, type Lang } from "../../group/words";
 import { WORDS } from "../../phone/words";
-import { heldBecause, type Check } from "../../view";
+import { heldBecause, type Check } from "../../shared/view";
 import { chips, held, readable } from "../facts";
 import { fill, SAY } from "../say";
 

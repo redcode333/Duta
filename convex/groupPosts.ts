@@ -6,14 +6,14 @@ import { ConvexError, v, type Infer } from "convex/values";
 import { mergedStream, stream } from "convex-helpers/server/stream";
 import type { Doc, Id } from "./_generated/dataModel";
 import { internalMutation, internalQuery, mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
-import { GUESSED, openTime } from "./halfDay";
-import { addressed, type Named } from "./addressed";
+import { GUESSED, openTime } from "./meaning/halfDay";
+import { addressed, type Named } from "./lib/addressed";
 import { allowed, member, NOT_ALLOWED, type Caller } from "./groupAccess";
 import { deletePost } from "./groupCleanup";
 import { checkLanguage, MOST_PEOPLE } from "./groups";
-import { may } from "./groupRules";
+import { may } from "./lib/groupRules";
 import { hasBudget, requireBudget, takeMessageSlot, takeUploadSlot } from "./limits";
-import { voiceCeilingCents } from "./models";
+import { voiceCeilingCents } from "./lib/models";
 import { startDelivery } from "./pipeline";
 import schema from "./schema";
 

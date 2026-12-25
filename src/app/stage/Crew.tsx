@@ -10,7 +10,7 @@ import type { Item } from "../../group/types";
 import { Qr } from "../../group/ui";
 import { languageName, words, type Lang } from "../../group/words";
 import { WORDS } from "../../phone/words";
-import { useHold } from "../../talk";
+import { useHold } from "../../shared/talk";
 import { readable } from "../facts";
 import { Icon } from "../icons";
 import { Voice } from "../Voice";

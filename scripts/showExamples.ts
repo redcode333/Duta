@@ -1,7 +1,7 @@
 // The backup of the crew demo: both of its messages, sent through the live
 // backend as a visitor sends them, and saved exactly as they came back. It is
 // shown, with its date, when a day's budget is used up. Spends Hedra money.
-//   node scripts/showExamples.ts convex/showSaved.json
+//   node scripts/showExamples.ts convex/lib/showSaved.json
 import { ConvexHttpClient } from "convex/browser";
 import { anyApi } from "convex/server";
 import { execFileSync } from "node:child_process";

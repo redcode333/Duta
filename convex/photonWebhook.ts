@@ -2,7 +2,7 @@
 import { Webhook } from "standardwebhooks";
 import { internal } from "./_generated/api";
 import { httpAction } from "./_generated/server";
-import { APP_NAME, type ChatApp } from "./chatApps";
+import { APP_NAME, type ChatApp } from "./lib/chatApps";
 
 export const route = httpAction(async (ctx, request) => {
   const secret = process.env.PHOTON_WEBHOOK_SECRET;

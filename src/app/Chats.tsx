@@ -3,9 +3,9 @@
 import { useAction, useQuery } from "convex/react";
 import { useState } from "react";
 import { api } from "../../convex/_generated/api";
-import { APP_NAME, type ChatApp } from "../../convex/chatApps";
-import { Code } from "../send/Code";
-import { plainError } from "../talk";
+import { APP_NAME, type ChatApp } from "../../convex/lib/chatApps";
+import { Code } from "../shared/Code";
+import { plainError } from "../shared/talk";
 import { Icon } from "./icons";
 
 export const APPS = Object.keys(APP_NAME) as ChatApp[];

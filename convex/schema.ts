@@ -1,6 +1,6 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
-import { chatApp } from "./chatApps";
+import { chatApp } from "./lib/chatApps";
 
 // Dūta's data, one table per thing. Every field we look rows up by has an index.
 

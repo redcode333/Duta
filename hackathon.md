@@ -31,7 +31,7 @@
   `convex/pipeline.ts`, `convex/convex.config.ts`)
 - **Photon:** carries texts and voice notes in WhatsApp and iMessage, one person in
   either. WhatsApp tested with one phone; iMessage in tests only, no real phone yet
-  (`convex/photon.ts`, `convex/photonWebhook.ts`, `convex/chatApps.ts`)
+  (`convex/photon.ts`, `convex/photonWebhook.ts`, `convex/lib/chatApps.ts`)
 - **AssemblyAI:** turns recordings into words, and times each word for subtitles.
   Smoke run, es to en from stored audio, `assemblyai-stt-3-7` with `universal-2`
   listed second, webhook: ms from received: transcribed 5296, text delivered 9038,
@@ -56,7 +56,7 @@ The method, every table and the wrong ones by name: [docs/accuracy.md](docs/accu
 - Groups, three sets of 10 messages to six languages, each committed before it was
   sent: 156 of 180 delivered, **9 of those wrong**, 24 correct ones held.
 - One person: text 3.9 s median, 5.1 s slowest; voice 6.1 s and 7.2 s.
-- 503 tests, 39 files.
+- 505 tests, 40 files.
 
 ## Live runs
 Live site, visible Chrome, 2026-12-24. Seconds from send to all audio, about ±1.5.

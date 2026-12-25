@@ -1,7 +1,7 @@
 // The app: one stage. Choosing a tool changes the place, the phone in it and
 // what can be done; everything else is one scroll below.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { useSession } from "../talk";
+import { useSession } from "../shared/talk";
 import type { Place as Home } from "../tools/catalogue";
 import { Tools } from "../tools/Tools";
 import { Icon } from "./icons";

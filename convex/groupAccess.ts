@@ -3,7 +3,7 @@
 import { ConvexError } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
-import { may, type Action } from "./groupRules";
+import { may, type Action } from "./lib/groupRules";
 
 export const NOT_ALLOWED = "You are not allowed to do that in this group.";
 export const REMOVED = "You were removed from this group.";

@@ -3,7 +3,7 @@ import { useConvexConnectionState, useMutation, useQuery } from "convex/react";
 import { ConvexError } from "convex/values";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../../convex/_generated/api";
-import { plainError } from "../talk";
+import { plainError } from "../shared/talk";
 import { Composer } from "./Composer";
 import { useLanguage } from "./Join";
 import { Log } from "./Log";

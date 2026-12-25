@@ -7,10 +7,10 @@ import { v } from "convex/values";
 import { components, internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { internalAction, type ActionCtx } from "./_generated/server";
-import type { Change, Facts } from "./check";
+import type { Change, Facts } from "./meaning/check";
 import { startVoice } from "./hedra";
 import { HttpError, notCharged, takeBudget, takeCall, untilThrough } from "./limits";
-import { isWrittenIn } from "./language";
+import { isWrittenIn } from "./meaning/language";
 import {
   backTranslatorMessages,
   languageName,
@@ -18,17 +18,17 @@ import {
   translatorMessages,
   wordingMessages,
   type ChatMessage,
-} from "./prompts";
-import { agree, pickReading } from "./readings";
+} from "./meaning/prompts";
+import { agree, pickReading } from "./meaning/readings";
 import {
   parseBackTranslation,
   parseOriginalFacts,
   parseTranslation,
   parseWording,
   type OriginalFacts,
-} from "./replies";
+} from "./meaning/replies";
 import { facts, memberRole } from "./schema";
-import { chatCeilingCents, GEMINI_MODEL, GROQ_MODELS, priceCents, reasoningFor, WORD_CHECKER } from "./models";
+import { chatCeilingCents, GEMINI_MODEL, GROQ_MODELS, priceCents, reasoningFor, WORD_CHECKER } from "./lib/models";
 
 const retrier = new ActionRetrier(components.actionRetrier, {
   initialBackoffMs: 500,

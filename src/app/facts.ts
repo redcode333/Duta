@@ -1,5 +1,5 @@
 // What the check compared, as the short labels under a message.
-import { RULES, type Check } from "../view";
+import { RULES, type Check } from "../shared/view";
 
 const SHOWN = ["negation", "numbers", "money", "dates", "times", "names"];
 

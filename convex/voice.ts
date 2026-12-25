@@ -8,8 +8,8 @@ import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { internalMutation, internalQuery, type MutationCtx } from "./_generated/server";
 import { held, settleBudget } from "./limits";
-import { DEFAULT_VOICE_ID } from "./models";
-import { stamp } from "./stages";
+import { DEFAULT_VOICE_ID } from "./lib/models";
+import { stamp } from "./lib/stages";
 import { workflow, type WorkflowId } from "./workflow";
 
 export const voiceEvent = (draftId: string) => `voice:${draftId}`;

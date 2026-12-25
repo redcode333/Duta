@@ -3,7 +3,7 @@ import { useMutation, useQuery } from "convex/react";
 import { ConvexError } from "convex/values";
 import { useEffect, useState } from "react";
 import { api } from "../../convex/_generated/api";
-import { plainError } from "../talk";
+import { plainError } from "../shared/talk";
 import { keep, makeSecret } from "./store";
 import { browserLanguage, LANGS, OWN_NAME, refusal, words, type Lang } from "./words";
 

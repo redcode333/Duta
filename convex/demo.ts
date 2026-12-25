@@ -1,7 +1,7 @@
 // The public demo: type a message into a session and watch it travel. There are
 // no accounts; knowing the demo code is what lets you in.
-import type { ChatApp } from "./chatApps";
-import { LANGUAGES } from "./chatWords";
+import type { ChatApp } from "./lib/chatApps";
+import { LANGUAGES } from "./lib/chatWords";
 import { ConvexError, v } from "convex/values";
 import { KEEP_MS } from "./cleanup";
 import type { Id } from "./_generated/dataModel";

@@ -2,8 +2,8 @@
 // Both are safe to run again. The demo people are invented.
 import { internalMutation, type MutationCtx } from "./_generated/server";
 import type { Doc } from "./_generated/dataModel";
-import { LANGUAGES } from "./chatWords";
-import { BACK_TRANSLATOR, DEFAULT_VOICE_ID, TRANSLATOR, VOICE_MODEL } from "./models";
+import { LANGUAGES } from "./lib/chatWords";
+import { BACK_TRANSLATOR, DEFAULT_VOICE_ID, TRANSLATOR, VOICE_MODEL } from "./lib/models";
 
 export const routes = internalMutation({
   args: {},

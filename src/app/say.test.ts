@@ -1,10 +1,10 @@
 // Every language has every line, with the same blanks as the English.
 import { expect, test } from "vitest";
-import { LANGUAGES, CHOOSE, WORDS as CHAT } from "../../convex/chatWords";
-import { languageName } from "../../convex/prompts";
+import { LANGUAGES, CHOOSE, WORDS as CHAT } from "../../convex/lib/chatWords";
+import { languageName } from "../../convex/meaning/prompts";
 import { LANGS, OWN_NAME, SCAN } from "../group/words";
 import { WORDS } from "../phone/words";
-import { RULES } from "../view";
+import { RULES } from "../shared/view";
 import { SAY } from "./say";
 
 const blanks = (line: string) => [...line.matchAll(/\{\w+\}/g)].map(String).sort();

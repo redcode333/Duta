@@ -3,8 +3,8 @@
 import { ConvexError, v } from "convex/values";
 import { internal } from "./_generated/api";
 import { action, internalAction } from "./_generated/server";
-import { APP_NAME, chatApp, handleIn, type ChatApp } from "./chatApps";
-import { WORDS, type Language } from "./chatWords";
+import { APP_NAME, chatApp, handleIn, type ChatApp } from "./lib/chatApps";
+import { WORDS, type Language } from "./lib/chatWords";
 
 export async function photon(path: string, init?: RequestInit) {
   const { PHOTON_API_KEY: key, PHOTON_PROJECT_ID: project } = process.env;

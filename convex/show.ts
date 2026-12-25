@@ -8,7 +8,7 @@ import { send, sessionOf } from "./demo";
 import { NOT_ALLOWED } from "./groupAccess";
 import { address, newPost, sender, sendTo } from "./groupPosts";
 import { takeMessageSlot, takeUploadSlot } from "./limits";
-import crewSaved from "./showSaved.json";
+import crewSaved from "./lib/showSaved.json";
 import type { Doc, Id } from "./_generated/dataModel";
 
 type Saved = { on: string; translation: string; back: string; audio?: string; checks: { rule: string; expected: string; found: string; passed: boolean }[] };

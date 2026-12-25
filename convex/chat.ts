@@ -2,13 +2,13 @@
 // pair of people is an ordinary two-person session, so sending, checking,
 // spending limits and file deletion are the ones the web demo already uses.
 // Nothing here knows how a particular app sends anything.
-import { GUESSED, openTime } from "./halfDay";
+import { GUESSED, openTime } from "./meaning/halfDay";
 import { ConvexError, v } from "convex/values";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { internalMutation, internalQuery, query, type MutationCtx } from "./_generated/server";
-import { chatApp, type ChatApp } from "./chatApps";
-import { CHOOSE, command, LANGUAGES, WORDS, type Language } from "./chatWords";
+import { chatApp, type ChatApp } from "./lib/chatApps";
+import { CHOOSE, command, LANGUAGES, WORDS, type Language } from "./lib/chatWords";
 import { send } from "./demo";
 import { requireBudget, takePhoneSlot, takeRegistration } from "./limits";
 

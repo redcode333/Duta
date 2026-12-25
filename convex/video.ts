@@ -6,7 +6,7 @@ import { v } from "convex/values";
 import type { Id } from "./_generated/dataModel";
 import { internalMutation, internalQuery } from "./_generated/server";
 import { settleBudget, takeVideoBudget } from "./limits";
-import { stamp } from "./stages";
+import { stamp } from "./lib/stages";
 
 export const VIDEOS_PER_SESSION = 3;
 export const NO_MORE_VIDEOS = "No more videos today.";

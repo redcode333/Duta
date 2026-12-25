@@ -1,6 +1,6 @@
 // WhatsApp and iMessage: joining, and what the chat looks like.
 import { useState } from "react";
-import { APP_NAME, type ChatApp } from "../../../convex/chatApps";
+import { APP_NAME, type ChatApp } from "../../../convex/lib/chatApps";
 import tools from "../../tools/examples.json";
 import { APPS, Brand, Join, Joined } from "../Chats";
 

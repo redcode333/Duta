@@ -5,11 +5,11 @@ import { ConvexError } from "convex/values";
 import { useCallback, useRef, useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
-import { openTime, GUESSED } from "../../../convex/halfDay";
+import { openTime, GUESSED } from "../../../convex/meaning/halfDay";
 import { Qr } from "../../group/ui";
 import { languageName, refusal, words, type Lang } from "../../group/words";
 import { WORDS } from "../../phone/words";
-import { MAX_PHOTO_BYTES, PHOTO_TYPES, plainError, useHold, useSender, type Letter } from "../../talk";
+import { MAX_PHOTO_BYTES, PHOTO_TYPES, plainError, useHold, useSender, type Letter } from "../../shared/talk";
 import { exampleFor } from "../examples";
 import { Icon } from "../icons";
 import { fill, SAY } from "../say";
@@ -31,8 +31,8 @@ export const savedOn = (on?: string | null) => (on ? `A saved run from ${DAY.for
 export const said = (failure: unknown) => (failure instanceof ConvexError ? String(failure.data) : plainError(failure));
 
 const MISTAKES = [
-  { step: "break", name: "Swap the numbers", text: "Give him one tablet, not two." },
   { step: "hour", name: "Change the hour", text: "Please don’t wake him after eight." },
+  { step: "break", name: "Swap the numbers", text: "Give him one tablet, not two." },
   { step: "not", name: "Lose the “not”", text: "Don’t open the back door after ten." },
 ] as const;
 const FIRST = { talk: "Please don’t wake him after eight.", photo: "I will arrive on Monday." };

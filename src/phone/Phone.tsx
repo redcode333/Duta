@@ -5,7 +5,7 @@ import { ConvexError } from "convex/values";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
-import { plainError, useHold, useSender } from "../talk";
+import { plainError, useHold, useSender } from "../shared/talk";
 import { VideoLetter } from "./VideoLetter";
 import { WORDS, type Language } from "./words";
 
@@ -149,7 +149,7 @@ export default function Phone() {
       </header>
       {!demoCode || session === null ? (
         <div className="letters">
-          <p className="card">This phone needs a session. <a href="/try.html">Open the send screen</a> and scan its code.</p>
+          <p className="card">This phone needs a session. <a href="/app.html#/send">Open the send screen</a> and scan its code.</p>
         </div>
       ) : (
         known && <Talking demoCode={demoCode} language={language} />

@@ -8,7 +8,7 @@ import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { internalAction, type ActionCtx } from "./_generated/server";
 import { finalCharge, HttpError, notCharged, takeBudget, untilThrough } from "./limits";
-import { VIDEO_MODEL, VIDEO_PROMPT, VOICE_MODEL, voiceCeilingCents } from "./models";
+import { VIDEO_MODEL, VIDEO_PROMPT, VOICE_MODEL, voiceCeilingCents } from "./lib/models";
 import { NO_MORE_VIDEOS } from "./video";
 
 const API = "https://api.hedra.com/v3";

@@ -10,12 +10,12 @@ import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { internalMutation, internalQuery, type MutationCtx } from "./_generated/server";
 import { TRANSCRIPT_EVENT } from "./assemblyai";
-import { failed, type Result, type Role } from "./check";
-import { heldReason, judgeAttempt } from "./judge";
-import { BACK_TRANSLATOR, TRANSLATOR } from "./models";
-import { FACT_RULES } from "./readings";
+import { failed, type Result, type Role } from "./meaning/check";
+import { heldReason, judgeAttempt } from "./meaning/judge";
+import { BACK_TRANSLATOR, TRANSLATOR } from "./lib/models";
+import { FACT_RULES } from "./meaning/readings";
 import { change, facts } from "./schema";
-import { stamp } from "./stages";
+import { stamp } from "./lib/stages";
 import { discard, discardAll, release, voiceEvent } from "./voice";
 import { workflow } from "./workflow";
 

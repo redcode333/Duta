@@ -4,12 +4,12 @@ import { ConvexError, v } from "convex/values";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
-import { LANGUAGES } from "./chatWords";
+import { LANGUAGES } from "./lib/chatWords";
 import { allowed, findPerson, hashSecret, member, record, target, NOT_ALLOWED } from "./groupAccess";
-import { DEFAULTS, may, mayActOn, TABLE, type Action } from "./groupRules";
+import { DEFAULTS, may, mayActOn, TABLE, type Action } from "./lib/groupRules";
 import { makeInvite } from "./invites";
 import { takeGroupSlot } from "./limits";
-import { lookKey, tidyName, tooAlike } from "./nicknames";
+import { lookKey, tidyName, tooAlike } from "./lib/nicknames";
 
 // A safety ceiling, not a design limit: nothing here slows down as it fills.
 export const MOST_PEOPLE = 500;
