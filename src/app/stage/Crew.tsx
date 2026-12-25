@@ -17,6 +17,7 @@ import { Voice } from "../Voice";
 import { savedOn } from "../../shared/saved";
 import { said, spent } from "./Pair";
 import { bringUp } from "./Scenes";
+import { SendOn } from "../../shared/SendOn";
 
 // The two sample groups: a building site, and a team lead with six juniors.
 // The juniors can answer from here, each in their own language.
@@ -324,6 +325,7 @@ export function BringPhones({ crew }: { crew: Crew }) {
         <b>{real ? <><Icon name="tick" size={18} /> {real} {real === 1 ? "phone" : "phones"} joined</> : crew.kind === "office" ? "Bring your own team" : "Bring your own crew"}</b>
         <p>Scan, pick a nickname and a language, and you are in. No number is asked for.</p>
         <button type="button" className="text" onClick={() => void navigator.clipboard.writeText(url).then(() => setCopied(true), () => prompt("Join link", url))}>{copied ? "Copied" : "Copy the link"}</button>
+        <SendOn mine="en" other={false} text={`Join “${me?.name ?? "our group"}”. Everyone writes in their own language:\n${url}`} />
       </div>
     </div>
   );

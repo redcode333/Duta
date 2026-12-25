@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
 import { savedOn } from "../shared/saved";
+import { SendOn } from "../shared/SendOn";
 import { offerFor } from "../shared/scenes";
 import { plainError, useHold, useSender } from "../shared/talk";
 import { VideoLetter } from "./VideoLetter";
@@ -21,6 +22,7 @@ function Mine({ demoCode, messageId, language }: { demoCode: string; messageId: 
       {found?.message.transcript && <p dir="auto" className="said">{found.message.transcript}</p>}
       <p>{verdict === "pending" ? words.sending : verdict === "pass" ? words.delivered : words.held}</p>
       {found?.message.recordedOn && <p lang="en" dir="ltr">{savedOn(found.message.recordedOn)}</p>}
+      {verdict === "pass" && asked.has("chat") && found?.renders[0] && <SendOn mine={language} text={found.renders[0].translation} />}
       {verdict === "fail" &&
         broken.map((c) => (
           <p key={c._id}>

@@ -21,7 +21,7 @@ export const TOOLS_HERE: { id: ToolId; hash: string; name: string; place: Place;
     mark: <><circle cx="9" cy="9" r="3.200" /><path d="M3.500 19c.5-3.300 2.600-5 5.500-5s5 1.700 5.500 5M15.500 6.200a3 3 0 0 1 0 5.800M17 14.300c2 .6 3.200 2.200 3.500 4.700" /></>,
   },
   {
-    id: "chats", hash: "chats", name: "Chats", place: "lobby", title: "Or never leave your own chats.", line: "Text Dūta in WhatsApp or iMessage. You can be in one and they can be in the other.",
+    id: "chats", hash: "chats", name: "Chats", place: "lobby", title: "Or text Dūta itself.", line: "With no browser: Dūta has a number in WhatsApp and iMessage, and passes on what survived the check.",
     mark: <path d="M4 6.500A2.500 2.500 0 0 1 6.500 4h11A2.500 2.500 0 0 1 20 6.500v7a2.500 2.500 0 0 1-2.500 2.500H11l-4.500 4v-4A2.500 2.500 0 0 1 4 13.500zM8 9h8M8 12h5" />,
   },
   {

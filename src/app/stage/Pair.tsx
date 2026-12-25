@@ -11,6 +11,8 @@ import { languageName, refusal, words, type Lang } from "../../group/words";
 import { WORDS } from "../../phone/words";
 import { MAX_PHOTO_BYTES, PHOTO_TYPES, plainError, useHold, useSender, type Letter } from "../../shared/talk";
 import { savedOn } from "../../shared/saved";
+import { letterFor, phoneLink, SEND_ON } from "../../shared/chatLetter";
+import { SendOn } from "../../shared/SendOn";
 import { MAX_CLIP_BYTES, readClip, type Clip } from "../../shared/clip";
 import type { PairScene } from "../../shared/scenes";
 import sceneSaved from "../../../convex/lib/sceneSaved.json";
@@ -77,9 +79,9 @@ function useSent(code?: string) {
   return { id, busy, error, setError, clear, found, post };
 }
 
-type Props = { kind: Kind; title?: string; line?: string; scene?: PairScene; children?: ReactNode; pair: Languages; choose: (p: Partial<Languages>) => void; person: Person; code?: string; closed?: string; onLive: () => void };
+type Props = { kind: Kind; title?: string; line?: string; scene?: PairScene; children?: ReactNode; pair: Languages; choose: (p: Partial<Languages>) => void; person: Person; code?: string; closed?: string; onLive: () => void; onNew: () => void };
 
-export function PairTool({ kind, title, line, scene, children, pair, choose, person, code, closed, onLive }: Props) {
+export function PairTool({ kind, title, line, scene, children, pair, choose, person, code, closed, onLive, onNew }: Props) {
   const mine = kind === "catch" ? "en" : pair.mine;
   const say = SAY[mine];
   const t = words(mine);
@@ -270,6 +272,12 @@ export function PairTool({ kind, title, line, scene, children, pair, choose, per
             <img src={person.face} alt="" />
             <span><small lang="en">{answering ? `${person.name} is answering…` : `Tap to answer as ${person.name}`}</small><b lang={person.code}>{offer.text}</b></span>
           </button>
+        )}
+        {code && render && verdict === "pass" && kind !== "catch" && !planted && (
+          <div className="hand-on">
+            <SendOn mine={mine} text={letterFor(render.translation, render.targetLang, phoneLink(location.origin, code))} />
+            <small>{SEND_ON[mine].into} <button type="button" className="text" onClick={onNew}>{SEND_ON[mine].someone}</button></small>
+          </div>
         )}
         {(answer.error || answered === "fail") && <p className="problem" role="alert">{answer.error ? refusal(answer.error, mine) : "The answer was held by the check. Nothing arrived."}</p>}
       </form>

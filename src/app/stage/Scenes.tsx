@@ -31,10 +31,10 @@ export function PickScene({ now, onPick }: { now: SceneId; onPick: (to: SceneId)
 export const bringUp = (came: HTMLElement | null) =>
   came?.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 
-// The same conversation, in the apps people already have.
+// The other way in: texting Dūta itself, with no browser after the first time.
 export const Onward = ({ onChats }: { onChats: () => void }) => (
   <button type="button" className="onward" lang="en" dir="ltr" onClick={onChats}>
     {APPS.map((app) => <Brand key={app} app={app} />)}
-    <span>Do this in {APPS.map((app) => APP_NAME[app]).join(" or ")}</span>
+    <span>Or text Dūta itself, in {APPS.map((app) => APP_NAME[app]).join(" or ")}</span>
   </button>
 );

@@ -45,7 +45,8 @@ export default function App() {
   const person = one ?? personFor(catching ? "tl" : pair.theirs);
   // Two people who share a language have nothing to carry across.
   const mine = catching || one?.code === pair.mine ? "en" : pair.mine;
-  const { code, error } = useSession(person.letter, mine, person.letter === "someone" ? pair.theirs : undefined, "stage");
+  const [round, setRound] = useState(0);
+  const { code, error, renew } = useSession(person.letter, mine, person.letter === "someone" ? pair.theirs : undefined, "stage");
   const site = useCrew(tool === "group");
   const office = useCrew(trying?.id === "office", "office");
   const crew = trying ? office : site;
@@ -102,7 +103,7 @@ export default function App() {
           beside={two ? <HoldIt key={code ?? "none"} code={code} mine={mine} person={person} /> : crowd ? <BringPhones crew={crew} /> : undefined}
         >
           {two ? (
-            <PairTool key={`${tool} ${person.letter} ${person.code} ${mine}`} kind={kind} title={here.title} line={here.line} scene={one} pair={one ? { mine, theirs: one.code } : pair} choose={choose} person={person} code={code} closed={error} onLive={() => setLive(true)}>{scenes}</PairTool>
+            <PairTool key={`${tool} ${person.letter} ${person.code} ${mine} ${round}`} kind={kind} title={here.title} line={here.line} scene={one} pair={one ? { mine, theirs: one.code } : pair} choose={choose} person={person} code={code} closed={error} onLive={() => setLive(true)} onNew={() => { setLive(false); renew(); setRound((n) => n + 1); }}>{scenes}</PairTool>
           ) : crowd ? (
             <CrewTool key={`${crew.kind} ${crew.secret ?? "new"}`} title={here.title} line={here.line} crew={crew}>{scenes}</CrewTool>
           ) : (

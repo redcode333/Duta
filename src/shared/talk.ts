@@ -135,5 +135,11 @@ export function useSession(letter: Letter | "someone", mine: Lang = "en", theirs
     );
   }, [pair, letter, mine, theirs, code, create]);
 
-  return { code, error };
+  // Someone else to talk to: they must not see what was said to the last one.
+  const renew = () => {
+    sessionStorage.removeItem(`duta-${pair}`);
+    asked.current.delete(pair);
+    setCodes(({ [pair]: _gone, ...others }) => others);
+  };
+  return { code, error, renew };
 }
