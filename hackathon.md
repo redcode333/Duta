@@ -56,7 +56,7 @@ The method, every table and the wrong ones by name: [docs/accuracy.md](docs/accu
 - Groups, three sets of 10 messages to six languages, each committed before it was
   sent: 156 of 180 delivered, **9 of those wrong**, 24 correct ones held.
 - One person: text 3.9 s median, 5.1 s slowest; voice 6.1 s and 7.2 s.
-- 519 tests, 42 files.
+- 526 tests, 43 files.
 - Five messages after the late-answer fix: slowest 13.0 s, all right (`testdata/five-live-run.json`).
 
 ## Live runs
@@ -172,3 +172,13 @@ Live site, visible Chrome, 2026-12-24. Seconds from send to all audio, about ±1
 - The new 90-second demo film, linked from the site and the README.
 - Rosa's ready answer also has a saved real run now (`testdata/rosa-answer-run.json`),
   so no ready-made message is refused when the budget is gone.
+
+### 2026-12-25 - three scenes
+- The app now opens on three people to talk to: a landlord in German, a team of six
+  juniors in six languages, and a grandmother who gets a video in Spanish. Each has a
+  message ready, an answer to tap and a mistake to plant (`src/app/stage/Scenes.tsx`,
+  `convex/show.ts`). Answers show what was checked on the way back.
+- A short video of yourself works as well as a photo. One still and the words are taken
+  out in the browser; the video itself is not sent (`src/shared/clip.ts`).
+- All three scenes are tested through the real workflow and the real check, with
+  stand-ins for the models only (`tests/server/scenes.test.ts`).

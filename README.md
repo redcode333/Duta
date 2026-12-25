@@ -6,7 +6,7 @@
 
 [![Checks](https://github.com/redcode333/duta/actions/workflows/checks.yml/badge.svg)](https://github.com/redcode333/duta/actions/workflows/checks.yml)
 
-**[▶ Watch the demo](https://youtu.be/-4R4xT61z6I)** (90 seconds) · **[Try it live](https://upbeat-starfish-388.convex.site/app.html#/send)** · [The site](https://upbeat-starfish-388.convex.site) · [How it is built](docs/architecture.md) · [What was measured](docs/accuracy.md) · [Build log](hackathon.md)
+**[▶ Watch the demo](https://youtu.be/-4R4xT61z6I)** (90 seconds) · **[Try it live](https://upbeat-starfish-388.convex.site/app.html#/try)** · [The site](https://upbeat-starfish-388.convex.site) · [How it is built](docs/architecture.md) · [What was measured](docs/accuracy.md) · [Build log](hackathon.md)
 
 A landlord, a new boss, a supplier, a neighbour. When you do not share a language you smile, nod and say less than you mean. Dūta (दूत, Sanskrit for messenger) lets you talk. You speak yours, they hear theirs, on their own phone, with no app and no account. It reads every message back first, and keeps it if anything changed.
 
@@ -39,7 +39,19 @@ Real job ids for each one are in the [build log](hackathon.md).
 
 ## Try it in a minute, with your own phone
 
-Open [the app](https://upbeat-starfish-388.convex.site/app.html#/send). The phone in the picture is live. Scan the code beside it and the phone in your hand is that person's too: both show the same moment, and either can answer.
+Open [the app](https://upbeat-starfish-388.convex.site/app.html#/try). Three people are waiting, each with a message already written. Press Send, then tap their answer.
+
+| Who | You send | They get | They answer, and you read |
+|---|---|---|---|
+| **[Your landlord](https://upbeat-starfish-388.convex.site/app.html#/try/landlord)**, German | "The heating is off. Can someone come on Friday before 6 pm?" | Text and a voice in German | "Yes, the technician is coming on Friday at 3 pm." |
+| **[Your team](https://upbeat-starfish-388.convex.site/app.html#/try/office)**, six juniors | "The client call is at 4 pm, not 3 pm. Please bring your slides." | Each their own language: Japanese, Spanish, Hindi, French, Korean, Portuguese | "Understood. I'll bring the slides." |
+| **[Your grandma](https://upbeat-starfish-388.convex.site/app.html#/try/grandma)**, Spanish | "Grandma, I am coming home on Sunday.", with a photo or a short video of you | A video of you saying it in Spanish | "What a joy! I'll be waiting for you on Sunday with your favorite soup." |
+
+Every answer is checked on its way back too. Then press **Make it go wrong** and watch the same person's phone stay empty. The messages are only a start: change the words, choose your own language, or hold the button and talk.
+
+The phone in the picture is live. Scan the code beside it and the phone in your hand is that person's too: both show the same moment, and either can answer.
+
+From a video of you, only one still and the words you say leave your device. The new video is made from those, in a ready-made voice.
 
 | [Talk](https://upbeat-starfish-388.convex.site/app.html#/send) | [Photo](https://upbeat-starfish-388.convex.site/app.html#/photo) |
 |---|---|
@@ -158,7 +170,7 @@ Without an account it runs a backend on your machine only. That is enough to ope
 ## Checks
 
 ```
-npm test              # 519 tests: the rules, the languages, groups and permissions, chats, limits, deletion
+npm test              # 526 tests: the rules, the languages, groups and permissions, chats, limits, deletion
 npm run typecheck
 npm run replay        # runs the check again over saved model replies. No key, no cost
 npm run smoke         # sends real messages through your backend and prints every rule

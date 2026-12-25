@@ -92,7 +92,7 @@ A browser makes a random secret when it joins, and only its hash is stored. Ever
 | Page | Address | Code |
 |---|---|---|
 | The site | `/` | [`index.html`](../index.html), [`src/landing/`](../src/landing) |
-| The app | `/app.html` | [`src/app/`](../src/app). The five tools are in [`stage/`](../src/app/stage) |
+| The app | `/app.html` | [`src/app/`](../src/app). The three scenes it opens with and the five tools are in [`stage/`](../src/app/stage) |
 | The other person's phone | `/phone.html` | [`src/phone/`](../src/phone) |
 | Groups | `/group.html` | [`src/group/`](../src/group) |
 
