@@ -50,7 +50,7 @@ export function HearExample({ person, shown }: { person: Person; shown: Shown })
   const { example } = shown;
   return (
     <section className="hear" aria-label="Example">
-      <Head person={person} />
+      <Head person={person} held={shown.proof === 3 && !example.delivered} />
       <Words person={person} text={example.translation} shown={shown.heard} />
       <Voice src={shown.proof === 3 ? example.voice : undefined} />
       <Proof proof={proofOf(example)} step={shown.proof} />
