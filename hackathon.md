@@ -21,7 +21,7 @@
   `openai/gpt-oss-120b` on Groq (also re-reads facts), then `gemini-helium`. Voice:
   `elevenlabs-v3`. Video: `hedra-character-3`. Speech: `assemblyai-stt-3-7`
 - **Started:** 2026-12-23T12:10:15Z
-- **Last updated:** 2026-12-25T08:58:45Z
+- **Last updated:** 2026-12-25T09:16:41Z
 
 ## Partner evidence
 
@@ -167,3 +167,8 @@ Live site, visible Chrome, 2026-12-24. Seconds from send to all audio, about ±1
   (`convex/llm.ts`). It was needed in the next live run: 8.0 s where Gemini timed out.
 - Every ready-made message shows a dated saved run when the day's budget is gone or
   Hedra's wallet is empty (`convex/show.ts`), and a visitor's own message is offered one.
+
+### 2026-12-25 - 4ed68bd
+- The new 90-second demo film, linked from the site and the README.
+- Rosa's ready answer also has a saved real run now (`testdata/rosa-answer-run.json`),
+  so no ready-made message is refused when the budget is gone.
