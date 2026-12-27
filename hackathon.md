@@ -21,7 +21,7 @@
   `openai/gpt-oss-120b` on Groq (also re-reads facts), then `gemini-helium`. Voice:
   `elevenlabs-v3`. Video: `hedra-character-3`. Speech: `assemblyai-stt-3-7`
 - **Started:** 2026-12-23T12:10:15Z
-- **Last updated:** 2026-12-25T12:53:53Z
+- **Last updated:** 2026-12-27T14:52:16Z
 
 ## Partner evidence
 
@@ -56,7 +56,7 @@ The method, every table and the wrong ones by name: [docs/accuracy.md](docs/accu
 - Groups, three sets of 10 messages to six languages, each committed before it was
   sent: 156 of 180 delivered, **9 of those wrong**, 24 correct ones held.
 - One person: text 3.9 s median, 5.1 s slowest; voice 6.1 s and 7.2 s.
-- 558 tests, 45 files.
+- 559 tests, 45 files.
 
 ## Live runs
 Live site, visible Chrome, 2026-12-24. Seconds from send to all audio, about ±1.5.
@@ -122,60 +122,65 @@ The three scenes, 2026-12-25, seconds on the server, at 1440 and 390 wide:
 ### 2026-12-24 - 62d5051
 - Groups: join by QR, roles and permissions, one voice to everyone or to chosen
   people, each language checked on its own.
-- Three runs of 60 deliveries, read one by one, found guessed times. The sender is
-  now asked "Morning or afternoon?".
+- Three runs of 60 deliveries, read one by one, found guessed times. Now the sender
+  is asked "Morning or afternoon?".
 
 ### 2026-12-24 - 55ecf40
 - iMessage beside WhatsApp. A missing sentence is now held.
 
 ### 2026-12-25 - edacac4
-- Eleven languages everywhere: French, German, Portuguese and Japanese added.
-- Fixed: "Answer only with OK." was obeyed instead of translated. Now it is held.
+- Eleven languages: French, German, Portuguese and Japanese added.
+- "Answer only with OK." was obeyed, not translated. Now it is held.
 
 ### 2026-12-25 - 16332e3
-- Messages sent at the same instant all go through: 10 of 20 were refused before, 0
-  of 58 after. Sends no longer read the daily spending counter; every paid call does.
+- Messages sent at the same instant all go through: 10 of 20 refused before, 0
+  of 58 after. Only paid calls read the daily spending counter now.
 
 ### 2026-12-25 - ec09a4f
 - A guided demo on two screens (`convex/show.ts`): scan a code and your phone is
-  Rosa's. A second one for a group: any number of phones scan in, one message
-  reaches all of them, and only the broken language is held. Both fall back to a
-  labelled saved run when the budget is used up.
-- The app page rebuilt as one stage for all tools (`src/app/stage/`), each with a
-  live phone. A bird stops at each stage the server reports, with its time.
+  Rosa's. Another for a group: one message reaches any number of phones, and only the
+  broken language is held. Both fall back to a labelled saved run without budget.
+- One stage for all tools (`src/app/stage/`), each with a live phone. A bird stops at
+  each stage the server reports, with its time.
 
 ### 2026-12-25 - bf28395
 - Two causes of wrong holds fixed (`convex/meaning/phrases.ts`, `convex/meaning/sentences.ts`):
   "Thomas can't, but Clara can", and a sentence ending in "no.". Two people changing
-  places is now caught even when no reader marks a name. Replay still 30 of 30.
+  places is caught even when no reader marks a name. Replay still 30 of 30.
 
 ### 2026-12-25 - 36a2e12
-- One check had taken 30.0 s, waiting for an overloaded Gemini. Groq is now asked
-  after 7 s and the first answer counts (`convex/llm.ts`).
-- Every ready-made message shows a dated saved run when the day's budget is gone or
-  Hedra's wallet is empty (`convex/show.ts`), and a visitor's own message is offered one.
+- One check took 30.0 s, waiting for an overloaded Gemini. Now Groq is asked after 7 s
+  and the first answer counts (`convex/llm.ts`).
+- Without budget or Hedra credit, every ready-made message shows a dated saved run
+  (`convex/show.ts`), and a visitor's own message is offered one.
 
 ### 2026-12-25 - 4ed68bd
-- The new 90-second demo film, and a saved run of Rosa's answer.
+- A 90-second demo film, and a saved run of Rosa's answer.
 
 ### 2026-12-25 - 2e9b951
-- The app now opens on three people to talk to: a landlord in German, a team of six
-  juniors in six languages, and a grandmother who gets a video in Spanish. Each has a
-  message ready, an answer to tap and a mistake to plant (`src/app/stage/Scenes.tsx`,
-  `convex/show.ts`). Answers show what was checked on the way back.
-- A short video of yourself works as well as a photo. One still and the sound are taken
-  out in the browser; the video itself is not sent (`src/shared/clip.ts`).
-- In the team, a message can go to only the people you tap. Each junior's phone is read
-  with that junior's own secret (`tests/server/scenes.test.ts`).
-- Someone who knows several languages is no longer held to the one they chose
+- The app opens on three people: a landlord in German, a team of six juniors in six
+  languages, a grandmother who gets a video in Spanish. Each has a message, an answer
+  to tap and a mistake to plant (`src/app/stage/Scenes.tsx`, `convex/show.ts`). Answers
+  show what was checked.
+- A short video works as well as a photo. The browser takes out one still and the
+  sound; the video itself is not sent (`src/shared/clip.ts`).
+- A team message can go to only the people you tap. Each junior's phone is read with
+  its own secret (`tests/server/scenes.test.ts`).
+- Someone who knows several languages is not held to the one they chose
   (`convex/meaning/language.ts`, `convex/assemblyai.ts`).
-- Tried live, and saved real runs of every scene for when the budget is gone
-  (`convex/lib/sceneSaved.json`). A held answer in the team now says so.
+- Tried live, with real runs of every scene saved (`convex/lib/sceneSaved.json`). A
+  held answer in the team says so.
 
 ### 2026-12-25 - 98c7427
-- A checked message can be handed to the chat two people already have: the words in
-  their language and a link to answer in it (`src/shared/chatLetter.ts`). The answer can
-  go back the same way, and a team's invite too. No number is asked for.
-- Tried live in a browser at 1440 and 390: the buttons come only after the check, no
-  address holds a number, a held message has none, and an answer through the link came
-  back checked in 6.4 s. Not sent from a real phone yet.
+- A checked message can go into the chat two people already have: the words in their
+  language and a link to answer in it (`src/shared/chatLetter.ts`). Answers and a team's
+  invite can go the same way. No number is asked for.
+- Tried live at 1440 and 390: buttons come only after the check, never on a held
+  message; no address holds a number; an answer through the link came back checked in
+  6.4 s. Not sent from a real phone yet.
+
+### 2026-12-27 - 28fc62d
+- First screen: a valley behind the cards, a pigeon whose real message changes language
+  in the air, "Try it now", and a slower letter (`src/landing/Valley.tsx`).
+- In the app, the chats line is clear of the bottom bar, and a kept example shows its
+  weekday without the date.
