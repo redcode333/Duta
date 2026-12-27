@@ -12,6 +12,8 @@ A landlord, a new boss, a supplier, a neighbour. When you do not share a languag
 
 Built in week 2 of [Build Break](https://buildbreak.sh) on [Convex](https://convex.dev), with [Hedra](https://www.hedra.com), [AssemblyAI](https://www.assemblyai.com), [Photon](https://photon.codes) and [Sentry](https://sentry.io).
 
+**Test it in a minute, with no sign-up and no camera:** open **[the recorder with a sample face](https://upbeat-starfish-388.convex.site/#try)**, press **Translate it**, read what will arrive, and say yes. The face speaks Spanish on Grandma's live phone beside it. Scan the code to hold her phone yourself. For your own face, [open the camera](https://upbeat-starfish-388.convex.site/#record).
+
 ## The short version
 
 - **You speak yours, they hear theirs.** Type, talk, or send a photo or a short video of yourself. They open a link or scan a code: no app, no account. They answer in their language and you get it in yours.

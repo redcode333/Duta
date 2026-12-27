@@ -197,11 +197,11 @@ function Room({ way, file, who, theirs, mine, onWho, onTheirs, onMine, onClose }
             </div>
             {typing && <textarea aria-label="Your message" lang={mine} dir="auto" value={text} maxLength={1000} spellCheck={false} onChange={(e) => setText(e.target.value)} />}
             {!typing && !clip && <p className="soft">Look at the camera and speak for up to {LONGEST_S} seconds.</p>}
-            {face && !sample && <label className="tick"><input type="checkbox" checked={allowed} onChange={(e) => setAllowed(e.target.checked)} /><span>This is me, or I may use this face. Make a new video of it speaking {language}.</span></label>}
+            {face && !sample && <label className="tick"><input type="checkbox" checked={allowed} onChange={(e) => setAllowed(e.target.checked)} /><span>This is me, or they said yes. Hedra gets one still picture and makes a new video of this face speaking {language}.</span></label>}
             {face && !sample && !allowed && <p className="soft">Without the tick they get your message as a voice, and no video.</p>}
             {sample && <p className="soft">A sample face, made by AI. The message, the check and the video are real.</p>}
             <button className="rc-go" disabled={!canSend}>Translate it <span aria-hidden="true">→</span></button>
-            {(filmed || typing) && <p className="soft">You read it before it goes.{filmed && " One still picture and your voice are sent, not the video."}</p>}
+            {(filmed || typing) && <p className="soft">You read it before it goes.{filmed && " AssemblyAI hears the recording to write it down. The video itself stays on this device. We delete our copies after a day, and they hear a ready-made voice."}</p>}
             <div className="ahead">
               <h3>What happens then</h3>
               <Steps steps={steps} />

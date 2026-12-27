@@ -44,7 +44,9 @@ export function VideoLetter({ src, line, original, words, onPlay, onMove, follow
           onMove?.(true, video.current!.currentTime);
           setPlaying(true);
           // The words are under the picture: bring both into view.
-          video.current?.closest("article")?.scrollIntoView({ block: "center", behavior: "smooth" });
+          // Only this page is moved: scrollIntoView would also move the one it is shown in.
+          const card = video.current!.closest("article")!.getBoundingClientRect();
+          scrollBy({ top: card.top + card.height / 2 - innerHeight / 2, behavior: "smooth" });
         }}
         onPause={() => { setPlaying(false); onMove?.(false, video.current!.currentTime); }}
         onSeeked={() => { if (video.current!.paused) return; onMove?.(true, video.current!.currentTime); }}
