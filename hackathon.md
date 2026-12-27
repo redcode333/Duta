@@ -21,7 +21,7 @@
   `openai/gpt-oss-120b` on Groq (also re-reads facts), then `gemini-helium`. Voice:
   `elevenlabs-v3`. Video: `hedra-character-3`. Speech: `assemblyai-stt-3-7`
 - **Started:** 2026-12-23T12:10:15Z
-- **Last updated:** 2026-12-27T15:23:01Z
+- **Last updated:** 2026-12-27T15:26:20Z
 
 ## Partner evidence
 
@@ -139,18 +139,18 @@ The three scenes, 2026-12-25, seconds on the server, at 1440 and 390 wide:
 ### 2026-12-25 - ec09a4f
 - A guided demo on two screens (`convex/show.ts`): scan a code and your phone is
   Rosa's. Another for a group: one message reaches any number of phones, and only the
-  broken language is held. Both fall back to a labelled saved run without budget.
-- One stage for all tools (`src/app/stage/`), each with a live phone. A bird stops at
+  broken language is held.
+- One stage for all tools, each with a live phone. A bird stops at
   each stage the server reports, with its time.
 
 ### 2026-12-25 - bf28395
 - Two causes of wrong holds fixed:
   "Thomas can't, but Clara can", and a sentence ending in "no.". Two people changing
-  places is caught even when no reader marks a name. Replay still 30 of 30.
+  places is caught even when no reader marks a name.
 
 ### 2026-12-25 - 36a2e12
 - One check took 30.0 s, waiting for an overloaded Gemini. Now Groq is asked after 7 s
-  and the first answer counts (`convex/llm.ts`).
+  and the first answer counts.
 - Without budget or Hedra credit, every ready-made message shows a dated saved run
   (`convex/show.ts`), and a visitor's own message is offered one.
 
@@ -160,31 +160,33 @@ The three scenes, 2026-12-25, seconds on the server, at 1440 and 390 wide:
 ### 2026-12-25 - 2e9b951
 - The app opens on three people: a landlord in German, a team of six juniors in six
   languages, a grandmother who gets a video in Spanish. Each has a message, an answer
-  to tap and a mistake to plant (`src/app/stage/Scenes.tsx`, `convex/show.ts`). Answers
-  show what was checked.
+  to tap and a mistake to plant.
 - A short video works as well as a photo. The browser takes out one still and the
   sound; the video itself is not sent.
 - A team message can go to only the people you tap. Each junior's phone is read with
   its own secret.
 - Someone who knows several languages is not held to the one they chose.
-- Tried live, with real runs of every scene saved. A
-  held answer in the team says so.
+- Tried live, with real runs of every scene saved.
 
 ### 2026-12-25 - 98c7427
 - A checked message can go into the chat two people already have: the words in their
-  language and a link to answer in it. Answers and a team's
-  invite can go the same way. No number is asked for.
+  language and a link to answer in it. No number is asked for.
 - Tried live at 1440 and 390: buttons come only after the check, never on a held
   message; no address holds a number; an answer through the link came back checked in
   6.4 s. Not sent from a real phone yet.
 
 ### 2026-12-27 - 28fc62d, f2ceb1b
 - First screen: a valley behind the cards, a pigeon whose real message changes language
-  in the air, and a slower letter (`src/landing/Valley.tsx`).
+  in the air, and a slower letter.
 - In the app, the chats line is clear of the bottom bar and the phone, and a kept
   example shows a weekday, not a date.
 
-### 2026-12-27 - 3e5e1fc
+### 2026-12-27 - 3e5e1fc, 2cf64f3
 - A recorder on the first screen (`src/record/`): up to 15 seconds, each step as the
   server reports it, and nothing goes until the sender reads it and says yes. The phone
-  beside it is live. Not run for real yet.
+  beside it is live.
+- One real run, typed, sample face, en to es: read back at 5.5 s, her phone empty until
+  the yes at 14.2 s, text and voice at once, video 17.0 s later. 4.5 cents. Voice
+  `job_41898ce8-3a3f-4e81-82ed-fe3cea5d95cd`, video
+  `job_1fcdba82-8bc5-48ae-a4b1-706e38b32a2f`. Nobody has yet recorded themselves with a
+  real camera.
