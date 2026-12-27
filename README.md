@@ -69,6 +69,12 @@ The phone in the picture is live. Scan the code beside it and the phone in your 
 
 That phone is their real page. Open it on your own by scanning the code: when you play or pause the video there, the copy on the first screen does the same.
 
+| Before you say yes | After |
+|---|---|
+| ![The recorder asks: Is this what you mean? It shows "I will arrive on Monday.", the Spanish "Llegaré el lunes." and what that means read back. Grandma's phone is still empty](docs/images/record-approve.jpg) | ![Grandma can watch it now. Every step has its time, and her phone shows the video of the sample face with the Spanish words](docs/images/record-done.jpg) |
+
+<sub>One real run on the live site, 27 December 2026, typed, with the sample face made by AI. It was ready to read after 5.5 s, and the video arrived 17 s after the yes. It cost 4.5 cents.</sub>
+
 From a video of you, only one still and the sound of you speaking leave your device. The new video is made from those, in a ready-made voice.
 
 | [Talk](https://upbeat-starfish-388.convex.site/app.html#/send) | [Photo](https://upbeat-starfish-388.convex.site/app.html#/photo) |
@@ -218,7 +224,7 @@ The steps, the tables, the limits and what happens when a service fails are in [
 
 Built for week 2 of [Build Break](https://buildbreak.sh). [`hackathon.md`](hackathon.md) is the build log, with a job id for each partner.
 
-As of 25 December 2026: the three scenes, messages, voices, videos, groups, private messages, typing and speaking in another language, and WhatsApp with one phone have all run on the live site ([times and job ids](hackathon.md#live-runs)). The ready sentences of the landlord and the grandmother were sent in all ten languages each. "Use your own video" was tried with a short video of the AI sample face, not yet with a real person. **Send in WhatsApp** and **iMessage** are new. In a browser on the live site the address held the checked words and the link, the link opened the conversation, and an answer in German came back checked. Nothing has been sent from a real phone yet, and Messages has not been opened on a real Apple device. Still to try: texting Dūta between two real phones, iMessage on a real iPhone, and a native speaker of each language reading what arrives.
+As of 27 December 2026: the three scenes, messages, voices, videos, groups, private messages, typing and speaking in another language, and WhatsApp with one phone have all run on the live site ([times and job ids](hackathon.md#live-runs)). The ready sentences of the landlord and the grandmother were sent in all ten languages each. "Use your own video" was tried with a short video of the AI sample face, not yet with a real person. **Send in WhatsApp** and **iMessage** are new. In a browser on the live site the address held the checked words and the link, the link opened the conversation, and an answer in German came back checked. **The recorder** has run once on the live site, with a typed message and the sample face: nothing was on the other phone before the yes, then the text, the voice and the video arrived, and the copy followed when the video was played and paused in a second window. Nobody has yet recorded themselves in it with a real camera. Nothing has been sent from a real phone yet, and Messages has not been opened on a real Apple device. Still to try: texting Dūta between two real phones, iMessage on a real iPhone, and a native speaker of each language reading what arrives.
 
 ## Run it yourself
 
