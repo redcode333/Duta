@@ -1,6 +1,6 @@
 /* The first screen: the letter, and the tools that come out of it. It is the
    same night as the rest of the page: plum, paper, coral and airmail blue. */
-.start{font-family:Inter,"Noto Sans Devanagari","Noto Sans SC","Noto Sans KR","Noto Sans Arabic",system-ui,sans-serif}
+.start{position:relative;font-family:Inter,"Noto Sans Devanagari","Noto Sans SC","Noto Sans KR","Noto Sans Arabic",system-ui,sans-serif}
 .start .dt{--ink:#fdf0dc;--soft:#cdb29d;--paper:#2a2024;--blue:#f2c792;--green:#a9cf9f;--coral:#ee7f5c}
 html:lang(ja) .start .dt,#duta[data-lang="ja"] .start .dt{font-family:Inter,"Noto Sans JP",system-ui,sans-serif}
 .letter{overflow:hidden}

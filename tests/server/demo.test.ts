@@ -41,13 +41,14 @@ test("a new session speaks English to the person picked, under a code nobody can
     a: { name: "You", language: "en" },
     b: { name: "Rosa", language: "tl" },
     phone: false,
+    playing: null,
   });
 });
 
 test("anyone may write in their own language, to someone who speaks another", async () => {
   const t = setUp();
   const { demoCode } = await t.mutation(api.demo.createSession, { letter: "someone", mine: "ja", theirs: "pt" });
-  expect(await t.query(api.demo.getSession, { demoCode })).toEqual({ a: { name: "You", language: "ja" }, b: { name: "", language: "pt" }, phone: false });
+  expect(await t.query(api.demo.getSession, { demoCode })).toEqual({ a: { name: "You", language: "ja" }, b: { name: "", language: "pt" }, phone: false, playing: null });
   const out = await t.mutation(api.demo.sendText, { demoCode, text: "明日の9時に来てください。" });
   const back = await t.mutation(api.demo.sendText, { demoCode, side: "b", text: "Combinado." });
   expect((await t.query(api.demo.getMessage, { demoCode, messageId: out }))!.message.sourceLang).toBe("ja");

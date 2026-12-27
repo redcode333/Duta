@@ -237,6 +237,8 @@ export default defineSchema({
     stage: v.string(), // where the message is in the pipeline
     verdict: v.union(v.literal("pending"), v.literal("pass"), v.literal("fail")),
     wantsVideo: v.boolean(),
+    // The sender reads what will arrive and sends it themselves, after the check.
+    askFirst: v.optional(v.boolean()),
     // The photo sent with this message, so it is deleted with it.
     photoStorageId: v.optional(v.id("_storage")),
     // Set only by the internal sender that makes the website clip.
@@ -386,6 +388,8 @@ export default defineSchema({
     sideB: v.id("members"),
     // When the second person's phone first opened.
     phoneAt: v.optional(v.number()),
+    // The video on the other phone, so a copy of its screen can follow it.
+    playing: v.optional(v.object({ messageId: v.id("messages"), on: v.boolean(), at: v.number(), since: v.number() })),
     // When this session's files are due to be deleted. Unset once they are.
     expiresAt: v.optional(v.number()),
   })

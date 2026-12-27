@@ -29,6 +29,8 @@ export type Hero = {
   words: ReactNode;
   // What stands behind the cards.
   scene?: ReactNode;
+  // What stands in the panel beside the cards, in place of the front tool.
+  aside?: ReactNode;
   // What is written on the envelope.
   front: ReactNode;
   ref: Ref<LetterHandle>;
@@ -502,7 +504,9 @@ export function Tools({ tools = TOOLS, paused = false, hero, onUse }: {
         >
           <Cards tools={tools} refs={cards} front={front} spread={view === 2} near={near} live={seen && opened === null && !paused} dimmed={view === 2 ? picked : null} />
         </div>
-        <Side tools={tools} front={front} panel={panel} onOpen={() => { hands(); setOpened(front); }} />
+        {hero?.aside
+          ? <aside ref={panel} className="side glass starter">{hero.aside}</aside>
+          : <Side tools={tools} front={front} panel={panel} onOpen={() => { hands(); setOpened(front); }} />}
         <Dock
           tools={tools} front={front} category={category} view={view} turning={turning} bar={bar} width={width}
           onStep={(by) => { hands(); turnBy(by); }}

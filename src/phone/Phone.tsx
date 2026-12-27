@@ -45,6 +45,10 @@ function Talking({ demoCode, language }: { demoCode: string; language: Language 
   const inbox = useQuery(api.demo.getInbox, { demoCode, side: "b" });
   const send = useSender(demoCode, "b");
   const show = useMutation(api.show.run);
+  // The phone in the hand says what it plays; the copy beside the first screen follows it.
+  const copy = asked.has("beside");
+  const moved = useMutation(api.show.playing);
+  const playing = useQuery(api.demo.getSession, copy ? { demoCode } : "skip")?.playing;
   // Two copies of this phone may be open. Once either has answered, neither offers.
   const answers = useQuery(api.demo.getInbox, asked.has("show") ? { demoCode, side: "a" } : "skip");
   const [text, setText] = useState("");
@@ -98,6 +102,8 @@ function Talking({ demoCode, language }: { demoCode: string; language: Language 
                 original={letter.original}
                 words={letter.words}
                 onPlay={() => player.current.pause()}
+                onMove={copy ? undefined : (on, at) => void moved({ demoCode, messageId: letter.messageId, on, at }).catch(() => {})}
+                follow={copy && playing?.messageId === letter.messageId ? playing : null}
               />
             ) : (
               <>

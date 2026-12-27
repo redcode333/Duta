@@ -8,7 +8,9 @@ import type { Id } from "./_generated/dataModel";
 import { internalMutation, mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { requireBudget, takeMessageSlot, takeSessionSlot, takeUploadSlot } from "./limits";
 import { spokenLanguage } from "./meaning/language";
+import { stamp } from "./lib/stages";
 import { startDelivery } from "./pipeline";
+import { discardAll, release } from "./voice";
 
 const MAX_CHARACTERS = 1000;
 // Half a minute of speech is far below this. AssemblyAI does not say what a
@@ -72,7 +74,7 @@ export const getSession = query({
       const member = await ctx.db.get("members", id);
       return member && { name: member.name, language: member.language };
     };
-    return { a: await person(session.sideA), b: await person(session.sideB), phone: session.phoneAt !== undefined };
+    return { a: await person(session.sideA), b: await person(session.sideB), phone: session.phoneAt !== undefined, playing: session.playing ?? null };
   },
 });
 
@@ -102,8 +104,8 @@ export async function send(
   demoCode: string,
   from: "a" | "b",
   content: { transcript: string; audioInStorageId?: Id<"_storage"> },
-  { given, plantedSource, keepPlanted, videoResolution, channel }:
-    { given?: Photo; plantedSource?: string; keepPlanted?: boolean; videoResolution?: "720p"; channel?: ChatApp } = {},
+  { given, askFirst, plantedSource, keepPlanted, videoResolution, channel }:
+    { given?: Photo; askFirst?: boolean; plantedSource?: string; keepPlanted?: boolean; videoResolution?: "720p"; channel?: ChatApp } = {},
 ) {
   const session = await sessionOf(ctx, demoCode);
   const [fromId, toId] = from === "a" ? [session.sideA, session.sideB] : [session.sideB, session.sideA];
@@ -124,6 +126,7 @@ export async function send(
     stage: "received",
     verdict: "pending",
     wantsVideo,
+    askFirst: askFirst || undefined,
     photoStorageId: wantsVideo ? given?.storageId : undefined,
     videoResolution,
     demoCode,
@@ -137,14 +140,14 @@ export async function send(
 }
 
 export const sendText = mutation({
-  args: { demoCode: v.string(), side: v.optional(side), text: v.string(), photo: v.optional(photo) },
+  args: { demoCode: v.string(), side: v.optional(side), text: v.string(), photo: v.optional(photo), askFirst: v.optional(v.boolean()) },
   handler: async (ctx, args): Promise<Id<"messages">> => {
     const { demoCode, text } = args;
     const transcript = text.trim();
     if (!transcript || transcript.length > MAX_CHARACTERS) {
       throw new ConvexError(`A message needs 1 to ${MAX_CHARACTERS} characters.`);
     }
-    return send(ctx, demoCode, args.side ?? "a", { transcript }, { given: args.photo });
+    return send(ctx, demoCode, args.side ?? "a", { transcript }, { given: args.photo, askFirst: args.askFirst });
   },
 });
 
@@ -159,13 +162,45 @@ export const uploadUrl = mutation({
 });
 
 export const sendAudio = mutation({
-  args: { demoCode: v.string(), side, storageId: v.id("_storage"), photo: v.optional(photo) },
+  args: { demoCode: v.string(), side, storageId: v.id("_storage"), photo: v.optional(photo), askFirst: v.optional(v.boolean()) },
   handler: async (ctx, args): Promise<Id<"messages">> => {
     const file = await ctx.db.system.get("_storage", args.storageId);
     if (!file) throw new ConvexError("The recording did not arrive. Please try again.");
     if (file.size > MAX_AUDIO_BYTES) throw new ConvexError("That recording is too long. Keep it under 30 seconds.");
     const content = { transcript: "", audioInStorageId: args.storageId };
-    return send(ctx, args.demoCode, args.side, content, { given: args.photo });
+    return send(ctx, args.demoCode, args.side, content, { given: args.photo, askFirst: args.askFirst });
+  },
+});
+
+// The last word is the sender's. The check has passed and nothing has arrived:
+// they send it, or they do not and the voice made for it is deleted.
+export const decide = mutation({
+  args: { demoCode: v.string(), messageId: v.id("messages"), send: v.boolean() },
+  handler: async (ctx, { demoCode, messageId, send }) => {
+    const message = await ctx.db.get("messages", messageId);
+    if (!message?.askFirst || message.demoCode !== demoCode) throw new ConvexError("There is no message waiting for you.");
+    // A second tap changes nothing.
+    if (message.verdict !== "pass") return null;
+    const render = await ctx.db
+      .query("renders")
+      .withIndex("by_messageId_and_toId", (q) => q.eq("messageId", messageId).eq("toId", message.toIds[0]))
+      .unique();
+    if (!render || render.deliveredAt) return null;
+    if (!send) {
+      await discardAll(ctx, messageId);
+      await ctx.db.patch("messages", messageId, { verdict: "fail", senderNote: "You did not send it." });
+      await stamp(ctx, messageId, "withdrawn");
+      return null;
+    }
+    await ctx.db.patch("renders", render._id, { deliveredAt: Date.now() });
+    await stamp(ctx, messageId, "textDelivered");
+    const drafts = await ctx.db
+      .query("voiceDrafts")
+      .withIndex("by_messageId_and_toId", (q) => q.eq("messageId", messageId).eq("toId", render.toId))
+      .take(20);
+    const ready = drafts.find((d) => d.state === "locked");
+    if (ready) await release(ctx, ready._id, render._id);
+    return null;
   },
 });
 
