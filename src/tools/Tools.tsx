@@ -15,6 +15,8 @@ import "./tools.css";
 
 const TURN_MS = 3600;
 const FONTS_MS = 500;
+// The letter takes this much longer than its cues say, and moves that much softer.
+const PACE = 1.5;
 
 // While this class is on the page, a letter is closed or opening and the words
 // around it wait. The landing page sets it before any code has loaded.
@@ -75,6 +77,7 @@ export function Tools({ tools = TOOLS, paused = false, hero, onUse }: {
     bird: null as number | null,
     g: null as Layout | null, raf: 0, last: 0, front: 0, view: 0 as View,
     frames: 0, slow: 0, seen: false,
+    pace: letter ? PACE : 1,
     drag: null as null | { x: number; from: number; last: number; speed: number; id: number }, moved: false, wheel: 0,
   }));
 
@@ -119,15 +122,17 @@ export function Tools({ tools = TOOLS, paused = false, hero, onUse }: {
       m.slow += passed;
       if (m.frames === 24 && m.slow / 24 > 0.03) setPlain(true);
     }
-    const all = [m.pos, m.row, m.fan, m.env, m.flip, m.flap, m.rise, m.pack, m.gone, ...m.grid];
+    const paper = [m.fan, m.env, m.flip, m.flap, m.rise, m.pack, m.gone];
+    const all = [m.pos, m.row, ...m.grid];
     let moving = false;
     for (let i = 0; i < parts; i++) {
       moving = false;
       for (const s of all) moving = step(s, passed / parts) || moving;
+      for (const s of paper) moving = step(s, passed / parts / m.pace) || moving;
     }
-    if (!moving) for (const s of all) { s.x = s.t; s.v = 0; }
+    if (!moving) for (const s of [...all, ...paper]) { s.x = s.t; s.v = 0; }
     if (m.bird !== null) {
-      m.bird += passed;
+      m.bird += passed / PACE;
       moving = true;
     }
     draw();
@@ -153,6 +158,7 @@ export function Tools({ tools = TOOLS, paused = false, hero, onUse }: {
     m.g = layout({
       count: N, width: root.current.clientWidth, height: innerHeight, // A name that takes two lines makes its own card longer, and moves no other.
       card: { w: card.offsetWidth, h: Math.min(...cards.current.map((c) => c!.offsetHeight)) },
+      side: !isHero ? undefined : innerWidth <= 900 ? root.current.clientWidth : panel.current!.offsetLeft - 28,
       hero: isHero ? { height: root.current.clientHeight - parseFloat(getComputedStyle(root.current).getPropertyValue("--under") || "0"), under: words.offsetTop + words.offsetHeight + (innerWidth <= 900 ? 26 : 14) + card.offsetWidth * 0.06 } : undefined,
     });
     const { style } = root.current;
@@ -193,13 +199,14 @@ export function Tools({ tools = TOOLS, paused = false, hero, onUse }: {
     wake();
   }, [m, calm, wake]);
 
-  // The opening is one movement of about four seconds: each cue only gives the
+  // The opening is one movement of about six seconds: each cue only gives the
   // springs a new place to go, so it can be finished or turned round at any moment.
-  const cue = useCallback((ms: number, change: () => void) => { m.cues.push(window.setTimeout(() => { change(); wake(); }, ms)); }, [m, wake]);
+  const cue = useCallback((ms: number, change: () => void) => { m.cues.push(window.setTimeout(() => { change(); wake(); }, ms * PACE)); }, [m, wake]);
   const clear = useCallback(() => { m.cues.forEach(clearTimeout); m.cues = []; }, [m]);
   const over = useCallback(() => { m.letter = false; setLetter(false); }, [m]);
   const finish = useCallback(() => {
     clear();
+    m.pace = 1;
     // A bird already in the air flies on; a letter not yet folded is put away.
     if (m.bird !== null && m.bird < BIRD.flies) m.bird = BIRD.away;
     m.env.t = m.flip.t = m.flap.t = m.rise.t = m.gone.t = 1;
@@ -216,6 +223,7 @@ export function Tools({ tools = TOOLS, paused = false, hero, onUse }: {
     show(0);
     onPage().add(LETTER);
     m.letter = true;
+    m.pace = PACE;
     setLetter(true);
     bird.current?.classList.add("near");
     m.fan.t = 1;

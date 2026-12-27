@@ -50,6 +50,20 @@ test("three cards rise out of the envelope as a hand, all of them seen", () => {
   expect(new Set(hand.map((c) => c.transform)).size).toBe(3);
 });
 
+test("on the landing page no card in sight reaches the panel, and the front one is whole, in a fan or a row", () => {
+  for (const [width, side, w] of [[1901, 1433, 356], [1440, 978, 320], [1280, 827, 268], [1024, 676, 270]]) {
+    const g = layout({ count: 7, width, height: 900, card: { w, h: w * 0.91 }, hero: { height: 900, under: 280 }, side });
+    for (let n = 0; n < 14; n++) {
+      const i = n % 7;
+      const p = place(i, { pos: 0, row: n < 7 ? 0 : 1, fan: 0, grid: 0 }, g);
+      const left = Number(/translate\(([-\d.]+)px/.exec(p.transform)![1]);
+      const scale = Number(/scale\(([\d.]+)\)/.exec(p.transform)![1]);
+      if (Number(p.opacity) > 0) expect(left + (w * (1 + scale)) / 2).toBeLessThanOrEqual(side + 1);
+      if (i === 0) expect(left).toBeGreaterThan(0);
+    }
+  }
+});
+
 describe("fewer cards", () => {
   const at = (count: number, pos: number) => {
     const g = layout({ count, width: 1440, height: 900, card: { w: 320, h: 291 } });

@@ -22,8 +22,10 @@ export const isPhone = (width: number) => width <= 900;
 
 export type Layout = ReturnType<typeof layout>;
 // `hero` is the top of the landing page: how tall it is, and where its words end.
-export function layout({ count, width, height, card, hero }: {
-  count: number; width: number; height: number; card: { w: number; h: number }; hero?: { height: number; under: number };
+// `side` is where the panel begins: with it, the cards stand in a calm arc to its
+// left, in place of the spiral.
+export function layout({ count, width, height, card, hero, side }: {
+  count: number; width: number; height: number; card: { w: number; h: number }; hero?: { height: number; under: number }; side?: number;
 }) {
   const phone = isPhone(width);
   // Two even rows, up to ten.
@@ -40,11 +42,12 @@ export function layout({ count, width, height, card, hero }: {
   const top = phone ? 128 : Math.max(150, (height - rows * rowHeight) / 2 + 14);
   const letter = Math.min(card.w * 1.72, width * 0.86);
   return {
+    side,
     count, width, card, phone, columns, gap, scale, rowHeight,
     // The middle of the front card on the spiral. At least 680 px is allowed for
     // the section, but the design centres the cards on it either way.
     middle: hero
-      ? phone ? hero.under + card.w * 0.4 : hero.height * 0.5 + 60
+      ? phone ? hero.under + card.w * 0.4 : Math.max(hero.height * 0.5 + 60, side ? hero.under + card.h / 2 : 0)
       : phone ? card.w * 0.42 + 172 : Math.max(height, 680) * 0.5 + 6,
     x: (width - wide) / 2,
     y: hero ? (phone ? Math.max(top, hero.under + 6) : hero.under + 6) : top,
@@ -76,14 +79,34 @@ export function place(i: number, pose: Pose, g: Layout) {
   let sc = s;
   let o = d > 3.6 ? 1 - (d - 3.6) / 2.6 : d < -1.9 ? 1 - (-d - 1.9) / 1.4 : 1;
 
+  // The arc: the front card whole, one on each side, and a fainter one behind each.
+  const middle = g.side ? g.side / 2 : W * (m ? 0.4 : 0.325);
+  if (g.side) {
+    const far = Math.abs(d);
+    // On a phone the two beside it only show their edges.
+    const near = m ? cw * 0.98 : Math.min(cw * 1.05, g.side - middle - cw * 0.5);
+    const last = Math.max(near + cw * 0.1, Math.min(cw * 1.7, g.side - middle - cw * 0.45));
+    // Without room for a good part of it, the fainter pair is left out.
+    const pair = !m && last - near > cw * 0.45;
+    x = Math.sign(d) * (far < 1 ? near * far : mix(near, last, Math.min(far - 1, 1)));
+    y = d * d * cw * 0.045;
+    rz = d * 2;
+    ry = -d * 5;
+    sc = 1 - Math.min(far, 3) * 0.075;
+    o = far <= 1 ? 1 : clamp(pair ? 1.55 - far * 0.55 - Math.max(far - 2, 0) : 1 - (far - 1) * 2, 0, 1);
+  }
+
   const r = pose.row;
   if (r > 0.001) {
-    x = mix(x, d * cw * 1.07, r);
+    // Beside the panel the row ends where the panel begins.
+    const apart = g.side ? Math.min(cw * 1.07, g.side - middle - cw * 0.5) : cw * 1.07;
+    const fits = g.side && !m ? Math.max(1, Math.floor((g.side - middle - cw * 0.45) / apart)) : 3.2;
+    x = mix(x, d * apart, r);
     y = mix(y, d * d * 5, r);
     rz = mix(rz, d * 1.2, r);
     ry = mix(ry, -d * 7, r);
     sc = mix(sc, 1 - Math.min(Math.abs(d) * 0.035, 0.2), r);
-    o = mix(o, Math.abs(d) > 3.2 ? 1 - (Math.abs(d) - 3.2) : 1, r);
+    o = mix(o, Math.abs(d) > fits ? 1 - (Math.abs(d) - fits) * (fits === 3.2 ? 1 : 2) : 1, r);
   }
   // With few cards the two ends are near the front, so a card fades out at one
   // before it comes in at the other.
@@ -101,7 +124,7 @@ export function place(i: number, pose: Pose, g: Layout) {
     o = mix(o, Math.abs(e) > 4.5 ? 0 : 1, f);
   }
 
-  let X = W * (m ? 0.4 : 0.325) + x;
+  let X = middle + x;
   let Y = g.middle + y;
   const all = pose.grid;
   if (all > 0.001) {
