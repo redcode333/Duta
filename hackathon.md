@@ -21,7 +21,7 @@
   `openai/gpt-oss-120b` on Groq (also re-reads facts), then `gemini-helium`. Voice:
   `elevenlabs-v3`. Video: `hedra-character-3`. Speech: `assemblyai-stt-3-7`
 - **Started:** 2026-12-23T12:10:15Z
-- **Last updated:** 2026-12-27T14:52:16Z
+- **Last updated:** 2026-12-27T15:00:46Z
 
 ## Partner evidence
 
@@ -179,8 +179,8 @@ The three scenes, 2026-12-25, seconds on the server, at 1440 and 390 wide:
   message; no address holds a number; an answer through the link came back checked in
   6.4 s. Not sent from a real phone yet.
 
-### 2026-12-27 - 28fc62d
+### 2026-12-27 - 28fc62d, f2ceb1b
 - First screen: a valley behind the cards, a pigeon whose real message changes language
   in the air, "Try it now", and a slower letter (`src/landing/Valley.tsx`).
-- In the app, the chats line is clear of the bottom bar, and a kept example shows its
-  weekday without the date.
+- In the app, the chats line is clear of the bottom bar and the phone, and a kept
+  example shows a weekday, not a date.
