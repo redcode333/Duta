@@ -79,21 +79,18 @@ export function place(i: number, pose: Pose, g: Layout) {
   let sc = s;
   let o = d > 3.6 ? 1 - (d - 3.6) / 2.6 : d < -1.9 ? 1 - (-d - 1.9) / 1.4 : 1;
 
-  // The arc: the front card whole, one on each side, and a fainter one behind each.
+  // The arc: the front card whole and one on each side.
   const middle = g.side ? g.side / 2 : W * (m ? 0.4 : 0.325);
   if (g.side) {
     const far = Math.abs(d);
     // On a phone the two beside it only show their edges.
     const near = m ? cw * 0.98 : Math.min(cw * 1.05, g.side - middle - cw * 0.5);
-    const last = Math.max(near + cw * 0.1, Math.min(cw * 1.7, g.side - middle - cw * 0.45));
-    // Without room for a good part of it, the fainter pair is left out.
-    const pair = !m && last - near > cw * 0.45;
-    x = Math.sign(d) * (far < 1 ? near * far : mix(near, last, Math.min(far - 1, 1)));
+    x = d * near;
     y = d * d * cw * 0.045;
     rz = d * 2;
     ry = -d * 5;
     sc = 1 - Math.min(far, 3) * 0.075;
-    o = far <= 1 ? 1 : clamp(pair ? 1.55 - far * 0.55 - Math.max(far - 2, 0) : 1 - (far - 1) * 2, 0, 1);
+    o = far <= 1 ? 1 : clamp(1 - (far - 1) * 2, 0, 1);
   }
 
   const r = pose.row;

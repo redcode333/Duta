@@ -7,6 +7,7 @@ import { Mark } from "../tools/icons";
 import { Saying, type Say } from "../tools/say";
 import { Tools, type LetterHandle } from "../tools/Tools";
 import { Brand, type Place, type Tool } from "../tools/catalogue";
+import { Valley } from "./Valley";
 import "./start.css";
 
 const COLUMN: Record<string, number> = { es: 0, fr: 1, hi: 2, ja: 3 };
@@ -69,12 +70,15 @@ export function Start() {
         <Tools
           onUse={toApp}
           hero={{
-            ref: letter, front: <><p className="to">{t("to anyone, anywhere")}</p><p className="from"><small>{t("From")}</small>{t("you, in your language")}</p></>,
+            ref: letter, scene: <Valley />, front: <><p className="to">{t("to anyone, anywhere")}</p><p className="from"><small>{t("From")}</small>{t("you, in your language")}</p></>,
             words: (
               <>
                 <h1 id="tools-title">{t("Be yourself in another language.")}</h1>
                 <p>{t("Write it, say it or show it. Dūta carries it into their language, and stops it if the meaning changed.")}</p>
+                <div className="act">
+                <a className="now" href="/app.html#/try" onClick={leave}>{t("Try it now")} <Mark name="right" /></a>
                 <a className="inside" href="#inside"><small>{t("Works inside")}</small><Brand app="whatsapp" />WhatsApp<Brand app="imessage" />iMessage</a>
+                </div>
               </>
             ),
           }}

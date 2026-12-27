@@ -8,6 +8,8 @@ import { chips, held, readable } from "../facts";
 import { fill, SAY } from "../say";
 
 export type Way = {
+  // A real message kept from another day, shown until one is sent.
+  kept?: boolean;
   state: "ready" | "going" | "through" | "held";
   times?: Record<string, number>;
   spoken?: boolean;
@@ -72,9 +74,9 @@ export function Crossing({ way, mine, name }: { way: Way; mine: Lang; name: stri
             {way.back && !way.asSaid && <p className="back">{words(mine)("readsBack", { text: way.back })}</p>}
             <p className="verdict">
               <strong>{way.state === "through" ? (way.asSaid ?? say.checked) : mine === "en" ? held(way.checks ?? []) : WORDS[mine].held}</strong>
-              {chips(way.checks ?? [], mine).map((c) => <span key={c.text} className={c.kept ? "" : "no"}>{c.kept ? "✓" : "✕"} {c.text}</span>)}
+              {chips(way.checks ?? [], mine, !way.kept).map((c) => <span key={c.text} className={c.kept ? "" : "no"}>{c.kept ? "✓" : "✕"} {c.text}</span>)}
             </p>
-            {why.length > 0 && chips(way.checks ?? [], mine).length === 0 && why.map((line) => <p key={line} className="why">{line}</p>)}
+            {why.length > 0 && chips(way.checks ?? [], mine, !way.kept).length === 0 && why.map((line) => <p key={line} className="why">{line}</p>)}
             {way.note && <p className="wait">{way.note}</p>}
           </>
         )}

@@ -165,7 +165,7 @@ export function PairTool({ kind, title, line, scene, children, pair, choose, per
   const failedOnly = found?.checks.filter((c) => !c.passed) ?? [];
   const example = id || busy || text !== first ? undefined : scene ? sceneExample(scene, mine) : kind === "talk" ? exampleFor(pair.mine, person.letter) : undefined;
   const way: Way = !id && !busy
-    ? { state: example ? "through" : "ready", back: example?.back, checks: example?.checks, note: example && "An example. Send your own to see it happen." }
+    ? { state: example ? "through" : "ready", back: example?.back, checks: example?.checks, kept: Boolean(example), note: example && "An example. Send your own to see it happen." }
     : {
       state: !found || !verdict || verdict === "pending" ? "going" : verdict === "pass" ? "through" : "held",
       times: found?.stageTimes, spoken: Boolean(message?.audioInStorageId), back: render?.backTranslation, checks: found?.checks,

@@ -27,6 +27,8 @@ export type LetterHandle = { again: () => void; open: (tool: Tool["id"]) => void
 export type Hero = {
   // The page's title and what it says.
   words: ReactNode;
+  // What stands behind the cards.
+  scene?: ReactNode;
   // What is written on the envelope.
   front: ReactNode;
   ref: Ref<LetterHandle>;
@@ -164,6 +166,7 @@ export function Tools({ tools = TOOLS, paused = false, hero, onUse }: {
     const { style } = root.current;
     // How far down the last row ends when all are shown, with room for the bar.
     style.setProperty("--gh", `${m.g.y + m.g.gridHeight + 82}px`);
+    style.setProperty("--mid", `${m.g.middle}px`);
     style.setProperty("--ew", `${m.g.envelope.w}px`);
     style.setProperty("--eh", `${m.g.envelope.h}px`);
     style.setProperty("--bw", `${birdAt(0, m.g).size}px`);
@@ -470,6 +473,7 @@ export function Tools({ tools = TOOLS, paused = false, hero, onUse }: {
       >
         <div className="sky on" ref={(el) => { skies.current[0] = el; }} style={firstSky} />
         <div className="sky" ref={(el) => { skies.current[1] = el; }} />
+        {hero?.scene && <div className={seen && !paused && opened === null ? "scene" : "scene still"} aria-hidden="true">{hero.scene}</div>}
         <div className="oh">
           {hero ? hero.words : (
             <>
