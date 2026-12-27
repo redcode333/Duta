@@ -185,7 +185,7 @@ The three scenes, 2026-12-25, seconds on the server, at 1440 and 390 wide:
 - A recorder on the first screen (`src/record/`): up to 15 seconds, each step as the
   server reports it, and nothing goes until the sender reads it and says yes. The phone
   beside it is live.
-- One real run, typed, sample face, en to es: read back at 5.5 s, her phone empty until
+- One real run, typed, sample face, en to es: checked at 5.5 s, her phone empty until
   the yes at 14.2 s, text and voice at once, video 17.0 s later. 4.5 cents. Voice
   `job_41898ce8-3a3f-4e81-82ed-fe3cea5d95cd`, video
   `job_1fcdba82-8bc5-48ae-a4b1-706e38b32a2f`. Nobody has yet recorded themselves with a
