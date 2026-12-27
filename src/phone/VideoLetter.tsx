@@ -3,13 +3,23 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { timeLine, type Heard } from "../shared/subtitles";
 
-type Props = { src: string; line: string; original: string; words: Heard[] | null; onPlay: () => void };
+type Props = { src: string; line: string; original: string; words: Heard[] | null; onPlay: () => void; onMove?: (on: boolean, at: number) => void; follow?: { on: boolean; at: number; since: number } | null };
 
-export function VideoLetter({ src, line, original, words, onPlay }: Props) {
+export function VideoLetter({ src, line, original, words, onPlay, onMove, follow }: Props) {
   const video = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
   const [at, setAt] = useState(-1);
   const timed = useMemo(() => (words ? timeLine(line, words) : null), [line, words]);
+
+  // A copy of the phone in somebody's hand does what that phone does, without sound.
+  useEffect(() => {
+    const copy = video.current;
+    if (!follow || !copy) return;
+    copy.muted = true;
+    copy.currentTime = follow.at;
+    if (follow.on) void copy.play().catch(() => {});
+    else copy.pause();
+  }, [follow?.since]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // timeupdate fires only a few times a second, too slow for single words.
   useEffect(() => {
@@ -31,11 +41,13 @@ export function VideoLetter({ src, line, original, words, onPlay }: Props) {
         preload="metadata"
         onPlay={() => {
           onPlay();
+          onMove?.(true, video.current!.currentTime);
           setPlaying(true);
           // The words are under the picture: bring both into view.
           video.current?.closest("article")?.scrollIntoView({ block: "center", behavior: "smooth" });
         }}
-        onPause={() => setPlaying(false)}
+        onPause={() => { setPlaying(false); onMove?.(false, video.current!.currentTime); }}
+        onSeeked={() => { if (video.current!.paused) return; onMove?.(true, video.current!.currentTime); }}
         onEnded={() => setAt(-1)}
       />
       <p className="line" dir="auto">

@@ -8,7 +8,7 @@ import { KEEP_MS } from "./cleanup";
 import { photo, send, sessionOf } from "./demo";
 import { NOT_ALLOWED } from "./groupAccess";
 import { address, newPost, sender, sendTo } from "./groupPosts";
-import { takeMessageSlot, takeUploadSlot } from "./limits";
+import { takeMessageSlot, takeUploadSlot, takePlaySlot } from "./limits";
 import sceneSaved from "./lib/sceneSaved.json";
 import crewSaved from "./lib/showSaved.json";
 import type { Doc, Id } from "./_generated/dataModel";
@@ -188,6 +188,18 @@ export const phoneHere = mutation({
   handler: async (ctx, { demoCode }) => {
     const session = await sessionOf(ctx, demoCode);
     if (!session.phoneAt) await ctx.db.patch("sessions", session._id, { phoneAt: Date.now() });
+    return null;
+  },
+});
+
+// The other phone plays or stops a video. A copy of its screen follows.
+export const playing = mutation({
+  args: { demoCode: v.string(), messageId: v.id("messages"), on: v.boolean(), at: v.number() },
+  handler: async (ctx, { demoCode, messageId, on, at }) => {
+    const session = await sessionOf(ctx, demoCode);
+    const message = await ctx.db.get("messages", messageId);
+    if (message?.demoCode !== demoCode || !(await takePlaySlot(ctx, demoCode))) return null;
+    await ctx.db.patch("sessions", session._id, { playing: { messageId, on, at: Math.max(0, at), since: Date.now() } });
     return null;
   },
 });

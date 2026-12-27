@@ -39,11 +39,12 @@ export function useSender(demoCode: string | undefined, side: "a" | "b") {
 
   return {
     photo: withPhoto,
-    text: async (text: string, photo?: File) =>
-      sendText({ demoCode: demoCode!, side, text, photo: await withPhoto(photo) }),
-    audio: async (blob: Blob, photo?: File) => {
+    // askFirst: it waits after the check until the sender says yes.
+    text: async (text: string, photo?: File, askFirst?: boolean) =>
+      sendText({ demoCode: demoCode!, side, text, photo: await withPhoto(photo), askFirst }),
+    audio: async (blob: Blob, photo?: File, askFirst?: boolean) => {
       const storageId = await upload(blob);
-      return sendAudio({ demoCode: demoCode!, side, storageId, photo: await withPhoto(photo) });
+      return sendAudio({ demoCode: demoCode!, side, storageId, photo: await withPhoto(photo), askFirst });
     },
   };
 }

@@ -11,6 +11,8 @@ const limiter = new RateLimiter(components.rateLimiter, {
   allMessages: { kind: "fixed window", rate: 30, period: MINUTE, shards: 3 },
   newSessions: { kind: "fixed window", rate: 200, period: HOUR },
   sessionUploads: { kind: "fixed window", rate: 20, period: MINUTE },
+  // Play and pause on the other phone, which a copy of its screen follows.
+  sessionPlays: { kind: "fixed window", rate: 40, period: MINUTE },
   // Registering a number costs one of a few places. The visitor is only what
   // their browser says, so the hourly total is what really holds.
   visitorRegistrations: { kind: "fixed window", rate: 3, period: DAY },
@@ -48,6 +50,9 @@ export async function takeMessageSlot(ctx: MutationCtx, sessionKey: string) {
   const all = ok && (await limiter.limit(ctx, "allMessages")).ok;
   if (!all) throw new ConvexError("Too many messages. Please wait a minute.");
 }
+
+export const takePlaySlot = async (ctx: MutationCtx, demoCode: string) =>
+  (await limiter.limit(ctx, "sessionPlays", { key: demoCode })).ok;
 
 export async function takeGroupSlot(ctx: MutationCtx) {
   if (!(await limiter.limit(ctx, "newGroups")).ok) {

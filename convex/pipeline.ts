@@ -74,6 +74,7 @@ export const plan = internalQuery({
     }
     return {
       group: space.channel === "group",
+      askFirst: message.askFirst === true,
       sentOn: new Date(message._creationTime).toISOString().slice(0, 10),
       text: message.transcript,
       sourceLang: message.sourceLang,
@@ -130,10 +131,13 @@ export const judge = internalMutation({
       return { reread: true, failures };
     }
 
+    // Its sender still has to say yes: until then nobody else can read or hear it.
+    const passed = failures.length === 0;
+    const arrives = passed && !message.askFirst;
     const fields = {
       translation: args.translation,
       backTranslation: args.backTranslation,
-      ...(failures.length === 0 ? { deliveredAt: Date.now() } : {}),
+      ...(arrives ? { deliveredAt: Date.now() } : {}),
     };
     const earlier = await ctx.db
       .query("renders")
@@ -159,7 +163,7 @@ export const judge = internalMutation({
     }
     for (const r of results) await ctx.db.insert("checks", { renderId, ...r });
 
-    await stamp(ctx, args.messageId, failures.length === 0 ? "textDelivered" : "checkFailed");
+    await stamp(ctx, args.messageId, arrives ? "textDelivered" : passed ? "awaitingSender" : "checkFailed");
     if (failures.length && !message.firstFailures) {
       await ctx.db.patch("messages", args.messageId, {
         firstFailures: failures.map((f) => `${f.rule}: ${f.expected} / ${f.found}`),
@@ -168,8 +172,8 @@ export const judge = internalMutation({
     // In the same transaction: the audio is released with the text, or deleted.
     const draft = await ctx.db.get("voiceDrafts", args.draftId);
     if (!draft) throw new Error("no voice draft");
-    if (failures.length === 0) await release(ctx, draft._id, renderId);
-    else await discard(ctx, draft);
+    if (arrives) await release(ctx, draft._id, renderId);
+    else if (!passed) await discard(ctx, draft);
     return { reread: false, failures };
   },
 });
@@ -305,7 +309,7 @@ export const asSaid = internalMutation({
       targetLang: message.sourceLang,
       translation: message.transcript,
       backTranslation: message.transcript,
-      deliveredAt: Date.now(),
+      ...(message.askFirst ? {} : { deliveredAt: Date.now() }),
       costCents: 0,
     });
     // A group hears the recording itself. Between two people a voice is made, which
@@ -316,8 +320,7 @@ export const asSaid = internalMutation({
       toId,
       targetLang: message.sourceLang,
       translation: message.transcript,
-      state: "released",
-      renderId,
+      ...(message.askFirst ? { state: "locked" as const } : { state: "released" as const, renderId }),
       costCents: 0,
     });
     await ctx.scheduler.runAfter(0, internal.hedra.voiceOnly, { draftId });
@@ -345,7 +348,7 @@ export const deliver = workflow
   })
   .handler(async (step, { messageId, plantedSource, noRepair }): Promise<null> => {
     const inline = { inline: true } as const;
-    const first: { text: string; group: boolean } = await step.runQuery(internal.pipeline.plan, { messageId }, inline);
+    const first: { text: string; group: boolean; askFirst: boolean } = await step.runQuery(internal.pipeline.plan, { messageId }, inline);
     if (!first.text) {
       await step.runAction(internal.assemblyai.submit, { messageId });
       await step.awaitEvent({ name: TRANSCRIPT_EVENT });
@@ -414,6 +417,8 @@ export const deliver = workflow
     }
     await step.runMutation(internal.pipeline.textDone, { messageId, failures: broken }, inline);
 
+    // Sending it, and waiting for its voice, is now up to the sender: demo.decide.
+    if (first.askFirst) return null;
     // Text is already visible. Voice follows, and its failure changes nothing.
     for (const draftId of passed) {
       try {

@@ -63,6 +63,12 @@ Every answer is checked on its way back too. Then press **Make it go wrong** and
 
 The phone in the picture is live. Scan the code beside it and the phone in your hand is that person's too: both show the same moment, and either can answer.
 
+### Record a video, and read it before it goes
+
+**[Open the recorder](https://upbeat-starfish-388.convex.site/#record)**, on the first screen of the site. Choose who it is for and what they speak, and talk for up to 15 seconds. While you wait, each step shows as the server reports it: written down, translated, read back, compared. Then it stops and asks you: what you said, what they will get, and what it means when read back. **Nothing reaches the other phone until you say yes.** After that the voice and the new video are made, and arrive on the phone beside it.
+
+That phone is their real page. Open it on your own by scanning the code: when you play or pause the video there, the copy on the first screen does the same.
+
 From a video of you, only one still and the sound of you speaking leave your device. The new video is made from those, in a ready-made voice.
 
 | [Talk](https://upbeat-starfish-388.convex.site/app.html#/send) | [Photo](https://upbeat-starfish-388.convex.site/app.html#/photo) |
@@ -246,7 +252,7 @@ Without an account it runs a backend on your machine only. That is enough to ope
 ## Checks
 
 ```
-npm test              # 558 tests: the rules, the languages, groups and permissions, chats, limits, deletion
+npm test              # 573 tests: the rules, the languages, groups and permissions, chats, limits, deletion
 npm run typecheck
 npm run replay        # runs the check again over saved model replies. No key, no cost
 npm run smoke         # sends real messages through your backend and prints every rule

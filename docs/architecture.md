@@ -49,6 +49,8 @@ Every arrow into the workflow is a step in [`convex/pipeline.ts`](../convex/pipe
 
 **Texting Dūta itself, in WhatsApp or iMessage,** a Photon webhook starts the same workflow, and the answer goes out through Photon instead of a live query. A pair of people in a chat is an ordinary two-person session.
 
+**A message its sender reads first** (`askFirst` on the message) stops after the check. `pipeline.judge` keeps the translation without a delivery time and leaves the voice locked, and the workflow ends there, so nothing waits on a person. `demo.decide` then either delivers it and releases the voice in one transaction, or deletes the voice. The video starts only after that. **The mirrored phone** is the same page with the same queries; `show.playing` stores play, pause and the position on the session, and the copy follows it.
+
 ## Who decides
 
 No model has the last word. Models translate, write down facts and compare words. The verdict is made in [`convex/meaning/judge.ts`](../convex/meaning/judge.ts), with the eleven rules of [`check.ts`](../convex/meaning/check.ts). It has no database and no network, so the very same code runs live, in the tests, and in `npm run replay` over saved replies.

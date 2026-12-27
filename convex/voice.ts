@@ -50,7 +50,8 @@ async function attach(ctx: MutationCtx, draftId: Id<"voiceDrafts">) {
   if (message?.wantsVideo && draft.audioStorageId) {
     await ctx.scheduler.runAfter(0, internal.hedra.startVideo, { renderId: render._id });
   }
-  if (!message?.workflowId) return;
+  // The run of a message its sender had to approve ended at the check.
+  if (!message?.workflowId || message.askFirst) return;
   await workflow.sendEvent(ctx, {
     name: voiceEvent(draftId),
     workflowId: message.workflowId as WorkflowId,
