@@ -21,7 +21,7 @@
   `openai/gpt-oss-120b` on Groq (also re-reads facts), then `gemini-helium`. Voice:
   `elevenlabs-v3`. Video: `hedra-character-3`. Speech: `assemblyai-stt-3-7`
 - **Started:** 2026-12-23T12:10:15Z
-- **Last updated:** 2026-12-27T15:00:46Z
+- **Last updated:** 2026-12-27T15:23:01Z
 
 ## Partner evidence
 
@@ -56,7 +56,7 @@ The method, every table and the wrong ones by name: [docs/accuracy.md](docs/accu
 - Groups, three sets of 10 messages to six languages, each committed before it was
   sent: 156 of 180 delivered, **9 of those wrong**, 24 correct ones held.
 - One person: text 3.9 s median, 5.1 s slowest; voice 6.1 s and 7.2 s.
-- 559 tests, 45 files.
+- 573 tests, 48 files.
 
 ## Live runs
 Live site, visible Chrome, 2026-12-24. Seconds from send to all audio, about ±1.5.
@@ -144,7 +144,7 @@ The three scenes, 2026-12-25, seconds on the server, at 1440 and 390 wide:
   each stage the server reports, with its time.
 
 ### 2026-12-25 - bf28395
-- Two causes of wrong holds fixed (`convex/meaning/phrases.ts`, `convex/meaning/sentences.ts`):
+- Two causes of wrong holds fixed:
   "Thomas can't, but Clara can", and a sentence ending in "no.". Two people changing
   places is caught even when no reader marks a name. Replay still 30 of 30.
 
@@ -163,17 +163,16 @@ The three scenes, 2026-12-25, seconds on the server, at 1440 and 390 wide:
   to tap and a mistake to plant (`src/app/stage/Scenes.tsx`, `convex/show.ts`). Answers
   show what was checked.
 - A short video works as well as a photo. The browser takes out one still and the
-  sound; the video itself is not sent (`src/shared/clip.ts`).
+  sound; the video itself is not sent.
 - A team message can go to only the people you tap. Each junior's phone is read with
-  its own secret (`tests/server/scenes.test.ts`).
-- Someone who knows several languages is not held to the one they chose
-  (`convex/meaning/language.ts`, `convex/assemblyai.ts`).
-- Tried live, with real runs of every scene saved (`convex/lib/sceneSaved.json`). A
+  its own secret.
+- Someone who knows several languages is not held to the one they chose.
+- Tried live, with real runs of every scene saved. A
   held answer in the team says so.
 
 ### 2026-12-25 - 98c7427
 - A checked message can go into the chat two people already have: the words in their
-  language and a link to answer in it (`src/shared/chatLetter.ts`). Answers and a team's
+  language and a link to answer in it. Answers and a team's
   invite can go the same way. No number is asked for.
 - Tried live at 1440 and 390: buttons come only after the check, never on a held
   message; no address holds a number; an answer through the link came back checked in
@@ -181,6 +180,11 @@ The three scenes, 2026-12-25, seconds on the server, at 1440 and 390 wide:
 
 ### 2026-12-27 - 28fc62d, f2ceb1b
 - First screen: a valley behind the cards, a pigeon whose real message changes language
-  in the air, "Try it now", and a slower letter (`src/landing/Valley.tsx`).
+  in the air, and a slower letter (`src/landing/Valley.tsx`).
 - In the app, the chats line is clear of the bottom bar and the phone, and a kept
   example shows a weekday, not a date.
+
+### 2026-12-27 - 3e5e1fc
+- A recorder on the first screen (`src/record/`): up to 15 seconds, each step as the
+  server reports it, and nothing goes until the sender reads it and says yes. The phone
+  beside it is live. Not run for real yet.
