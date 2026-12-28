@@ -19,7 +19,7 @@ The translator is given a changed sentence ("Order 40 bags" for "Order 14 bags")
 - In a later round half the messages could not have their words compared, and 1 of 9 planted mistakes got through ("lock" became "open"). Since then a message whose words nobody could compare is held.
 - The 4 wrong holds of the fresh set: "don't leave" and "don't feed" read with other verbs, Yusuf as Youssef, and "in March" read as 1 March on one side only.
 
-The replies of runs 1 and 2 are saved. `npm run replay` puts them through today's rules without calling a model:
+The output of the fresh set is in `testdata/fresh-run.txt`. The replies of runs 1 and 2 are saved. `npm run replay` puts them through today's rules without calling a model:
 
 | | |
 |---|---|

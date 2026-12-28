@@ -1,6 +1,6 @@
 // The tools that work today: their words, their live picture, and what the check
 // saw. Every message shown is a real one, saved from the live site
-// (scripts/toolExamples.ts and scripts/siteClip.ts). A tool is added here only
+// (scripts/saved-runs/toolExamples.ts and scripts/saved-runs/siteClip.ts). A tool is added here only
 // once it works there.
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import spoken from "../app/examples.json";

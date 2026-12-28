@@ -215,7 +215,7 @@ export const sendForEvaluation = internalMutation({
     send(ctx, demoCode, "a", { transcript: text }, { plantedSource }),
 });
 
-// The website clip, made by scripts/siteClip.ts: the same path as anyone's
+// The website clip, made by scripts/saved-runs/siteClip.ts: the same path as anyone's
 // message, with the video at 720p.
 export const sendForSite = internalMutation({
   args: { demoCode: v.string(), text: v.string(), photoStorageId: v.id("_storage") },

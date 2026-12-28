@@ -9,7 +9,6 @@
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit && tsc --noEmit -p convex",
     "test": "vitest run",
-    "deploy": "static-hosting deploy",
     "smoke": "node --env-file=.env.local scripts/smoke.ts",
     "false-alarms": "node --env-file=.env.local scripts/falseAlarms.ts",
     "replay": "node --import ./scripts/tsImports.mjs scripts/replay.ts"

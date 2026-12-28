@@ -94,6 +94,29 @@ The demo is open to everyone, so spending is held before it happens. The most a 
 
 A browser makes a random secret when it joins, and only its hash is stored. Every group function works out who is asking from that secret ([`groupAccess.ts`](../convex/groupAccess.ts)), then asks one table what they may do ([`groupRules.ts`](../convex/lib/groupRules.ts)). An id sent by the browser is only ever a target, never proof of who is asking. The rows of a private message are never read for someone who was not chosen, so there is nothing to leak.
 
+## The data
+
+22 tables in [`schema.ts`](../convex/schema.ts). These carry a message:
+
+```mermaid
+erDiagram
+    sessions ||--|{ members : "two people"
+    groups ||--|{ people : "join by code"
+    people ||--|| members : "is"
+    groups ||--o{ posts : "holds"
+    posts ||--|{ feed : "who may see it"
+    posts ||--|| messages : "is"
+    members ||--o{ messages : "sends"
+    messages ||--|{ renders : "one per language"
+    renders ||--o{ checks : "eleven rules"
+    messages ||--o{ voiceDrafts : "locked until it passes"
+    renders ||--o| videoJobs : "if a photo was ticked"
+```
+
+- **A render** is the message in one language. It has a delivery time only if it passed.
+- **A voice draft** is read by no public query. A pass moves the voice to the render, and a fail deletes it.
+- **The chat apps** have three more tables: a number that joined (`chatLinks`), a join code (`chatRooms`), and events already taken (`chatDeliveries`), so a repeat does nothing.
+
 ## The pages
 
 | Page | Address | Code |
@@ -103,4 +126,20 @@ A browser makes a random secret when it joins, and only its hash is stored. Ever
 | The other person's phone | `/phone.html` | [`src/phone/`](../src/phone) |
 | Groups | `/group.html` | [`src/group/`](../src/group) |
 
-[`src/tools/`](../src/tools) has the tool cards that the site and the app share, and [`src/shared/`](../src/shared) the recorder, the subtitles and other small parts used on several pages.
+[`src/tools/`](../src/tools) has the tool cards that the site and the app share, and [`src/shared/`](../src/shared) the microphone, the subtitles and other small parts used on several pages.
+
+## Where things are
+
+| Folder | What is in it |
+|---|---|
+| [`convex/`](../convex) | The server. Every file is a live function. Start at `pipeline.ts`, or read [its own guide](../convex/README.md) |
+| [`convex/meaning/`](../convex/meaning) | The check: plain code, no network, no database |
+| [`convex/lib/`](../convex/lib) | Helpers: group rules, nicknames, pitch, the words Dūta says in a chat |
+| [`src/`](../src) | The pages in the table above, and [`src/record/`](../src/record), the recorder on the first screen |
+| [`tests/`](../tests) | The rules in `meaning/`, the server in `server/`. The site's tests sit beside its code |
+| [`scripts/`](../scripts) | The measurements, and [what each one is for](../scripts/README.md) |
+| [`testdata/`](../testdata) | What the measurements sent and got back |
+
+## More
+
+[Why it is built this way](decisions.md) · [What was measured](accuracy.md) · [The fixed chat lines, translated back](whatsapp-messages.md)

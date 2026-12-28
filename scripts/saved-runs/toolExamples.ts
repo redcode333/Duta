@@ -1,7 +1,7 @@
 // Real results for the examples on the site, sent through the live backend as
 // anyone's message is, and saved exactly as they came back. Planted mistakes go
 // through the same switch as "Break one on purpose". Spends Hedra money.
-//   node scripts/toolExamples.ts src/tools/examples.json
+//   node scripts/saved-runs/toolExamples.ts src/tools/examples.json
 import { ConvexHttpClient } from "convex/browser";
 import { anyApi } from "convex/server";
 import { execFileSync } from "node:child_process";

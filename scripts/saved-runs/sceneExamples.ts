@@ -2,7 +2,7 @@
 // live backend as a visitor sends it, and saved exactly as it came back, with
 // its voice and video. Shown, with its date, when a live one is not possible.
 // Spends Hedra money, about 10 cents.
-//   node --import ./scripts/tsImports.mjs scripts/sceneExamples.ts
+//   node --import ./scripts/tsImports.mjs scripts/saved-runs/sceneExamples.ts
 import { ConvexHttpClient } from "convex/browser";
 import { anyApi } from "convex/server";
 import ffmpeg from "ffmpeg-static";
@@ -10,7 +10,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { PAIR_SCENES } from "../src/shared/scenes.ts";
+import { PAIR_SCENES } from "../../src/shared/scenes.ts";
 
 const OUT = "convex/lib/sceneSaved.json";
 const FOLDER = "public/media/scenes";

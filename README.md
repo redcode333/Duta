@@ -49,7 +49,9 @@ What we have not found together anywhere else: a stop instead of a warning, each
 
 ![One Convex workflow per message. The browser and the phone are live. A checked message can go into the chat two people already have, and Photon brings in those who text Dūta itself. AssemblyAI hears, Hedra translates and speaks, plain code checks, and Sentry times it](docs/images/architecture.svg)
 
-One model translates. A model from another family translates it back without seeing the original. A third compares the words. Then [eleven rules in plain code](convex/meaning/check.ts) decide, not a model. The voice is made meanwhile, so nobody waits, but it stays locked until the check passes. More in [architecture](docs/architecture.md).
+One model translates. A model from another family translates it back without seeing the original. A third compares the words. Then [eleven rules in plain code](convex/meaning/check.ts) decide, not a model. The voice is made meanwhile, so nobody waits, but it stays locked until the check passes.
+
+**Engineering docs:** [Architecture](docs/architecture.md), the flow, the data and every failure path · [Decisions](docs/decisions.md), what was chosen, what it costs and what showed it was needed · [Accuracy](docs/accuracy.md), the method and every miss · [Server guide](convex/README.md), file by file
 
 ## Convex runs all of it
 

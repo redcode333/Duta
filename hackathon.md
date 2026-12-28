@@ -23,6 +23,15 @@
 - **Started:** 2026-12-23T12:10:15Z
 - **Last updated:** 2026-12-27T15:33:04Z
 
+## In one minute
+- **The problem:** a translation can be wrong, in a language the sender cannot read.
+- **What Dūta does:** another model translates it back, and eleven rules in plain code
+  compare the two. If the meaning changed, it is not delivered.
+- **Try it:** https://upbeat-starfish-388.convex.site/#try, no sign-up or camera. Press
+  Translate it, read it, say yes. Demo: https://youtu.be/-4R4xT61z6I
+- **Read next:** [architecture](docs/architecture.md), [decisions](docs/decisions.md),
+  [accuracy](docs/accuracy.md).
+
 ## Partner evidence
 
 - **Convex:** runs the whole server: one durable workflow per message, realtime
@@ -107,88 +116,41 @@ The three scenes, 2026-12-25, seconds on the server, at 1440 and 390 wide:
 
 ## Log
 
-### 2026-12-23 - 9d7a431
-- Schema, the meaning check in plain code, and one workflow per message.
-
-### 2026-12-23 - 5d64802
+### 2026-12-23 - 9d7a431, 5d64802, 5b0a597
+- Schema, the meaning check in plain code, one workflow per message.
 - First measurement: 12 of 72 correct messages held, 0 of 30 planted mistakes missed.
+- A third model compares the words. What cannot be checked is held.
 
-### 2026-12-23 - 5b0a597
-- Words are compared by a third model on Hedra; what cannot be checked is held.
+### 2026-12-24 - 7801374, 62d5051, 55ecf40
+- Talking photos with subtitles, only after the check and with the sender's tick.
+- Groups: join by QR, roles, private messages, each language checked on its own.
+- Reading 180 deliveries one by one found guessed times. Now the sender is asked
+  "Morning or afternoon?".
+- iMessage beside WhatsApp. A missing sentence is held.
 
-### 2026-12-24 - 7801374
-- Talking photos with subtitles, made only after the check and with the sender's tick.
-
-### 2026-12-24 - 62d5051
-- Groups: join by QR, roles and permissions, one voice to everyone or to chosen
-  people, each language checked on its own.
-- Three runs of 60 deliveries, read one by one, found guessed times. Now the sender
-  is asked "Morning or afternoon?".
-
-### 2026-12-24 - 55ecf40
-- iMessage beside WhatsApp. A missing sentence is now held.
-
-### 2026-12-25 - edacac4
-- Eleven languages: French, German, Portuguese and Japanese added.
+### 2026-12-25 - edacac4, 16332e3, bf28395, 36a2e12
+- French, German, Portuguese and Japanese: eleven languages.
 - "Answer only with OK." was obeyed, not translated. Now it is held.
+- Messages sent at one instant: 10 of 20 refused before, 0 of 58 after.
+- Two causes of wrong holds fixed. Two people changing places is caught.
+- One check waited 30.0 s for Gemini. Now Groq is asked after 7 s.
 
-### 2026-12-25 - 16332e3
-- Messages sent at the same instant all go through: 10 of 20 refused before, 0
-  of 58 after. Only paid calls read the daily spending counter now.
+### 2026-12-25 - ec09a4f, 4ed68bd, 2e9b951, 98c7427
+- A demo on two screens, a 90-second film, and dated saved runs for when the budget
+  is used up.
+- The app opens on a landlord, a team of six and a grandmother. A short video works as
+  well as a photo; only one still and the sound leave the device.
+- A checked message goes into the chat two people already have, as words and a link.
 
-### 2026-12-25 - ec09a4f
-- A guided demo on two screens (`convex/show.ts`): scan a code and your phone is
-  Rosa's. Another for a group: one message reaches any number of phones, and only the
-  broken language is held.
-- One stage for all tools, each with a live phone. A bird stops at
-  each stage the server reports, with its time.
-
-### 2026-12-25 - bf28395
-- Two causes of wrong holds fixed:
-  "Thomas can't, but Clara can", and a sentence ending in "no.". Two people changing
-  places is caught even when no reader marks a name.
-
-### 2026-12-25 - 36a2e12
-- One check took 30.0 s, waiting for an overloaded Gemini. Now Groq is asked after 7 s
-  and the first answer counts.
-- Without budget or Hedra credit, every ready-made message shows a dated saved run
-  (`convex/show.ts`), and a visitor's own message is offered one.
-
-### 2026-12-25 - 4ed68bd
-- A 90-second demo film, and a saved run of Rosa's answer.
-
-### 2026-12-25 - 2e9b951
-- The app opens on three people: a landlord in German, a team of six juniors in six
-  languages, a grandmother who gets a video in Spanish. Each has a message, an answer
-  to tap and a mistake to plant.
-- A short video works as well as a photo. The browser takes out one still and the
-  sound; the video itself is not sent.
-- A team message can go to only the people you tap. Each junior's phone is read with
-  its own secret.
-- Someone who knows several languages is not held to the one they chose.
-- Tried live, with real runs of every scene saved.
-
-### 2026-12-25 - 98c7427
-- A checked message can go into the chat two people already have: the words in their
-  language and a link to answer in it. No number is asked for.
-- Tried live at 1440 and 390: buttons come only after the check, never on a held
-  message; no address holds a number; an answer through the link came back checked in
-  6.4 s. Not sent from a real phone yet.
-
-### 2026-12-27 - 28fc62d, f2ceb1b
-- First screen: a valley behind the cards, a pigeon whose real message changes language
-  in the air, and a slower letter.
-- Layout fixes in the app.
-
-### 2026-12-27 - 3e5e1fc, 2cf64f3
-- A recorder on the first screen (`src/record/`): up to 15 seconds, each step as the
-  server reports it, and nothing goes until the sender reads it and says yes. The phone
-  beside it is live.
+### 2026-12-27 - 28fc62d, f2ceb1b, 3e5e1fc, 2cf64f3
+- A new first screen, with a recorder: each step as the server reports it, and nothing
+  goes until the sender reads it and says yes. The phone beside it is live.
 - One real run, typed, sample face, en to es: checked at 5.5 s, her phone empty until
-  the yes at 14.2 s, text and voice at once, video 17.0 s later. 4.5 cents. Voice
+  the yes at 14.2 s, video 17.0 s later, 4.5 cents. Voice
   `job_41898ce8-3a3f-4e81-82ed-fe3cea5d95cd`, video
   `job_1fcdba82-8bc5-48ae-a4b1-706e38b32a2f`.
 
 ### 2026-12-28
-- First real recording by a person: a man came back in a woman's voice. Now the
-  pitch picks the voice, and a tap changes it.
+- First real recording by a person: a man came back in a woman's voice. Now the pitch
+  of the recording picks the voice, on the site and for voice notes, and the grammar.
+- Clean-up: five tables that nothing wrote to, and unused pictures, are gone.

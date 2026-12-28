@@ -363,30 +363,6 @@ export default defineSchema({
     voiceId: v.optional(v.string()),
   }).index("by_sourceLang_and_targetLang", ["sourceLang", "targetLang"]),
 
-  // Where a member is, with an optional picture of the place.
-  places: defineTable({
-    spaceId: v.id("spaces"),
-    memberId: v.id("members"),
-    city: v.string(),
-    country: v.string(),
-    sceneStorageId: v.optional(v.id("_storage")),
-  })
-    .index("by_spaceId", ["spaceId"])
-    .index("by_memberId", ["memberId"])
-    .index("by_sceneStorageId", ["sceneStorageId"]),
-
-  // Words a member is picking up from the other language.
-  wordJar: defineTable({
-    spaceId: v.id("spaces"),
-    learnerId: v.id("members"),
-    word: v.string(),
-    lang: v.string(),
-    meaning: v.string(),
-    learnedAt: v.optional(v.number()),
-  })
-    .index("by_spaceId", ["spaceId"])
-    .index("by_learnerId_and_lang_and_word", ["learnerId", "lang", "word"]),
-
   // A two-person demo, joined with a short code.
   sessions: defineTable({
     demoCode: v.string(),
@@ -402,43 +378,8 @@ export default defineSchema({
     .index("by_demoCode", ["demoCode"])
     .index("by_expiresAt", ["expiresAt"]),
 
-  // A photo turned into a short video to go with a message.
-  postcards: defineTable({
-    messageId: v.id("messages"),
-    photoStorageId: v.id("_storage"),
-    videoStorageId: v.optional(v.id("_storage")),
-    hedraJobId: v.optional(v.string()),
-    costCents: v.number(),
-  })
-    .index("by_messageId", ["messageId"])
-    .index("by_hedraJobId", ["hedraJobId"])
-    .index("by_photoStorageId", ["photoStorageId"])
-    .index("by_videoStorageId", ["videoStorageId"]),
-
-  // How far the cleanup of unused uploads has got, by upload time.
   // One row: at least this much of today's Hedra budget is left (see limits.ts).
   budgetFloor: defineTable({ cents: v.number() }),
+  // How far the cleanup of unused uploads has got, by upload time.
   sweeps: defineTable({ after: v.number() }),
-
-  // Test messages with traps, used to compare Dūta with plain translation.
-  evalCases: defineTable({
-    caseId: v.string(),
-    lang: v.string(),
-    space: spaceKind,
-    original: v.string(),
-    traps: v.array(v.string()),
-    expectedFacts: facts,
-  }).index("by_caseId", ["caseId"]),
-
-  // How one system did on one test message in one run.
-  evalRuns: defineTable({
-    runAt: v.number(),
-    system: v.union(v.literal("plain"), v.literal("duta")),
-    caseId: v.string(),
-    meaningChanged: v.boolean(),
-    caught: v.boolean(),
-    falseAlarm: v.boolean(),
-  })
-    .index("by_runAt_and_system", ["runAt", "system"])
-    .index("by_caseId", ["caseId"]),
 });

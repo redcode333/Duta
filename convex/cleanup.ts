@@ -102,9 +102,6 @@ async function used(ctx: MutationCtx, id: Id<"_storage">) {
     () => ctx.db.query("renders").withIndex("by_videoStorageId", (q) => q.eq("videoStorageId", id)).first(),
     () => ctx.db.query("voiceDrafts").withIndex("by_audioStorageId", (q) => q.eq("audioStorageId", id)).first(),
     () => ctx.db.query("members").withIndex("by_photoStorageId", (q) => q.eq("photoStorageId", id)).first(),
-    () => ctx.db.query("places").withIndex("by_sceneStorageId", (q) => q.eq("sceneStorageId", id)).first(),
-    () => ctx.db.query("postcards").withIndex("by_photoStorageId", (q) => q.eq("photoStorageId", id)).first(),
-    () => ctx.db.query("postcards").withIndex("by_videoStorageId", (q) => q.eq("videoStorageId", id)).first(),
   ];
   for (const row of rows) if (await row()) return true;
   return false;

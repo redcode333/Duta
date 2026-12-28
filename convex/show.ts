@@ -18,10 +18,10 @@ type Saved = { on: string; translation: string; back: string; audio?: string; vi
 // them: the language of the other person. The saved run is for that pair only.
 type Step = { side: "a" | "b"; text: string; planted?: string; them: string; saved?: Saved };
 type Scene = "heat" | "rent" | "heatAnswer" | "home" | "land" | "homeAnswer";
-// Written by scripts/sceneExamples.ts from live runs. Empty until it has been run.
+// Written by scripts/saved-runs/sceneExamples.ts from live runs. Empty until it has been run.
 const SCENES = sceneSaved as Partial<Record<Scene, Saved>>;
 
-// Saved from the live site by scripts/appExamples.ts and scripts/toolExamples.ts.
+// Saved from the live site by scripts/saved-runs/appExamples.ts and scripts/saved-runs/toolExamples.ts.
 export const STEPS: Record<"send" | "break" | "hour" | "not" | "answer" | Scene, Step> = {
   send: {
     side: "a",
@@ -217,7 +217,7 @@ export const CREW = {
 
 type Line = { translation: string; back: string; delivered: boolean; failed: { rule: string; expected: string; found: string }[] };
 type SavedRun = { said: string; at: string; languages: Record<string, Line> };
-// Written by scripts/showExamples.ts from a live run. Empty until it has been run.
+// Written by scripts/saved-runs/showExamples.ts from a live run. Empty until it has been run.
 const SAVED = crewSaved as Partial<Record<keyof typeof CREW, SavedRun>>;
 
 export const tell = mutation({

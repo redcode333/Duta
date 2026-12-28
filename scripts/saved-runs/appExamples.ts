@@ -1,6 +1,6 @@
 // Real results for the messages that type themselves on the app's first screen:
 // sent to Rosa through the live site, with her voice. Spends Hedra money.
-//   node scripts/appExamples.ts src/app/examples.json public/media/tools
+//   node scripts/saved-runs/appExamples.ts src/app/examples.json public/media/tools
 import { ConvexHttpClient } from "convex/browser";
 import { anyApi } from "convex/server";
 import { execFileSync } from "node:child_process";

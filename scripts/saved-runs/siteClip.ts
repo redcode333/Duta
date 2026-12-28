@@ -1,10 +1,10 @@
 // Makes the website's talking photo through the same path as anyone's message,
 // with the video at 720p. Spends Hedra money.
-//   node scripts/siteClip.ts <photo.jpg> <deployment url> <deployment name> <out.mp4> [client|nanny|crew] [text]
+//   node scripts/saved-runs/siteClip.ts <photo.jpg> <deployment url> <deployment name> <out.mp4> [client|nanny|crew] [text]
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { ConvexHttpClient } from "convex/browser";
-import { api } from "../convex/_generated/api.js";
+import { api } from "../../convex/_generated/api.js";
 
 const [photo, url, deployment, out, letter = "client", text] = process.argv.slice(2);
 if (!out) throw new Error("usage: siteClip.ts <photo.jpg> <url> <deployment> <out.mp4>");
