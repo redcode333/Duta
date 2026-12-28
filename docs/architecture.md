@@ -76,6 +76,22 @@ No model has the last word. Models translate, write down facts and compare words
 
 The demo is open to everyone, so spending is held before it happens. The most a call can cost is taken from the day's budget first, and what was not spent is given back. Videos have a smaller cap of their own inside it, so they can never use up what the messages need. When the budget is gone, ready-made sentences show a saved real run with its date, and anyone who wrote their own is offered one.
 
+## Where the time goes
+
+One message on the live backend, English to Spanish, in milliseconds from the moment it was received ([job ids](../hackathon.md#partner-evidence)):
+
+| Step | Done at |
+|---|---|
+| Translated | 3,104 |
+| Original read, at the same time | 3,630 |
+| Translated back | 4,388 |
+| **Checked text on their phone** | **5,490** |
+| Voice ready, started before the check ended | 7,776 |
+
+The models take nearly all of it, so that is where the time is won: two calls run side by side, the voice starts early, and a slow provider is not waited for. In the last fresh set the text took 3.9 s at the median ([accuracy](accuracy.md)).
+
+**Distance** matters much less. The steps run beside the database, so a person far away pays for the trip there and back, not for each step. With 250 ms added to every request and a 10 Mbit/s line, about what India to the US East coast costs, a local copy of the site showed its first screen in 0.9 s on a laptop and on a phone slowed four times. The recorder at `/#try` was ready after 1.4 s and 3.3 s. That is a simulation of the pages only, on 28 December 2026: fonts and the live connection were not in it.
+
 ## When something fails
 
 | What | Then |
