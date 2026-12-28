@@ -153,4 +153,6 @@ The three scenes, 2026-12-25, seconds on the server, at 1440 and 390 wide:
 ### 2026-12-28
 - First real recording by a person: a man came back in a woman's voice. Now the pitch
   of the recording picks the voice, on the site and for voice notes, and the grammar.
+- One real run of it, sample face, en to es: "Estoy cansado", not "cansada", in a man's
+  voice; video 18 s after the yes, 9.07 cents.
 - Clean-up: five tables that nothing wrote to, and unused pictures, are gone.

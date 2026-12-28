@@ -5,17 +5,22 @@
 import actionRetrier from "@convex-dev/action-retrier/test";
 import rateLimiter from "@convex-dev/rate-limiter/test";
 import { convexTest } from "convex-test";
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { internal } from "../../convex/_generated/api";
 import schema from "../../convex/schema";
 
 const modules = import.meta.glob("../../convex/**/*.{ts,js}");
 const read = (value: number) => ({ negations: [], numbers: [{ value, negated: false }], money: [], dates: [], times: [], names: [], sentenceCount: 1 });
 const answer = (value: number) => Response.json({ choices: [{ message: { content: JSON.stringify({ facts: read(value) }) } }] });
-// Loading files takes real time, so each step of the pretend clock waits a little.
+// Loading files takes real time, which the pretend clock does not see. So they are
+// all loaded before it starts, and each of its steps still waits a little.
 const real = globalThis.setTimeout;
 const MAIN = "openai/gpt-oss-120b", OTHER = "qwen/qwen3.8-27b";
 
+beforeAll(async () => {
+  const files = [modules, actionRetrier.modules, rateLimiter.modules].flatMap((m) => Object.values(m));
+  await Promise.allSettled(files.map((load) => load()));
+}, 60_000);
 beforeEach(() => { vi.useFakeTimers(); });
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
