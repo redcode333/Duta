@@ -1,6 +1,8 @@
 // A short video of yourself, turned into what a talking photo needs: one still
 // of your face and the sound of you speaking. The video itself never leaves the device.
 
+import { pitchOf, voiceFor, type Voice } from "./pitch";
+
 const LONGEST_S = 30;
 const RATE = 16_000;
 export const MAX_CLIP_BYTES = 80 * 1024 * 1024;
@@ -28,7 +30,7 @@ async function soundOf(file: Blob) {
     const channel = heard.getChannelData(c);
     for (let i = 0; i < length; i++) mono[i] += channel[i] / heard.numberOfChannels;
   }
-  return { sound: toWav(mono), seconds: length / RATE, cut: heard.length > length };
+  return { sound: toWav(mono), voice: voiceFor(pitchOf(mono, RATE)), seconds: length / RATE, cut: heard.length > length };
 }
 
 async function stillOf(file: Blob) {
@@ -60,7 +62,7 @@ async function stillOf(file: Blob) {
   }
 }
 
-export type Clip = { still: File; sound: Blob; seconds: number; cut: boolean };
+export type Clip = { still: File; sound: Blob; voice?: Voice; seconds: number; cut: boolean };
 export async function readClip(file: Blob): Promise<Clip> {
   const [still, heard] = await Promise.all([stillOf(file), soundOf(file)]);
   return { still, ...heard };

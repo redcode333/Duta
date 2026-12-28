@@ -11,9 +11,11 @@ import { languageName, LANGS, OWN_NAME, refusal, type Lang } from "../group/word
 import type { Way } from "../landing/Starter";
 import { letterFor, phoneLink } from "../shared/chatLetter";
 import { MAX_CLIP_BYTES, readClip, type Clip } from "../shared/clip";
+import type { Voice } from "../shared/pitch";
 import { SendOn } from "../shared/SendOn";
 import { MAX_PHOTO_BYTES, PHOTO_TYPES, plainError, useSender, useSession } from "../shared/talk";
 import { heldBecause } from "../shared/view";
+import { lastVoice, VoicePick } from "../shared/VoicePick";
 import { Pic } from "./icons";
 import { letterOf, PEOPLE, personOf, type Who } from "./people";
 import { stepsOf, type Step } from "./steps";
@@ -57,6 +59,8 @@ function Room({ way, file, who, theirs, mine, onWho, onTheirs, onMine, onClose }
   const [face, setFace] = useState<File>();
   const [sample, setSample] = useState(false);
   const [allowed, setAllowed] = useState(false);
+  // Nobody's voice is guessed from a face: without a recording they choose.
+  const [voice, setVoice] = useState<Voice>();
   const [reading, setReading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
@@ -68,14 +72,14 @@ function Room({ way, file, who, theirs, mine, onWho, onTheirs, onMine, onClose }
     setError(undefined);
     if (picked.type.startsWith("image/")) {
       if (!PHOTO_TYPES.includes(picked.type) || picked.size > MAX_PHOTO_BYTES) return setError("The photo must be a jpg, png or webp, up to 8 MB.");
-      setClip(undefined); setFilm(undefined); setSample(false); setAllowed(false); setTyping(true);
+      setClip(undefined); setFilm(undefined); setSample(false); setAllowed(false); setTyping(true); setVoice(lastVoice());
       return setFace(picked as File);
     }
     if (picked.size > MAX_CLIP_BYTES) return setError("That video is too big. Keep it under 80 MB.");
     setReading(true);
     try {
       const read = await readClip(picked);
-      setFilm(picked); setClip(read); setFace(read.still); setSample(false); setAllowed(false); setTyping(false);
+      setFilm(picked); setClip(read); setFace(read.still); setSample(false); setAllowed(false); setTyping(false); setVoice(read.voice ?? lastVoice());
     } catch (failure) {
       console.warn(`video not read: ${String(failure)}`);
       setError("No face or voice could be read from that video. Try a short one of you speaking.");
@@ -87,7 +91,7 @@ function Room({ way, file, who, theirs, mine, onWho, onTheirs, onMine, onClose }
   const useSample = useCallback(() => {
     closeCamera();
     void fetch("/art/tool-photo.webp").then((r) => r.blob()).then((b) => {
-      setClip(undefined); setFilm(undefined); setTyping(true); setSample(true); setAllowed(true);
+      setClip(undefined); setFilm(undefined); setTyping(true); setSample(true); setAllowed(true); setVoice("man");
       setFace(new File([b], "sample.webp", { type: "image/webp" }));
     }).catch(plainError);
   }, [closeCamera]);
@@ -114,7 +118,7 @@ function Room({ way, file, who, theirs, mine, onWho, onTheirs, onMine, onClose }
     setBusy(true); setError(undefined); setId(undefined); setBegan(Date.now());
     const mayUse = allowed ? face : undefined;
     try {
-      setId(filmed ? await sender.audio(clip!.sound, mayUse, true) : await sender.text(text, mayUse, true));
+      setId(filmed ? await sender.audio(clip!.sound, mayUse, true, voice) : await sender.text(text, mayUse, true, voice));
     } catch (failure) {
       setError(said(failure));
     }
@@ -165,7 +169,7 @@ function Room({ way, file, who, theirs, mine, onWho, onTheirs, onMine, onClose }
   const change = () => { if (message?.transcript) setText(message.transcript); setTyping(true); setId(undefined); };
   const again = () => { setId(undefined); setError(undefined); setClip(undefined); setFilm(undefined); setFace(undefined); setTyping(false); void openCamera(); };
   const problem = error ?? closed ?? (camera.state === "blocked" && !face ? "The camera did not open. Allow it in the browser, upload a video, or use the sample face." : undefined);
-  const canSend = Boolean(code) && !busy && !reading && camera.state !== "recording" && (filmed || (typing && text.trim().length > 0));
+  const canSend = Boolean(code) && !busy && !reading && camera.state !== "recording" && Boolean(voice) && (filmed || (typing && text.trim().length > 0));
 
   return (
     <section className="studio" aria-label="Send a video in their language" onKeyDown={(e) => { if (e.key === "Escape") onClose(); }}>
@@ -200,8 +204,9 @@ function Room({ way, file, who, theirs, mine, onWho, onTheirs, onMine, onClose }
             {face && !sample && <label className="tick"><input type="checkbox" checked={allowed} onChange={(e) => setAllowed(e.target.checked)} /><span>This is me, or they said yes. Hedra gets one still picture and makes a new video of this face speaking {language}.</span></label>}
             {face && !sample && !allowed && <p className="soft">Without the tick they get your message as a voice, and no video.</p>}
             {sample && <p className="soft">A sample face, made by AI. The message, the check and the video are real.</p>}
+            {(filmed || typing) && !sample && <VoicePick value={voice} heard={filmed && voice === clip?.voice} onChange={setVoice} />}
             <button className="rc-go" disabled={!canSend}>Translate it <span aria-hidden="true">→</span></button>
-            {(filmed || typing) && <p className="soft">You read it before it goes.{filmed && " AssemblyAI hears the recording to write it down. The video itself stays on this device. We delete our copies after a day, and they hear a ready-made voice."}</p>}
+            {(filmed || typing) && <p className="soft">You read it before it goes.{filmed && " AssemblyAI hears the recording to write it down. The video itself stays on this device. We delete our copies after a day."}</p>}
             <div className="ahead">
               <h3>What happens then</h3>
               <Steps steps={steps} />

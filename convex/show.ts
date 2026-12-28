@@ -12,6 +12,7 @@ import { takeMessageSlot, takeUploadSlot, takePlaySlot } from "./limits";
 import sceneSaved from "./lib/sceneSaved.json";
 import crewSaved from "./lib/showSaved.json";
 import type { Doc, Id } from "./_generated/dataModel";
+import { voice } from "./schema";
 
 type Saved = { on: string; translation: string; back: string; audio?: string; video?: string; words?: { text: string; start: number; end: number }[]; checks: { rule: string; expected: string; found: string; passed: boolean }[] };
 // them: the language of the other person. The saved run is for that pair only.
@@ -102,8 +103,8 @@ const step = v.union(...(Object.keys(STEPS) as (keyof typeof STEPS)[]).map((s) =
 export const run = mutation({
   // recorded: the visitor asked for the saved run, because the live one could
   // not be checked.
-  args: { demoCode: v.string(), step, recorded: v.optional(v.boolean()), photo: v.optional(photo) },
-  handler: async (ctx, { demoCode, step, recorded, photo }): Promise<Id<"messages">> => {
+  args: { demoCode: v.string(), step, recorded: v.optional(v.boolean()), photo: v.optional(photo), voice: v.optional(voice) },
+  handler: async (ctx, { demoCode, step, recorded, photo, voice }): Promise<Id<"messages">> => {
     const { side, text, planted, them, saved: kept } = STEPS[step];
     // A saved run is from English to one language. Any other pair is live only.
     const pair = await sessionOf(ctx, demoCode);
@@ -112,7 +113,7 @@ export const run = mutation({
     const saved = a?.language === "en" && b?.language === them ? kept : undefined;
     if (!recorded) {
       try {
-        const messageId = await send(ctx, demoCode, side, { transcript: text }, { given: photo, plantedSource: planted, keepPlanted: true });
+        const messageId = await send(ctx, demoCode, side, { transcript: text }, { given: photo, voice, plantedSource: planted, keepPlanted: true });
         await ctx.db.patch("messages", messageId, { ready: step });
         return messageId;
       } catch (refused) {

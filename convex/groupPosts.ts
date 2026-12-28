@@ -17,6 +17,8 @@ import { voiceCeilingCents } from "./lib/models";
 import { spokenLanguage } from "./meaning/language";
 import { startDelivery } from "./pipeline";
 import schema from "./schema";
+import type { Voice } from "./lib/models";
+import { voice } from "./schema";
 
 const MAX_CHARACTERS = 1000;
 const MAX_AUDIO_BYTES = 1_000_000;
@@ -158,7 +160,7 @@ export async function address(
 export async function newPost(
   ctx: MutationCtx,
   { person, group }: Caller,
-  content: { transcript: string; audioInStorageId?: Id<"_storage"> },
+  content: { transcript: string; audioInStorageId?: Id<"_storage">; voice?: Voice },
   again?: string[],
 ) {
   const messageId = await ctx.db.insert("messages", {
@@ -309,6 +311,7 @@ export const sendAudio = mutation({
     to: v.optional(audienceArg),
     replyTo: v.optional(v.id("posts")),
     confirmed: v.optional(v.boolean()),
+    voice: v.optional(voice),
   },
   handler: async (ctx, args) => {
     const caller = await sender(ctx, args.secret);
@@ -318,7 +321,7 @@ export const sendAudio = mutation({
     const { to, reply } = await asked(ctx, caller, args.to, args.replyTo);
     await takeMessageSlot(ctx, caller.person._id);
     await requireBudget(ctx);
-    const content = { transcript: "", audioInStorageId: args.storageId };
+    const content = { transcript: "", audioInStorageId: args.storageId, voice: args.voice };
 
     // Said to "everyone" by default: the words are listened to for a name first.
     if (to.kind === "everyone" && !args.confirmed && !reply) {

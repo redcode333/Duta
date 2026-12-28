@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
 import type { Lang } from "../group/words";
+import { voiceIn, type Voice } from "./pitch";
 import { toPortrait } from "./portrait";
 import { reportError } from "../sentry";
 
@@ -40,11 +41,12 @@ export function useSender(demoCode: string | undefined, side: "a" | "b") {
   return {
     photo: withPhoto,
     // askFirst: it waits after the check until the sender says yes.
-    text: async (text: string, photo?: File, askFirst?: boolean) =>
-      sendText({ demoCode: demoCode!, side, text, photo: await withPhoto(photo), askFirst }),
-    audio: async (blob: Blob, photo?: File, askFirst?: boolean) => {
-      const storageId = await upload(blob);
-      return sendAudio({ demoCode: demoCode!, side, storageId, photo: await withPhoto(photo), askFirst });
+    // voice: the ready-made voice that says it. A recording is listened to for it.
+    text: async (text: string, photo?: File, askFirst?: boolean, voice?: Voice) =>
+      sendText({ demoCode: demoCode!, side, text, photo: await withPhoto(photo), askFirst, voice }),
+    audio: async (blob: Blob, photo?: File, askFirst?: boolean, chosen?: Voice) => {
+      const [storageId, voice] = await Promise.all([upload(blob), chosen ?? voiceIn(blob)]);
+      return sendAudio({ demoCode: demoCode!, side, storageId, photo: await withPhoto(photo), askFirst, voice });
     },
   };
 }

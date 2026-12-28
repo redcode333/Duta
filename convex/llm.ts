@@ -29,6 +29,7 @@ import {
 } from "./meaning/replies";
 import { facts, memberRole } from "./schema";
 import { chatCeilingCents, GEMINI_MODEL, GROQ_MODELS, priceCents, reasoningFor, WORD_CHECKER } from "./lib/models";
+import { voice } from "./schema";
 
 const retrier = new ActionRetrier(components.actionRetrier, {
   initialBackoffMs: 500,
@@ -343,6 +344,7 @@ export const translateAndBack = internalAction({
     modelB: v.string(),
     repair: v.optional(v.object({ translation: v.string(), failures })),
     polite: v.optional(v.boolean()),
+    speaker: v.optional(voice),
   },
   handler: async (ctx, args): Promise<Made> => {
     const { messageId, toId, modelA, modelB, original, ...input } = args;

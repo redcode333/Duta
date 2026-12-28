@@ -11,8 +11,15 @@ export const GEMINI_MODEL = "gemini-helium";
 // is used up. From GET https://api.groq.com/openai/v1/models.
 export const GROQ_MODELS = ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"];
 export const VOICE_MODEL = "elevenlabs-v3";
-// "Sarah", a stock voice listed by GET /v3/models/elevenlabs-v3/voices.
-export const DEFAULT_VOICE_ID = "voice_01df7902-ef79-4ac0-8f5a-93beb81e04ca";
+// Stock voices listed by GET /v3/models/elevenlabs-v3/voices. The second is used
+// when the first is refused: ElevenLabs may retire its default voices in 2027.
+export const VOICES = {
+  man: ["voice_18dd853b-b1ea-4d77-b7e1-18f1cf75a1b9", "voice_c8871ee5-b804-4231-87ec-0fc76839d934"], // Eric, Todd
+  woman: ["voice_01df7902-ef79-4ac0-8f5a-93beb81e04ca", "voice_9e82017c-ec96-4860-ad07-d68fdda237fc"], // Sarah, Isabela A.
+} as const;
+export type Voice = keyof typeof VOICES;
+export const DEFAULT_VOICE_ID = VOICES.woman[0];
+export const backupVoice = (id: string) => VOICES.man[0] === id ? VOICES.man[1] : VOICES.woman[1];
 
 // Talking photos. Hedra marks this model deprecated in favour of hedra-avatar,
 // which takes the same input.

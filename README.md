@@ -77,7 +77,7 @@ That phone is their real page. Open it on your own by scanning the code: when yo
 
 <sub>One real run on the live site, 27 December 2026, typed, with the sample face made by AI. It was ready to read after 5.5 s, and the video arrived 17 s after the yes. It cost 4.5 cents.</sub>
 
-From a video of you, only one still and the sound of you speaking leave your device. The new video is made from those, in a ready-made voice.
+From a video of you, only one still and the sound of you speaking leave your device. The new video is made from those, in a ready-made voice. A low voice is offered a man's and a high one a woman's, measured on their own device and never guessed from a face. One tap changes it.
 
 | [Talk](https://upbeat-starfish-388.convex.site/app.html#/send) | [Photo](https://upbeat-starfish-388.convex.site/app.html#/photo) |
 |---|---|
@@ -260,7 +260,7 @@ Without an account it runs a backend on your machine only. That is enough to ope
 ## Checks
 
 ```
-npm test              # 573 tests: the rules, the languages, groups and permissions, chats, limits, deletion
+npm test              # 585 tests: the rules, the languages, groups and permissions, chats, limits, deletion
 npm run typecheck
 npm run replay        # runs the check again over saved model replies. No key, no cost
 npm run smoke         # sends real messages through your backend and prints every rule

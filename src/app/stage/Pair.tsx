@@ -25,6 +25,8 @@ import { Speak, type Pair as Languages } from "../Speak";
 import { Voice } from "../Voice";
 import { Crossing, theirName, type Way } from "./Crossing";
 import { bringUp } from "./Scenes";
+import type { Voice as Sounds } from "../../shared/pitch";
+import { lastVoice, VoicePick } from "../../shared/VoicePick";
 
 export type Person = { letter: Letter | "someone"; name: string; code: Lang; face?: string };
 const KNOWN: Person[] = [
@@ -99,6 +101,7 @@ export function PairTool({ kind, title, line, scene, children, pair, choose, per
   const [preview, setPreview] = useState<string>();
   const [sample, setSample] = useState(false);
   const [consent, setConsent] = useState(false);
+  const [voice, setVoice] = useState<Sounds>();
   const file = useRef<HTMLInputElement>(null);
   // No tick, no video: an unticked photo never leaves this device.
   const ticked = kind === "photo" && consent ? photo : undefined;
@@ -108,14 +111,14 @@ export function PairTool({ kind, title, line, scene, children, pair, choose, per
   // Without a photo when there is no budget to take one: the saved run needs none.
   const runScene = async (recorded?: boolean) => {
     const photo = recorded ? undefined : await sender.photo(ticked).catch(() => undefined);
-    return run({ demoCode: code!, step: scene!.steps.say, recorded, photo });
+    return run({ demoCode: code!, step: scene!.steps.say, recorded, photo, voice: photo && voice });
   };
   const send = () => {
-    if (clip) return go(() => sender.audio(clip.sound, ticked));
+    if (clip) return go(() => sender.audio(clip.sound, ticked, false, voice));
     if (scene && mine === "en" && text === scene.say.en) return go(() => runScene());
     if (kind === "catch") return go(() => run({ demoCode: code!, step: mistake.step }));
     if (kind === "talk" && !scene && text === FIRST.talk) return go(() => run({ demoCode: code!, step: "send" }));
-    return go(() => sender.text(text, ticked));
+    return go(() => sender.text(text, ticked, false, ticked && voice));
   };
   const talk = useHold(
     (blob) => go(() => sender.audio(blob, ticked)),
@@ -131,6 +134,7 @@ export function PairTool({ kind, title, line, scene, children, pair, choose, per
     setPhoto(fits ? picked : undefined);
     setPreview((old) => { if (old) URL.revokeObjectURL(old); return fits ? URL.createObjectURL(picked) : undefined; });
     setSample(made);
+    setVoice(made ? "man" : lastVoice());
     // The sample is nobody: there is no one to ask.
     setConsent(made);
   }
@@ -152,6 +156,7 @@ export function PairTool({ kind, title, line, scene, children, pair, choose, per
       const read = await readClip(picked);
       take(read.still);
       setClip(read);
+      setVoice(read.voice ?? lastVoice());
     } catch (failure) {
       console.warn(`video not read: ${String(failure)}`);
       setError("No face or voice could be read from that video. Try a short mp4 of you speaking.");
@@ -236,6 +241,7 @@ export function PairTool({ kind, title, line, scene, children, pair, choose, per
             {photo && !sample && <label className="tick"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />{say.mine}</label>}
             {photo && !sample && <small>{consent ? say.will : say.wont} {say.day}</small>}
             {sample && <small>{scene ? <>A sample face, made by AI. <button type="button" className="text" lang="en" onClick={() => file.current!.click()}>Use your own photo or video</button></> : <>A sample face, made by AI. {say.will}</>}</small>}
+            {photo && !sample && consent && <VoicePick value={voice} heard={Boolean(clip) && voice === clip?.voice} onChange={setVoice} />}
             {reading && <small lang="en">Reading your video. It stays on this device…</small>}
             {clip && <small lang="en">One still and your voice are sent, not the video. They get a new video, in a ready-made voice.</small>}
             {!photo && !reading && (
@@ -251,7 +257,7 @@ export function PairTool({ kind, title, line, scene, children, pair, choose, per
               <Icon name="mic" />{talk.recording ? say.letGo : t("holdToTalk")}
             </button>
           )}
-          <button className="send" disabled={!ready || (kind !== "catch" && !clip && !text.trim())}>{kind === "catch" ? "Send it with the mistake" : <>{t("send")}<Icon name="up" size={20} /></>}</button>
+          <button className="send" disabled={!ready || (Boolean(ticked) && !voice) || (kind !== "catch" && !clip && !text.trim())}>{kind === "catch" ? "Send it with the mistake" : <>{t("send")}<Icon name="up" size={20} /></>}</button>
           {scene && mine === "en" && <button type="button" className="text" disabled={!ready} onClick={() => { setClip(undefined); setText(scene.wrong.text); go(() => run({ demoCode: code!, step: scene.steps.wrong }), true); }}>Make it go wrong</button>}
           <input ref={file} type="file" hidden accept={[...PHOTO_TYPES, "video/mp4", "video/quicktime", "video/webm"].join(",")} onChange={(e) => { take(e.target.files?.[0]); e.target.value = ""; }} />
         </div>

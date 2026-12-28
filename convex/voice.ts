@@ -8,7 +8,7 @@ import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { internalMutation, internalQuery, type MutationCtx } from "./_generated/server";
 import { held, settleBudget } from "./limits";
-import { DEFAULT_VOICE_ID } from "./lib/models";
+import { DEFAULT_VOICE_ID, VOICES } from "./lib/models";
 import { stamp } from "./lib/stages";
 import { workflow, type WorkflowId } from "./workflow";
 
@@ -95,11 +95,12 @@ export const job = internalQuery({
         q.eq("sourceLang", message.sourceLang).eq("targetLang", draft.targetLang),
       )
       .unique();
+    const sounds = message.voice ?? sender.sounds;
     return {
       text: draft.translation,
       language: draft.targetLang.split("-")[0],
       // A person's own voice is used only if they agreed to it.
-      voiceId: (sender.voiceConsent && sender.voiceId) || route?.voiceId || DEFAULT_VOICE_ID,
+      voiceId: (sender.voiceConsent && sender.voiceId) || (sounds && VOICES[sounds][0]) || route?.voiceId || DEFAULT_VOICE_ID,
       hedraJobId: draft.hedraJobId,
       discarded: draft.state === "discarded",
       settled: draft.audioStorageId !== undefined || draft.error !== undefined,

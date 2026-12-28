@@ -42,6 +42,8 @@ const audienceSwitch = v.union(v.literal("admins"), v.literal("everyone"));
 
 export const resolution = v.union(v.literal("540p"), v.literal("720p"));
 
+export const voice = v.union(v.literal("man"), v.literal("woman"));
+
 export default defineSchema({
   // A phone number that joined through a chat app. The number is here and
   // nowhere else, and the row is deleted on STOP or after a quiet week.
@@ -214,6 +216,8 @@ export default defineSchema({
     voiceId: v.optional(v.string()),
     photoStorageId: v.optional(v.id("_storage")),
     voiceConsent: v.boolean(),
+    // For the sample people, who answer in writing.
+    sounds: v.optional(voice),
   })
     .index("by_spaceId", ["spaceId"])
     .index("by_phone", ["phone"])
@@ -237,6 +241,8 @@ export default defineSchema({
     stage: v.string(), // where the message is in the pipeline
     verdict: v.union(v.literal("pending"), v.literal("pass"), v.literal("fail")),
     wantsVideo: v.boolean(),
+    // Which ready-made voice says it, from the pitch of the recording or the sender's choice.
+    voice: v.optional(voice),
     // The sender reads what will arrive and sends it themselves, after the check.
     askFirst: v.optional(v.boolean()),
     // The photo sent with this message, so it is deleted with it.

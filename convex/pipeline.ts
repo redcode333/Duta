@@ -12,7 +12,7 @@ import { internalMutation, internalQuery, type MutationCtx } from "./_generated/
 import { TRANSCRIPT_EVENT } from "./assemblyai";
 import { failed, type Result, type Role } from "./meaning/check";
 import { heldReason, judgeAttempt } from "./meaning/judge";
-import { BACK_TRANSLATOR, TRANSLATOR } from "./lib/models";
+import { BACK_TRANSLATOR, TRANSLATOR, type Voice } from "./lib/models";
 import { FACT_RULES } from "./meaning/readings";
 import { change, facts } from "./schema";
 import { stamp } from "./lib/stages";
@@ -49,6 +49,7 @@ export const plan = internalQuery({
     if (!message) throw new Error("no such message");
     const space = await ctx.db.get("spaces", message.spaceId);
     if (!space) throw new Error("message has no space");
+    const sender = await ctx.db.get("members", message.fromId);
     const glossary = await ctx.db
       .query("glossary")
       .withIndex("by_spaceId_and_term", (q) => q.eq("spaceId", message.spaceId))
@@ -78,6 +79,7 @@ export const plan = internalQuery({
       sentOn: new Date(message._creationTime).toISOString().slice(0, 10),
       text: message.transcript,
       sourceLang: message.sourceLang,
+      speaker: message.voice ?? sender?.sounds,
       glossary: glossary.map(({ term, keepAs }) => ({ term, keepAs })),
       recipients,
     };
@@ -201,6 +203,7 @@ type Request = {
   modelA: string;
   modelB: string;
   polite?: boolean;
+  speaker?: Voice;
 };
 
 // Check one translation, and repair it once if that can help. `made` is the
@@ -284,14 +287,14 @@ export const oneLanguage = workflow
   })
   .handler(async (step, { messageId, toId, original, planted }): Promise<{ failures: string[]; draftId: Id<"voiceDrafts"> | null }> => {
     const inline = { inline: true } as const;
-    const { text, sourceLang, glossary, recipients, sentOn } = await step.runQuery(internal.pipeline.plan, { messageId }, inline);
+    const { text, sourceLang, speaker, glossary, recipients, sentOn } = await step.runQuery(internal.pipeline.plan, { messageId }, inline);
     const recipient = recipients.find((r) => r.toId === toId);
     if (!recipient) return { failures: [], draftId: null };
     // The sender's own language: nothing to translate, so nothing to check.
     if (recipient.targetLang === sourceLang) {
       return { failures: [], draftId: await step.runMutation(internal.pipeline.asSaid, { messageId, toId }, inline) };
     }
-    const request = { ...recipient, messageId, text, sourceLang, glossary, polite: true };
+    const request = { ...recipient, messageId, text, sourceLang, speaker, glossary, polite: true };
     const made = await step.runAction(internal.llm.translateAndBack, { ...request, text: planted ?? text, original: text });
     const done = await settle(step, request, original as Asked, made, sentOn, planted !== undefined);
     return { failures: done.failures, draftId: done.failures.length ? null : done.draftId };
@@ -356,7 +359,7 @@ export const deliver = workflow
     }
     // A recording for a group may name someone: then the sender is asked first.
     if (first.group && !(await step.runMutation(internal.groupPosts.route, { messageId }, inline))) return null;
-    const { text, sourceLang, glossary, recipients, sentOn } = await step.runQuery(
+    const { text, sourceLang, speaker, glossary, recipients, sentOn } = await step.runQuery(
       internal.pipeline.plan,
       { messageId },
       inline,
@@ -403,7 +406,7 @@ export const deliver = workflow
           if (draftId) passed.push(draftId);
           continue;
         }
-        const request = { messageId, toId, text, sourceLang, targetLang, listenerRole, glossary, modelA, modelB };
+        const request = { messageId, toId, text, sourceLang, targetLang, listenerRole, speaker, glossary, modelA, modelB };
 
         // Side by side: neither call sees the other's work.
         const [original, made] = await Promise.all([

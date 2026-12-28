@@ -18,6 +18,7 @@ import { savedOn } from "../../shared/saved";
 import { said, spent } from "./Pair";
 import { bringUp } from "./Scenes";
 import { SendOn } from "../../shared/SendOn";
+import { voiceIn } from "../../shared/pitch";
 
 // The two sample groups: a building site, and a team lead with six juniors.
 // The juniors can answer from here, each in their own language.
@@ -171,7 +172,7 @@ export function CrewTool({ title, line, crew, children }: { title?: string; line
       const response = await fetch(await uploadUrl({ secret: secret! }), { method: "POST", headers: { "Content-Type": blob.type }, body: blob });
       if (!response.ok) throw new Error(`upload failed: ${response.status}`);
       const { storageId } = (await response.json()) as { storageId: Id<"_storage"> };
-      return sendAudio({ secret: secret!, storageId, to });
+      return sendAudio({ secret: secret!, storageId, to, voice: await voiceIn(blob) });
     }),
     useCallback((why) => setSent({ busy: false, error: WORDS.en[why === "short" ? "short" : "mic"] }), []),
   );

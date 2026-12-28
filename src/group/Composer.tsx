@@ -12,6 +12,7 @@ import { Ask } from "./Ask";
 import { justMoved, list, type Aim, type Ctx, type Draft, type Person } from "./types";
 import { Avatar, Icon } from "./ui";
 import { languageName, refusal } from "./words";
+import { voiceIn } from "../shared/pitch";
 
 function Picker({ ctx, aim, onAim, onClose }: { ctx: Ctx; aim: Aim | undefined; onAim: (a: Aim) => void; onClose: () => void }) {
   const { t, lang, me, secret, dir } = ctx;
@@ -137,7 +138,7 @@ export function Composer({ ctx, draft, setDraft, text, setText }: { ctx: Ctx; dr
       const response = await fetch(url, { method: "POST", headers: { "Content-Type": blob.type }, body: blob });
       if (!response.ok) throw new Error(`upload failed: ${response.status}`);
       const { storageId } = (await response.json()) as { storageId: Id<"_storage"> };
-      await sendAudio({ secret, storageId, to: toServer(aim), replyTo: replyTo?.id });
+      await sendAudio({ secret, storageId, to: toServer(aim), replyTo: replyTo?.id, voice: await voiceIn(blob) });
       setDraft({});
     } catch (failure) {
       fail(failure);

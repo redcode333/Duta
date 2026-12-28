@@ -8,7 +8,7 @@ import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { internalAction, type ActionCtx } from "./_generated/server";
 import { finalCharge, HttpError, notCharged, takeBudget, untilThrough } from "./limits";
-import { VIDEO_MODEL, VIDEO_PROMPT, VOICE_MODEL, voiceCeilingCents } from "./lib/models";
+import { backupVoice, VIDEO_MODEL, VIDEO_PROMPT, VOICE_MODEL, voiceCeilingCents } from "./lib/models";
 import { NO_MORE_VIDEOS } from "./video";
 
 const API = "https://api.hedra.com/v3";
@@ -44,18 +44,23 @@ export async function startVoice(ctx: ActionCtx, draftId: Id<"voiceDrafts">) {
     // Fails here, before any money is held, if there is no key to ask with.
     headers();
     const held = await takeBudget(ctx, voiceCeilingCents(job.text));
-    const { job_id: hedraJobId } = await hedra(`/models/${VOICE_MODEL}`, {
+    const say = (voiceId: string, key: string) => hedra(`/models/${VOICE_MODEL}`, {
       method: "POST",
       body: JSON.stringify({
         input: {
           text: job.text,
-          voice_id: job.voiceId,
+          voice_id: voiceId,
           language: job.language === "tl" ? "fil" : job.language,
         },
         // A repeated submit for this draft is the same job, not a second charge.
-        idempotency_key: `duta-voice-${draftId}`,
+        idempotency_key: key,
         webhook: `${process.env.CONVEX_SITE_URL}/api/hedra`,
       }),
+    });
+    const { job_id: hedraJobId } = await say(job.voiceId, `duta-voice-${draftId}`).catch((error) => {
+      // The voice itself may be gone: another says it. A refusal costs nothing.
+      if (!(error instanceof HttpError) || ![400, 404, 422].includes(error.status)) throw error;
+      return say(backupVoice(job.voiceId), `duta-voice-${draftId}-2`);
     }).catch(async (error) => {
       // Only a refusal is certainly free. After no answer or a server error the
       // job may exist and be charged, so the money stays held until tomorrow.

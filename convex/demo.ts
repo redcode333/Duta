@@ -8,8 +8,10 @@ import type { Id } from "./_generated/dataModel";
 import { internalMutation, mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { requireBudget, takeMessageSlot, takeSessionSlot, takeUploadSlot } from "./limits";
 import { spokenLanguage } from "./meaning/language";
+import type { Voice } from "./lib/models";
 import { stamp } from "./lib/stages";
 import { startDelivery } from "./pipeline";
+import { voice } from "./schema";
 import { discardAll, release } from "./voice";
 
 const MAX_CHARACTERS = 1000;
@@ -29,8 +31,8 @@ type Photo = typeof photo.type;
 const LETTERS = {
   client: { kind: "work", name: "Lucía", language: "es", role: "adult", city: "Mexico City", country: "MX" },
   nanny: { kind: "home", name: "Rosa", language: "tl", role: "helper", city: "Manila", country: "PH" },
-  crew: { kind: "work", name: "Omar", language: "ar", role: "worker", city: "Dubai", country: "AE" },
-  landlord: { kind: "work", name: "Herr Weber", language: "de", role: "adult", city: "Berlin", country: "DE" },
+  crew: { kind: "work", name: "Omar", language: "ar", role: "worker", city: "Dubai", country: "AE", sounds: "man" },
+  landlord: { kind: "work", name: "Herr Weber", language: "de", role: "adult", city: "Berlin", country: "DE", sounds: "man" },
   grandma: { kind: "home", name: "Carmen", language: "es", role: "adult", city: "Mexico City", country: "MX" },
   someone: { kind: "work", name: "", language: "es", role: "adult", city: "", country: "" },
 } as const;
@@ -104,8 +106,8 @@ export async function send(
   demoCode: string,
   from: "a" | "b",
   content: { transcript: string; audioInStorageId?: Id<"_storage"> },
-  { given, askFirst, plantedSource, keepPlanted, videoResolution, channel }:
-    { given?: Photo; askFirst?: boolean; plantedSource?: string; keepPlanted?: boolean; videoResolution?: "720p"; channel?: ChatApp } = {},
+  { given, askFirst, voice, plantedSource, keepPlanted, videoResolution, channel }:
+    { given?: Photo; askFirst?: boolean; voice?: Voice; plantedSource?: string; keepPlanted?: boolean; videoResolution?: "720p"; channel?: ChatApp } = {},
 ) {
   const session = await sessionOf(ctx, demoCode);
   const [fromId, toId] = from === "a" ? [session.sideA, session.sideB] : [session.sideB, session.sideA];
@@ -127,6 +129,7 @@ export async function send(
     verdict: "pending",
     wantsVideo,
     askFirst: askFirst || undefined,
+    voice,
     photoStorageId: wantsVideo ? given?.storageId : undefined,
     videoResolution,
     demoCode,
@@ -140,14 +143,14 @@ export async function send(
 }
 
 export const sendText = mutation({
-  args: { demoCode: v.string(), side: v.optional(side), text: v.string(), photo: v.optional(photo), askFirst: v.optional(v.boolean()) },
+  args: { demoCode: v.string(), side: v.optional(side), text: v.string(), photo: v.optional(photo), askFirst: v.optional(v.boolean()), voice: v.optional(voice) },
   handler: async (ctx, args): Promise<Id<"messages">> => {
     const { demoCode, text } = args;
     const transcript = text.trim();
     if (!transcript || transcript.length > MAX_CHARACTERS) {
       throw new ConvexError(`A message needs 1 to ${MAX_CHARACTERS} characters.`);
     }
-    return send(ctx, demoCode, args.side ?? "a", { transcript }, { given: args.photo, askFirst: args.askFirst });
+    return send(ctx, demoCode, args.side ?? "a", { transcript }, { given: args.photo, askFirst: args.askFirst, voice: args.voice });
   },
 });
 
@@ -162,13 +165,13 @@ export const uploadUrl = mutation({
 });
 
 export const sendAudio = mutation({
-  args: { demoCode: v.string(), side, storageId: v.id("_storage"), photo: v.optional(photo), askFirst: v.optional(v.boolean()) },
+  args: { demoCode: v.string(), side, storageId: v.id("_storage"), photo: v.optional(photo), askFirst: v.optional(v.boolean()), voice: v.optional(voice) },
   handler: async (ctx, args): Promise<Id<"messages">> => {
     const file = await ctx.db.system.get("_storage", args.storageId);
     if (!file) throw new ConvexError("The recording did not arrive. Please try again.");
     if (file.size > MAX_AUDIO_BYTES) throw new ConvexError("That recording is too long. Keep it under 30 seconds.");
     const content = { transcript: "", audioInStorageId: args.storageId };
-    return send(ctx, args.demoCode, args.side, content, { given: args.photo, askFirst: args.askFirst });
+    return send(ctx, args.demoCode, args.side, content, { given: args.photo, askFirst: args.askFirst, voice: args.voice });
   },
 });
 
