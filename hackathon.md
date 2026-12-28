@@ -21,7 +21,7 @@
   `openai/gpt-oss-120b` on Groq (also re-reads facts), then `gemini-helium`. Voice:
   `elevenlabs-v3`. Video: `hedra-character-3`. Speech: `assemblyai-stt-3-7`
 - **Started:** 2026-12-23T12:10:15Z
-- **Last updated:** 2026-12-28T04:32:49Z
+- **Last updated:** 2026-12-28T05:11:46Z
 
 ## In one minute
 - **The problem:** a translation can be wrong, in a language the sender cannot read.
@@ -154,5 +154,7 @@ The three scenes, 2026-12-25, seconds on the server, at 1440 and 390 wide:
 - First real recording by a person: a man came back in a woman's voice. Now the pitch
   of the recording picks the voice, on the site and for voice notes, and the grammar.
 - One real run of it, sample face, en to es: "Estoy cansado", not "cansada", in a man's
-  voice; video 18 s after the yes, 9.07 cents.
+  voice; video 18 s after the yes, 9.07 cents. Voice
+  `job_ede73bb2-9e87-4f74-942c-634f996ce4ff`, video
+  `job_f5e9f711-c6c0-4da5-a03f-9be4bcee8c64`.
 - Clean-up: five tables that nothing wrote to, and unused pictures, are gone.

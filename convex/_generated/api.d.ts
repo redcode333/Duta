@@ -27,6 +27,7 @@ import type * as lib_chatWords from "../lib/chatWords.js";
 import type * as lib_groupRules from "../lib/groupRules.js";
 import type * as lib_models from "../lib/models.js";
 import type * as lib_nicknames from "../lib/nicknames.js";
+import type * as lib_pitch from "../lib/pitch.js";
 import type * as lib_stages from "../lib/stages.js";
 import type * as limits from "../limits.js";
 import type * as llm from "../llm.js";
@@ -79,6 +80,7 @@ declare const fullApi: ApiFromModules<{
   "lib/groupRules": typeof lib_groupRules;
   "lib/models": typeof lib_models;
   "lib/nicknames": typeof lib_nicknames;
+  "lib/pitch": typeof lib_pitch;
   "lib/stages": typeof lib_stages;
   limits: typeof limits;
   llm: typeof llm;
