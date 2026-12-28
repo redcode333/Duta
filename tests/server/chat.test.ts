@@ -197,6 +197,19 @@ test("a voice note is fetched in the background", async () => {
   expect(await jobsNamed(t, /chatAudio.*hear/)).toHaveLength(1);
 });
 
+test("a man's voice note is said in a man's voice, and so is what he types next", async () => {
+  const t = setUp();
+  await pair(t);
+  const linkId = (await links(t)).find((l) => l.phone === BEN)!._id;
+  const storageId = await t.run((ctx) => ctx.storage.store(new Blob(["x"])));
+  await t.mutation(internal.chat.spoken, { linkId, storageId, key: "k1", voice: "man" });
+  await text(t, BEN, "Llego a las 6.");
+  for (const { fromId } of await messages(t)) {
+    expect(await t.run(async (ctx) => (await ctx.db.get("members", fromId))!.sounds)).toBe("man");
+  }
+  expect(await messages(t)).toHaveLength(2);
+});
+
 test("STOP, in the person's own words, deletes the number and leaves; HELP explains", async () => {
   const t = setUp();
   await pair(t);

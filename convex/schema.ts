@@ -216,7 +216,7 @@ export default defineSchema({
     voiceId: v.optional(v.string()),
     photoStorageId: v.optional(v.id("_storage")),
     voiceConsent: v.boolean(),
-    // For the sample people, who answer in writing.
+    // For the sample people, who answer in writing, and for a chat app, from the last voice note.
     sounds: v.optional(voice),
   })
     .index("by_spaceId", ["spaceId"])

@@ -56,7 +56,7 @@ The method, every table and the wrong ones by name: [docs/accuracy.md](docs/accu
 - Groups, three sets of 10 messages to six languages, each committed before it was
   sent: 156 of 180 delivered, **9 of those wrong**, 24 correct ones held.
 - One person: text 3.9 s median, 5.1 s slowest; voice 6.1 s and 7.2 s.
-- 585 tests, 50 files.
+- 586 tests, 50 files.
 
 ## Live runs
 Live site, visible Chrome, 2026-12-24. Seconds from send to all audio, about ±1.5.
@@ -178,8 +178,7 @@ The three scenes, 2026-12-25, seconds on the server, at 1440 and 390 wide:
 ### 2026-12-27 - 28fc62d, f2ceb1b
 - First screen: a valley behind the cards, a pigeon whose real message changes language
   in the air, and a slower letter.
-- In the app, the chats line is clear of the bottom bar and the phone, and a kept
-  example shows a weekday, not a date.
+- Layout fixes in the app.
 
 ### 2026-12-27 - 3e5e1fc, 2cf64f3
 - A recorder on the first screen (`src/record/`): up to 15 seconds, each step as the
@@ -188,5 +187,8 @@ The three scenes, 2026-12-25, seconds on the server, at 1440 and 390 wide:
 - One real run, typed, sample face, en to es: checked at 5.5 s, her phone empty until
   the yes at 14.2 s, text and voice at once, video 17.0 s later. 4.5 cents. Voice
   `job_41898ce8-3a3f-4e81-82ed-fe3cea5d95cd`, video
-  `job_1fcdba82-8bc5-48ae-a4b1-706e38b32a2f`. Nobody has yet recorded themselves with a
-  real camera.
+  `job_1fcdba82-8bc5-48ae-a4b1-706e38b32a2f`.
+
+### 2026-12-28
+- First real recording by a person: a man came back in a woman's voice. Now the
+  pitch picks the voice, and a tap changes it.

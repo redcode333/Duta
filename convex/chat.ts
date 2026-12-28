@@ -11,6 +11,7 @@ import { chatApp, type ChatApp } from "./lib/chatApps";
 import { CHOOSE, command, LANGUAGES, WORDS, type Language } from "./lib/chatWords";
 import { send } from "./demo";
 import { requireBudget, takePhoneSlot, takeRegistration } from "./limits";
+import { voice } from "./schema";
 
 const HOUR = 60 * 60 * 1000;
 export const CODE_MS = 24 * HOUR;
@@ -215,8 +216,8 @@ export const inbound = internalMutation({
 
 // A voice note, now that its audio is in storage.
 export const spoken = internalMutation({
-  args: { linkId: v.id("chatLinks"), storageId: v.id("_storage"), key: v.string() },
-  handler: async (ctx, { linkId, storageId, key }) => {
+  args: { linkId: v.id("chatLinks"), storageId: v.id("_storage"), key: v.string(), voice: v.optional(voice) },
+  handler: async (ctx, { linkId, storageId, key, voice }) => {
     const link = await ctx.db.get("chatLinks", linkId);
     const file = await ctx.db.system.get("_storage", storageId);
     // They left while it was being fetched, or it is too long.
@@ -232,6 +233,8 @@ export const spoken = internalMutation({
       await ctx.storage.delete(storageId);
       return say(ctx, link.chat, WORDS[link.language as Language].busy, key);
     }
+    // Kept for what they type afterwards: it is said in the same voice.
+    if (voice) await ctx.db.patch("members", (await member(ctx, link)).memberId, { sounds: voice });
     await post(ctx, link, { transcript: "", audioInStorageId: storageId }, key);
   },
 });

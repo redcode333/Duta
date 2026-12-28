@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { pitchOf, voiceFor } from "../src/shared/pitch";
+import { pitchOf, voiceFor } from "../convex/lib/pitch";
 
 const RATE = 16_000;
 // A buzzing voice: a pitch, its overtones and a little breath.

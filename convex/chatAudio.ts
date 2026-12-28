@@ -13,6 +13,8 @@ import { internal } from "./_generated/api";
 import { internalAction } from "./_generated/server";
 import { chatApp, VOICE_NOTE, type ChatApp } from "./lib/chatApps";
 import { WORDS } from "./lib/chatWords";
+import type { Voice } from "./lib/models";
+import { pitchOf, voiceFor } from "./lib/pitch";
 import { photon, sendContent } from "./photon";
 
 // Photon's client does the two calls that carry bytes.
@@ -21,8 +23,22 @@ function files() {
   return { client, id: process.env.PHOTON_PROJECT_ID! };
 }
 
-async function voiceNote(audio: Uint8Array, app: ChatApp) {
-  const { file, ffmpeg } = VOICE_NOTE[app];
+const voiceNote = (audio: Uint8Array, app: ChatApp) => convert(audio, VOICE_NOTE[app]);
+
+// A man's voice note is answered for in a man's voice. It is only a guess, so the
+// message goes on without it.
+const RATE = 16_000;
+export async function voiceIn(audio: Uint8Array): Promise<Voice | undefined> {
+  try {
+    const raw = await convert(audio, { file: "out.raw", ffmpeg: ["-f", "s16le", "-ac", "1", "-ar", String(RATE)] });
+    const heard = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
+    return voiceFor(pitchOf(Float32Array.from({ length: raw.byteLength >> 1 }, (_, i) => heard.getInt16(i * 2, true) / 32768), RATE));
+  } catch {
+    return undefined;
+  }
+}
+
+async function convert(audio: Uint8Array, { file, ffmpeg }: { file: string; ffmpeg: string[] }) {
   const dir = await mkdtemp(join(tmpdir(), "audio-"));
   try {
     // The packaged binary arrives without permission to run.
@@ -44,9 +60,13 @@ export const hear = internalAction({
       const { client, id } = files();
       const audio = await client.projects.downloadAttachment({ path: { id, attachmentId } });
       // An iPhone records in a form of its own; WhatsApp's is already the one we use.
-      const ours = app === "whatsapp" ? audio : new Blob([await voiceNote(new Uint8Array(await audio.arrayBuffer()), "whatsapp")], { type: VOICE_NOTE.whatsapp.type });
+      const bytes = new Uint8Array(await audio.arrayBuffer());
+      const [ours, voice] = await Promise.all([
+        app === "whatsapp" ? audio : voiceNote(bytes, "whatsapp").then((note) => new Blob([note], { type: VOICE_NOTE.whatsapp.type })),
+        voiceIn(bytes),
+      ]);
       const storageId = await ctx.storage.store(ours);
-      await ctx.runMutation(internal.chat.spoken, { linkId, storageId, key });
+      await ctx.runMutation(internal.chat.spoken, { linkId, storageId, key, voice });
     } catch (error) {
       console.error(`voice note not fetched: ${(error as Error).name}`);
       const to = await ctx.runQuery(internal.chat.voiceSender, { linkId });
